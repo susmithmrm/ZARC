@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -14,8 +15,15 @@ from project_status import (_configuration_status, _junit_status, build_report,
 class ProjectStatusTests(unittest.TestCase):
     def test_report_includes_gaps_tests_and_candidate_only_targets(self):
         report = build_report(ROOT)
-        self.assertEqual(report["requirements"]["total"], 178)
-        self.assertEqual(len(report["requirements"]["records"]), 178)
+        manifest = json.loads((ROOT / "docs/architecture/BASELINE.json").read_text(encoding="utf-8"))
+        with (ROOT / manifest["canonical_register"]).open(encoding="utf-8", newline="") as stream:
+            canonical = list(csv.DictReader(stream))
+        expected_ids = {row["ID"] for row in canonical}
+        self.assertEqual(len(canonical), manifest["requirements"])
+        self.assertEqual(len(expected_ids), len(canonical))
+        self.assertEqual(report["requirements"]["total"], manifest["requirements"])
+        self.assertEqual(len(report["requirements"]["records"]), manifest["requirements"])
+        self.assertEqual({row["id"] for row in report["requirements"]["records"]}, expected_ids)
         self.assertGreater(len(report["missing_evidence"]), 0)
         self.assertEqual(report["tests"]["state"], "NOT_RUN")
         self.assertEqual(report["configurations"]["production_supported"], [])

@@ -70,7 +70,8 @@
       "interfaces": [
         "I01",
         "I02",
-        "I03"
+        "I03",
+        "I15"
       ],
       "verification_design": "Autonomy, typed refusal, conflicting requests, independent feedback, local/remote placement and physical authority.",
       "status": "PROPOSED_FOR_REVIEW"

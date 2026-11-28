@@ -3,6 +3,10 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/realization/SOFTWARE-ARCHITECTURE.md",
+  "docs/realization/interface-catalog.json",
+  "docs/realization/component-catalog.json",
+  "docs/verify_realization.py",
   "AGENTS.md",
   ".github/copilot-instructions.md",
   ".github/prompts/zarc-engineering.prompt.md",

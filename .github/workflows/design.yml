@@ -13,6 +13,8 @@ jobs:
       - name: Validate canonical requirements and diagrams
         run: |
           python docs/verify_baseline.py
+          python docs/verify_realization.py
+          python tests/project_status_test.py
           python docs/verify_documentation.py
           python docs/verify_publication.py
       - name: Check generated target matrix

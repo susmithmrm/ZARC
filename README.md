@@ -25,7 +25,7 @@ ZARC aims to become the preferred open-source real-time platform for automotive 
 - Local deterministic authority independent of host, cloud and advisory AI; management is bounded.
 - Open interfaces, multi-vendor portability, measurable lifecycle economics, one requirements baseline.
 
-**Requirements baseline: ZARC Requirements 1.0.0** — frozen for internal development, subject to the release verification gate. See [baseline and change control](docs/architecture/BASELINE.md). Implementation and product verification are not accepted. The single 267-entry [Z12](docs/architecture/12-Requirements-Verification.csv) defines required outcomes. See [implementation plan](docs/IMPLEMENTATION-STATUS.md) and [derived trace](docs/REQUIREMENT-TRACE.csv). No product qualification or partner endorsement is claimed.
+**Requirements baseline: ZARC Requirements 1.0.0** — [frozen and released for internal development](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0). See [baseline and change control](docs/architecture/BASELINE.md). Implementation and product verification are not accepted. The single 267-entry [Z12](docs/architecture/12-Requirements-Verification.csv) defines required outcomes. See [implementation plan](docs/IMPLEMENTATION-STATUS.md) and [derived trace](docs/REQUIREMENT-TRACE.csv). See the [software architecture realization proposal](docs/realization/SOFTWARE-ARCHITECTURE.md). No product qualification or partner endorsement is claimed.
 
 ## Design commitments
 
