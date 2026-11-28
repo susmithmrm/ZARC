@@ -5,6 +5,14 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'LICENSE'
+      - 'LICENSES/**'
+      - 'REUSE.toml'
+      - 'AUTHORS.md'
+      - 'THIRD_PARTY_NOTICES.md'
+      - 'tests/*renderer_test.cjs'
       - 'config/targets/**'
       - 'tools/project_status.py'
       - 'tools/target_manifest.py'
@@ -28,6 +36,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Validate design, publication and licenses
+        run: |
+          python docs/verify_baseline.py
+          python docs/verify_documentation.py
+          python docs/verify_publication.py
       - name: Verify public target matrix against maturity records
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
       - name: Validate static reference assets
@@ -56,7 +69,37 @@ jobs:
         run: |
           node --check site/sedan.js
           node --check site/sedan-webgl.mjs
+          node --check site/telemetry.js
+          node --check site/support-matrix.js
           node tests/sedan_renderer_test.cjs
+          node tests/telemetry_renderer_test.cjs
+          node tests/support_matrix_renderer_test.cjs
+      - name: Capture desktop and mobile rendering
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p render-check
+          python -m http.server --bind 127.0.0.1 --directory site 8000 > render-check/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 10); do
+            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          chrome=$(command -v google-chrome || command -v chromium)
+          for page in index modern-architecture platform-adoption; do
+            for viewport in desktop mobile; do
+              if [ "$viewport" = desktop ]; then size=1440,1000; else size=390,844; fi
+              timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-$page-$viewport" --virtual-time-budget=3500 --screenshot="$PWD/render-check/$page-$viewport.png" "http://127.0.0.1:8000/$page.html"
+              test -s "render-check/$page-$viewport.png"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zarc-public-rendering
+          path: render-check/
+          if-no-files-found: warn
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         id: upload

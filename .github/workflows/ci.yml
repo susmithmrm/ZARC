@@ -1,5 +1,34 @@
-name: Desktop CI
-on: [push, pull_request]
+name: Desktop CI (implementation)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/ci.yml'
 permissions:
   contents: read
 jobs:

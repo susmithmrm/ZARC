@@ -1,5 +1,34 @@
-name: Native Zephyr CI
-on: [push, pull_request, workflow_dispatch]
+name: Native Zephyr CI (implementation)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/zephyr.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/zephyr.yml'
 permissions:
   contents: read
 jobs:

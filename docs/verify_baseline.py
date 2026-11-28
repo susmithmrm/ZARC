@@ -1,22 +1,56 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
+"""Validate the canonical Z12 structure and its derived design records."""
 from pathlib import Path
-import csv,re,json
-root=Path('docs/architecture')
-def read(p):
- with p.open(encoding='utf-8-sig') as f:return list(csv.DictReader(f))
-req=read(root/'12-Requirements-Verification.csv')
-alloc=read(root/'realization/17-Development-Allocation.csv')
-findings=read(root/'15-Review-Findings.csv')
-assert len(req)==len(alloc) and len(req)>0
-assert len({r['ID'] for r in req})==len({r['Verification_ID'] for r in req})==len(req)
-assert {r['ID'] for r in req}=={r['Requirement'] for r in alloc}
-assert all(r['Status']=='PROPOSED' for r in req)
-assert all('shall' in r['Requirement'] and r['Acceptance'] and r['Profiles'] for r in req)
-assert len({r['Requirement'].casefold().strip() for r in req})==len(req)
-by_id={r['ID']:r for r in req}
-assert all((a['Design'],a['Acceptance condition'],a['Verification ID'])==(by_id[a['Requirement']]['Design_ref'],by_id[a['Requirement']]['Acceptance'],by_id[a['Requirement']]['Verification_ID']) for a in alloc)
-ids={r['ID'] for r in req}
-assert all('ZARC-'+k in ids for f in findings for k in f['Requirement_suffixes'].split(';'))
-assert len(findings)==28
-assert {p.stem for p in (root/'diagrams').glob('*.mmd')}=={f'D{i:02}' for i in range(1,23)}
-for p in [Path('CMakePresets.json'),Path('ZARC.code-workspace'),Path('.vscode/tasks.json')]:json.loads(p.read_text(encoding='utf-8-sig'))
-print('PASS: requirements and allocations, 28 findings, 22 diagrams, JSON configuration')
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCH = ROOT / "docs/architecture"
+
+
+def read(path):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows and all(None not in row and None not in row.values() for row in rows), path
+    return rows
+
+
+def unique(rows, key):
+    values = [row[key] for row in rows]
+    assert len(set(values)) == len(values), key
+    return set(values)
+
+
+req = read(ARCH / "12-Requirements-Verification.csv")
+alloc = read(ARCH / "realization/17-Development-Allocation.csv")
+trace = read(ROOT / "docs/REQUIREMENT-TRACE.csv")
+findings = read(ARCH / "15-Review-Findings.csv")
+ids = unique(req, "ID")
+assert len(req) == len(alloc) == len(trace)
+assert ids == unique(alloc, "Requirement") == unique(trace, "Requirement")
+unique(req, "Verification_ID")
+unique(findings, "ID")
+assert all(all(row.values()) and "shall" in row["Requirement"].casefold() for row in req)
+assert len({" ".join(row["Requirement"].casefold().split()) for row in req}) == len(req)
+by_id = {row["ID"]: row for row in req}
+for row in alloc:
+    r = by_id[row["Requirement"]]
+    assert (row["Design"], row["Responsible role"], row["Acceptance condition"], row["Verification ID"]) == (
+        r["Design_ref"], r["Owner"], r["Acceptance"], r["Verification_ID"]
+    ), row["Requirement"]
+for row in trace:
+    r = by_id[row["Requirement"]]
+    assert (row["Design"], row["Verification"], row["Method"], row["Acceptance"]) == (
+        r["Design_ref"], r["Verification_ID"], r["Method"], r["Acceptance"]
+    ), row["Requirement"]
+for finding in findings:
+    assert all("ZARC-" + key in ids for key in finding["Requirement_suffixes"].split(";")), finding["ID"]
+selection = (ARCH / "09-Verification-Engineering.md").read_text(encoding="utf-8")
+predicates = re.findall(r"(?m)^\| `([^`]+)` \|", selection)
+assert len(predicates) == len(set(predicates))
+assert set(predicates) == {row["Profiles"] for row in req}
+for path in ("CMakePresets.json", "ZARC.code-workspace", ".vscode/tasks.json"):
+    json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
+print(f"PASS: {len(req)} requirements, {len(findings)} findings, {len(predicates)} applicability expressions; derived records synchronized")

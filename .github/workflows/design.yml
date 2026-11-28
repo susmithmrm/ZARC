@@ -1,0 +1,28 @@
+name: Design baseline and public assets
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  design:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate canonical requirements and diagrams
+        run: |
+          python docs/verify_baseline.py
+          python docs/verify_documentation.py
+          python docs/verify_publication.py
+      - name: Check generated target matrix
+        run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
+      - name: Check renderer source and isolated fixtures
+        run: |
+          node --check site/sedan.js
+          node --check site/sedan-webgl.mjs
+          node --check site/telemetry.js
+          node --check site/support-matrix.js
+          node tests/sedan_renderer_test.cjs
+          node tests/telemetry_renderer_test.cjs
+          node tests/support_matrix_renderer_test.cjs

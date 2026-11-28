@@ -1,5 +1,34 @@
-name: COVESA runtime CI
-on: [push, pull_request, workflow_dispatch]
+name: COVESA runtime CI (implementation)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/someip.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'src/**'
+      - 'include/**'
+      - 'host/**'
+      - 'interfaces/**'
+      - 'platform/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'config/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - '.github/workflows/someip.yml'
 permissions:
   contents: read
 jobs:
