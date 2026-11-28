@@ -40,3 +40,7 @@ The maintainer documents the decision, accountable owner, review scope and appli
 ## Attribution and licensing
 
 First-party contributions use MIT and preserve existing copyright notices. Project author and maintainer: Susmith Manalil Radhakrishnan. Do not reattribute external works; retain their terms and provenance. Update [REUSE.toml](REUSE.toml) when introducing files not covered by existing annotations and [third-party notices](THIRD_PARTY_NOTICES.md) for newly bundled dependencies. Public distributions must include the full applicable license texts.
+
+## Requirements change control
+
+The [baseline policy](docs/architecture/BASELINE.md) applies to Z12 and controlled architecture documents. Submit a change request before modifying the frozen content. Record affected IDs, rationale, stakeholder, safety/security, compatibility, cost, architecture, resource and verification impact, and accountable approval. Preserve IDs; record retirement explicitly in the next version. Reconcile derived records and release a new version through the freeze gate; never move a published requirements tag. Implementation and evidence records may evolve independently, subject to their own review.

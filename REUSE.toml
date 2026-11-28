@@ -3,6 +3,11 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  ".github/ISSUE_TEMPLATE/requirements-change.md",
+  "docs/architecture/BASELINE.md",
+  "docs/architecture/BASELINE.json",
+  "docs/architecture/RELEASE-NOTES.md",
+  ".github/workflows/requirements-release.yml",
   ".gitattributes",
   ".github/CODEOWNERS",
   ".github/PULL_REQUEST_TEMPLATE.md",

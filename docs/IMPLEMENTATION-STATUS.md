@@ -1,8 +1,8 @@
 # ZARC — implementation phase plan
 
-**Current phase: requirements and architecture. Next phase: implementation and verification.**
+**Requirements baseline 1.0.0: frozen for development, subject to the release gate. Implementation and verification are the next phase.**
 
-The [single Z12 baseline](architecture/12-Requirements-Verification.csv) contains 267 specified requirements. The [derived trace](REQUIREMENT-TRACE.csv) assigns each an OPEN state. Source and tests must be assessed against the architecture before assigning implementation coverage. No source presence, simulator result, CI result or design review is counted as requirement acceptance.
+The [single Z12 baseline](architecture/12-Requirements-Verification.csv) contains 267 baselined requirements; all acceptance evidence remains NOT RUN. The [derived trace](REQUIREMENT-TRACE.csv) assigns each an OPEN state. Source and tests must be assessed against the architecture before assigning implementation coverage. No source presence, simulator result, CI result or design review is counted as requirement acceptance.
 
 | Workstream | Planned result |
 |---|---|

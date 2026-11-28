@@ -1,4 +1,4 @@
-# ZARC architecture — 2035 design baseline candidate
+# ZARC architecture — Requirements baseline 1.0.0
 
 **Mission:** ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.
 
@@ -31,7 +31,7 @@ The single requirements register [Z12](12-Requirements-Verification.csv) contain
 
 [Diagram atlas](diagrams/README.md) renders the editable Mermaid diagrams directly on GitHub. [Engineering templates](templates/) are also available.
 
-Z12 is the sole normative requirements register. Markdown design documents and Mermaid diagrams describe allocated design intent; derived registers and templates do not introduce independent requirements. If wording conflicts, reconcile the design against Z12 before admission. IDs remain stable across revisions. PROPOSED denotes a specified requirement awaiting implementation-phase allocation and accepted verification. All targets are provisional unless stated as public upstream facts. Configuration-specific evidence is required before claiming support.
+Z12 is the sole normative requirements register. Markdown design documents and Mermaid diagrams describe allocated design intent; derived registers and templates do not introduce independent requirements. If wording conflicts, reconcile the design against Z12 before admission. IDs remain stable across revisions. BASELINED denotes a frozen requirement authorized for internal development, not verified implementation. NOT RUN denotes no accepted verification evidence. All targets are provisional unless stated as public upstream facts. Configuration-specific evidence is required before claiming support.
 
 ## Baseline review and scope
 
@@ -43,5 +43,7 @@ IOC: I/O or companion controller. SDV: software-defined vehicle. OEM: original e
 
 
 ## Phase control
+
+[Baseline 1.0.0 and change control](BASELINE.md) identifies the frozen configuration, approval scope and release gates. The tagged release is the immutable reference; changes require formal impact review and a new version.
 
 Z12 is the only requirements baseline. The implementation phase shall assess retained source against the specification, establish implementation and test allocations, and collect configuration-specific evidence. No implementation or qualification acceptance is asserted.

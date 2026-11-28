@@ -54,3 +54,6 @@ assert set(predicates) == {row["Profiles"] for row in req}
 for path in ("CMakePresets.json", "ZARC.code-workspace", ".vscode/tasks.json"):
     json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
 print(f"PASS: {len(req)} requirements, {len(findings)} findings, {len(predicates)} applicability expressions; derived records synchronized")
+
+# Frozen requirements metadata is distinct from implementation acceptance.
+assert all(row["Status"] == "BASELINED" for row in req)

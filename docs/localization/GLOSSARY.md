@@ -20,7 +20,6 @@ technical reviewers before partner use.
 | review required | 需要评审 | 검토 필요 |
 | unknown outcome | 结果未知 | 결과 알 수 없음 |
 | support window | 支持期限 | 지원 기간 |
-
 | deployment unit | 部署单元 | 배포 단위 |
 | component descriptor | 组件描述符 | 구성 요소 설명자 |
 | system graph | 系统图 | 시스템 그래프 |
