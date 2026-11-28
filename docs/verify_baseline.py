@@ -5,6 +5,7 @@ from pathlib import Path
 import csv
 import json
 import re
+import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCH = ROOT / "docs/architecture"
@@ -53,7 +54,23 @@ assert len(predicates) == len(set(predicates))
 assert set(predicates) == {row["Profiles"] for row in req}
 for path in ("CMakePresets.json", "ZARC.code-workspace", ".vscode/tasks.json"):
     json.loads((ROOT / path).read_text(encoding="utf-8-sig"))
-print(f"PASS: {len(req)} requirements, {len(findings)} findings, {len(predicates)} applicability expressions; derived records synchronized")
-
 # Frozen requirements metadata is distinct from implementation acceptance.
 assert all(row["Status"] == "BASELINED" for row in req)
+manifest = json.loads((ARCH / "BASELINE.json").read_text(encoding="utf-8"))
+assert manifest["decision"] == "FROZEN_FOR_INTERNAL_DEVELOPMENT"
+assert manifest["requirements"] == len(req)
+assert manifest["applicability_expressions"] == len(predicates)
+assert manifest["diagrams"] == len(list((ARCH / "diagrams").glob("*.mmd")))
+paths = set()
+for item in manifest["controlled_files"]:
+    path = item["path"]
+    assert path not in paths and path.startswith("docs/architecture/"), path
+    paths.add(path)
+    data = (ROOT / path).read_bytes()
+    identity = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    assert identity == item["git_blob_sha"], (path, "controlled file changed; review and rebaseline")
+assert paths == {p.relative_to(ROOT).as_posix() for p in ARCH.rglob("*") if p.is_file()} - {
+    "docs/architecture/BASELINE.json",
+    "docs/architecture/realization/17-Development-Allocation.csv",
+}
+print(f"PASS: {len(req)} requirements, {len(findings)} findings, {len(predicates)} applicability expressions; controlled identities and derived records synchronized")

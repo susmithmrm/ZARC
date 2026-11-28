@@ -81,7 +81,7 @@ jobs:
           fi
           test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
           mkdir -p dist
-          git archive --format=zip --prefix=ZARC-requirements-1.0.0/ --output=dist/ZARC-requirements-1.0.0.zip "$GITHUB_SHA" README.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md REUSE.toml LICENSES docs/architecture docs/REQUIREMENT-TRACE.csv docs/IMPLEMENTATION-STATUS.md docs/HIL-AND-EVIDENCE.md
+          git archive --format=zip --prefix=ZARC-requirements-1.0.0/ --output=dist/ZARC-requirements-1.0.0.zip "$GITHUB_SHA" README.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md LICENSES .github/ISSUE_TEMPLATE/requirements-change.md docs/architecture docs/REQUIREMENT-TRACE.csv docs/IMPLEMENTATION-STATUS.md docs/HIL-AND-EVIDENCE.md
           cp docs/architecture/12-Requirements-Verification.csv dist/ZARC-Z12-1.0.0.csv
           cp docs/architecture/BASELINE.json dist/ZARC-baseline-1.0.0.json
           (cd dist && sha256sum ZARC-requirements-1.0.0.zip ZARC-Z12-1.0.0.csv ZARC-baseline-1.0.0.json > SHA256SUMS)
