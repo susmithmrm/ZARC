@@ -36,3 +36,7 @@ During the design phase, keep documentation aligned with Z12 without changing im
 ## Governance
 
 The maintainer documents the decision, accountable owner, review scope and applicable independence; disclose conflicts of interest and seek independent review when required. Record delegated maintenance and succession responsibilities before a supported release. Confidential customer material belongs to its authorized product workspace, not public issues. Use Z10 and ADOPT-039 for governance and support review.
+
+## Attribution and licensing
+
+First-party contributions use MIT and preserve existing copyright notices. Project author and maintainer: Susmith Manalil Radhakrishnan. Do not reattribute external works; retain their terms and provenance. Update [REUSE.toml](REUSE.toml) when introducing files not covered by existing annotations and [third-party notices](THIRD_PARTY_NOTICES.md) for newly bundled dependencies. Public distributions must include the full applicable license texts.

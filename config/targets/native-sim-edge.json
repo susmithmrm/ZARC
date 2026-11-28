@@ -4,10 +4,10 @@
   "target": "native-sim-edge-reference",
   "board": "native_sim/native/64",
   "soc": "host-sim",
-  "revision": "candidate-5",
+  "revision": "design-2035",
   "zephyr": "v4.2.0",
   "toolchain": "host GCC candidate",
-  "maintainer": "ZARC development",
+  "maintainer": "Susmith Manalil Radhakrishnan",
   "profile": "edge",
   "maturity": "CANDIDATE",
   "services": [
@@ -84,9 +84,9 @@
   "limitations": [
     "Illustrative allocations only; not measured WCET or board memory evidence",
     "Simulator only; no physical devices or production support",
-    "Independent simulated provider worker; bounded synchronous fixture waits self-suspend the owner; no measured WCET or response-time proof",
-    "Native Zbus observer delivery and device runtime PM on a simulated device only; not measured observer/wake latency",
-    "Boot counter and diagnostic journal in native simulator NVS at startup/quiescent shutdown; not rollback-resistant or power-cut qualified"
+    "Planned simulated provider worker; timing and interference evidence remain open",
+    "Selected simulator zbus and device runtime PM; observer and wake timing evidence remains open",
+    "Selected simulator NVS allocation for boot identity and diagnostic storage; rollback and power-loss evidence remain open"
   ],
   "benign_runtime": {
     "endpoint_id": 1,

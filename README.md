@@ -2,6 +2,8 @@
 
 **Open, modular, observable and continuously evolvable real-time software for intelligent vehicles and embedded systems.**
 
+**Project author and maintainer:** Susmith Manalil Radhakrishnan · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
 ## Mission
 
 ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.

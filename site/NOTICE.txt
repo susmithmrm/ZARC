@@ -1,0 +1,7 @@
+ZARC — project author and maintainer: Susmith Manalil Radhakrishnan
+Copyright (c) 2026 Susmith Manalil Radhakrishnan
+First-party software, documentation and original illustrations: MIT; see LICENSE.
+
+Bundled Three.js r180 and OrbitControls: Copyright © 2010-2025 three.js authors, MIT; see vendor/three/LICENSE and vendor/three/README.md.
+Upstream: https://github.com/mrdoob/three.js/tree/r180
+Third-party notices are preserved. No production qualification or vendor endorsement is claimed.
