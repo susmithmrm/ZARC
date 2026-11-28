@@ -10,7 +10,10 @@
         "C02",
         "C12",
         "C14",
-        "C16"
+        "C16",
+        "C07",
+        "C09",
+        "C21"
       ],
       "data": "Operation and schema version, resource ID, typed value and units, principal scope, link/session, request ID, validity duration, accepted/refused/unknown/observed result",
       "execution": "Local direct call or bounded queue; remote selected codec/provider. Reserve effect slot before acceptance. Never wait for remote completion in R1.",
@@ -26,7 +29,10 @@
         "C02",
         "C04",
         "C07",
-        "C22"
+        "C22",
+        "C14",
+        "C20",
+        "C25"
       ],
       "data": "Typed sample: source, value, units, scale, boot epoch, sequence, timestamp, quality/calibration; effect: owner, token, deadline and typed operation",
       "execution": "I0 bounded acquisition; R1 serialized owner; bounded copy or explicitly transferred buffer until completion",
@@ -49,7 +55,14 @@
         "C17",
         "C18",
         "C19",
-        "C22"
+        "C22",
+        "C03",
+        "C11",
+        "C12",
+        "C13",
+        "C14",
+        "C23",
+        "C25"
       ],
       "data": "Object ID, schema, source, controller/build/config/unit identity, epoch, sequence/generation, timestamp/timebase, quality, value/unit and visibility",
       "execution": "Owner snapshots or bounded copied events; sequence gap and drop counters; read-only local extraction or optional host",
@@ -66,7 +79,12 @@
         "C03",
         "C04",
         "C13",
-        "C25"
+        "C25",
+        "C12",
+        "C14",
+        "C19",
+        "C20",
+        "C24"
       ],
       "data": "Context identity, trigger, timebase, period/min interarrival, deadline, priority/affinity, execution/blocking/jitter bounds, stack, RAM/flash/queue and miss disposition",
       "execution": "Build-time record plus measured/observed inventory; units explicit (us, bytes, counts, energy); no runtime interpreter",
@@ -80,7 +98,11 @@
       "authority": "C05 owns service activation; C11 owns allocated vehicle/network policy",
       "participants": [
         "C05",
-        "C11"
+        "C11",
+        "C02",
+        "C04",
+        "C10",
+        "C15"
       ],
       "data": "Service and lifecycle identity, source/target state, eligibility, epoch, deadline, status and reason; explicit dependency identity",
       "execution": "Serialized owner; bounded initialization, reverse rollback, quiesce and completion/cancellation before release",
@@ -109,7 +131,10 @@
       "participants": [
         "C07",
         "C10",
-        "C15"
+        "C15",
+        "C05",
+        "C09",
+        "C11"
       ],
       "data": "Block/artifact ID, schema, revision, length, unit/range, integrity and approval provenance, staged/active state",
       "execution": "M5 eligible mode; bounded storage work; copy/ownership and durable commit separate from authorization",
@@ -123,7 +148,10 @@
       "authority": "C09 diagnostic policy; C14 protocol mapping",
       "participants": [
         "C09",
-        "C14"
+        "C14",
+        "C12",
+        "C17",
+        "C21"
       ],
       "data": "Event/code mapping, measured quality, qualification, enable/storage, counters/aging, freeze-frame and scoped diagnostic request",
       "execution": "R2 bounded event processing; C3 authorized session; O4 bounded export",
@@ -137,7 +165,9 @@
       "authority": "C11 product mode/power owner; C16 host guest coordinator",
       "participants": [
         "C11",
-        "C16"
+        "C16",
+        "C02",
+        "C13"
       ],
       "data": "Mode domain, requested state, readiness mask or explicit set, deadline, wake reason, result/fallback",
       "execution": "Bounded coordination; guest, controller, vehicle and physical authority separate",
@@ -154,7 +184,12 @@
         "C13",
         "C14",
         "C16",
-        "C22"
+        "C22",
+        "C03",
+        "C07",
+        "C08",
+        "C11",
+        "C20"
       ],
       "data": "Provider/version, physical link ID, ordered delivery capability, max size, buffer token, length, readiness, completion and failure",
       "execution": "Native transport queues/IPC; bounded buffer ownership through completion or synchronized cancellation; core/bulk reservations",
@@ -172,7 +207,14 @@
         "C11",
         "C13",
         "C20",
-        "C26"
+        "C26",
+        "C02",
+        "C05",
+        "C06",
+        "C10",
+        "C15",
+        "C16",
+        "C19"
       ],
       "data": "Board/stepping, device/clock/reset/power/memory/IRQ/DMA assignments, native DTS/Kconfig, electrical constraints and independent protection",
       "execution": "Build-time resolved facts from authoritative native sources and approved HSI; hardware authority stays with allocated owner",
@@ -188,7 +230,9 @@
         "C08",
         "C18",
         "C21",
-        "C23"
+        "C23",
+        "C14",
+        "C17"
       ],
       "data": "Stable object/requirement/measurement identity, schema, units, provenance, scope, visibility and evidence verdict",
       "execution": "Local snapshot or optional host export; controlled conversion and bounded collection",
@@ -205,7 +249,10 @@
         "C15",
         "C17",
         "C18",
-        "C19"
+        "C19",
+        "C04",
+        "C05",
+        "C26"
       ],
       "data": "Artifact and target ID, release/interface/state versions, actual active identity, approved security epoch where applicable, status and recovery policy",
       "execution": "M5 eligible boundary; approved native provider or vendor service; coordinated activation external when selected",
@@ -220,7 +267,15 @@
       "participants": [
         "C12",
         "C16",
-        "C17"
+        "C17",
+        "C02",
+        "C07",
+        "C08",
+        "C09",
+        "C13",
+        "C15",
+        "C21",
+        "C26"
       ],
       "data": "Authenticated identity reference, scope, role, object, operation, decision provenance and validity",
       "execution": "Approved security provider; deny outside allocation; local eligibility checked by C02 independently",
@@ -234,7 +289,11 @@
       "authority": "C19 model/provider owner; C02 deterministic consumer",
       "participants": [
         "C19",
-        "C02"
+        "C02",
+        "C03",
+        "C04",
+        "C25",
+        "C26"
       ],
       "data": "Provider/model/schema ID, input units/shape/provenance/time/quality, bounded job, output validity/uncertainty and advice",
       "execution": "Optional isolated or budgeted local/external execution; explicit completion lifetime; no physical-resource handle",
@@ -254,7 +313,9 @@
         "C24",
         "C25",
         "C26",
-        "C28"
+        "C28",
+        "C19",
+        "C27"
       ],
       "data": "Stable Z12/verification ID, exact commit/configuration/binary, fixture and scope, expected/actual, raw evidence hash, uncertainty, verdict and reviewer",
       "execution": "Off-target controlled record; immutable evidence identity; independent review as allocated",
@@ -269,7 +330,13 @@
       "participants": [
         "C01",
         "C21",
-        "C27"
+        "C27",
+        "C07",
+        "C08",
+        "C17",
+        "C23",
+        "C24",
+        "C28"
       ],
       "data": "Stable component/release, typed ports, dependencies, runnable/resource allocation, deployment/state policy, license, owner, conformance and support",
       "execution": "Build-time package validation; public portable contracts; private application stays separate",
@@ -285,7 +352,12 @@
         "C24",
         "C26",
         "C27",
-        "C28"
+        "C28",
+        "C06",
+        "C16",
+        "C17",
+        "C19",
+        "C23"
       ],
       "data": "Need/requirement, scope, owner, applicable standards/contract, approved assumptions, risk, approval and evidence references",
       "execution": "Off-target review/controlled records; never execute process obligation as embedded service",

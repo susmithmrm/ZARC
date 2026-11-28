@@ -3,7 +3,7 @@
   "baseline": "requirements-v1.0.0",
   "source_inspection_commit": "6268a18f172c33de55d524de5bfb6a4590cb4989",
   "status": "PROPOSED_FOR_REVIEW",
-  "note": "Primary responsibility allocation, not a separate requirements register or implementation acceptance. Candidate paths are inspection leads, not verified trace. C20-C28 are partly or wholly off-target responsibilities, not embedded modules.",
+  "note": "Primary responsibility allocation, not a separate requirements register or implementation acceptance. Candidate paths are inspection leads, not verified trace. C20-C28 are partly or wholly off-target responsibilities, not embedded modules. Requirement-specific design_review records clarify realization and outstanding review/evidence, not replacement acceptance statements. Participants identify design collaboration, not automatic runtime permissions or dependencies.",
   "components": [
     {
       "id": "C01",
@@ -38,7 +38,79 @@
         "I04"
       ],
       "verification_design": "Build conflicting/valid configurations, disabled symbol inspection, component exchange, deterministic graph and predicate evaluation.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-001",
+          "realization": "C01 manifest derives resolved component, ISA, ABI, memory, toolchain and resource facts; evidence links are separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-003",
+          "realization": "C01 resolves dependencies, capabilities, resources and execution modes; fail closed on contradictions.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-004",
+          "realization": "Native devicetree/pinctrl authoritative for wiring; reconcile reviewed schematic and I11 owners.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-005",
+          "realization": "Product behavior/calibration separately versioned from board wiring; two variants without generic edit.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-009",
+          "realization": "C01 reconciles product selections with actual Kconfig/DTS; no silent override.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-010",
+          "realization": "C01 resolves minimal graph and build selection; compare feature-off symbols/data including model artifacts.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-011",
+          "realization": "I17 complete typed descriptor, including runnable, criticality and state schema; independent package exchange required.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-012",
+          "realization": "Same algorithm behind local/remote adapter; C02 retains eligibility; approve timing and semantic tolerances across three placements.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-014",
+          "realization": "C01 graph relates wiring, wake, power and routes; C11/C13/C20 supply native and physical facts.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-017",
+          "realization": "I17 declares each port's event/coalescing/request behavior, initial validity, version and lifetime; C12 adapts transport.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-018",
+          "realization": "C01 graph sources native build facts and product allocations, not a parallel board database; C08/C23 reconcile observed identity.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-023",
+          "realization": "C01 versioned predicate resolver derives applicability; unknown facts remain unresolved, portfolio separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-024",
+          "realization": "C01/C08/C23 generated or checked docs and visualization against system graph; conflicting fixture rejected.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-036",
+          "realization": "C01 deterministic build-time configuration from approved inputs, field-specific conflict diagnostics.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C02",
@@ -71,10 +143,76 @@
         "I01",
         "I02",
         "I03",
-        "I15"
+        "I15",
+        "I05",
+        "I09",
+        "I11",
+        "I14"
       ],
       "verification_design": "Autonomy, typed refusal, conflicting requests, independent feedback, local/remote placement and physical authority.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SYS-001",
+          "realization": "Independent R1 owner consumes local samples; disconnect affects C12 only. Confirm physical autonomous function and approved fallback.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-002",
+          "realization": "C01 generates exclusive resource claims with phase and arbitration; C04 confirms actual native binding.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-003",
+          "realization": "I01 typed operation catalog, C17 authorization and C02 local eligibility; no raw device port.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-004",
+          "realization": "I02 separates independently acquired measured value and commanded state; approve tolerance, quality and freshness.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-005",
+          "realization": "I05 service, I09 vehicle/guest and I11 physical ownership remain separate; approve authority matrix.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-007",
+          "realization": "I11 ownership is phase-specific from reset to shutdown; HSI must resolve pre-software authority.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-008",
+          "realization": "Local C02 arbitration policy is a controlled product input; specify precedence, conflict outcome and concurrent load.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SYS-015",
+          "realization": "C02 single owner or non-actuating state; C13 path availability is not failover authority; external approved ownership analysis.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-006",
+          "realization": "C02 single writer and immutable owner snapshot; C08 copies coherent versioned state.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-025",
+          "realization": "C02/C07 numeric schema and portable golden vectors, FPU context and overflow policy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-003",
+          "realization": "C02 bounded semantic actuator, C04 independent feedback and approved fallback on benign fixture.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-074",
+          "realization": "C02 domain packs separate portable framework, product algorithms, calibration and safety assumptions.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C03",
@@ -117,10 +255,140 @@
       "responsibility": "Native Zephyr execution; portable release accounting only. Allocate every runnable, bounded storage, lock order, miss response, affinity and interference. Reserve core capacity.",
       "interfaces": [
         "I04",
-        "I06"
+        "I06",
+        "I03",
+        "I10",
+        "I15"
       ],
       "verification_design": "Physical G1-C-LAB 24 h 10 ms deadline, 100 ms response, ≥20% RAM/flash headroom, <80% nominal queues; other profiles use approved budgets; analysis and overload cases.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-RT-001",
+          "realization": "Portable domain dependency direction and native C04 providers; exception review must establish actual capability gap and owner.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-002",
+          "realization": "I04 runnable ledger includes ISRs, native callbacks and vendor threads; unknown bounds prohibit admission.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-003",
+          "realization": "I0 capture only; bounded transfer to owner with overflow accounting; measure actual ISR path.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-004",
+          "realization": "R1 never awaits host; separate C3 queues and local deadline policy; physical outage proof.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-005",
+          "realization": "Generated static capacities with explicit exhaustion status; analyze any selected bounded dynamic allocator.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-007",
+          "realization": "Resource-specific lock order, priority-inversion and hold bounds; no shared-lock external waits.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-008",
+          "realization": "Monotonic release ledger, wrap semantics and late-release policy distinct from wall time.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-009",
+          "realization": "C03 target interference ledger includes IRQ, DMA, cache, interconnect, flash and frequency modes; actual analysis open.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-010",
+          "realization": "G1-C-LAB alone: independent release/completion 24 h measurement and separate approved 10 ms timing analysis.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-011",
+          "realization": "C12/C13 acceptance path timestamps nominal UART workload boundaries including uncertainty, not physical completion.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-012",
+          "realization": "C25 map and maximum stack/pool accounting independently for RAM and flash, actual target reservations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-013",
+          "realization": "Per-queue usable capacity and high-water ledger, strictly below 80 percent nominal; separate saturation case.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-014",
+          "realization": "C03 reserves capacity per class; C13 and C08 consume bounded bulk budget without borrowing critical slots.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-017",
+          "realization": "Count events with sequence/counter or explicit overflow; do not count work submissions.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-018",
+          "realization": "C03 lists native zbus observer type, caller context, wait and copy cost; measure selected paths.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-019",
+          "realization": "Reconcile generated runnable inventory with resolved kernel and vendor build plus runtime capture.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-020",
+          "realization": "Owned buffer token lives through completion or synchronized cancellation; C12/C13/C04 confirm handoff.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-021",
+          "realization": "C04/C11 native PM refcounts and timebase/frequency compatibility; physical wake and deadlines remain open.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-022",
+          "realization": "C03/C04 affinity, interrupts, cache and cross-core budgets; no uniprocessor proof transferred to SMP/AMP.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-023",
+          "realization": "C04 target-specific DMA/coherency/alignment and barriers; buffer-owner completion and cancellation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-024",
+          "realization": "Native capture/output trigger with age, sequence and overrun quality; external timestamp fixture.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-026",
+          "realization": "Per-app or shared-domain enforced CPU/memory/queue/I/O budgets; C04 isolation capability gates admission.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-033",
+          "realization": "Independently selectable instrumentation; C25 compares exact trace-on/off builds and overhead.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-034",
+          "realization": "Every time-critical runnable maps miss detection to approved reaction and deadline, not just a counter.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-053",
+          "realization": "C03 approved workload-specific startup/RAM/flash/CPU/timing/jitter/energy/headroom budget before admission.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C04",
@@ -149,10 +417,70 @@
       "interfaces": [
         "I02",
         "I04",
-        "I11"
+        "I11",
+        "I05",
+        "I13",
+        "I15"
       ],
       "verification_design": "Dependency/ABI checks, approved physical isolation, driver and silicon diagnostics evidence.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-002",
+          "realization": "C04 native provider boundary; verify portable core imports and two independent target integrations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-011",
+          "realization": "I17/I01 concrete API/ABI, endianness, alignment, width, ownership and wire schema; selected language fixtures.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-012",
+          "realization": "C04 native port admission needs maintained/owned port, legal SDK, toolchain and actual native build.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-013",
+          "realization": "C04 linker/native memory region allocation, initialization and external memory bounded behavior.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-014",
+          "realization": "C04 approved lockstep/split-lock mode, topology and vendor status; physical diagnostic evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-019",
+          "realization": "C04 privilege/MPU/MMU/DMA protection exact regions; unsupported protection blocks admission.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-006",
+          "realization": "C04 native selected peripheral API; each advertised interface needs physical conformance.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-010",
+          "realization": "C04/C27 silicon errata, stepping, board and substitution impact plus regression.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-002",
+          "realization": "C04/C03 mixed-criticality protection/interference evidence including DMA, accelerator, shared reset and power; independent analysis.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-012",
+          "realization": "C04 approved vendor ECC/self-test/fault status validity and C06 reaction allocation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-013",
+          "realization": "C04 independent PMIC/monitor status and ownership; C06 report, external protection retained.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C05",
@@ -179,10 +507,65 @@
       "responsibility": "Static dependency order, readiness, finite lifecycle, bounded rollback, quiesce and revalidation. Independent service remains available unless approved dependency requires degradation.",
       "interfaces": [
         "I05",
-        "I03"
+        "I03",
+        "I07",
+        "I11",
+        "I13"
       ],
       "verification_design": "Transition table, missing/degraded dependency, rollback, delayed init, suspend versus stop and independent restart.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SYS-006",
+          "realization": "C05 readiness depends on C01 admission and C04 mandatory initialization, not a global default.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-001",
+          "realization": "C05 stable service descriptor and catalog including access, budget, readiness and unavailable status; C01 graph consistency.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-002",
+          "realization": "C01/C05 resolve required DAG and reject cycles or unresolved mandatory ports.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-003",
+          "realization": "C05 readiness follows mandatory hardware and service checks, with delayed/failed states.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-004",
+          "realization": "C05 reverse acquired-resource release order and explicit rollback completion.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-005",
+          "realization": "C05 quiesce rejects new work except individually approved exemption; resolve outstanding ownership.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-006",
+          "realization": "Separate suspend/resume revalidation and stopped/reinitialize path; fresh feedback before readiness.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-007",
+          "realization": "Reset invalidates session and producer epoch; C10 retained schema and reset cause checked.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-011",
+          "realization": "I05 transition table with owner, precondition, deadline and failure disposition; no implicit success.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-013",
+          "realization": "C05 dependency-specific degradation, C03 isolation and C02 independent behavior; verify timeout/exhaustion/restart.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C06",
@@ -202,10 +585,29 @@
       "responsibility": "Separate alive/deadline/logical progress; watchdog owner and approved progress policy; hardware reaction external.",
       "interfaces": [
         "I06",
-        "I03"
+        "I03",
+        "I11",
+        "I18"
       ],
       "verification_design": "Missing/late/invalid progress, reset epochs and approved physical fault-response timing.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-RT-015",
+          "realization": "C06 distinct alive, deadline and logical progress reports, with independent fault quality.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-016",
+          "realization": "C06 progress policy and C04 hardware watchdog owner; external reaction allocation required.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-028",
+          "realization": "C06 detection and reaction tied to C26 agreed FTTI; independent physical timing evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C07",
@@ -227,10 +629,36 @@
       "responsibility": "Typed units/scale, timestamp, quality, range, calibration identity; authorized measurement/calibration and atomic activation; no arbitrary memory operations.",
       "interfaces": [
         "I02",
-        "I07"
+        "I07",
+        "I01",
+        "I10",
+        "I14",
+        "I17"
       ],
       "verification_design": "Golden conversion, stale/invalid sample, schema/range, interrupted activation and selected independent engineering client.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-ADOPT-002",
+          "realization": "C07 typed calibrated sensor contract and independently exercised physical sensor classes.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-005",
+          "realization": "C07 authorized atomic calibration activation with version, range, provenance and recovery.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-014",
+          "realization": "C07 typed calibration port with approved authority; selected engineering client and versioned XCP/A2L mapping.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-021",
+          "realization": "C07/C14 conversions preserve units, scale, quality and time; define saturation/rounding and unknown.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C08",
@@ -257,10 +685,60 @@
       "responsibility": "Every graph object has authorized descriptor or explicit limit. Bounded snapshot/events, provenance, actual identity, drop counts and multi-endpoint correlation.",
       "interfaces": [
         "I03",
-        "I12"
+        "I12",
+        "I10",
+        "I14",
+        "I17"
       ],
       "verification_design": "Catalog/graph reconciliation, gaps, epochs, overload, local extraction and selected multi-endpoint traces.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SVC-008",
+          "realization": "C08 diagnostic record includes source, epoch, timebase, schema, quality, correlation and build/config identities.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-009",
+          "realization": "C08 retention, sampling, priorities and bounded collection; drop counters reconcile under overload.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-028",
+          "realization": "C08 catalog matches all graph objects or explicit access/visibility limitation; no network required.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-029",
+          "realization": "C08 indicators include actual resource owner, sample unit/quality/reason and bounded overhead.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-009",
+          "realization": "I03 producer boot/generation/quality independent of link session identity.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-015",
+          "realization": "C08 snapshot/event barrier with gap and generation reconciliation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-032",
+          "realization": "C08/C12 correlated endpoints with epochs, clock uncertainty and missing spans; host optional.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-024",
+          "realization": "C08/C23 reconcile five identity stages, mismatch, absent, unexpected and stale; local extraction permitted.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-046",
+          "realization": "C08/C23 observation-only visualization reconciles actual nodes, identity and provenance; no command authority.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C09",
@@ -283,10 +761,45 @@
       "responsibility": "Separate measured quality, event qualification, storage conditions, code mapping, function availability and session authorization.",
       "interfaces": [
         "I08",
-        "I03"
+        "I03",
+        "I01",
+        "I07",
+        "I14"
       ],
       "verification_design": "Golden event sequences, counter saturation, disabled storage, authorization and independent selected diagnostic client.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SVC-015",
+          "realization": "C09 event mapping/debounce/occurrence/aging/freeze-frame model independent of transport.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-016",
+          "realization": "I08 diagnostic operation eligibility, authorization, session expiry and simultaneous-client bounds.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-025",
+          "realization": "C09 enable and storage conditions separate from underlying measured quality and independent evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-026",
+          "realization": "C09 inhibit policy maps event validity to function availability; C02 local authority and independent functions.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-017",
+          "realization": "C09/C14 versioned automotive diagnostic service/identifier/code catalog and selected tester/ODX.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-018",
+          "realization": "C09/C21 selected SOVD mapping for discovery, records and availability; independent client.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C10",
@@ -305,10 +818,24 @@
       "responsibility": "Native storage with explicit schema, revision, consistency, atomicity and recovery; bounded power loss disposition; no unapproved defaults.",
       "interfaces": [
         "I07",
-        "I13"
+        "I13",
+        "I05",
+        "I11"
       ],
       "verification_design": "Corrupt, full, interrupted/incompatible records; physical endurance and hold-up evidence.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SVC-010",
+          "realization": "C10 per-block consistency, schema, integrity, defaults, atomicity, retention/endurance and approved migration.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-027",
+          "realization": "C10/C11 only approved bounded persistence/shutdown at allocated hold-up; recovery if notification absent.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C11",
@@ -330,10 +857,40 @@
       "interfaces": [
         "I05",
         "I09",
-        "I11"
+        "I11",
+        "I03",
+        "I07",
+        "I10"
       ],
       "verification_design": "Mode matrix, guest reset, wake causes, interrupted sequence, physical wake/current evidence.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SVC-018",
+          "realization": "C11 vehicle-mode policy maps availability, network and wake without conflating host lifecycle.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-019",
+          "realization": "C11/C13 per-network wake/sleep availability and counted wake reasons; independent peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SVC-023",
+          "realization": "C11 approved power sequence with dependencies, valid feedback, inrush and fallback; C04 external protection.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-007",
+          "realization": "C11 typed power device status and actual voltage/current/temperature quality; independent protection retained.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-008",
+          "realization": "C11 native sleep/wake policy, wake reason and measured current/latency.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C12",
@@ -368,10 +925,95 @@
       "interfaces": [
         "I01",
         "I10",
-        "I14"
+        "I14",
+        "I03",
+        "I04",
+        "I08"
       ],
       "verification_design": "Golden version, serialization, expiry, duplicate conflict, capacity, link restart, uncertainty and cancellation.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SVC-012",
+          "realization": "C12 cancellation distinguishes removal from already-emitted or unknown effect; C02 owns outcome.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-001",
+          "realization": "I01 versioned operation type/unit/range/role/response/effect schema; C02 retains authority.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-002",
+          "realization": "C12 independent selected physical link sessions, not a single controller-wide link object.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-003",
+          "realization": "Major-version compatibility gate before writes; incompatible contract produces no effect.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-004",
+          "realization": "Explicit enum and mandatory-field validation before admission; refuse unsupported value.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-005",
+          "realization": "Validity window checked in declared timebase; exclusive expiry; retry cannot extend original validity.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-006",
+          "realization": "Scoped identity and immutable intent comparison; retained duplicate outcome, conflicting reuse refused.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-007",
+          "realization": "Accepted pending distinct from feedback-confirmed effect; C02 and I03 correlation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-008",
+          "realization": "Unconfirmed timeout yields unknown and snapshot reconciliation, not false completion or failure.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-010",
+          "realization": "I10 selected provider readiness, lifecycle and bounded transfer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-012",
+          "realization": "Invalidate affected remote state and pending assumptions; C02 local ownership persists.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-014",
+          "realization": "C12 producer/receiver timebases, sync epoch, transit age and uncertainty; unknown age never fresh by default.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-016",
+          "realization": "C12 per-link pending/result quotas, bounded retention and evicted outcome unknown.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-018",
+          "realization": "I10 provider descriptor declares order, delivery, size, backpressure and failure mapping.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-023",
+          "realization": "C12 bounded decoder checks schema sizes/count/depth before admission; isolated conformance fixtures.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-004",
+          "realization": "C17 scoped authorization plus C02 local eligibility, denial has no state change.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C13",
@@ -409,10 +1051,110 @@
       "interfaces": [
         "I10",
         "I04",
-        "I11"
+        "I11",
+        "I03",
+        "I09",
+        "I14"
       ],
       "verification_design": "Independent peer and physical link, restart, path loss, traffic, clock and electrical evidence.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-CON-011",
+          "realization": "C13 native UART binding preserves I01 semantic contract; selected physical configuration proof.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-013",
+          "realization": "C13 line capacity plus processing/queue budget; measure allocated workload.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-017",
+          "realization": "C13 exclusive UART API and separate console; native buffer lifetime and error recovery.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-001",
+          "realization": "C13 Ethernet admitted protocol profile and independent peer; PHY proof separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-002",
+          "realization": "C13/C12 IPC peer restart invalidates old session/intent while local authority persists.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-003",
+          "realization": "C04/C13 versioned processor-domain ownership, reset/clock/memory/DMA and boot dependencies.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-004",
+          "realization": "C02/C13 endpoint isolation and per-domain resources; independent endpoint loss evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-005",
+          "realization": "Selected CAN XL/FlexRay adapter with pinned role/physical constraints and independent peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-006",
+          "realization": "Selected PCIe/mailbox/vendor IPC bounded buffer ownership and restart policy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-007",
+          "realization": "C13 per-interface/app traffic admission, reservations and congestion/drop policy with C03 budgets.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-010",
+          "realization": "Per-path duplicate, delivery, quality and recovery policy separate from control failover authority.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-NET-011",
+          "realization": "Approved network protection provider with allocated key lifecycle, timing and unavailable policy; C17/C26 review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-011",
+          "realization": "C13 physical CAN/CAN FD profile, independent peer, load, bus status and approved recovery.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-012",
+          "realization": "C13 selected LIN role/schedule, timeout and sleep/wake; independent physical peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-013",
+          "realization": "C13 physical Ethernet PHY/electrical/throughput/recovery; protocol peer evidence separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-014",
+          "realization": "C13/C08 synchronized time with uncertainty, loss quality and independent clock comparison.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-015",
+          "realization": "C13 allocated TSN schedule/queue/offload and sync-loss disposition; competing traffic measurements.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-016",
+          "realization": "C13 admitted T1S physical segment access and node identity, independent multidrop evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-023",
+          "realization": "C13/C04 perception traffic separate appropriate compute paths; ZARC supervision/control within MCU budget.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C14",
@@ -441,10 +1183,71 @@
       "interfaces": [
         "I01",
         "I08",
-        "I10"
+        "I10",
+        "I02",
+        "I03",
+        "I04",
+        "I12"
       ],
       "verification_design": "Independent peers, golden mappings, timing, version and selected safety communication analysis.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-CON-019",
+          "realization": "C14 selected ISO-TP provider and profile, bounded segmented transfer and independent peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-020",
+          "realization": "C14 selected DoIP contract with scoped diagnostic authority, lifecycle and bounded connection resources.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-021",
+          "realization": "C14 selected SOME/IP discovery/availability/version/subscription lifecycle and independent peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-022",
+          "realization": "C14 generated routing maps conversion, authority, quality, freshness and explicit drops.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-027",
+          "realization": "C14 versioned optional sector adapter; no mandatory automotive-core dependency.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-028",
+          "realization": "C14 coherent mandatory group generation or incomplete status; no mixed valid group.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-029",
+          "realization": "C14 approved allocated safety communication provider; C26 residual-error assessment separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-030",
+          "realization": "C14/C03 configured cyclic period, receive deadline and timeout quality; measure peer path.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-031",
+          "realization": "C14 generated frame mapping with explicit packing, scale and invalid values independent of typed domain.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-019",
+          "realization": "C14 versioned VSS identifiers, unit/quality/authority and explicit incompatible mappings.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-021",
+          "realization": "C14 selected legacy AUTOSAR/OEM/J1939/ISOBUS mapping and lawful independent peer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C15",
@@ -471,10 +1274,55 @@
       "interfaces": [
         "I13",
         "I07",
-        "I03"
+        "I03",
+        "I05",
+        "I11",
+        "I14"
       ],
       "verification_design": "Compatibility, interrupted activation, actual identity/state, migration and physical boot/flash proof.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-025",
+          "realization": "C15 artifact-to-unit mapping for every release even without activation; distinguish image/module/data/vendor replacement.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-006",
+          "realization": "C15 approved artifact authenticity, identity, target and dependent compatibility before eligibility.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-007",
+          "realization": "C15 per-unit recovery and actual identity; physical flash/boot evidence if selected; state/model separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-017",
+          "realization": "C15 separate release/interface/state compatibility and applicable security epoch with approved recovery policy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-019",
+          "realization": "C15/C23 actual controller, installed artifact, config and selected model fingerprint reconciliation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-026",
+          "realization": "C15/C04 selected native trust-chain provider; physical boot evidence and approved recovery assumptions.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-030",
+          "realization": "C15 supported state transition and recovery at actual activation boundary; C10 and C19/C07 selected schemas.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-028",
+          "realization": "C15/C18 multi-node compatibility window, dependency order and actual states; offline/failed activation disposition.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C16",
@@ -510,10 +1358,84 @@
         "I03",
         "I09",
         "I10",
-        "I14"
+        "I14",
+        "I11",
+        "I18"
       ],
       "verification_design": "Two hosts same controller binary; restart, mapping, quotas and allocated hypervisor resource evidence.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-HOST-001",
+          "realization": "C16 broker owns assigned physical host link, guest clients use scoped mediated contracts.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-002",
+          "realization": "Restart clears validity/outstanding assumptions and requires new session and snapshot.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-003",
+          "realization": "C16 quotas and reserved capacity for approved client load; C12 local admission remains separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-004",
+          "realization": "Pinned AAOS property/power mapping, readiness and unavailable status; external fixture.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-005",
+          "realization": "C16 service readiness distinct from measured physical readiness.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-006",
+          "realization": "Pinned host SOME/IP identifiers and version; CommonAPI selected only; C14 handles discovery.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-007",
+          "realization": "Guest restart independent of local owner; no implied physical state change.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-008",
+          "realization": "C16 required guest readiness set and deadline; C11 approved fallback.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-009",
+          "realization": "Pinned AOSP power request/report direction and state parameters, cancellation/postpone fixtures.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-010",
+          "realization": "C17 approved principal-to-capability mapping, C16 scoped delegation and C02 local eligibility.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-011",
+          "realization": "C04/C26 actual VM resource, reset and isolation assignments, not a guest process test alone.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-012",
+          "realization": "Two independent host adapters exercise same controller binary and semantic contracts.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-013",
+          "realization": "Independent host/guest startup, reset and maintenance policy with approved recovery and epochs.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-020",
+          "realization": "C16 selected S-CORE boundary, pinned release and independent integration fixture.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C17",
@@ -537,10 +1459,51 @@
       "interfaces": [
         "I14",
         "I03",
-        "I13"
+        "I13",
+        "I08",
+        "I12",
+        "I17",
+        "I18"
       ],
       "verification_design": "Role matrix, own-scope refusal, credential lifecycle and privacy/retirement review; physical trust evidence separately.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-ASR-005",
+          "realization": "C17 credential lifecycle ownership and provider capabilities, selected hardware-backed storage and regional policy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-014",
+          "realization": "C17 versioned crypto-provider compatibility and approved migration; resource and policy review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-027",
+          "realization": "C17 service/retirement identity and data disposition policy with auditable outcome.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-029",
+          "realization": "C17 per-object access classification and C08 authorized view, no secret or cross-customer disclosure.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-009",
+          "realization": "C17/C23 factory serial and actual firmware/config/test identity; required tests and duplicate refusal.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-029",
+          "realization": "C17 data purpose, minimization, access, retention and deletion; C18 scoped export.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-077",
+          "realization": "C17 scoped service inventory/history and maintenance operations, C08/C15 auditable provenance.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C18",
@@ -561,7 +1524,19 @@
         "I12"
       ],
       "verification_design": "Mixed states, pause, recovery, stale reports and export boundaries.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-HOST-014",
+          "realization": "C18 bounded authorized export with actual controller identity, provenance, freshness and privacy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-HOST-015",
+          "realization": "C18 cohort coordinator observes actual progress and approved pause/recovery, not embedded mandatory cloud.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C19",
@@ -591,14 +1566,105 @@
         "include/zarc/advisory.h",
         "tests/advisory_tests.c"
       ],
-      "responsibility": "Optional bounded advisory jobs, input quality and model identity, output uncertainty, independent deterministic fallback; model version and recovery separate.",
+      "responsibility": "Optional bounded advisory jobs, input quality and model identity, output uncertainty, independent deterministic fallback; model version and recovery separate. Selected accelerators for non-ML workloads use the same job/ownership contract without requiring AI.",
       "interfaces": [
         "I15",
         "I13",
-        "I03"
+        "I03",
+        "I04",
+        "I11",
+        "I16",
+        "I18"
       ],
       "verification_design": "Unavailable/expired/overload advice; model compatibility, held-out data, quantization, energy and selected safety review.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SYS-009",
+          "realization": "C04/C19 accelerator provider has separate resource and authority envelope even for non-ML jobs; C03 analyzes interference.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-RT-029",
+          "realization": "C19/C04 job admission with finite job/buffer/concurrency allocation, deadlines and unavailable/reset outcomes.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-018",
+          "realization": "C19 accelerator capability/version/precision/alignment/timeout provider; C04 native placement and C25 comparison.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-054",
+          "realization": "C19 optional local/external advice, C02 independent authority and deterministic fallback; feature-off proof.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-056",
+          "realization": "C19 immutable model/schema/preprocessing/precision/runtime/provenance identity.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-057",
+          "realization": "C19 model working memory, storage, deadline, energy and concurrency per target; measured admission.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-058",
+          "realization": "C19 input provenance, quality, units, age and preprocessing; unavailable/out-of-domain explicit.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-059",
+          "realization": "C19 output provider/model identity, validity, uncertainty and advisory semantics independent of observed effect.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-061",
+          "realization": "C19/C15 model admission authenticity, schema/runtime and resource compatibility separate from firmware.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-062",
+          "realization": "C19/C15 model recovery last accepted compatible model or disabled; actual identity and policy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-063",
+          "realization": "C19/C25 representative separate evaluation data, rights/provenance and reproducible metrics.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-064",
+          "realization": "C19 domain boundaries, degraded sensor and shift scenarios, quantified fallback and limitations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-065",
+          "realization": "C19 CPU/quantized/accelerated equivalence on pinned data within approved tolerances.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-067",
+          "realization": "C19 bounded drift/quality summary and approved retention/delay; no implicit model mutation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-068",
+          "realization": "C19/C24 evaluated versioned model changes and accountable approval; unapproved online learning disabled.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-069",
+          "realization": "C26 independent system assurance of selected safety-related AI, domain and insufficiency; no direct authority.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-070",
+          "realization": "C19/C25 pinned model/hardware workload accuracy/latency/peak memory/energy; selected benchmark rules.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C20",
@@ -621,10 +1687,45 @@
       "responsibility": "Two independent physical MCU vendors, three target classes, standalone conventional CAN/CAN FD/LIN peers and ≥4-controller hybrid/zonal portfolio; independent bench.",
       "interfaces": [
         "I11",
-        "I16"
+        "I16",
+        "I02",
+        "I04",
+        "I10"
       ],
       "verification_design": "Approved benign physical fixtures and independent measurements; no simulator substitution.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-006",
+          "realization": "C20 physical common-source two-vendor evidence; report measured differences, engineering hours and unavailable ISA.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-001",
+          "realization": "C20 portfolio three physical target classes with common benign source and standalone autonomy; separate from each image.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-004",
+          "realization": "C20 actual electrical/thermal/transceiver/power/12–48 V domain constraints and protection ownership.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-022",
+          "realization": "C20 separate standalone CAN/CAN FD/LIN fixtures plus >=4 physical hybrid/zonal controllers and independent failure domains.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-045",
+          "realization": "C20 reference kit portfolio >=50 configured signal contracts; physical and simulated channels separately enumerated.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-050",
+          "realization": "C20 approved benign startup/run/shutdown fault fixtures with independent HIL results.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C21",
@@ -651,10 +1752,65 @@
       "interfaces": [
         "I17",
         "I12",
-        "I16"
+        "I16",
+        "I01",
+        "I08",
+        "I14"
       ],
       "verification_design": "Independent clean build, component swap, old/new contracts, lawful mapping, staged migration/fallback.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SUP-006",
+          "realization": "C21 lawful import of selected DBC/LDF/ARXML/diagnostic formats; unsupported or ambiguous explicit.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-011",
+          "realization": "C21 isolated proprietary application package and two customer variants, common core and license boundaries.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-014",
+          "realization": "C21 versioned engineering exchange of stable requirement/config/test/evidence IDs and links.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-018",
+          "realization": "C21 independent component package replacement evaluation from versioned metadata and public SDK.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-035",
+          "realization": "C21 pinned native SDK per supported profile, independent clean build and offline scope.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-037",
+          "realization": "C21 templates and independent benign service insertion without generic runtime changes.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-038",
+          "realization": "C21/C27 supported API/patch compatibility, deprecation and regression fixtures.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-040",
+          "realization": "C21 partner checklist, concrete interface control and evidence templates; independent reproduction.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-044",
+          "realization": "C21 independent staged legacy migration, lawful DBC/LDF and authorized ARXML where available, fallback and effort.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-CON-033",
+          "realization": "C21 selected versioned engineering export with units/loss and independent consumer; minimal image exclusion.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C22",
@@ -679,7 +1835,29 @@
         "I16"
       ],
       "verification_design": "Repeatability, differential simulator, production exclusion and physical correlation plan.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-023",
+          "realization": "C22 physical/virtual provider shares I02/I10 contracts; explicit simulated provenance and production exclusion.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-005",
+          "realization": "C22 model limitations and physical differential plan; no virtual-to-physical promotion.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-014",
+          "realization": "C22 selected co-simulation schema/time-step/version and model limits; independent simulator.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-047",
+          "realization": "C22 deterministic virtual scenario, controlled time/seed/replay and limitations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C23",
@@ -707,10 +1885,65 @@
       "responsibility": "Exact build identity and provenance, dependency license inventory, separate capability verdicts; generated accurate public scope.",
       "interfaces": [
         "I16",
-        "I12"
+        "I12",
+        "I03",
+        "I17",
+        "I18"
       ],
       "verification_design": "Rebuild identity, mismatched evidence refusal, candidate/simulated/physical/qualified distinction.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-PL-007",
+          "realization": "C23 maturity records distinguish native, isolated and interoperability path; unavailable capabilities explicit.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-008",
+          "realization": "C23 build identity binds source, resolved config, toolchain and artifact; deployment actual identity separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-PL-010",
+          "realization": "C23 independent software, simulation, physical and qualification verdicts per exact capability/configuration.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-008",
+          "realization": "C23 exact release support statements derived from approved PL-010 verdicts and limits.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-002",
+          "realization": "C23 pins toolchain/upstream inputs and records reproducible artifacts.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-003",
+          "realization": "C23 release provenance, dependency/SBOM/license/support manifest and independent verification.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-002",
+          "realization": "C23 publishes claims only for exact PL-010 admitted scope.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-016",
+          "realization": "C23/C21 open core with published build inputs, no compulsory core royalties or proprietary tools.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-043",
+          "realization": "C23 generates public capability verdicts directly from PL-010, with explicit unknown/failed state.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-051",
+          "realization": "C23 truthful public trace, failures, missing evidence and configuration support; confidentiality enforced.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C24",
@@ -742,10 +1975,84 @@
       "responsibility": "Canonical requirement links, actual source/test allocations, evidence gate, CI and reviewer independence; Automotive SPICE work products.",
       "interfaces": [
         "I16",
-        "I18"
+        "I18",
+        "I04",
+        "I17"
       ],
       "verification_design": "Invalid evidence and trace checks, coverage, change impact, scoped independent assessment.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-VER-001",
+          "realization": "C24 trace from need/objective through Z12 and allocated design/code or external owner to accepted evidence.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-006",
+          "realization": "C24 gate rejects missing/failed required evidence; unresolved scope blocks acceptance.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-007",
+          "realization": "C24 version compatibility and regression impact for changed interface family/ports.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-008",
+          "realization": "C24 structural canonical/derived checks plus human necessity, feasibility and semantic consistency review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-010",
+          "realization": "C24 exact-release coding rules, analysis, compiler diagnostics and reviewed deviations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-011",
+          "realization": "C24 positive/negative/boundary categories or approved exclusion per applicable ID.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-012",
+          "realization": "C24 structural coverage and reviewed exclusions linked to exact executable and tests.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-016",
+          "realization": "C24 CI exact admitted configuration and interaction coverage, regression and budget checks.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-019",
+          "realization": "C24 AI-assisted work uses same trace, accountable review and evidence; no unrun PASS.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-021",
+          "realization": "C24 change-impact graph invalidates affected evidence, preserves unaffected identities.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-022",
+          "realization": "C24 accountable reviewer and required independence linked to exact scope and verdict.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-032",
+          "realization": "C24 mandatory process work products and independent Automotive SPICE gap review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-033",
+          "realization": "C24/C26 safety-relevant tool confidence scope, approved assessment and validation.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-034",
+          "realization": "C24/C23 dependency inventory, upgrade compatibility, support and license review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C25",
@@ -769,10 +2076,45 @@
       "responsibility": "Versioned stimuli, exact workload/fixture/calibration, uncertainty and repeatability; observed maximum not WCET.",
       "interfaces": [
         "I16",
-        "I04"
+        "I04",
+        "I02",
+        "I03",
+        "I15"
       ],
       "verification_design": "Reproduce measurements, equivalent comparison, instrumentation overhead and endurance.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-VER-004",
+          "realization": "C25 exact fixture/configuration and raw observation record; C24 verdict and reviewer.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-009",
+          "realization": "C25 time source, uncertainty, conditions and sample scope; no maximum-as-WCET.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-VER-017",
+          "realization": "C25 comparable lawful baseline, declared workload and assurance, uncertainty and negative results.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-048",
+          "realization": "C25 per-profile and component/domain boot/timing/memory/CPU/power, overhead and uncertainty; physical energy.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-049",
+          "realization": "C25 approved endurance/stress workload and resource bounds; storage endurance separate.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-052",
+          "realization": "C25 repeatable versioned SIL/HIL stimuli, fixture calibration, target identity and deviations.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C26",
@@ -800,10 +2142,70 @@
       "interfaces": [
         "I18",
         "I11",
-        "I16"
+        "I16",
+        "I13",
+        "I14",
+        "I15"
       ],
       "verification_design": "Approved analyses, exact-scope evidence and maintenance drill; licensed standards/external review open.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-ASR-001",
+          "realization": "C26 item assumptions, DIA, hazard and FTTI allocation by responsible integrator, no platform-level safety claim.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-003",
+          "realization": "C26 risk and control allocation with reviewed residual risk; trace C17 and selected provider.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-009",
+          "realization": "C26 lifecycle hazard analysis includes reset, startup, activation and shutdown.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-010",
+          "realization": "C26 allocated safety communication fault model and residual-error analysis independent of software fixtures.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ASR-011",
+          "realization": "C26 approved debug/recovery and safety-security conflict disposition; C23 provenance.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-024",
+          "realization": "C26 configuration assurance argument and safety-manual assumptions/allocations, independent decision.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-025",
+          "realization": "C26 ISO 26262 scoped work products and independence; C24 change-impact exercise.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-026",
+          "realization": "C26 ISO/SAE 21434 lifecycle responsibilities and work products reviewed by integrator.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-027",
+          "realization": "C26 regulated vehicle evidence allocation to approval holder; no platform approval.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-030",
+          "realization": "C26 jurisdiction/sector applicability, product/supplier responsibility and qualified review.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-031",
+          "realization": "C26/C27 disclosure and incident response process with affected-version ownership; synthetic maintenance drill.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C27",
@@ -829,10 +2231,53 @@
       "responsibility": "Contribution, customer quality/IP, support/patch, upstream EOL and industry reviews; no baseline fork or endorsement.",
       "interfaces": [
         "I17",
-        "I18"
+        "I18",
+        "I16"
       ],
       "verification_design": "Partner cases, customer clauses, governance exercise and localization review.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-SUP-001",
+          "realization": "C27 supplier onboarding owner/interface/limits/evidence and published checklist.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-003",
+          "realization": "C27 support owner/dates, patch/EOL/migration/funding assumptions; C23 archived inputs, independent rebuild.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-004",
+          "realization": "C27 agreed upstream maintenance and change-impact responsibility.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-015",
+          "realization": "C27 recurring public roadmap/capability review, versioned AUTOSAR comparison and disposition.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-SUP-017",
+          "realization": "C27 two customer packages allocate clauses and contracted quality obligations, confidentiality and acceptance.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-039",
+          "realization": "C27 governance/decision/ownership/succession and exercised independent contribution.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-041",
+          "realization": "C27 reviewed Chinese/Korean terminology and extensible localization workflow.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-080",
+          "realization": "C27 approved external pilot scope, allocation, comparison and confidential IP before integration.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     },
     {
       "id": "C28",
@@ -850,10 +2295,28 @@
       "responsibility": "Equivalent-scope independent comparison across stakeholder groups; actual effort, migration, qualification and lifecycle cost; include negative/missing results.",
       "interfaces": [
         "I16",
-        "I18"
+        "I18",
+        "I17"
       ],
       "verification_design": "Measured pilots; proposed cost/effort and first-build targets evaluated under exact approved comparison.",
-      "status": "PROPOSED_FOR_REVIEW"
+      "status": "PROPOSED_FOR_REVIEW",
+      "design_review": [
+        {
+          "requirement": "ZARC-ADOPT-042",
+          "realization": "C28 equivalent-scope lifecycle comparison with engineering, BOM, assurance, migration, support and field cost sensitivity.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-081",
+          "realization": "C28 independent first-build/porting effort against approved task/staffing/baseline; report misses.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        },
+        {
+          "requirement": "ZARC-ADOPT-082",
+          "realization": "C28 representative stakeholder evaluations across present/future topologies; missing groups OPEN, no leadership claim.",
+          "disposition": "OPEN_REVIEW_AND_EVIDENCE"
+        }
+      ]
     }
   ]
 }
