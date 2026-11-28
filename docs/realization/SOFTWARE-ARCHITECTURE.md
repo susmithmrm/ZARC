@@ -165,6 +165,8 @@ Existing implementation suitability inspection (candidate only): `include/zarc/c
 
 ## 8. Allocation, feasibility and open risks
 
+Each component catalog entry now contains one requirement-specific realization review for every assigned ID, including design decisions and proposed scope. The [configuration analysis](CONFIGURATION-ANALYSIS.md) specifies a first benign interface slice, derived 101-expression selection model, conditional timing arithmetic and open admission gates. These refine the existing architecture, not the frozen requirements. The current owner/provider suspension invalidates the assumed timing model; no configuration is admitted on conditional arithmetic.
+
 Each of 267 canonical IDs has exactly one primary responsibility in the catalog, including external duties, with original design reference, responsible role, acceptance and verification ID preserved in the development allocation. Cross-component obligations are checked through interfaces and configuration-specific integration. Structural coverage is not semantic proof. Use Z09 selection for each exact image/release/program/portfolio; no default applicability pass or invented N/A. Explicit portfolio obligations (PL-006, SUP-015/016/018, ADOPT-001/022/039/042/044/082) remain separate from image choices; all other scope decisions use canonical wording and reviewed product allocation. Missing hardware or stakeholder evidence never waives a requirement.
 
 | Risk | Priority / responsible role | Control and open exit evidence |

@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "baseline": "requirements-v1.0.0",
+  "status": "DESIGN_PROPOSAL_NOT_ADMISSION",
+  "configuration_analysis": [
+    {
+      "manifest": "config/targets/native-sim-edge.json",
+      "target": "native-sim-edge-reference",
+      "profile": "edge",
+      "board": "native_sim/native/64",
+      "declared_tasks": [
+        {
+          "name": "controller_owner",
+          "context": "R1",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 1000,
+          "blocking_us": 4000,
+          "jitter_us": 100,
+          "priority": 1,
+          "stack_bytes": 8192
+        },
+        {
+          "name": "virtual_device",
+          "context": "R2",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 500,
+          "blocking_us": 0,
+          "jitter_us": 100,
+          "priority": 5,
+          "stack_bytes": 2048
+        }
+      ],
+      "conditional_results": [
+        {
+          "name": "controller_owner",
+          "conditional_response_us": 5100,
+          "deadline_us": 8000,
+          "conditional_margin_us": 2900,
+          "conditional_converged": true
+        },
+        {
+          "name": "virtual_device",
+          "conditional_response_us": 1600,
+          "deadline_us": 8000,
+          "conditional_margin_us": 6400,
+          "conditional_converged": true
+        }
+      ],
+      "declared_utilization": 0.15000000000000002,
+      "stack_bytes": 10240,
+      "declared_budgets": {
+        "ram_bytes": 65536,
+        "flash_bytes": 262144,
+        "core_queue": 4,
+        "bulk_queue": 2
+      },
+      "admission": "BLOCKED_UNPROVEN_ASSUMPTIONS",
+      "limitations": [
+        "Owner currently self-suspends for provider replies; no-self-suspension assumption false for existing runtime.",
+        "Two tasks are not complete native runnable inventory; ISR, kernel/system work, zbus callbacks and overhead unallocated.",
+        "No actual linker/stack high-water, physical WCET, energy, wake timing or approved product budget."
+      ]
+    },
+    {
+      "manifest": "config/targets/native-sim-companion.json",
+      "target": "native-sim-companion-reference",
+      "profile": "companion",
+      "board": "native_sim/native/64",
+      "declared_tasks": [
+        {
+          "name": "controller_owner",
+          "context": "R1",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 1000,
+          "blocking_us": 4000,
+          "jitter_us": 100,
+          "priority": 1,
+          "stack_bytes": 8192
+        },
+        {
+          "name": "virtual_device",
+          "context": "R2",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 500,
+          "blocking_us": 0,
+          "jitter_us": 100,
+          "priority": 5,
+          "stack_bytes": 2048
+        }
+      ],
+      "conditional_results": [
+        {
+          "name": "controller_owner",
+          "conditional_response_us": 5100,
+          "deadline_us": 8000,
+          "conditional_margin_us": 2900,
+          "conditional_converged": true
+        },
+        {
+          "name": "virtual_device",
+          "conditional_response_us": 1600,
+          "deadline_us": 8000,
+          "conditional_margin_us": 6400,
+          "conditional_converged": true
+        }
+      ],
+      "declared_utilization": 0.15000000000000002,
+      "stack_bytes": 10240,
+      "declared_budgets": {
+        "ram_bytes": 65536,
+        "flash_bytes": 262144,
+        "core_queue": 4,
+        "bulk_queue": 2
+      },
+      "admission": "BLOCKED_UNPROVEN_ASSUMPTIONS",
+      "limitations": [
+        "Owner currently self-suspends for provider replies; no-self-suspension assumption false for existing runtime.",
+        "Two tasks are not complete native runnable inventory; ISR, kernel/system work, zbus callbacks and overhead unallocated.",
+        "No actual linker/stack high-water, physical WCET, energy, wake timing or approved product budget."
+      ]
+    },
+    {
+      "manifest": "config/targets/native-sim-zonal.json",
+      "target": "native-sim-zonal-reference",
+      "profile": "zonal",
+      "board": "native_sim/native/64",
+      "declared_tasks": [
+        {
+          "name": "controller_owner",
+          "context": "R1",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 1000,
+          "blocking_us": 4000,
+          "jitter_us": 100,
+          "priority": 1,
+          "stack_bytes": 8192
+        },
+        {
+          "name": "virtual_device",
+          "context": "R2",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 500,
+          "blocking_us": 0,
+          "jitter_us": 100,
+          "priority": 5,
+          "stack_bytes": 2048
+        }
+      ],
+      "conditional_results": [
+        {
+          "name": "controller_owner",
+          "conditional_response_us": 5100,
+          "deadline_us": 8000,
+          "conditional_margin_us": 2900,
+          "conditional_converged": true
+        },
+        {
+          "name": "virtual_device",
+          "conditional_response_us": 1600,
+          "deadline_us": 8000,
+          "conditional_margin_us": 6400,
+          "conditional_converged": true
+        }
+      ],
+      "declared_utilization": 0.15000000000000002,
+      "stack_bytes": 10240,
+      "declared_budgets": {
+        "ram_bytes": 65536,
+        "flash_bytes": 262144,
+        "core_queue": 4,
+        "bulk_queue": 2
+      },
+      "admission": "BLOCKED_UNPROVEN_ASSUMPTIONS",
+      "limitations": [
+        "Owner currently self-suspends for provider replies; no-self-suspension assumption false for existing runtime.",
+        "Two tasks are not complete native runnable inventory; ISR, kernel/system work, zbus callbacks and overhead unallocated.",
+        "No actual linker/stack high-water, physical WCET, energy, wake timing or approved product budget."
+      ]
+    },
+    {
+      "manifest": "config/targets/native-sim-integrated.json",
+      "target": "native-sim-integrated-reference",
+      "profile": "integrated",
+      "board": "native_sim/native/64",
+      "declared_tasks": [
+        {
+          "name": "controller_owner",
+          "context": "R1",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 1000,
+          "blocking_us": 4000,
+          "jitter_us": 100,
+          "priority": 1,
+          "stack_bytes": 8192
+        },
+        {
+          "name": "virtual_device",
+          "context": "R2",
+          "period_us": 10000,
+          "deadline_us": 8000,
+          "execution_us": 500,
+          "blocking_us": 0,
+          "jitter_us": 100,
+          "priority": 5,
+          "stack_bytes": 2048
+        }
+      ],
+      "conditional_results": [
+        {
+          "name": "controller_owner",
+          "conditional_response_us": 5100,
+          "deadline_us": 8000,
+          "conditional_margin_us": 2900,
+          "conditional_converged": true
+        },
+        {
+          "name": "virtual_device",
+          "conditional_response_us": 1600,
+          "deadline_us": 8000,
+          "conditional_margin_us": 6400,
+          "conditional_converged": true
+        }
+      ],
+      "declared_utilization": 0.15000000000000002,
+      "stack_bytes": 10240,
+      "declared_budgets": {
+        "ram_bytes": 65536,
+        "flash_bytes": 262144,
+        "core_queue": 4,
+        "bulk_queue": 2
+      },
+      "admission": "BLOCKED_UNPROVEN_ASSUMPTIONS",
+      "limitations": [
+        "Owner currently self-suspends for provider replies; no-self-suspension assumption false for existing runtime.",
+        "Two tasks are not complete native runnable inventory; ISR, kernel/system work, zbus callbacks and overhead unallocated.",
+        "No actual linker/stack high-water, physical WCET, energy, wake timing or approved product budget."
+      ]
+    }
+  ],
+  "first_slice": {
+    "schema": 1,
+    "status": "DESIGN_PROPOSAL_NOT_ADMISSION",
+    "baseline": "requirements-v1.0.0",
+    "scope": "Benign standalone virtual indicator only; native_sim/native/64, Zephyr v4.2.0. No remote or physical actuator admission.",
+    "source_manifest": "config/targets/native-sim-edge.json",
+    "endpoint": {
+      "endpoint_id": 1,
+      "period_ms": 10,
+      "deadline_ms": 8,
+      "feedback_max_age_ms": 50,
+      "health_limit_ms": 40,
+      "max_validity_ms": 100
+    },
+    "execution": "Single serialized local owner; proposed nonblocking owner/provider transfer via native fixed-capacity queue or bounded latest-value mailbox. Exact target overhead and full inventory remain open.",
+    "identity": "Nonzero controller boot epoch; monotonic per-producer sequence and object generation; no wrap silently accepted; explicit reinitialization on exhaustion; milliseconds local monotonic clock, no network synchronization assumed.",
+    "ports": [
+      {
+        "id": "P01",
+        "family": "I02",
+        "producer": "C04 virtual device",
+        "consumer": "C02",
+        "kind": "latest-value sample",
+        "fields": [
+          [
+            "endpoint",
+            "uint32",
+            1
+          ],
+          [
+            "epoch",
+            "uint64",
+            "nonzero boot identity"
+          ],
+          [
+            "sequence",
+            "uint64",
+            "strictly increasing within epoch"
+          ],
+          [
+            "sample_ms",
+            "uint64",
+            "monotonic ms"
+          ],
+          [
+            "value",
+            "enum",
+            "OFF/ON; UNKNOWN and FAULT are non-valid quality dispositions"
+          ],
+          [
+            "quality",
+            "enum",
+            "VALID/UNKNOWN/STALE/FAULT"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "replace latest, count coalesced samples and sequence gap; no false valid stale sample",
+        "deadline_ms": 50,
+        "initial": "UNKNOWN; no admitted output until valid sample and readiness",
+        "test": "Normal sample, stale at age >= 50ms, older/duplicate sequence, epoch change, missing sample, one-over-limit."
+      },
+      {
+        "id": "P02",
+        "family": "I01",
+        "producer": "trusted local policy",
+        "consumer": "C02",
+        "kind": "local typed request",
+        "fields": [
+          [
+            "endpoint",
+            "uint32",
+            1
+          ],
+          [
+            "request",
+            "uint64",
+            "nonzero scoped identity"
+          ],
+          [
+            "desired",
+            "enum",
+            "OFF/ON only"
+          ],
+          [
+            "validity_ms",
+            "uint32",
+            "1..100, exclusive expiry"
+          ],
+          [
+            "authority",
+            "local controlled policy",
+            "verified local scope, not caller supplied arbitrary identity"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "BUSY; no additional effect",
+        "deadline_ms": 100,
+        "initial": "not ready; refuse",
+        "test": "Valid, invalid enum, zero/over-max validity, pending conflict, expiry boundary, denial; result ACCEPTED distinct from observation."
+      },
+      {
+        "id": "P03",
+        "family": "I02",
+        "producer": "C02",
+        "consumer": "C04 virtual device",
+        "kind": "owned effect",
+        "fields": [
+          [
+            "endpoint",
+            "uint32",
+            1
+          ],
+          [
+            "epoch",
+            "uint64",
+            "nonzero boot identity"
+          ],
+          [
+            "token",
+            "uint64",
+            "nonzero unique within epoch"
+          ],
+          [
+            "desired",
+            "enum",
+            "OFF/ON"
+          ],
+          [
+            "deadline_ms",
+            "uint64",
+            "exclusive local monotonic expiry"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "refuse admission if slot unavailable; do not release before synchronized completion/removal",
+        "deadline_ms": 100,
+        "initial": "no token",
+        "test": "Expired/no execution, pending slot, stale epoch, completion then independent sample, unavailable provider."
+      },
+      {
+        "id": "P04",
+        "family": "I03",
+        "producer": "C02/C08",
+        "consumer": "authorized local engineering reader",
+        "kind": "read-only coherent snapshot",
+        "fields": [
+          [
+            "endpoint",
+            "uint32",
+            1
+          ],
+          [
+            "epoch",
+            "uint64",
+            "producer identity"
+          ],
+          [
+            "generation",
+            "uint64",
+            "monotonic snapshot generation"
+          ],
+          [
+            "sample_ms",
+            "uint64",
+            "local time"
+          ],
+          [
+            "quality",
+            "enum",
+            "UNKNOWN/VALID/STALE/FAULT/UNAVAILABLE/PROTECTED"
+          ],
+          [
+            "observed",
+            "enum",
+            "OFF/ON only if applicable"
+          ],
+          [
+            "desired",
+            "enum",
+            "separate field"
+          ],
+          [
+            "ready",
+            "bool",
+            "actual readiness"
+          ],
+          [
+            "drop_count",
+            "uint64",
+            "monotonic counter or explicit saturation"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "latest coherent snapshot; count loss; no direct memory/device operations",
+        "deadline_ms": 50,
+        "initial": "UNKNOWN; readiness false",
+        "test": "Denied view, stale/missing sample, disagreement, snapshot restart and coherent generation."
+      },
+      {
+        "id": "P05",
+        "family": "I06",
+        "producer": "C02/C03",
+        "consumer": "C06",
+        "kind": "progress record",
+        "fields": [
+          [
+            "runnable",
+            "stable generated ID",
+            "controller_owner"
+          ],
+          [
+            "epoch",
+            "uint64",
+            "nonzero"
+          ],
+          [
+            "sequence",
+            "uint64",
+            "ordered progress"
+          ],
+          [
+            "completion_ms",
+            "uint64",
+            "local monotonic time"
+          ],
+          [
+            "deadline",
+            "enum",
+            "met/missed/unknown"
+          ],
+          [
+            "logical",
+            "enum",
+            "ready/degraded/failed/unknown"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "latest progress plus missed/overflow count; never infer progress",
+        "deadline_ms": 40,
+        "initial": "unknown until actual completion",
+        "test": "Late/no progress, reset, invalid logical state and counter boundary."
+      }
+    ],
+    "open_allocations": [
+      "Approval of design slice and local benign fallback, exact data layout and schema versions, boot/epoch policy.",
+      "Complete runnable inventory, arrival/workload definition, bounded handoff and overhead analysis.",
+      "C01 native dependency graph and resolver; C05 transition deadlines; C17 local role policy; C08 catalog for all objects.",
+      "Actual build and linker inventory, measurement and profile budgets including CPU/energy/startup.",
+      "Physical HIL and independent approval not admitted by this simulator slice."
+    ]
+  }
+}
