@@ -1,0 +1,858 @@
+{
+  "schema": 1,
+  "baseline": "requirements-v1.0.0",
+  "source_inspection_commit": "6268a18f172c33de55d524de5bfb6a4590cb4989",
+  "status": "PROPOSED_FOR_REVIEW",
+  "note": "Primary responsibility allocation, not a separate requirements register or implementation acceptance. Candidate paths are inspection leads, not verified trace. C20-C28 are partly or wholly off-target responsibilities, not embedded modules.",
+  "components": [
+    {
+      "id": "C01",
+      "name": "Configuration and composition resolver",
+      "placement": "build-time",
+      "requirements": [
+        "ZARC-PL-001",
+        "ZARC-PL-003",
+        "ZARC-PL-004",
+        "ZARC-PL-005",
+        "ZARC-PL-009",
+        "ZARC-SYS-010",
+        "ZARC-SYS-011",
+        "ZARC-SYS-012",
+        "ZARC-SYS-014",
+        "ZARC-SYS-017",
+        "ZARC-SYS-018",
+        "ZARC-VER-023",
+        "ZARC-VER-024",
+        "ZARC-ADOPT-036"
+      ],
+      "candidate_paths": [
+        "tools/target_manifest.py",
+        "platform/zephyr/runtime/CMakeLists.txt",
+        "platform/zephyr/runtime/Kconfig",
+        "include/zarc/composition.h"
+      ],
+      "responsibility": "Resolve component descriptors, native DTS/Kconfig, placement, ownership, resource budgets and predicates. Generate graph and static tables; reject unknown features, conflicting owners and unresolved allocations.",
+      "interfaces": [
+        "I17",
+        "I11",
+        "I04"
+      ],
+      "verification_design": "Build conflicting/valid configurations, disabled symbol inspection, component exchange, deterministic graph and predicate evaluation.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C02",
+      "name": "Local application and physical authority",
+      "placement": "R1",
+      "requirements": [
+        "ZARC-SYS-001",
+        "ZARC-SYS-002",
+        "ZARC-SYS-003",
+        "ZARC-SYS-004",
+        "ZARC-SYS-005",
+        "ZARC-SYS-007",
+        "ZARC-SYS-008",
+        "ZARC-SYS-015",
+        "ZARC-RT-006",
+        "ZARC-RT-025",
+        "ZARC-ADOPT-003",
+        "ZARC-ADOPT-074"
+      ],
+      "candidate_paths": [
+        "src/domain.c",
+        "src/controller.c",
+        "src/sensor.c",
+        "include/zarc/controller.h",
+        "tests/autonomy_tests.c",
+        "tests/controller_tests.c"
+      ],
+      "responsibility": "One owner per resource; local policy owns eligibility/fallback, effects and independent feedback; redundant transfer or non-actuating state. Reuse portable algorithm across placements.",
+      "interfaces": [
+        "I01",
+        "I02",
+        "I03"
+      ],
+      "verification_design": "Autonomy, typed refusal, conflicting requests, independent feedback, local/remote placement and physical authority.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C03",
+      "name": "Native execution and runnable budgets",
+      "placement": "I0/R1/R2/C3/O4/M5/AI",
+      "requirements": [
+        "ZARC-RT-001",
+        "ZARC-RT-002",
+        "ZARC-RT-003",
+        "ZARC-RT-004",
+        "ZARC-RT-005",
+        "ZARC-RT-007",
+        "ZARC-RT-008",
+        "ZARC-RT-009",
+        "ZARC-RT-010",
+        "ZARC-RT-011",
+        "ZARC-RT-012",
+        "ZARC-RT-013",
+        "ZARC-RT-014",
+        "ZARC-RT-017",
+        "ZARC-RT-018",
+        "ZARC-RT-019",
+        "ZARC-RT-020",
+        "ZARC-RT-021",
+        "ZARC-RT-022",
+        "ZARC-RT-023",
+        "ZARC-RT-024",
+        "ZARC-RT-026",
+        "ZARC-RT-033",
+        "ZARC-RT-034",
+        "ZARC-ADOPT-053"
+      ],
+      "candidate_paths": [
+        "src/schedule.c",
+        "platform/zephyr/runtime/src/main.c",
+        "platform/zephyr/runtime/prj.conf",
+        "platform/zephyr/adapters/observation_bus.c",
+        "tools/timing_analysis.py"
+      ],
+      "responsibility": "Native Zephyr execution; portable release accounting only. Allocate every runnable, bounded storage, lock order, miss response, affinity and interference. Reserve core capacity.",
+      "interfaces": [
+        "I04",
+        "I06"
+      ],
+      "verification_design": "Physical G1-C-LAB 24 h 10 ms deadline, 100 ms response, ≥20% RAM/flash headroom, <80% nominal queues; other profiles use approved budgets; analysis and overload cases.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C04",
+      "name": "Target integration and isolation",
+      "placement": "native provider",
+      "requirements": [
+        "ZARC-PL-002",
+        "ZARC-PL-011",
+        "ZARC-PL-012",
+        "ZARC-PL-013",
+        "ZARC-PL-014",
+        "ZARC-PL-019",
+        "ZARC-ADOPT-006",
+        "ZARC-ADOPT-010",
+        "ZARC-ASR-002",
+        "ZARC-ASR-012",
+        "ZARC-ASR-013"
+      ],
+      "candidate_paths": [
+        "platform/zephyr/adapters/sensor_sample.c",
+        "platform/zephyr/adapters/watchdog.c",
+        "platform/zephyr/adapters/device_pm.c",
+        "tools/dependency_boundary.py"
+      ],
+      "responsibility": "Native device/BSP, privilege/MPU/MMU, DMA, target ABI and silicon diagnostics; electrical and hardware protection external allocations; no duplicate HAL.",
+      "interfaces": [
+        "I02",
+        "I04",
+        "I11"
+      ],
+      "verification_design": "Dependency/ABI checks, approved physical isolation, driver and silicon diagnostics evidence.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C05",
+      "name": "Lifecycle and dependency activation",
+      "placement": "R2/M5",
+      "requirements": [
+        "ZARC-SYS-006",
+        "ZARC-SVC-001",
+        "ZARC-SVC-002",
+        "ZARC-SVC-003",
+        "ZARC-SVC-004",
+        "ZARC-SVC-005",
+        "ZARC-SVC-006",
+        "ZARC-SVC-007",
+        "ZARC-SVC-011",
+        "ZARC-SVC-013"
+      ],
+      "candidate_paths": [
+        "src/composition.c",
+        "src/runtime.c",
+        "include/zarc/composition.h",
+        "tests/composition_tests.c"
+      ],
+      "responsibility": "Static dependency order, readiness, finite lifecycle, bounded rollback, quiesce and revalidation. Independent service remains available unless approved dependency requires degradation.",
+      "interfaces": [
+        "I05",
+        "I03"
+      ],
+      "verification_design": "Transition table, missing/degraded dependency, rollback, delayed init, suspend versus stop and independent restart.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C06",
+      "name": "Health and supervision",
+      "placement": "R2",
+      "requirements": [
+        "ZARC-RT-015",
+        "ZARC-RT-016",
+        "ZARC-ASR-028"
+      ],
+      "candidate_paths": [
+        "src/health.c",
+        "src/runtime.c",
+        "platform/zephyr/adapters/watchdog.c",
+        "tests/supervision_tests.c"
+      ],
+      "responsibility": "Separate alive/deadline/logical progress; watchdog owner and approved progress policy; hardware reaction external.",
+      "interfaces": [
+        "I06",
+        "I03"
+      ],
+      "verification_design": "Missing/late/invalid progress, reset epochs and approved physical fault-response timing.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C07",
+      "name": "Typed sensing and calibration",
+      "placement": "R1/M5",
+      "requirements": [
+        "ZARC-ADOPT-002",
+        "ZARC-ADOPT-005",
+        "ZARC-SVC-014",
+        "ZARC-SVC-021"
+      ],
+      "candidate_paths": [
+        "src/sensor.c",
+        "src/calibration.c",
+        "include/zarc/sensor.h",
+        "tests/sensor_tests.c",
+        "tests/calibration_tests.c"
+      ],
+      "responsibility": "Typed units/scale, timestamp, quality, range, calibration identity; authorized measurement/calibration and atomic activation; no arbitrary memory operations.",
+      "interfaces": [
+        "I02",
+        "I07"
+      ],
+      "verification_design": "Golden conversion, stale/invalid sample, schema/range, interrupted activation and selected independent engineering client.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C08",
+      "name": "Observation, catalog and correlation",
+      "placement": "O4/local extraction",
+      "requirements": [
+        "ZARC-SVC-008",
+        "ZARC-SVC-009",
+        "ZARC-SVC-028",
+        "ZARC-SVC-029",
+        "ZARC-CON-009",
+        "ZARC-CON-015",
+        "ZARC-CON-032",
+        "ZARC-PL-024",
+        "ZARC-ADOPT-046"
+      ],
+      "candidate_paths": [
+        "src/observations.c",
+        "src/runtime.c",
+        "include/zarc/observations.h",
+        "platform/zephyr/runtime/src/observation_fixture.c",
+        "site/telemetry.js"
+      ],
+      "responsibility": "Every graph object has authorized descriptor or explicit limit. Bounded snapshot/events, provenance, actual identity, drop counts and multi-endpoint correlation.",
+      "interfaces": [
+        "I03",
+        "I12"
+      ],
+      "verification_design": "Catalog/graph reconciliation, gaps, epochs, overload, local extraction and selected multi-endpoint traces.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C09",
+      "name": "Diagnostics",
+      "placement": "R2/O4/C3",
+      "requirements": [
+        "ZARC-SVC-015",
+        "ZARC-SVC-016",
+        "ZARC-SVC-025",
+        "ZARC-SVC-026",
+        "ZARC-ADOPT-017",
+        "ZARC-ADOPT-018"
+      ],
+      "candidate_paths": [
+        "src/diagnostics.c",
+        "src/diag_store.c",
+        "include/zarc/diagnostics.h",
+        "tests/diag_store_tests.c"
+      ],
+      "responsibility": "Separate measured quality, event qualification, storage conditions, code mapping, function availability and session authorization.",
+      "interfaces": [
+        "I08",
+        "I03"
+      ],
+      "verification_design": "Golden event sequences, counter saturation, disabled storage, authorization and independent selected diagnostic client.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C10",
+      "name": "Persistent data and migration",
+      "placement": "M5/native storage",
+      "requirements": [
+        "ZARC-SVC-010",
+        "ZARC-SVC-027"
+      ],
+      "candidate_paths": [
+        "src/config_store.c",
+        "src/diag_store.c",
+        "platform/zephyr/adapters/storage.c",
+        "tests/config_migration_tests.c"
+      ],
+      "responsibility": "Native storage with explicit schema, revision, consistency, atomicity and recovery; bounded power loss disposition; no unapproved defaults.",
+      "interfaces": [
+        "I07",
+        "I13"
+      ],
+      "verification_design": "Corrupt, full, interrupted/incompatible records; physical endurance and hold-up evidence.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C11",
+      "name": "Vehicle, network and power policy",
+      "placement": "R2/M5",
+      "requirements": [
+        "ZARC-SVC-018",
+        "ZARC-SVC-019",
+        "ZARC-SVC-023",
+        "ZARC-ADOPT-007",
+        "ZARC-ADOPT-008"
+      ],
+      "candidate_paths": [
+        "src/power.c",
+        "platform/zephyr/adapters/device_pm.c",
+        "tests/coordination_tests.c"
+      ],
+      "responsibility": "Separate local/vehicle/network/guest states; approved wake, power sequence and fallback; hardware protection independent.",
+      "interfaces": [
+        "I05",
+        "I09",
+        "I11"
+      ],
+      "verification_design": "Mode matrix, guest reset, wake causes, interrupted sequence, physical wake/current evidence.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C12",
+      "name": "Semantic contracts and sessions",
+      "placement": "C3",
+      "requirements": [
+        "ZARC-SVC-012",
+        "ZARC-CON-001",
+        "ZARC-CON-002",
+        "ZARC-CON-003",
+        "ZARC-CON-004",
+        "ZARC-CON-005",
+        "ZARC-CON-006",
+        "ZARC-CON-007",
+        "ZARC-CON-008",
+        "ZARC-CON-010",
+        "ZARC-CON-012",
+        "ZARC-CON-014",
+        "ZARC-CON-016",
+        "ZARC-CON-018",
+        "ZARC-CON-023",
+        "ZARC-ASR-004"
+      ],
+      "candidate_paths": [
+        "src/connect.c",
+        "src/runtime_wire.c",
+        "include/zarc/connect.h",
+        "tests/connect_tests.c",
+        "tests/runtime_wire_tests.c"
+      ],
+      "responsibility": "Per-link session separate from boot epoch/principal; bounded typed admission/decoding/retention; expiry and conflict; acceptance differs from observed completion.",
+      "interfaces": [
+        "I01",
+        "I10",
+        "I14"
+      ],
+      "verification_design": "Golden version, serialization, expiry, duplicate conflict, capacity, link restart, uncertainty and cancellation.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C13",
+      "name": "Native network and IPC providers",
+      "placement": "C3/I0",
+      "requirements": [
+        "ZARC-CON-011",
+        "ZARC-CON-013",
+        "ZARC-CON-017",
+        "ZARC-NET-001",
+        "ZARC-NET-002",
+        "ZARC-NET-003",
+        "ZARC-NET-004",
+        "ZARC-NET-005",
+        "ZARC-NET-006",
+        "ZARC-NET-007",
+        "ZARC-NET-010",
+        "ZARC-NET-011",
+        "ZARC-ADOPT-011",
+        "ZARC-ADOPT-012",
+        "ZARC-ADOPT-013",
+        "ZARC-ADOPT-014",
+        "ZARC-ADOPT-015",
+        "ZARC-ADOPT-016",
+        "ZARC-ADOPT-023"
+      ],
+      "candidate_paths": [
+        "platform/zephyr/adapters/uart.c",
+        "platform/zephyr/adapters/can.c",
+        "platform/zephyr/adapters/tcp.c",
+        "platform/zephyr/adapters/ipc.c",
+        "src/traffic.c"
+      ],
+      "responsibility": "Selected native drivers/protocols, per-path budget, clock quality, recovery and reserved core traffic; no compulsory Ethernet.",
+      "interfaces": [
+        "I10",
+        "I04",
+        "I11"
+      ],
+      "verification_design": "Independent peer and physical link, restart, path loss, traffic, clock and electrical evidence.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C14",
+      "name": "Protocol and signal adaptation",
+      "placement": "C3/gateway/host",
+      "requirements": [
+        "ZARC-CON-019",
+        "ZARC-CON-020",
+        "ZARC-CON-021",
+        "ZARC-CON-022",
+        "ZARC-CON-027",
+        "ZARC-CON-028",
+        "ZARC-CON-029",
+        "ZARC-CON-030",
+        "ZARC-CON-031",
+        "ZARC-ADOPT-019",
+        "ZARC-ADOPT-021"
+      ],
+      "candidate_paths": [
+        "host/someip/contract.hpp",
+        "host/someip/service.cpp",
+        "src/connect.c",
+        "src/sensor.c"
+      ],
+      "responsibility": "Generated versioned mappings for packed/grouped/cyclic signals, diagnostic transport and selected sector protocols; native versus host placement by budget.",
+      "interfaces": [
+        "I01",
+        "I08",
+        "I10"
+      ],
+      "verification_design": "Independent peers, golden mappings, timing, version and selected safety communication analysis.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C15",
+      "name": "Deployment units and update coordinator",
+      "placement": "M5/build",
+      "requirements": [
+        "ZARC-PL-025",
+        "ZARC-ASR-006",
+        "ZARC-ASR-007",
+        "ZARC-ASR-017",
+        "ZARC-ASR-019",
+        "ZARC-ASR-026",
+        "ZARC-ASR-030",
+        "ZARC-ADOPT-028"
+      ],
+      "candidate_paths": [
+        "src/update.c",
+        "src/update_journal.c",
+        "platform/zephyr/adapters/boot_update.c",
+        "platform/zephyr/runtime/src/maintenance_fixture.c",
+        "tests/update_journal_tests.c"
+      ],
+      "responsibility": "Whole image, multi-image, selected isolated module, data and vendor replacement policies. Approved boot/storage; stage, activate, confirm observed health or recover.",
+      "interfaces": [
+        "I13",
+        "I07",
+        "I03"
+      ],
+      "verification_design": "Compatibility, interrupted activation, actual identity/state, migration and physical boot/flash proof.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C16",
+      "name": "Trusted host and guest integration",
+      "placement": "host",
+      "requirements": [
+        "ZARC-HOST-001",
+        "ZARC-HOST-002",
+        "ZARC-HOST-003",
+        "ZARC-HOST-004",
+        "ZARC-HOST-005",
+        "ZARC-HOST-006",
+        "ZARC-HOST-007",
+        "ZARC-HOST-008",
+        "ZARC-HOST-009",
+        "ZARC-HOST-010",
+        "ZARC-HOST-011",
+        "ZARC-HOST-012",
+        "ZARC-HOST-013",
+        "ZARC-ADOPT-020"
+      ],
+      "candidate_paths": [
+        "host/zarc_host/broker.py",
+        "host/zarc_host/aaos.py",
+        "host/zarc_host/grpc_service.py",
+        "host/zarc_host/services.py",
+        "host/someip/service.cpp",
+        "interfaces/zarc_service.proto"
+      ],
+      "responsibility": "Broker owns assigned host link; replaceable mappings, delegation, quotas, bounded guest readiness; no direct physical authority.",
+      "interfaces": [
+        "I01",
+        "I03",
+        "I09",
+        "I10",
+        "I14"
+      ],
+      "verification_design": "Two hosts same controller binary; restart, mapping, quotas and allocated hypervisor resource evidence.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C17",
+      "name": "Identity, authorization and data policy",
+      "placement": "controller/host/provider",
+      "requirements": [
+        "ZARC-ASR-005",
+        "ZARC-ASR-014",
+        "ZARC-ASR-027",
+        "ZARC-ASR-029",
+        "ZARC-ADOPT-009",
+        "ZARC-ADOPT-029",
+        "ZARC-ADOPT-077"
+      ],
+      "candidate_paths": [
+        "host/zarc_host/security.py",
+        "host/zarc_host/broker.py",
+        "src/runtime_wire.c"
+      ],
+      "responsibility": "Approved provider, credential lifecycle, role/object authorization, factory/service/retirement and privacy. No secrets in observation.",
+      "interfaces": [
+        "I14",
+        "I03",
+        "I13"
+      ],
+      "verification_design": "Role matrix, own-scope refusal, credential lifecycle and privacy/retirement review; physical trust evidence separately.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C18",
+      "name": "Fleet coordination and export",
+      "placement": "host",
+      "requirements": [
+        "ZARC-HOST-014",
+        "ZARC-HOST-015"
+      ],
+      "candidate_paths": [
+        "host/zarc_host/services.py",
+        "host/zarc_host/broker.py"
+      ],
+      "responsibility": "Optional external coordinator uses approved actual inventory, bounded export and cohort policy; offline/mixed-version reconciliation.",
+      "interfaces": [
+        "I13",
+        "I03",
+        "I12"
+      ],
+      "verification_design": "Mixed states, pause, recovery, stale reports and export boundaries.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C19",
+      "name": "Advisory AI and model lifecycle",
+      "placement": "AI/host/M5",
+      "requirements": [
+        "ZARC-SYS-009",
+        "ZARC-RT-029",
+        "ZARC-PL-018",
+        "ZARC-ADOPT-054",
+        "ZARC-ADOPT-056",
+        "ZARC-ADOPT-057",
+        "ZARC-ADOPT-058",
+        "ZARC-ADOPT-059",
+        "ZARC-ADOPT-061",
+        "ZARC-ADOPT-062",
+        "ZARC-ADOPT-063",
+        "ZARC-ADOPT-064",
+        "ZARC-ADOPT-065",
+        "ZARC-ADOPT-067",
+        "ZARC-ADOPT-068",
+        "ZARC-ADOPT-069",
+        "ZARC-ADOPT-070"
+      ],
+      "candidate_paths": [
+        "src/advisory.c",
+        "include/zarc/advisory.h",
+        "tests/advisory_tests.c"
+      ],
+      "responsibility": "Optional bounded advisory jobs, input quality and model identity, output uncertainty, independent deterministic fallback; model version and recovery separate.",
+      "interfaces": [
+        "I15",
+        "I13",
+        "I03"
+      ],
+      "verification_design": "Unavailable/expired/overload advice; model compatibility, held-out data, quantization, energy and selected safety review.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C20",
+      "name": "Physical reference and portfolio hardware",
+      "placement": "external bench",
+      "requirements": [
+        "ZARC-PL-006",
+        "ZARC-ADOPT-001",
+        "ZARC-ADOPT-004",
+        "ZARC-ADOPT-022",
+        "ZARC-ADOPT-045",
+        "ZARC-ADOPT-050"
+      ],
+      "candidate_paths": [
+        "docs/architecture/22-Reference-Prototype.md",
+        "docs/architecture/23-Reference-Demonstration-Plan.md",
+        "docs/architecture/24-Reference-Prototype-BOM.csv",
+        "tools/hil_observations.py"
+      ],
+      "responsibility": "Two independent physical MCU vendors, three target classes, standalone conventional CAN/CAN FD/LIN peers and ≥4-controller hybrid/zonal portfolio; independent bench.",
+      "interfaces": [
+        "I11",
+        "I16"
+      ],
+      "verification_design": "Approved benign physical fixtures and independent measurements; no simulator substitution.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C21",
+      "name": "SDK and supplier exchange",
+      "placement": "engineering/build",
+      "requirements": [
+        "ZARC-SUP-006",
+        "ZARC-SUP-011",
+        "ZARC-SUP-014",
+        "ZARC-SUP-018",
+        "ZARC-ADOPT-035",
+        "ZARC-ADOPT-037",
+        "ZARC-ADOPT-038",
+        "ZARC-ADOPT-040",
+        "ZARC-ADOPT-044",
+        "ZARC-CON-033"
+      ],
+      "candidate_paths": [
+        "tools/target_manifest.py",
+        "tools/supplier_admission.py",
+        "docs/architecture/templates/Service-Contract-Template.md"
+      ],
+      "responsibility": "Reproducible SDK, lawful legacy import, versioned engineering exchange, independent packages, isolated proprietary variants; no private core tools.",
+      "interfaces": [
+        "I17",
+        "I12",
+        "I16"
+      ],
+      "verification_design": "Independent clean build, component swap, old/new contracts, lawful mapping, staged migration/fallback.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C22",
+      "name": "Virtual ECU and co-simulation",
+      "placement": "engineering/simulator",
+      "requirements": [
+        "ZARC-PL-023",
+        "ZARC-VER-005",
+        "ZARC-VER-014",
+        "ZARC-ADOPT-047"
+      ],
+      "candidate_paths": [
+        "platform/desktop/loopback.c",
+        "platform/zephyr/runtime/src/provider_fixture.c",
+        "tests/loopback_test.py"
+      ],
+      "responsibility": "Virtual provider matches same application contract; recorded seed/time/replay and model limits; separate simulated provenance.",
+      "interfaces": [
+        "I02",
+        "I03",
+        "I10",
+        "I16"
+      ],
+      "verification_design": "Repeatability, differential simulator, production exclusion and physical correlation plan.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C23",
+      "name": "Build identity, maturity and publication",
+      "placement": "engineering",
+      "requirements": [
+        "ZARC-PL-007",
+        "ZARC-PL-008",
+        "ZARC-PL-010",
+        "ZARC-ASR-008",
+        "ZARC-VER-002",
+        "ZARC-VER-003",
+        "ZARC-SUP-002",
+        "ZARC-SUP-016",
+        "ZARC-ADOPT-043",
+        "ZARC-ADOPT-051"
+      ],
+      "candidate_paths": [
+        "tools/project_status.py",
+        "tools/build_evidence.py",
+        "tools/verify_evidence.py",
+        "site/support-matrix.js",
+        "site/support-matrix.json"
+      ],
+      "responsibility": "Exact build identity and provenance, dependency license inventory, separate capability verdicts; generated accurate public scope.",
+      "interfaces": [
+        "I16",
+        "I12"
+      ],
+      "verification_design": "Rebuild identity, mismatched evidence refusal, candidate/simulated/physical/qualified distinction.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C24",
+      "name": "Trace, quality and change control",
+      "placement": "engineering",
+      "requirements": [
+        "ZARC-VER-001",
+        "ZARC-VER-006",
+        "ZARC-VER-007",
+        "ZARC-VER-008",
+        "ZARC-VER-010",
+        "ZARC-VER-011",
+        "ZARC-VER-012",
+        "ZARC-VER-016",
+        "ZARC-VER-019",
+        "ZARC-VER-021",
+        "ZARC-VER-022",
+        "ZARC-ADOPT-032",
+        "ZARC-ADOPT-033",
+        "ZARC-ADOPT-034"
+      ],
+      "candidate_paths": [
+        "docs/verify_baseline.py",
+        "tools/verify_evidence.py",
+        "tools/change_impact.py",
+        "tools/coding_audit.py",
+        "AGENTS.md"
+      ],
+      "responsibility": "Canonical requirement links, actual source/test allocations, evidence gate, CI and reviewer independence; Automotive SPICE work products.",
+      "interfaces": [
+        "I16",
+        "I18"
+      ],
+      "verification_design": "Invalid evidence and trace checks, coverage, change impact, scoped independent assessment.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C25",
+      "name": "Measurement and verification orchestration",
+      "placement": "engineering/lab",
+      "requirements": [
+        "ZARC-VER-004",
+        "ZARC-VER-009",
+        "ZARC-VER-017",
+        "ZARC-ADOPT-048",
+        "ZARC-ADOPT-049",
+        "ZARC-ADOPT-052"
+      ],
+      "candidate_paths": [
+        "tools/timing_analysis.py",
+        "tools/timing_evidence.py",
+        "tools/hil_observations.py",
+        "tools/build_evidence.py",
+        "tests/measurement_tools_test.py"
+      ],
+      "responsibility": "Versioned stimuli, exact workload/fixture/calibration, uncertainty and repeatability; observed maximum not WCET.",
+      "interfaces": [
+        "I16",
+        "I04"
+      ],
+      "verification_design": "Reproduce measurements, equivalent comparison, instrumentation overhead and endurance.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C26",
+      "name": "Safety, cybersecurity and regulatory allocation",
+      "placement": "external program assurance",
+      "requirements": [
+        "ZARC-ASR-001",
+        "ZARC-ASR-003",
+        "ZARC-ASR-009",
+        "ZARC-ASR-010",
+        "ZARC-ASR-011",
+        "ZARC-ADOPT-024",
+        "ZARC-ADOPT-025",
+        "ZARC-ADOPT-026",
+        "ZARC-ADOPT-027",
+        "ZARC-ADOPT-030",
+        "ZARC-ADOPT-031"
+      ],
+      "candidate_paths": [
+        "docs/architecture/08-Safety-Security-Assurance.md",
+        "docs/architecture/templates/Verification-Record-Template.md",
+        "AGENTS.md"
+      ],
+      "responsibility": "Accountable item/risk/FTTI and lifecycle allocations, security controls, jurisdiction, supplier obligations and independent review.",
+      "interfaces": [
+        "I18",
+        "I11",
+        "I16"
+      ],
+      "verification_design": "Approved analyses, exact-scope evidence and maintenance drill; licensed standards/external review open.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C27",
+      "name": "Supplier governance and lifetime support",
+      "placement": "external program/engineering",
+      "requirements": [
+        "ZARC-SUP-001",
+        "ZARC-SUP-003",
+        "ZARC-SUP-004",
+        "ZARC-SUP-015",
+        "ZARC-SUP-017",
+        "ZARC-ADOPT-039",
+        "ZARC-ADOPT-041",
+        "ZARC-ADOPT-080"
+      ],
+      "candidate_paths": [
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "docs/architecture/10-Supplier-Ecosystem-Roadmap.md",
+        "docs/localization/GLOSSARY.md",
+        "tools/supplier_admission.py"
+      ],
+      "responsibility": "Contribution, customer quality/IP, support/patch, upstream EOL and industry reviews; no baseline fork or endorsement.",
+      "interfaces": [
+        "I17",
+        "I18"
+      ],
+      "verification_design": "Partner cases, customer clauses, governance exercise and localization review.",
+      "status": "PROPOSED_FOR_REVIEW"
+    },
+    {
+      "id": "C28",
+      "name": "Lifecycle economics and adoption validation",
+      "placement": "external portfolio",
+      "requirements": [
+        "ZARC-ADOPT-042",
+        "ZARC-ADOPT-081",
+        "ZARC-ADOPT-082"
+      ],
+      "candidate_paths": [
+        "docs/architecture/10-Supplier-Ecosystem-Roadmap.md",
+        "docs/architecture/19-Platform-Capabilities-and-Partner-Adoption.md"
+      ],
+      "responsibility": "Equivalent-scope independent comparison across stakeholder groups; actual effort, migration, qualification and lifecycle cost; include negative/missing results.",
+      "interfaces": [
+        "I16",
+        "I18"
+      ],
+      "verification_design": "Measured pilots; proposed cost/effort and first-build targets evaluated under exact approved comparison.",
+      "status": "PROPOSED_FOR_REVIEW"
+    }
+  ]
+}
