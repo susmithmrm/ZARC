@@ -44,3 +44,7 @@ First-party contributions use MIT and preserve existing copyright notices. Proje
 ## Requirements change control
 
 The [baseline policy](docs/architecture/BASELINE.md) applies to Z12 and controlled architecture documents. Submit a change request before modifying the frozen content. Record affected IDs, rationale, stakeholder, safety/security, compatibility, cost, architecture, resource and verification impact, and accountable approval. Preserve IDs; record retirement explicitly in the next version. Reconcile derived records and release a new version through the freeze gate; never move a published requirements tag. Implementation and evidence records may evolve independently, subject to their own review.
+
+## Mandatory Automotive SPICE process and mission gate
+
+All human and AI-assisted changes follow [AGENTS.md](AGENTS.md), the canonical repository engineering policy. Automotive SPICE 4.1 and the Cybersecurity 2.0 extension are mandatory process references with scope-specific applicability and a Level 3 readiness target, not an achieved assessment. Use the mission drift gate, process and evidence map, requirements change control, verification and review closeout for every work package. The [reusable engineering prompt](.github/prompts/zarc-engineering.prompt.md) points to the same policy.

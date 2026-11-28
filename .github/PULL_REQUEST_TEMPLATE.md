@@ -24,3 +24,17 @@ Describe the design, documentation or implementation change and its scope.
 
 Do not describe candidate or simulator evidence as product support or safety
 qualification.
+
+## Mandatory Automotive SPICE and mission gate
+
+Read AGENTS.md and record the applicable process IDs, owner, work package, scope, baseline/tag and exact configuration. Attach evidence or explicitly mark OPEN / justified N/A; unresolved applicable obligations block acceptance.
+
+- Mission drift gate (all ten dimensions, evidence and trade-offs):
+- Requirements and bidirectional trace consistency:
+- Design and verification work products, configuration identity and actual results:
+- Problem/change requests, risks, supplier dependencies and dispositions:
+- Quality review, accountable approval and required reviewer independence:
+- Licensing, public presentation and release/maintenance impact:
+- Remaining open gates and external evidence:
+
+Do not claim Automotive SPICE compliance or a capability level without an independent scoped assessment.
