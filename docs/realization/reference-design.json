@@ -248,7 +248,7 @@
     "schema": 1,
     "status": "DESIGN_PROPOSAL_NOT_ADMISSION",
     "baseline": "requirements-v1.0.0",
-    "scope": "Benign standalone virtual indicator only; native_sim/native/64, Zephyr v4.2.0. No remote or physical actuator admission.",
+    "scope": "Benign standalone virtual indicator only; native_sim/native/64, Zephyr v4.2.0. No remote or physical actuator admission. This is a proposed minimum-core subset; the actual existing candidate also selects virtual PM, zbus and NVS. No claim of feature-off compilation or complete configuration resolution.",
     "source_manifest": "config/targets/native-sim-edge.json",
     "endpoint": {
       "endpoint_id": 1,
@@ -303,7 +303,9 @@
         "overflow": "replace latest, count coalesced samples and sequence gap; no false valid stale sample",
         "deadline_ms": 50,
         "initial": "UNKNOWN; no admitted output until valid sample and readiness",
-        "test": "Normal sample, stale at age >= 50ms, older/duplicate sequence, epoch change, missing sample, one-over-limit."
+        "test": "Normal sample, stale at age >= 50ms, older/duplicate sequence, epoch change, missing sample, one-over-limit.",
+        "limit_kind": "maximum feedback age",
+        "approval": "OPEN"
       },
       {
         "id": "P02",
@@ -342,7 +344,9 @@
         "overflow": "BUSY; no additional effect",
         "deadline_ms": 100,
         "initial": "not ready; refuse",
-        "test": "Valid, invalid enum, zero/over-max validity, pending conflict, expiry boundary, denial; result ACCEPTED distinct from observation."
+        "test": "Valid, invalid enum, zero/over-max validity, pending conflict, expiry boundary, denial; result ACCEPTED distinct from observation.",
+        "limit_kind": "maximum validity, not measured acceptance latency",
+        "approval": "OPEN"
       },
       {
         "id": "P03",
@@ -381,7 +385,9 @@
         "overflow": "refuse admission if slot unavailable; do not release before synchronized completion/removal",
         "deadline_ms": 100,
         "initial": "no token",
-        "test": "Expired/no execution, pending slot, stale epoch, completion then independent sample, unavailable provider."
+        "test": "Expired/no execution, pending slot, stale epoch, completion then independent sample, unavailable provider.",
+        "limit_kind": "maximum inherited request validity, actual expiry may be shorter",
+        "approval": "OPEN"
       },
       {
         "id": "P04",
@@ -440,7 +446,9 @@
         "overflow": "latest coherent snapshot; count loss; no direct memory/device operations",
         "deadline_ms": 50,
         "initial": "UNKNOWN; readiness false",
-        "test": "Denied view, stale/missing sample, disagreement, snapshot restart and coherent generation."
+        "test": "Denied view, stale/missing sample, disagreement, snapshot restart and coherent generation.",
+        "limit_kind": "maximum sample age, not collection latency",
+        "approval": "OPEN"
       },
       {
         "id": "P05",
@@ -484,7 +492,173 @@
         "overflow": "latest progress plus missed/overflow count; never infer progress",
         "deadline_ms": 40,
         "initial": "unknown until actual completion",
-        "test": "Late/no progress, reset, invalid logical state and counter boundary."
+        "test": "Late/no progress, reset, invalid logical state and counter boundary.",
+        "limit_kind": "health age limit, not runnable deadline",
+        "approval": "OPEN"
+      },
+      {
+        "id": "P06",
+        "family": "I05",
+        "producer": "C05 lifecycle owner",
+        "consumer": "C02/C04/C06",
+        "kind": "local transition",
+        "fields": [
+          [
+            "service_id",
+            "uint32",
+            "resolved stable service ID"
+          ],
+          [
+            "epoch",
+            "uint64",
+            "nonzero boot identity"
+          ],
+          [
+            "transition",
+            "enum",
+            "initialize/start/quiesce/suspend/resume/stop"
+          ],
+          [
+            "deadline_ms",
+            "uint64",
+            "exclusive monotonic deadline"
+          ],
+          [
+            "result",
+            "enum",
+            "ready/refused/pending/failed/unavailable"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "BUSY/refuse competing transition; report failure disposition",
+        "deadline_ms": null,
+        "limit_kind": "approved per-transition bound required",
+        "approval": "OPEN",
+        "initial": "not ready",
+        "test": "Missing dependency, failed/delayed init, reverse rollback, competing transition, resume revalidation, stop/start."
+      },
+      {
+        "id": "P07",
+        "family": "I12",
+        "producer": "C08 catalog owner",
+        "consumer": "C17 authorized local view",
+        "kind": "versioned local catalog read",
+        "fields": [
+          [
+            "object_id",
+            "stable generated ID",
+            "component/service/resource/interface/unit"
+          ],
+          [
+            "schema",
+            "versioned ID",
+            "resolved port schema"
+          ],
+          [
+            "access",
+            "enum",
+            "approved classification"
+          ],
+          [
+            "state",
+            "enum",
+            "available/unavailable/protected/unknown"
+          ],
+          [
+            "provenance",
+            "versioned reference",
+            "build/config identity"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "bounded read or explicit unavailable; no runtime enumeration without allocation",
+        "deadline_ms": null,
+        "limit_kind": "approved extraction duration/bytes required",
+        "approval": "OPEN",
+        "initial": "unknown before resolved catalog available",
+        "test": "Missing object, denied classification, version mismatch, explicit unavailable."
+      },
+      {
+        "id": "P08",
+        "family": "I13",
+        "producer": "C01/C23 generated identity and C15 deployment policy",
+        "consumer": "C08 authorized local view",
+        "kind": "read-only deployment identity",
+        "fields": [
+          [
+            "unit_id",
+            "stable generated ID",
+            "whole image for first slice"
+          ],
+          [
+            "build_id",
+            "immutable fingerprint",
+            "actual built identity"
+          ],
+          [
+            "config_id",
+            "immutable fingerprint",
+            "resolved configuration"
+          ],
+          [
+            "active_identity",
+            "immutable fingerprint or unknown",
+            "actual active identity"
+          ],
+          [
+            "policy",
+            "versioned reference",
+            "replacement/recovery owner and allowed modes"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "latest coherent immutable identity; stale/unknown explicit",
+        "deadline_ms": null,
+        "limit_kind": "approved local extraction budget required",
+        "approval": "OPEN",
+        "initial": "active identity unknown until reconciled",
+        "test": "Wrong image, missing controller, unexpected object, stale data; no assumed installed version."
+      },
+      {
+        "id": "P09",
+        "family": "I14",
+        "producer": "C17 approved local policy",
+        "consumer": "C02/C08",
+        "kind": "local eligibility and visibility decision",
+        "fields": [
+          [
+            "principal",
+            "approved local identity reference",
+            "not a supplied authorization boolean"
+          ],
+          [
+            "object_id",
+            "stable generated ID",
+            "resource or observable"
+          ],
+          [
+            "operation",
+            "enum",
+            "local intent or read-only observation"
+          ],
+          [
+            "decision",
+            "enum",
+            "allow/deny/unresolved"
+          ],
+          [
+            "policy_version",
+            "immutable reference",
+            "approved product allocation"
+          ]
+        ],
+        "max_pending": 1,
+        "overflow": "deny or explicit unavailable; no effect or protected disclosure",
+        "deadline_ms": null,
+        "limit_kind": "approved decision bound required",
+        "approval": "OPEN",
+        "initial": "deny/unresolved until approved scope",
+        "test": "Unauthorized intent, out-of-scope object, unapproved role, separate engineering view."
       }
     ],
     "open_allocations": [
@@ -493,6 +667,126 @@
       "C01 native dependency graph and resolver; C05 transition deadlines; C17 local role policy; C08 catalog for all objects.",
       "Actual build and linker inventory, measurement and profile budgets including CPU/energy/startup.",
       "Physical HIL and independent approval not admitted by this simulator slice."
-    ]
+    ],
+    "graph": {
+      "status": "PROPOSED_MINIMUM_CORE_NOT_RESOLVED_BUILD",
+      "note": "Startup prerequisites only; data and lifecycle feedback paths are not startup edges. Off-target tools omitted. Actual current candidate features must be reconciled before minimal-image claims.",
+      "nodes": [
+        {
+          "id": "native",
+          "component": "C04",
+          "kind": "native provider"
+        },
+        {
+          "id": "execution",
+          "component": "C03",
+          "kind": "native allocation"
+        },
+        {
+          "id": "lifecycle",
+          "component": "C05",
+          "kind": "runtime ownership"
+        },
+        {
+          "id": "policy",
+          "component": "C17",
+          "kind": "local allocation"
+        },
+        {
+          "id": "supervision",
+          "component": "C06",
+          "kind": "runtime ownership"
+        },
+        {
+          "id": "authority",
+          "component": "C02",
+          "kind": "runtime ownership"
+        },
+        {
+          "id": "catalog",
+          "component": "C08",
+          "kind": "local extraction"
+        },
+        {
+          "id": "unit_identity",
+          "component": "C15",
+          "kind": "generated metadata; no update runtime implied"
+        }
+      ],
+      "startup_edges": [
+        [
+          "native",
+          "execution"
+        ],
+        [
+          "lifecycle",
+          "native"
+        ],
+        [
+          "authority",
+          "lifecycle"
+        ],
+        [
+          "authority",
+          "policy"
+        ],
+        [
+          "authority",
+          "supervision"
+        ],
+        [
+          "catalog",
+          "authority"
+        ],
+        [
+          "catalog",
+          "policy"
+        ],
+        [
+          "catalog",
+          "unit_identity"
+        ]
+      ],
+      "resources": [
+        {
+          "id": "virtual_indicator",
+          "phase_owners": {
+            "reset": "simulator",
+            "boot": "simulator",
+            "run": "core",
+            "maintenance": "simulator",
+            "shutdown": "simulator"
+          },
+          "run_authority": "authority",
+          "device_executor": "native",
+          "note": "Manifest core maps to C02 sole policy authority; C04 is the allocated executor, not a second policy owner."
+        }
+      ],
+      "deployment_units": [
+        {
+          "id": "edge-image",
+          "kind": "whole_image",
+          "members": [
+            "native",
+            "execution",
+            "lifecycle",
+            "policy",
+            "supervision",
+            "authority",
+            "catalog",
+            "unit_identity"
+          ],
+          "replacement_policy": "OPEN approved offline/recovery owner and exact active identity; no dynamic loading"
+        }
+      ],
+      "unresolved_actual_features": [
+        "Native zbus observer context and bounded collection",
+        "Virtual PM lifecycle and balanced references",
+        "NVS boot identity/diagnostic persistence and physical scope",
+        "Complete runnable and memory inventory",
+        "Full resolved port graph and actual schema/ABI",
+        "Independent local access policy and recovery approval"
+      ]
+    }
   }
 }

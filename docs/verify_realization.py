@@ -124,8 +124,84 @@ def main():
     ports = slice_["ports"]
     assert len({p["id"] for p in ports}) == len(ports)
     for port in ports:
-        assert port["family"] in families and port["max_pending"] > 0 and port["deadline_ms"] > 0
+        assert port["family"] in families and port["max_pending"] > 0
+        assert port["approval"] == "OPEN" and port["limit_kind"]
+        assert port["deadline_ms"] is None or port["deadline_ms"] > 0
         assert all(port[k] for k in ("producer", "consumer", "kind", "fields", "overflow", "initial", "test"))
+    # Evaluate illustrative tri-state expression semantics; no actual applicability verdict.
+    def evaluate(rule, facts):
+        values = [facts.get(k) for k in rule["inputs"]]
+        assert all(value is True or value is False or value is None for value in values)
+        if rule["operator"] == "AND":
+            return False if False in values else True if all(x is True for x in values) else None
+        if rule["operator"] == "OR":
+            return True if True in values else False if all(x is False for x in values) else None
+        return values[0]
+
+    def blockers(facts):
+        verdicts = {key: evaluate(rule, facts) for key, rule in rules.items()}
+        return {(key, dep) for key, rule in rules.items() if verdicts[key] is True
+                for dep in rule["prerequisites"] if verdicts[dep] is not True}
+
+    assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"], {}) is None
+    assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"],
+                    {"capability.EDGE_AI": False, "capability.EXTERNAL_AI": True}) is True
+    assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"],
+                    {"capability.EDGE_AI": False}) is None
+    assert evaluate(rules["SELECTED:ZONE"], {"profile.Z": True}) is True
+    assert evaluate(rules["C:UART"], {"profile.C": True}) is None
+    assert ("SELECTED:BROKER", "SELECTED:HOST") in blockers({"capability.BROKER": True})
+    assert ("SELECTED:COORDINATED_UPDATE", "SELECTED:UPDATE") in blockers(
+        {"capability.COORDINATED_UPDATE": True, "capability.UPDATE": False})
+    assert evaluate(rules["ALL"], {}) is None
+
+    # Check proposed first-slice static graph; not actual resolved build or permission grant.
+    def graph_check(graph):
+        nodes = {n["id"]: n for n in graph["nodes"]}
+        assert len(nodes) == len(graph["nodes"])
+        assert all(n["component"] in {c["id"] for c in catalog["components"]} for n in nodes.values())
+        assert graph["status"] == "PROPOSED_MINIMUM_CORE_NOT_RESOLVED_BUILD"
+        dependencies = {key: [] for key in nodes}
+        for owner, prerequisite in graph["startup_edges"]:
+            assert owner in nodes and prerequisite in nodes
+            assert prerequisite not in dependencies[owner]
+            dependencies[owner].append(prerequisite)
+        def visit_node(node, ancestry):
+            assert node not in ancestry, node
+            for prerequisite in dependencies[node]:
+                visit_node(prerequisite, ancestry | {node})
+        for node in nodes:
+            visit_node(node, set())
+        resource_ids = set()
+        for resource in graph["resources"]:
+            assert resource["id"] not in resource_ids
+            resource_ids.add(resource["id"])
+            assert set(resource["phase_owners"]) == {"reset", "boot", "run", "maintenance", "shutdown"}
+            assert all(isinstance(x, str) and x for x in resource["phase_owners"].values())
+            assert resource["run_authority"] in nodes and resource["device_executor"] in nodes
+        allocated = [member for unit in graph["deployment_units"] for member in unit["members"]]
+        assert len(allocated) == len(set(allocated)) and set(allocated) == set(nodes)
+        assert all(unit["replacement_policy"].startswith("OPEN") for unit in graph["deployment_units"])
+        assert graph["unresolved_actual_features"]
+
+    graph = slice_["graph"]
+    graph_check(graph)
+    assert graph["resources"][0]["phase_owners"] == source["resources"][0]["owners"]
+    for mutation in ("cycle", "duplicate_resource", "missing_unit_member"):
+        invalid = copy.deepcopy(graph)
+        if mutation == "cycle":
+            invalid["startup_edges"].append(["execution", "native"])
+        elif mutation == "duplicate_resource":
+            invalid["resources"].append(invalid["resources"][0])
+        else:
+            invalid["deployment_units"][0]["members"].pop()
+        try:
+            graph_check(invalid)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("invalid first-slice graph accepted: " + mutation)
+
     # Prove the check rejects missing/duplicate allocations and inconsistent interfaces.
     for mutation in ("missing", "duplicate", "interface", "missing_review"):
         invalid = copy.deepcopy(catalog)
@@ -143,7 +219,7 @@ def main():
             pass
         else:
             raise AssertionError("invalid architecture accepted: " + mutation)
-    print(f"PASS: {result[0]} primary allocations, {result[1]} responsibility areas, {result[2]} interface families; 267 individual review records, predicate coverage and conditional timing checks; negative checks passed. Not semantic approval.")
+    print(f"PASS: {result[0]} primary allocations, {result[1]} responsibility areas, {result[2]} interface families; individual review records, predicate coverage, tri-state examples, conditional timing and proposed graph checks; negative checks passed. Not semantic approval.")
 
 
 if __name__ == "__main__":
