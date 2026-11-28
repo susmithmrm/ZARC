@@ -1,6 +1,8 @@
 # Z14 — Architecture review and admission plan
 
 ## Purpose
+The [Z01 mission](01-Executive-Strategy.md#mission) is the overarching stakeholder need. Assess each design decision against openness, vendor neutrality, determinism, security, observability, interoperability, evolvability, lifecycle economics, reliability, functional safety, cybersecurity and architectural independence. Economic benefit cannot offset unmet allocated assurance or reliability obligations.
+
 Review the single 267-requirement Z12 against the 2030–2035 platform mission and today's distributed vehicle architectures. All implementation, integration and verification acceptance remain open. The review evaluates requirement necessity, atomicity, consistency, feasibility, applicability, measurement, evidence and ownership.
 
 | Objective | Review focus |

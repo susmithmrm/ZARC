@@ -1,6 +1,8 @@
 # ZARC architecture — 2035 design baseline candidate
 
-**Mission:** the preferred open-source real-time platform for today's distributed ECUs and 2030–2035 intelligent vehicles. Modular, updatable, observable, accessible by authorized roles, deterministic, portable and AI-capable. Native Zephyr first. Software implementation and verification are the next phase.
+**Mission:** ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.
+
+The strategic goal is to become the preferred open-source real-time platform for OEMs, Tier 1 and Tier 2 suppliers, semiconductor manufacturers and intelligent embedded developers in 2030–2035, while retaining compatibility with today's distributed ECUs. Native Zephyr first. Software implementation and verification are the next phase.
 
 The single requirements register [Z12](12-Requirements-Verification.csv) contains 267 requirements; no accepted production qualification is claimed. Start with [strategy](01-Executive-Strategy.md), [system architecture](02-System-Architecture.md), [verification](09-Verification-Engineering.md), [diagrams](diagrams/README.md), [implementation realization](realization/16-Implementation-Realization.md), [trace](../REQUIREMENT-TRACE.csv) and [partner guide](19-Platform-Capabilities-and-Partner-Adoption.md).
 
