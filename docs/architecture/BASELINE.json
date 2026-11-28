@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "baseline": "requirements-v1.0.0",
+  "version": "1.0.0",
+  "release_type": "requirements_only",
+  "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT",
+  "approval_scope": "Project-owner instruction; no independent or external sign-off asserted",
+  "author": "Susmith Manalil Radhakrishnan",
+  "date": "2026-11-28",
+  "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
+  "requirements": 267,
+  "acceptance_not_run": 267,
+  "initial_open_trace": 267,
+  "applicability_expressions": 101,
+  "diagrams": 26,
+  "controlled_files": [
+    {
+      "path": "docs/architecture/00-README.md",
+      "git_blob_sha": "4bc5aef47b7fd7896deba7b3a1751a86dde0a4e8"
+    },
+    {
+      "path": "docs/architecture/01-Executive-Strategy.md",
+      "git_blob_sha": "d1770ac2979f3f5ddac856145ac311b676a368b5"
+    },
+    {
+      "path": "docs/architecture/02-System-Architecture.md",
+      "git_blob_sha": "795b5e686ca0ec17395ebdbaa0e405e2c7d2518d"
+    },
+    {
+      "path": "docs/architecture/03-Native-RTOS-Software-Design.md",
+      "git_blob_sha": "6898bb8ad8008aa5132cce48169e30e5f2368510"
+    },
+    {
+      "path": "docs/architecture/04-Product-Line-Hardware-Integration.md",
+      "git_blob_sha": "28c205ebe7c29b34d9ff777ab4347edc9938f690"
+    },
+    {
+      "path": "docs/architecture/05-Services-Lifecycle.md",
+      "git_blob_sha": "2aa1994526b158fdc9c65d6bd1b3d4af427bea1c"
+    },
+    {
+      "path": "docs/architecture/06-Connectivity-Interfaces.md",
+      "git_blob_sha": "e5b984c26b1015fb051ffbf338ef9873309d16f3"
+    },
+    {
+      "path": "docs/architecture/07-Central-Compute-SDV.md",
+      "git_blob_sha": "2bd313be367bd7cc651acefad48e2821917f8a74"
+    },
+    {
+      "path": "docs/architecture/08-Safety-Security-Assurance.md",
+      "git_blob_sha": "fea460fd8ae8caa8d2bf9dd299e7abd6906567ca"
+    },
+    {
+      "path": "docs/architecture/09-Verification-Engineering.md",
+      "git_blob_sha": "dc0e5b0a8ef53d530445ca3153fd2b8f11a7944a"
+    },
+    {
+      "path": "docs/architecture/10-Supplier-Ecosystem-Roadmap.md",
+      "git_blob_sha": "a341ea10a826a94ca8ca825714856d89f4296cb2"
+    },
+    {
+      "path": "docs/architecture/11-Decisions-Risks.md",
+      "git_blob_sha": "0473b6148137e4dcb88849e37f9d3b58b6dcb3d2"
+    },
+    {
+      "path": "docs/architecture/12-Requirements-Verification.csv",
+      "git_blob_sha": "974e7bf3a17cf380afe9da894465a60b12309b0d"
+    },
+    {
+      "path": "docs/architecture/13-References.md",
+      "git_blob_sha": "4e7391ecc3d2203998dcb6e984f4ec6e0089555b"
+    },
+    {
+      "path": "docs/architecture/14-Architecture-Review.md",
+      "git_blob_sha": "f3f1641c9285301e80674e2be20dfb8e67d4fccf"
+    },
+    {
+      "path": "docs/architecture/15-Review-Findings.csv",
+      "git_blob_sha": "d7329921cf7b20d6e187ffa68ea5ba70d6324b81"
+    },
+    {
+      "path": "docs/architecture/18-Modern-SDV-Reference-Architecture.md",
+      "git_blob_sha": "b5c76c2ecf3692f115846ef784c07a4071958744"
+    },
+    {
+      "path": "docs/architecture/19-Platform-Capabilities-and-Partner-Adoption.md",
+      "git_blob_sha": "1701d35dd250463eca538d9b80bef53b5236ea7f"
+    },
+    {
+      "path": "docs/architecture/22-Reference-Prototype.md",
+      "git_blob_sha": "1707105430dd01a3a76ec044429f202e52efcaa5"
+    },
+    {
+      "path": "docs/architecture/23-Reference-Demonstration-Plan.md",
+      "git_blob_sha": "b0239f4ac07bf7ba3bc708a53cc8ab27a79b9252"
+    },
+    {
+      "path": "docs/architecture/24-Reference-Prototype-BOM.csv",
+      "git_blob_sha": "127e43bd079d7eebb1551a01df92e137adc2824c"
+    },
+    {
+      "path": "docs/architecture/BASELINE.md",
+      "git_blob_sha": "450444d3a1f24f1fc7eee9aad736cacad24b391a"
+    },
+    {
+      "path": "docs/architecture/RELEASE-NOTES.md",
+      "git_blob_sha": "0a082d9834556cb5d1315df05271a9790bc87ea8"
+    },
+    {
+      "path": "docs/architecture/diagrams/D01.mmd",
+      "git_blob_sha": "2d7f24b0889fe639cdd71e1df2aab9ab2a7c54dd"
+    },
+    {
+      "path": "docs/architecture/diagrams/D02.mmd",
+      "git_blob_sha": "212ac227d2302e451438f46afb2f651b33501e36"
+    },
+    {
+      "path": "docs/architecture/diagrams/D03.mmd",
+      "git_blob_sha": "6b91075e2f0b9f872053739b1c64740ac63cf0bd"
+    },
+    {
+      "path": "docs/architecture/diagrams/D04.mmd",
+      "git_blob_sha": "678aab94b5c99c2371575c9bda279f33e37c5b03"
+    },
+    {
+      "path": "docs/architecture/diagrams/D05.mmd",
+      "git_blob_sha": "8faf48ba47f9fa72e9c785d0e4dcf3fb9ed784a3"
+    },
+    {
+      "path": "docs/architecture/diagrams/D06.mmd",
+      "git_blob_sha": "04816e6e3a4813bafb1472dd09cbfea509db85eb"
+    },
+    {
+      "path": "docs/architecture/diagrams/D07.mmd",
+      "git_blob_sha": "779d30b937d0acb5ed1ec115cf53d1673401e866"
+    },
+    {
+      "path": "docs/architecture/diagrams/D08.mmd",
+      "git_blob_sha": "753793e8a04901e9abd23ec98635aa3efc2294a5"
+    },
+    {
+      "path": "docs/architecture/diagrams/D09.mmd",
+      "git_blob_sha": "889141d12977786d7903b69b736b9a6dd9d05827"
+    },
+    {
+      "path": "docs/architecture/diagrams/D10.mmd",
+      "git_blob_sha": "7c3cc8df1a010a75562db12c4797dcaec1f09ef8"
+    },
+    {
+      "path": "docs/architecture/diagrams/D11.mmd",
+      "git_blob_sha": "38d4b004cfb97926b9d029d18b9fbc78e57d07de"
+    },
+    {
+      "path": "docs/architecture/diagrams/D12.mmd",
+      "git_blob_sha": "b4e23a54997283eae7cce602a716b316b75e27f2"
+    },
+    {
+      "path": "docs/architecture/diagrams/D13.mmd",
+      "git_blob_sha": "cfc865c0eda03aad5e86dc4d12d4f50d6a34bff0"
+    },
+    {
+      "path": "docs/architecture/diagrams/D14.mmd",
+      "git_blob_sha": "9f6a9f7dbcb34259e6767e54ff39a47edf9c591c"
+    },
+    {
+      "path": "docs/architecture/diagrams/D15.mmd",
+      "git_blob_sha": "aa9e85a45543b389d15c9550ac335d05a94c31ee"
+    },
+    {
+      "path": "docs/architecture/diagrams/D16.mmd",
+      "git_blob_sha": "7f39cdc6456233f23408316514111f0006279c22"
+    },
+    {
+      "path": "docs/architecture/diagrams/D17.mmd",
+      "git_blob_sha": "3effd3529ae3a911c75b9c0904d6d4c392695bef"
+    },
+    {
+      "path": "docs/architecture/diagrams/D18.mmd",
+      "git_blob_sha": "077c35fd35b3b3f67425a4716a301799aba060fd"
+    },
+    {
+      "path": "docs/architecture/diagrams/D19.mmd",
+      "git_blob_sha": "55f824995920e840795cc0bf141355dca3adc328"
+    },
+    {
+      "path": "docs/architecture/diagrams/D20.mmd",
+      "git_blob_sha": "01cb8c5707d89453c1d4eb9cb800a01c62164186"
+    },
+    {
+      "path": "docs/architecture/diagrams/D21.mmd",
+      "git_blob_sha": "d000eb4f8e90a0c9bef50cb3f8645eb24bbd5743"
+    },
+    {
+      "path": "docs/architecture/diagrams/D22.mmd",
+      "git_blob_sha": "bb1f3be0737cfb0955c79c7bfed4270c32091f24"
+    },
+    {
+      "path": "docs/architecture/diagrams/D23.mmd",
+      "git_blob_sha": "437e637bd0280a34f737275e2610a693b72af032"
+    },
+    {
+      "path": "docs/architecture/diagrams/D24.mmd",
+      "git_blob_sha": "c58c6615545305d55e6eefc81e07b77ffc4b1284"
+    },
+    {
+      "path": "docs/architecture/diagrams/D25.mmd",
+      "git_blob_sha": "8962e67c9920b969bf376810e63997d22d07ab20"
+    },
+    {
+      "path": "docs/architecture/diagrams/D26.mmd",
+      "git_blob_sha": "1b3cbc05fb8439c042cf4a68a295e91b2776e912"
+    },
+    {
+      "path": "docs/architecture/diagrams/README.md",
+      "git_blob_sha": "565cf41337cb0c2272ded959270b19e4b3b09670"
+    },
+    {
+      "path": "docs/architecture/realization/16-Implementation-Realization.md",
+      "git_blob_sha": "b3f6680a341277bd9ea59e660e6bbcac0fe669a6"
+    },
+    {
+      "path": "docs/architecture/templates/Service-Contract-Template.md",
+      "git_blob_sha": "dad511b5886c57c36c46fc7aeb1a19e6fed66b97"
+    },
+    {
+      "path": "docs/architecture/templates/Target-Admission-Checklist.md",
+      "git_blob_sha": "9f3deceff1f0d14b583facc7fd661cc4f84fcd9a"
+    },
+    {
+      "path": "docs/architecture/templates/Verification-Record-Template.md",
+      "git_blob_sha": "79e55dadec9551cb8771f31635688a6c88f13906"
+    }
+  ],
+  "initial_snapshot": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha": "905f789240d9c4741a47422edcfdca6fbb53e2e6"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "6f4a091c1007548af19789fee1ca4fa1a7f65276"
+    },
+    {
+      "path": "docs/REQUIREMENT-TRACE.csv",
+      "git_blob_sha": "44cb5ff889d68172c381c9594df4cbcac1e2d870"
+    },
+    {
+      "path": "docs/architecture/realization/17-Development-Allocation.csv",
+      "git_blob_sha": "651cf71037bca43bc88f815555e1d4a6a1972be4"
+    }
+  ],
+  "external_admission": "OPEN"
+}
