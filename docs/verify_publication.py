@@ -38,7 +38,7 @@ class Page(HTMLParser):
     handle_startendtag = handle_starttag
 
 
-pages = {p.resolve(): Page(p) for p in SITE.glob("*.html")}
+pages = {p.resolve(): Page(p) for p in SITE.rglob("*.html")}
 assert pages
 for path, page in pages.items():
     body = path.read_text(encoding="utf-8")
@@ -65,7 +65,7 @@ for path in SITE.rglob("*.svg"):
     root = ElementTree.parse(path).getroot()
     assert root.tag.endswith("svg"), path
     assert AUTHOR in path.read_text(encoding="utf-8"), path
-for path in SITE.glob("*.css"):
+for path in SITE.rglob("*.css"):
     for ref in re.findall(r"url\(\s*['\"]?([^)'\"]+)", path.read_text(encoding="utf-8")):
         target = urlsplit(ref)
         if not target.scheme and not target.netloc and target.path:

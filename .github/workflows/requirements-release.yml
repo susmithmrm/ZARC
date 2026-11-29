@@ -27,13 +27,13 @@ jobs:
           python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
       - name: Validate renderers without asserting implementation acceptance
         run: |
-          node --check site/sedan.js
-          node --check site/sedan-webgl.mjs
+          node --check site/assets/js/sedan.js
+          node --check site/assets/js/sedan-webgl.mjs
           node --check site/telemetry.js
           node --check site/support-matrix.js
-          node tests/sedan_renderer_test.cjs
-          node tests/telemetry_renderer_test.cjs
-          node tests/support_matrix_renderer_test.cjs
+          node tests/renderers/sedan_renderer_test.cjs
+          node tests/renderers/telemetry_renderer_test.cjs
+          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Verify frozen configuration identity and initial acceptance state
         run: |
           python - <<'PY'

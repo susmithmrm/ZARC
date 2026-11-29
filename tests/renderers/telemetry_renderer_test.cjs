@@ -10,7 +10,7 @@ class Element{
 for(const id of ["telemetry-endpoint","telemetry-connect","telemetry-state","telemetry-sample","telemetry-quality","telemetry-epoch","telemetry-simulated-state","telemetry-simulated-channels"])elements[id]=new Element(id);
 let now=10000;
 const context={document:{getElementById:id=>elements[id],createElement:tag=>new Element(tag)},Date:{now:()=>now},setInterval:()=>1,clearInterval:()=>{},fetch:async()=>({ok:false})};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","site","telemetry.js"),"utf8"),context);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","..","site","telemetry.js"),"utf8"),context);
 assert.equal(elements["telemetry-state"].dataset.state,"simulated");
 assert.match(elements["telemetry-state"].textContent,/SIMULATED/);
 context.zarcTelemetry.render({schema:1,provenance:"simulated_controller",status:"COMPLETED",value:1,quality:1,generation:8,boot:42,captured_at_ms:now});

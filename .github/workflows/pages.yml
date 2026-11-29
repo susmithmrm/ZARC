@@ -12,7 +12,7 @@ on:
       - 'REUSE.toml'
       - 'AUTHORS.md'
       - 'THIRD_PARTY_NOTICES.md'
-      - 'tests/*renderer_test.cjs'
+      - 'tests/renderers/**'
       - 'config/targets/**'
       - 'tools/project_status.py'
       - 'tools/target_manifest.py'
@@ -43,37 +43,15 @@ jobs:
           python docs/verify_publication.py
       - name: Verify public target matrix against maturity records
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-      - name: Validate static reference assets
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from html.parser import HTMLParser
-          from xml.etree import ElementTree
-          from urllib.parse import urlsplit
-          class Links(HTMLParser):
-              def handle_starttag(self, tag, attrs):
-                  for key, value in attrs:
-                      if key in ('href', 'src') and value:
-                          parsed = urlsplit(value)
-                          if not parsed.scheme and not parsed.netloc and parsed.path:
-                              assert (self.page.parent / parsed.path).is_file(), (self.page, value)
-          for page in Path('site').rglob('*.html'):
-              parser = Links()
-              parser.page = page
-              parser.feed(page.read_text(encoding='utf-8'))
-          for svg in Path('site').rglob('*.svg'):
-              ElementTree.parse(svg)
-          print('Static HTML links and SVG XML passed')
-          PY
       - name: Verify sedan renderer and controls
         run: |
-          node --check site/sedan.js
-          node --check site/sedan-webgl.mjs
+          node --check site/assets/js/sedan.js
+          node --check site/assets/js/sedan-webgl.mjs
           node --check site/telemetry.js
           node --check site/support-matrix.js
-          node tests/sedan_renderer_test.cjs
-          node tests/telemetry_renderer_test.cjs
-          node tests/support_matrix_renderer_test.cjs
+          node tests/renderers/sedan_renderer_test.cjs
+          node tests/renderers/telemetry_renderer_test.cjs
+          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Capture desktop and mobile rendering
         shell: bash
         run: |

@@ -28,9 +28,9 @@ jobs:
           python docs/verify_documentation.py
           python docs/verify_publication.py
           python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-          node tests/sedan_renderer_test.cjs
-          node tests/telemetry_renderer_test.cjs
-          node tests/support_matrix_renderer_test.cjs
+          node tests/renderers/sedan_renderer_test.cjs
+          node tests/renderers/telemetry_renderer_test.cjs
+          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Verify logical snapshot scope and predecessor experiment evidence
         env:
           GH_TOKEN: ${{ github.token }}

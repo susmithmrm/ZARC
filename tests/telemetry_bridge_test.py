@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "lab"))
 from telemetry_bridge import (TelemetrySource, make_handler,
                               simulated_channel_catalogue, validate_simulated_channels)
 from zarc_host.lab_backend import LabBackend

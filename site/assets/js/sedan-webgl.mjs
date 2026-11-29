@@ -1,5 +1,5 @@
-import * as T from './vendor/three/three.module.min.js';
-import {OrbitControls} from './vendor/three/OrbitControls.js';
+import * as T from '../../vendor/three/three.module.min.js';
+import {OrbitControls} from '../../vendor/three/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
 function launch(){

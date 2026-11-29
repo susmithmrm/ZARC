@@ -35,6 +35,13 @@ The minimum platform includes a resolved native composition, versioned contracts
 
 [Project site](https://susmithmrm.github.io/ZARC/) · [Vehicle architecture](https://susmithmrm.github.io/ZARC/modern-architecture.html) · [Partner guide](https://susmithmrm.github.io/ZARC/platform-adoption.html) · [Architecture index](docs/architecture/00-README.md) · [Diagrams](docs/architecture/diagrams/README.md)
 
+## Repository layout
+
+- [Documentation](docs/) contains the requirements and architecture baselines, detailed design, and [operational guides](docs/guides/).
+- [Site](site/) contains the public pages, [presentation assets](site/assets/), and vendored browser dependencies. See the [publication guide](docs/guides/PAGES.md) for local preview.
+- [Tools](tools/) contains engineering and evidence commands, including the [local telemetry bridge](tools/lab/telemetry_bridge.py).
+- [Tests](tests/) contains runtime and engineering checks, [renderer tests](tests/renderers/), and [fixtures](tests/fixtures/).
+
 ## Quick start
 
 ### Windows
