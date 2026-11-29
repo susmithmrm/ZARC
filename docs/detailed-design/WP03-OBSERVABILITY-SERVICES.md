@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-**Status:** subordinate SWE.3 detailed-design proposal for C07–C11 with C06 supervision integration. It is not an implementation change, an admitted configuration, a replacement requirements baseline, a verification report, or a claim of product qualification.
+**Status:** candidate SWE.2 supporting detailed design for C07–C11 with C06 supervision integration, including proposed SWE.3 unit semantics. It is not an admitted implementation change, configuration, replacement requirements baseline, verification report, or claim of product qualification.
 
 ## 1. Authority, evidence discipline and source identity
 
@@ -675,7 +675,7 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 ### 12.3 Additional supporting interface handoffs
 
-Primary I02/I03/I06/I07/I08/I09/I12 contracts are defined in this package. The remaining supporting allocations are bounded as follows.
+Primary I02/I03/I07 contracts are defined in this package. The remaining supporting allocations are bounded as follows.
 
 | Interface | WP03 supporting obligation |
 |---|---|

@@ -2,13 +2,13 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-**Work package:** WP06 / SWE.3 subordinate engineering design\
+**Work package:** WP06 / candidate SWE.2 supporting engineering design with proposed SWE.3 evidence-unit semantics\
 **Status:** `PROPOSED_DESIGN`; not an admitted product work package, software release, assessment or acceptance record\
 **Scope:** C20–C28 and interfaces I04, I11, I12, I16, I17 and I18, including the engineering aspects of native hardware facts, engineering export and component/supplier packages\
 **Requirements authority:** [Z12](../architecture/12-Requirements-Verification.csv), baseline `requirements-v1.0.0` at `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`\
 **Logical architecture reference:** `architecture-v1.0.0` at `0a43c27152f935461a81a45b8d492e35f2b7057c`; [logical baseline decision](../realization/LOGICAL-BASELINE.md) and [manifest](../realization/LOGICAL-BASELINE.json)\
 **Source inspection:** checkout `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`, branch `fix/windows-checkout-eol-verification`; later than the two immutable tags and not itself a released configuration\
-**Report artifact:** `E:\repos\ZARC\docs\detailed-design\WP06-ASSURANCE-ADOPTION.md`
+**Report artifact:** [WP06-ASSURANCE-ADOPTION.md](WP06-ASSURANCE-ADOPTION.md)
 
 ## 0. Label semantics and non-negotiable boundaries
 
@@ -572,7 +572,7 @@ All ten mission dimensions remain `OPEN` for actual feasibility/evidence. The pr
 
 ### 20.3 Process and work-product scope
 
-This is original SWE.3-oriented detailed design for engineering/evidence responsibilities and a SWE.2 consistency input; it is not completed SWE.2 acceptance or admitted SWE.3–6 implementation. Applicable process scope includes SYS.2–SYS.5, SWE.1–SWE.6, VAL.1, SUP.1/SUP.8/SUP.9/SUP.10, MAN.3/MAN.5/MAN.6, ACQ.2/ACQ.4, REU.2 and SPL.2. HWE, MLE, cybersecurity and validation activities are activated by actual responsibility/selected capability and explicitly allocated otherwise.
+This is candidate SWE.2 supporting detailed design for engineering/evidence responsibilities with proposed SWE.3 evidence-unit semantics; it is not completed SWE.2 acceptance or admitted SWE.3–6 implementation. Applicable process scope includes SYS.2–SYS.5, SWE.1–SWE.6, VAL.1, SUP.1/SUP.8/SUP.9/SUP.10, MAN.3/MAN.5/MAN.6, ACQ.2/ACQ.4, REU.2 and SPL.2. HWE, MLE, cybersecurity and validation activities are activated by actual responsibility/selected capability and explicitly allocated otherwise.
 
 For each release/program, maintain process ID, scope/rationale, owner, inputs, outputs, evidence location, review, dependencies and disposition. Work-product controls cover version, status, quality criteria, access, review and retention. Planned objectives, resources, risks, decisions and deviations remain MAN.3/MAN.5 records. Tool confidence, independence and process work products remain ADOPT-024–026/032–034 obligations. No capability rating, assessment or certification follows from this mapping.
 

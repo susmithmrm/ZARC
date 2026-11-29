@@ -21,7 +21,7 @@ jobs:
           python tools/architecture_selection.py --out companion-selection-candidate.json
           python tests/project_status_test.py
           python docs/verify_documentation.py
-          python docs/verify_publication.py
+          python docs/verify_publication.py --renderers
       - name: Archive architecture candidate selection
         uses: actions/upload-artifact@v4
         with:
@@ -30,12 +30,3 @@ jobs:
           if-no-files-found: error
       - name: Check generated target matrix
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-      - name: Check renderer source and isolated fixtures
-        run: |
-          node --check site/assets/js/sedan.js
-          node --check site/assets/js/sedan-webgl.mjs
-          node --check site/telemetry.js
-          node --check site/support-matrix.js
-          node tests/renderers/sedan_renderer_test.cjs
-          node tests/renderers/telemetry_renderer_test.cjs
-          node tests/renderers/support_matrix_renderer_test.cjs

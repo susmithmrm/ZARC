@@ -23,17 +23,8 @@ jobs:
         run: |
           python docs/verify_baseline.py
           python docs/verify_documentation.py
-          python docs/verify_publication.py
+          python docs/verify_publication.py --renderers
           python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-      - name: Validate renderers without asserting implementation acceptance
-        run: |
-          node --check site/assets/js/sedan.js
-          node --check site/assets/js/sedan-webgl.mjs
-          node --check site/telemetry.js
-          node --check site/support-matrix.js
-          node tests/renderers/sedan_renderer_test.cjs
-          node tests/renderers/telemetry_renderer_test.cjs
-          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Verify frozen configuration identity and initial acceptance state
         run: |
           python - <<'PY'
@@ -81,7 +72,12 @@ jobs:
           fi
           test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
           mkdir -p dist
-          git archive --format=zip --prefix=ZARC-requirements-1.0.0/ --output=dist/ZARC-requirements-1.0.0.zip "$GITHUB_SHA" README.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md LICENSES .github/ISSUE_TEMPLATE/requirements-change.md docs/architecture docs/REQUIREMENT-TRACE.csv docs/IMPLEMENTATION-STATUS.md docs/HIL-AND-EVIDENCE.md
+          git -c core.autocrlf=false -c core.eol=lf archive --format=zip \
+            --prefix=ZARC-requirements-1.0.0/ --output=dist/ZARC-requirements-1.0.0.zip "$GITHUB_SHA" \
+            README.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md LICENSES \
+            .github/ISSUE_TEMPLATE/requirements-change.md docs/architecture docs/REQUIREMENT-TRACE.csv \
+            docs/IMPLEMENTATION-STATUS.md docs/HIL-AND-EVIDENCE.md \
+            site/vendor/three/LICENSE site/vendor/three/README.md
           cp docs/architecture/12-Requirements-Verification.csv dist/ZARC-Z12-1.0.0.csv
           cp docs/architecture/BASELINE.json dist/ZARC-baseline-1.0.0.json
           (cd dist && sha256sum ZARC-requirements-1.0.0.zip ZARC-Z12-1.0.0.csv ZARC-baseline-1.0.0.json > SHA256SUMS)

@@ -40,18 +40,9 @@ jobs:
         run: |
           python docs/verify_baseline.py
           python docs/verify_documentation.py
-          python docs/verify_publication.py
+          python docs/verify_publication.py --renderers
       - name: Verify public target matrix against maturity records
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-      - name: Verify sedan renderer and controls
-        run: |
-          node --check site/assets/js/sedan.js
-          node --check site/assets/js/sedan-webgl.mjs
-          node --check site/telemetry.js
-          node --check site/support-matrix.js
-          node tests/renderers/sedan_renderer_test.cjs
-          node tests/renderers/telemetry_renderer_test.cjs
-          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Capture desktop and mobile rendering
         shell: bash
         run: |

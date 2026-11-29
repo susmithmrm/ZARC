@@ -4,7 +4,7 @@ ZARC first-party software and documentation: Copyright (c) 2026 Susmith Manalil 
 
 ## Bundled distribution
 
-The public site bundles Three.js r180 and OrbitControls. Copyright © 2010–2025 three.js authors; MIT. The original [license](site/vendor/three/LICENSE) and [provenance notes](site/vendor/three/README.md) remain in the distribution. Upstream: https://github.com/mrdoob/three.js/tree/r180. No ownership transfer is asserted.
+Earlier versions of the public site bundled Three.js r180 and OrbitControls. Copyright © 2010–2025 three.js authors; MIT. The original [license](site/vendor/three/LICENSE) and [provenance notes](site/vendor/three/README.md) are retained for those versions.
 
 ## External dependencies
 

@@ -1120,7 +1120,7 @@ No gate is closed by authoring this document.
 
 ### 16.1 Additional supporting interface handoffs
 
-Primary I01/I03/I08/I09/I10/I12/I14 contracts are defined in this package. The remaining supporting allocations are explicit integration boundaries.
+Primary I01/I08/I09/I10/I14 contracts are defined in this package. The remaining supporting allocations are explicit integration boundaries.
 
 | Interface | WP04 supporting obligation |
 |---|---|
@@ -1130,7 +1130,7 @@ Primary I01/I03/I08/I09/I10/I12/I14 contracts are defined in this package. The r
 
 ## 17. Mission and process scope
 
-Primary process contribution is SWE.1 requirements analysis, SWE.2 architecture traceability, and SWE.3 subordinate detailed design, with SYS.3 interface/domain allocation, SUP.8 configuration management, SUP.9 problem resolution, SUP.10 change review, MAN.3/MAN.5 engineering-process support, and SUP.1 process support as applicable references.
+Primary process contribution is candidate SWE.2 architecture/interface traceability with proposed SWE.3 detailed-design input, not admitted SWE.3 work. Related references are SWE.1 requirements analysis, SYS.3 interface/domain allocation, SUP.8 configuration management, SUP.9 problem resolution, SUP.10 change review, MAN.3/MAN.5 engineering-process support, and SUP.1 process support as applicable.
 
 Automotive SPICE 4.1 and its cybersecurity extension are process references only. This document is not an assessment, certification, safety case, security case, or statement of achieved capability/compliance. It does not decide vehicle mission applicability or authorize a product configuration. SWE.4–SWE.6 and SYS.4–SYS.5 remain future implementation/verification evidence work. The document supports review of connectivity/host architecture only; product mission, configuration, and external qualification remain governed by Z12 and the open admission gates.
 

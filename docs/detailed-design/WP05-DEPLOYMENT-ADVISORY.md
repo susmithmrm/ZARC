@@ -7,9 +7,9 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 | Field | Controlled value |
 |---|---|
 | Artifact | `docs/detailed-design/WP05-DEPLOYMENT-ADVISORY.md` |
-| Work product | Subordinate SWE.3 detailed design; architecture writing only |
+| Work product | Candidate SWE.2 supporting detailed design with proposed SWE.3 unit/lifecycle semantics; architecture writing only |
 | Scope | C15 deployment units/update coordinator; C19 optional advisory AI/model lifecycle |
-| Interfaces | I07, I13, I15; R07 deployment-unit/actual-identity contract; R09 bounded advisory contract |
+| Interfaces | Primary I13/I15; supporting I07; R07 deployment-unit/actual-identity contract; R09 bounded advisory contract |
 | Required integration | C05 lifecycle, C10 persistence/migration, C17 identity/authorization/data policy, C23 build identity/publication, C26 external assurance; C02 remains the deterministic advice consumer |
 | Requirements authority | [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0), commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; Z12 in [12-Requirements-Verification.csv](../architecture/12-Requirements-Verification.csv) |
 | Logical architecture authority | [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0), commit `0a43c27152f935461a81a45b8d492e35f2b7057c`; [BASELINE.json](../architecture/BASELINE.json) |
@@ -17,7 +17,7 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 | Historical source identity in the architecture | `6268a18f172c33de55d524de5bfb6a4590cb4989`, as recorded by [SOFTWARE-ARCHITECTURE.md](../realization/SOFTWARE-ARCHITECTURE.md); this is not the WP05 review HEAD |
 | Design status | `PROPOSED_FOR_REVIEW`; not an admitted configuration, implementation baseline, release, or acceptance record |
 | Configuration gates | A01 OPEN; A02–A05 BLOCKED; A06–A07 OPEN |
-| Change scope | WP05 contributes this subordinate design. The integrated package separately records structural gates and validation; no frozen architecture, `docs/realization`, source, trace or acceptance state is changed, and no commit is created. |
+| Change scope | WP05 contributes candidate supporting design. The integrated package separately records structural gates and validation; no frozen architecture, `docs/realization`, source, trace or acceptance state is changed. Historical authoring record: a later integrated commit/push is recorded in the completion record, not asserted by this row. |
 
 [AGENTS.md](../../AGENTS.md) was read before authoring. The frozen requirements and logical architecture remain authoritative. This document develops subordinate design detail; it does not create alternate requirements, waive Z12 acceptance, select a product configuration, or claim implementation completeness. Component-catalog entries are `PROPOSED_FOR_REVIEW`, their requirement-specific dispositions are `OPEN_REVIEW_AND_EVIDENCE`, and their verification references are `NOT RUN` even though the canonical requirement rows are `BASELINED`.
 
@@ -1025,7 +1025,7 @@ No monetary saving, energy reduction, reliability improvement, accuracy, or qual
 
 ### 16.4 Additional supporting interface handoffs
 
-Primary I07/I13/I15 contracts are defined in this package. The following supporting allocations preserve deployment and advisory boundaries.
+Primary I13/I15 contracts are defined in this package. The following supporting allocations preserve deployment and advisory boundaries.
 
 | Interface | WP05 supporting obligation |
 |---|---|
@@ -1067,6 +1067,6 @@ Primary I07/I13/I15 contracts are defined in this package. The following support
 | Markdown tables, local links and diagram synchronization | WP05-scoped structural check; repository-wide validation recorded in the integrated completion record | WP05-scoped check PASS — 39 tables, 98 repository links. Final repository-wide documentation/publication verdicts are reported only after the observed-API artifacts and all package documents are present. |
 | Realization/catalog structural allocation | `python -B docs/verify_realization.py` | PASS — 267 primary allocations, 28 responsibility areas, 18 interface families; structural/negative checks passed, not semantic approval. |
 | Desktop C/CTest and Zephyr/Twister | Integrated task-level execution, not WP05 acceptance | This package changes no C/configuration behavior. Local desktop regression results are recorded in the integrated completion record; no Zephyr/Twister, physical or model evidence is claimed here. |
-| Repository status | `git status --short` and tracked diff review | WP05 contributes this subordinate design. The integrated task separately records the other package documents, structural gates and validation; no commit or push is created. |
+| Repository status | `git status --short` and tracked diff review | Historical authoring record: WP05 changed documentation only. The integrated package was subsequently committed and pushed in `c626d68`; current review-fix state is recorded in the integrated completion record. |
 
 A validator PASS checks only its stated structure. It does not close A01–A07, any Z12 verification, model evaluation, physical power-loss/NVS/flash/bootloader evidence, external approval, safety/cybersecurity qualification, or lifecycle-cost claims.

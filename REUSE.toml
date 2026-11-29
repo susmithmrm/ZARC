@@ -256,7 +256,6 @@ path = [
   "site/modern-architecture.html",
   "site/platform-adoption.html",
   "site/assets/css/reference.css",
-  "site/assets/js/sedan-webgl.mjs",
   "site/assets/css/sedan.css",
   "site/assets/js/sedan.js",
   "site/assets/css/style.css",
@@ -340,11 +339,4 @@ path = [
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
-SPDX-License-Identifier = "MIT"
-
-# Bundled third-party source; original files and original license retained.
-[[annotations]]
-path = ["site/vendor/three/OrbitControls.js", "site/vendor/three/three.core.min.js", "site/vendor/three/three.module.min.js"]
-precedence = "aggregate"
-SPDX-FileCopyrightText = "2010-2025 three.js authors"
 SPDX-License-Identifier = "MIT"

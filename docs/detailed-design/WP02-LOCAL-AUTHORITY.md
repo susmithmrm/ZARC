@@ -6,7 +6,7 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 | Item | Controlled value |
 |---|---|
-| Work product | SWA-001 subordinate detailed design; SWE.2 component/interface design and SWE.3 unit state/error design for C02–C06 |
+| Work product | SWA-001 candidate SWE.2 component/interface design with proposed SWE.3 unit state/error analysis for C02–C06; neither stage is admitted |
 | Document status | **PROPOSED_DESIGN — not reviewed, agreed, implemented as a complete allocation, or admitted** |
 | Requirements authority | Frozen `requirements-v1.0.0`, commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; [Z12](../architecture/12-Requirements-Verification.csv) is the sole normative register |
 | Baseline scope | 267 requirements; every canonical acceptance-evidence cell is `NOT RUN`; internal-development freeze is not external agreement or qualification |
@@ -504,7 +504,7 @@ All six families remain `design-v1` in the [interface catalog](../realization/in
 
 ### 10.7 Additional supporting interface handoffs
 
-Primary I01–I06 contracts are defined above. The following supporting allocations are explicit consumer/producer boundaries; they do not transfer C02 local eligibility or C05 lifecycle authority.
+Primary I05/I06 contracts are defined above. The following supporting allocations are explicit consumer/producer boundaries; they do not transfer C02 local eligibility or C05 lifecycle authority.
 
 | Interface | WP02 supporting obligation |
 |---|---|
@@ -827,9 +827,9 @@ This section records document/portable regression checks performed for this work
 |---|---|---|
 | Baseline identity | `python docs/verify_baseline.py` | **PASS:** 267 requirements, 5 findings and 101 applicability expressions; controlled identities and derived records synchronized |
 | Documentation links/identity | WP02-only table/link check; repository-wide validation recorded in the integrated completion record | **WP02 scoped check passed:** 30 tables and 114 local links. Final repository-wide documentation/publication verdicts are reported only after the observed-API artifacts and all package documents are present. |
-| Portable C02–C06 regressions | Out-of-tree Windows CMake/CTest build at `C:/Users/drisy/AppData/Local/Temp/zarc-wp02-local-authority-build`; Visual Studio 18 2026 x64, MSVC 19.51; 13 selected tests | **PASS:** 13/13 domain, controller, connect, composition, independent-extension, supervision, autonomy, observation, runtime, runtime-multi, runtime-wire, runtime-extension and sensor contracts; desktop semantics only |
+| Portable C02–C06 regressions | Out-of-tree Windows CMake/CTest Debug build (temporary machine path omitted); Visual Studio 18 2026 x64, MSVC 19.51; 13 selected tests | **PASS:** 13/13 domain, controller, connect, composition, independent-extension, supervision, autonomy, observation, runtime, runtime-multi, runtime-wire, runtime-extension and sensor contracts; desktop semantics only |
 | Source/catalog ID consistency | Read-only comparison of component-catalog C02–C06 IDs with Z12 verification fields | **PASS:** 61 unique allocated IDs; canonical verification ID, method, gate and owner text present; header, evidence labels and I01–I06 present |
-| Working-tree scope | `git rev-parse HEAD`, `git describe`, restricted `git diff --quiet` and `git status --short` | **WP02 scope preserved:** frozen `docs/architecture`, `docs/realization` and inspected `include`, `src`, `platform`, `config` have no diff. WP02 contributes this subordinate design; the integrated task separately records package documents, structural gates and final validation without committing or pushing. |
+| Working-tree scope | `git rev-parse HEAD`, `git describe`, restricted `git diff --quiet` and `git status --short` | **WP02 authoring scope preserved:** frozen `docs/architecture`, `docs/realization` and inspected `include`, `src`, `platform`, `config` had no diff. Historical authoring record: the integrated task later committed/pushed the package separately; this row is not a current repository-state claim. |
 
 ## 18. Verified source-reference index
 

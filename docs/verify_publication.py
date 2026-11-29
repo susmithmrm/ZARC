@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 """Check the public design artifact and complete tracked-file license allocation."""
+import argparse
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -10,6 +11,11 @@ import json
 import re
 import subprocess
 import tomllib
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--renderers", action="store_true",
+                    help="also run JavaScript syntax checks and renderer fixtures with Node.js")
+args = parser.parse_args()
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -98,3 +104,10 @@ for path, copyright_text in covered.items():
     else:
         assert AUTHOR in copyright_text, path
 print(f"PASS: {len(pages)} pages, SVG/links/anchors, {len(matrix['records'])} candidate records, {len(covered)} license allocations")
+
+if args.renderers:
+    for script in ("site/assets/js/sedan.js", "site/telemetry.js", "site/support-matrix.js"):
+        subprocess.run(["node", "--check", script], cwd=ROOT, check=True)
+    for renderer in ("sedan", "telemetry", "support_matrix"):
+        subprocess.run(["node", f"tests/renderers/{renderer}_renderer_test.cjs"],
+                       cwd=ROOT, check=True)

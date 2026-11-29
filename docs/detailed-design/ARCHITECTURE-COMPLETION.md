@@ -4,7 +4,7 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 **Status:** detailed architecture complete for review; configuration admission, implementation acceptance and independent agreement remain OPEN. **Inspection:** 29 November 2026, source commit `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`. **Authority:** [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0), [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0), [Z12](../architecture/12-Requirements-Verification.csv), [baseline policy](../architecture/BASELINE.md) and [AGENTS.md](../../AGENTS.md).
 
-This record and its package documents are subordinate SWE.2/SWE.3 work products. They do not replace Z12, move a released tag, close any of the 267 requirement records, admit a target, establish an approved ABI, or claim physical, safety, cybersecurity, regulatory, supplier or Automotive SPICE conformity.
+This record and its package documents are candidate SWE.2 supporting detailed-design analyses, with proposed SWE.3 unit/lifecycle semantics where explicitly labeled. They are not admitted SWE.3 work products. They do not replace Z12, move a released tag, close any of the 267 requirement records, admit a target, establish an approved ABI, or claim physical, safety, cybersecurity, regulatory, supplier or Automotive SPICE conformity.
 
 ## 1. Completion meaning and evidence classes
 
@@ -17,7 +17,7 @@ This record and its package documents are subordinate SWE.2/SWE.3 work products.
 
 “Complete” means every frozen responsibility area and interface family has a substantive detailed-design home, every current public C function has an observed contract record, and static/dynamic behavior, ownership, errors, capacities, timing/resource treatment, trace and verification hooks are explicit. It does not mean the proposed design matches every current implementation detail; section 8 preserves those mismatches as OPEN deltas.
 
-The machine-readable [completion model](architecture-completion.json) is a coverage and consistency record, not a second requirements register. The [validator](../verify_architecture_completion.py) derives requirement allocation from the frozen component catalog and checks exact primary/supporting package-document coverage, source content identity after Git text-newline canonicalization, API inventory and unchanged acceptance state.
+The machine-readable [completion model](architecture-completion.json) is a coverage and consistency record, not a second requirements register. The [validator](../verify_architecture_completion.py) derives requirement allocation from the frozen component catalog and checks exact primary/supporting package-document coverage, Git-attribute-aware source content identity, API inventory/schema/Markdown consistency, known references and unchanged acceptance state. These automated checks establish structural consistency only; semantic adequacy, behavioral coverage and independent review remain separate.
 
 ## 2. Package map and requirement coverage
 
@@ -82,12 +82,12 @@ Every I01–I18 family has a primary package and supporting packages in the comp
 
 | Interface group | Primary design home | Required contract treatment |
 |---|---|---|
-| I01–I03 | WP04 / WP03 / WP02 | Typed intent, sample/effect and read-only observation remain distinct; accepted is not completed. |
-| I04–I06 | WP01 / WP02 | Native runnable/budget, lifecycle and progress records carry units, epoch, ownership and failure disposition. |
-| I07–I09 | WP03 / WP04 | Persistence/calibration, diagnostics and mode/readiness require explicit authorization, durability and fallback boundaries. |
-| I10–I12 | WP04 / WP06 | Provider transfer, native hardware facts and engineering export require bounded ownership, provenance and visibility. |
-| I13–I15 | WP05 | Deployment identity/recovery and advisory jobs require actual identity, compatibility and deterministic fallback. |
-| I16–I18 | WP06 | Evidence, supplier package and assurance records are off-target controlled work products, not embedded services. |
+| I01–I03 | WP04 / WP03 / WP03 | Typed intent, sample/effect and read-only observation remain distinct; accepted is not completed. |
+| I04–I06 | WP01 / WP02 / WP02 | Native runnable/budget, lifecycle and progress records carry units, epoch, ownership and failure disposition. |
+| I07–I09 | WP03 / WP03 / WP04 | Persistence/calibration, diagnostics and mode/readiness require explicit authorization, durability and fallback boundaries. |
+| I10–I12 | WP04 / WP01 / WP06 | Provider transfer, native hardware facts and engineering export require bounded ownership, provenance and visibility. |
+| I13–I15 | WP05 / WP04 / WP05 | Deployment identity/recovery and advisory jobs require actual identity, compatibility and deterministic fallback. |
+| I16–I18 | WP06 / WP01 / WP06 | Evidence, supplier package and assurance records are off-target controlled work products, not embedded services. |
 
 For every selected port, implementation must bind schema/version, direction, interaction, typed value/unit/range, initial quality, ordering, maximum encoded length, buffer lifetime, timebase/validity, timeout/error, caller eligibility, concurrency and compatibility before admission. Unsupported mandatory values, unknown identity, stale data and unavailable/protected state remain distinct. Golden vectors are required at serialization boundaries.
 
@@ -194,6 +194,27 @@ The completion model contains the authoritative 15-item register. The highest-im
 
 No delta is silently converted into a feature claim. A source or public-header change invalidates the pinned observation and requires re-review of affected contracts.
 
+### 8.1 Consolidated deep-review findings
+
+The [completion model](architecture-completion.json) carries the authoritative RF01–RF14 register. `CORRECTED_IN_RECORD` means only that the architecture/API record was wrong and has been corrected; it is not source acceptance. Every `OPEN` source item remains an admission blocker for the affected gates.
+
+| ID | Severity / state | Verified finding | Required disposition |
+|---|---|---|---|
+| RF01 | HIGH / OPEN | Batch success does not imply sample acceptance, freshness or health; rejected/FAULT samples can accompany `true`. | Define failure/validity policy and vectors before admission. |
+| RF02 | HIGH / OPEN | Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement. | Reconcile header, authorization policy and implementation under review. |
+| RF03 | HIGH / OPEN | Wire dispatch refreshes/mutates runtime before operation, length and scope rejection. | Approve ordering or validate/authorize before mutating refresh. |
+| RF04 | HIGH / OPEN | Later desired-valued feedback can complete pending work without immutable effect-token causality. | Specify and verify token-correlated completion/removal. |
+| RF05 | HIGH / OPEN | Session renewal can retire expired/unknown ledger entries without provider-ownership reconciliation. | Prove no future execution before retention is erased. |
+| RF06 | HIGH / OPEN | Runtime ignores aggregate composition-start failure and can run without a failed required extension; the existing test encodes that behavior. | Correct readiness policy and regression expectation after admission. |
+| RF07 | MEDIUM / OPEN | Runtime release clears effect ownership before a later health refresh can fail. | Define atomic ownership/failure disposition and rollback boundary. |
+| RF08 | MEDIUM / OPEN | An invalid snapshot cache accepts regressing generation/sequence/value. | Approve cache reset/reconciliation semantics. |
+| RF09 | MEDIUM / OPEN | Diagnostic stale-time rejection applies only to a matching coalescing identity. | Approve journal-wide versus identity-scoped ordering policy. |
+| RF10 | HIGH / OPEN | Zephyr PM validation failure, UART RX-enable retry state and CAN TX completion ownership are incomplete. | Repair adapter lifecycle/ownership with driver-specific evidence. |
+| RF11 | HIGH / OPEN | Update storage/boot ordering and startup recovery do not prove atomic durability or journal reconciliation. | Supply exact-target power-loss, endurance and recovery evidence. |
+| RF12 | MEDIUM / OPEN | Laboratory loopback is unauthenticated and host services drop sample/session timing. | Keep non-production; specify authenticated/timed provider contracts. |
+| RF13 | MEDIUM / OPEN | Observation ring overwrite is exposed only as a later cursor gap, without an explicit loss counter. | Approve visible loss accounting and reconciliation semantics. |
+| RF14 | LOW / CORRECTED_IN_RECORD | API layout width, deadline wording, reconfiguration precondition, cancellation vocabulary, symbol typo, test mapping, sensor I04 allocation and carry-forward metadata were inaccurate. | Retain strict JSON/Markdown/schema cross-checks; no source acceptance implied. |
+
 ## 9. Trace and verification architecture
 
 The trace chain is:
@@ -225,7 +246,7 @@ These commands validate this work product only. They are not Z12 acceptance proc
 | A06 | OPEN | System/Security/Safety: approved contracts, lifecycle, fallback, authority, data and recovery policy. |
 | A07 | OPEN | Verification/Quality: exact procedures, raw evidence, reviewer and independence. |
 
-Review exit requires accountable semantic review of every package, disposition of D01–D15, consistency with the exact selected configuration, requirement/interface/unit trace review, mission-drift review and recorded affected-party agreement. Only then may independently authorized SWE.3–6 implementation and verification proceed for the approved scope. External physical, partner, licensed-standard and qualification dependencies remain separate.
+Review exit requires accountable semantic review of every package, disposition of D01–D15 and RF01–RF14, consistency with the exact selected configuration, requirement/interface/unit trace review, mission-drift review and recorded affected-party agreement. Only then may independently authorized SWE.3–6 implementation and verification proceed for the approved scope. External physical, partner, licensed-standard and qualification dependencies remain separate.
 
 ## 11. Mission and process disposition
 

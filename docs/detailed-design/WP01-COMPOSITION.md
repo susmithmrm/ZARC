@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-Scope: C01, I04/I11/I17; companion-first benign native simulator, with candidate regression projections for E/Z/I. Authority: [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0) and [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0). Both tags and controlled work products remain unchanged. This subordinate SWE.3 design/engineering experiment is not an admitted product work package; configuration A01–A07 remain OPEN/BLOCKED. No requirement or implementation acceptance is asserted.
+Scope: C01, I04/I11/I17; companion-first benign native simulator, with candidate regression projections for E/Z/I. Authority: [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0) and [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0). Both tags and controlled work products remain unchanged. This is candidate SWE.2 supporting detailed design and a proposed SWE.3 engineering experiment, not an admitted product work package; configuration A01–A07 remain OPEN/BLOCKED. No requirement or implementation acceptance is asserted.
 
 ## Evidence and authority discipline
 

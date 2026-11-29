@@ -26,11 +26,8 @@ jobs:
           python tests/architecture_selection_test.py
           python tests/project_status_test.py
           python docs/verify_documentation.py
-          python docs/verify_publication.py
+          python docs/verify_publication.py --renderers
           python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-          node tests/renderers/sedan_renderer_test.cjs
-          node tests/renderers/telemetry_renderer_test.cjs
-          node tests/renderers/support_matrix_renderer_test.cjs
       - name: Verify logical snapshot scope and predecessor experiment evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -97,7 +94,14 @@ jobs:
           fi
           test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
           mkdir -p dist
-          git archive --format=zip --prefix=ZARC-architecture-1.0.0/ --output=dist/ZARC-architecture-1.0.0.zip "$GITHUB_SHA" README.md AGENTS.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md LICENSES docs/architecture docs/realization docs/REQUIREMENT-TRACE.csv docs/verify_realization.py tools/architecture_selection.py tests/architecture_selection_test.py tools/architecture_build_probe.py platform/zephyr/architecture-probe
+          # The realization validator checks files throughout the exact source snapshot.
+          git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix=ZARC-architecture-1.0.0/ --output=dist/ZARC-architecture-1.0.0.zip "$GITHUB_SHA"
+          archive_check=$(mktemp -d "$RUNNER_TEMP/zarc-architecture.XXXXXX")
+          python -m zipfile -e dist/ZARC-architecture-1.0.0.zip "$archive_check"
+          snapshot="$archive_check/ZARC-architecture-1.0.0"
+          python "$snapshot/docs/verify_documentation.py"
+          python "$snapshot/docs/verify_realization.py"
+          python "$snapshot/tests/architecture_selection_test.py"
           cp docs/realization/LOGICAL-BASELINE.json dist/ZARC-architecture-baseline-1.0.0.json
           (cd dist && sha256sum ZARC-architecture-1.0.0.zip ZARC-architecture-baseline-1.0.0.json > SHA256SUMS)
           gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ZARC Architecture 1.0.0 — Internal logical design snapshot" --notes-file docs/realization/LOGICAL-BASELINE.md --prerelease --latest=false

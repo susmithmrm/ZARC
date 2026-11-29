@@ -7,7 +7,7 @@
   "authority": {
     "normative_register": "docs/architecture/12-Requirements-Verification.csv",
     "change_control": "AGENTS.md and docs/architecture/BASELINE.md",
-    "meaning": "Subordinate detailed architecture is complete for review. No configuration, implementation, requirement acceptance, qualification or independent agreement is asserted."
+    "meaning": "Candidate SWE.2 supporting detailed-design analyses are complete for review; proposed SWE.3 unit/lifecycle semantics are explicitly labeled and are not admitted SWE.3 work products. No configuration, implementation, requirement acceptance, qualification or independent agreement is asserted."
   },
   "evidence_classes": {
     "OBSERVED_IMPLEMENTATION": "Fact established from the pinned current source or public header; not an approved product ABI or budget.",
@@ -168,7 +168,12 @@
     "commit": "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd",
     "inspection_date": "2026-11-29",
     "tracked_roots": ["src", "include", "host", "platform", "interfaces", "apps", "config"],
-    "method": "Compare every current tracked or nonignored file in the listed roots and every existing component-catalog candidate path with its content at the inspected commit, after Git text newline canonicalization. Documentation-only successor commits do not invalidate the observation; any reviewed source content change requires re-review.",
+    "method": "Compare every current tracked or nonignored file in the listed roots and every existing component-catalog candidate path with its content at the inspected commit, using Git clean filters and path attributes for text/binary identity. Documentation-only successor commits do not invalidate the observation; any reviewed source content change requires re-review.",
+    "carry_forward_verified": {
+      "target_commit": "c626d6872cf9edd943d9773187aef43c2e960ac3",
+      "audited_c_content_identical": true,
+      "method": "All reviewed source-root files, catalog candidate paths, public headers, source units and candidate C tests were compared using Git-attribute-aware blob identity between inspected_head and target_commit."
+    },
     "limitation": "Path and blob identity establish the inspected revision, not behavioral coverage, accepted trace, physical deployment or independent approval."
   },
   "observed_api": {
@@ -356,6 +361,135 @@
       "gates": ["A02", "A03", "A07"],
       "owner_role": "Platform/Verification",
       "disposition": "Reconcile native inputs, actual artifacts and deployment observations without promoting candidate projections to admission."
+    }
+  ],
+  "review_findings": [
+    {
+      "id": "RF01", "severity": "HIGH", "status": "OPEN",
+      "finding": "Batch success does not imply sample acceptance, freshness or health; rejected/FAULT samples can accompany `true`.",
+      "required_disposition": "Define failure/validity policy and vectors before admission.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/runtime.c", "include/zarc/runtime.h", "tests/runtime_multi_tests.c"],
+      "components": ["C02", "C05", "C06", "C08"], "interfaces": ["I03", "I05", "I06"],
+      "gates": ["A04", "A06", "A07"], "owner_role": "Real-Time/Services"
+    },
+    {
+      "id": "RF02", "severity": "HIGH", "status": "OPEN",
+      "finding": "Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement.",
+      "required_disposition": "Reconcile header, authorization policy and implementation under review.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/runtime_wire.c", "include/zarc/runtime_wire.h", "tests/runtime_wire_tests.c"],
+      "components": ["C12", "C17"], "interfaces": ["I01", "I10", "I14"],
+      "gates": ["A06", "A07"], "owner_role": "Connectivity/Security"
+    },
+    {
+      "id": "RF03", "severity": "HIGH", "status": "OPEN",
+      "finding": "Wire dispatch refreshes/mutates runtime before operation, length and scope rejection.",
+      "required_disposition": "Approve ordering or validate/authorize before mutating refresh.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/runtime_wire.c", "src/runtime.c", "include/zarc/runtime_wire.h"],
+      "components": ["C05", "C12", "C17"], "interfaces": ["I03", "I05", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Runtime/Connectivity"
+    },
+    {
+      "id": "RF04", "severity": "HIGH", "status": "OPEN",
+      "finding": "Later desired-valued feedback can complete pending work without immutable effect-token causality.",
+      "required_disposition": "Specify and verify token-correlated completion/removal.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/controller.c", "src/domain.c", "src/connect.c", "include/zarc/controller.h"],
+      "components": ["C02", "C12"], "interfaces": ["I01", "I02", "I03", "I05", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Control/Connectivity"
+    },
+    {
+      "id": "RF05", "severity": "HIGH", "status": "OPEN",
+      "finding": "Session renewal can retire expired/unknown ledger entries without provider-ownership reconciliation.",
+      "required_disposition": "Prove no future execution before retention is erased.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/connect.c", "src/controller.c", "src/runtime_wire.c"],
+      "components": ["C02", "C12", "C14"], "interfaces": ["I01", "I10", "I14"],
+      "gates": ["A06", "A07"], "owner_role": "Connectivity/Control"
+    },
+    {
+      "id": "RF06", "severity": "HIGH", "status": "OPEN",
+      "finding": "Runtime ignores aggregate composition-start failure and can run without a failed required extension; the existing test encodes that behavior.",
+      "required_disposition": "Correct readiness policy and regression expectation after admission.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/runtime.c", "src/composition.c", "tests/runtime_extension_tests.c"],
+      "components": ["C01", "C05"], "interfaces": ["I04", "I05", "I11", "I17"],
+      "gates": ["A04", "A06", "A07"], "owner_role": "Runtime/Platform"
+    },
+    {
+      "id": "RF07", "severity": "MEDIUM", "status": "OPEN",
+      "finding": "Runtime release clears effect ownership before a later health refresh can fail.",
+      "required_disposition": "Define atomic ownership/failure disposition and rollback boundary.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/runtime.c", "src/controller.c", "include/zarc/runtime.h"],
+      "components": ["C02", "C05", "C06"], "interfaces": ["I03", "I05", "I06"],
+      "gates": ["A04", "A06"], "owner_role": "Runtime/Control"
+    },
+    {
+      "id": "RF08", "severity": "MEDIUM", "status": "OPEN",
+      "finding": "An invalid snapshot cache accepts regressing generation/sequence/value.",
+      "required_disposition": "Approve cache reset/reconciliation semantics.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/connect.c", "include/zarc/connect.h", "tests/connect_tests.c"],
+      "components": ["C12", "C14"], "interfaces": ["I03", "I10", "I14"],
+      "gates": ["A06"], "owner_role": "Connectivity/Host"
+    },
+    {
+      "id": "RF09", "severity": "MEDIUM", "status": "OPEN",
+      "finding": "Diagnostic stale-time rejection applies only to a matching coalescing identity.",
+      "required_disposition": "Approve journal-wide versus identity-scoped ordering policy.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/diagnostics.c", "include/zarc/diagnostics.h", "tests/diag_store_tests.c"],
+      "components": ["C09"], "interfaces": ["I03", "I07"],
+      "gates": ["A06"], "owner_role": "Observability/Diagnostics"
+    },
+    {
+      "id": "RF10", "severity": "HIGH", "status": "OPEN",
+      "finding": "Zephyr PM validation failure, UART RX-enable retry state and CAN TX completion ownership are incomplete.",
+      "required_disposition": "Repair adapter lifecycle/ownership with driver-specific evidence.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["platform/zephyr/adapters/device_pm.c", "platform/zephyr/adapters/uart.c", "platform/zephyr/adapters/can.c"],
+      "components": ["C04", "C13", "C16"], "interfaces": ["I02", "I04", "I10"],
+      "gates": ["A02", "A04", "A06", "A07"], "owner_role": "Native Integration/Providers"
+    },
+    {
+      "id": "RF11", "severity": "HIGH", "status": "OPEN",
+      "finding": "Update storage/boot ordering and startup recovery do not prove atomic durability or journal reconciliation.",
+      "required_disposition": "Supply exact-target power-loss, endurance and recovery evidence.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["platform/zephyr/adapters/storage.c", "platform/zephyr/adapters/boot_update.c", "src/update_journal.c", "src/runtime.c"],
+      "components": ["C10", "C15"], "interfaces": ["I07", "I13"],
+      "gates": ["A05", "A06", "A07"], "owner_role": "Storage/Update/Verification"
+    },
+    {
+      "id": "RF12", "severity": "MEDIUM", "status": "OPEN",
+      "finding": "Laboratory loopback is unauthenticated and host services drop sample/session timing.",
+      "required_disposition": "Keep non-production; specify authenticated/timed provider contracts.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["platform/desktop/loopback.c", "host/zarc_host/services.py", "host/zarc_host/broker.py"],
+      "components": ["C13", "C16", "C18"], "interfaces": ["I10", "I11", "I12"],
+      "gates": ["A01", "A06", "A07"], "owner_role": "Host/Connectivity/Security"
+    },
+    {
+      "id": "RF13", "severity": "MEDIUM", "status": "OPEN",
+      "finding": "Observation ring overwrite is exposed only as a later cursor gap, without an explicit loss counter.",
+      "required_disposition": "Approve visible loss accounting and reconciliation semantics.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["src/observations.c", "include/zarc/observations.h", "tests/observation_tests.c"],
+      "components": ["C08", "C12"], "interfaces": ["I03", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Observability/Connectivity"
+    },
+    {
+      "id": "RF14", "severity": "LOW", "status": "CORRECTED_IN_RECORD",
+      "finding": "API layout width, deadline wording, reconfiguration precondition, cancellation vocabulary, symbol typo, test mapping, sensor I04 allocation and carry-forward metadata were inaccurate.",
+      "required_disposition": "Retain strict JSON/Markdown/schema cross-checks; no source acceptance implied.",
+      "evidence_class": "OBSERVED_IMPLEMENTATION",
+      "sources": ["docs/detailed-design/observed-api-baseline.json", "docs/detailed-design/OBSERVED-API-BASELINE.md", "src/update_journal.c", "src/domain.c", "src/composition.c", "src/controller.c", "src/runtime.c", "src/runtime_wire.c", "src/connect.c", "src/diagnostics.c"],
+      "components": ["C01", "C02", "C05", "C07", "C08", "C09", "C12", "C15"],
+      "interfaces": ["I02", "I03", "I04", "I05", "I10", "I13", "I17"],
+      "gates": ["A06", "A07"], "owner_role": "Architecture/Verification"
     }
   ],
   "verification_hooks": {
