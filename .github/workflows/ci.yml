@@ -43,6 +43,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python docs/verify_baseline.py
       - run: python docs/verify_documentation.py
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.config }}
