@@ -70,7 +70,7 @@ for path in SITE.glob("*.css"):
         target = urlsplit(ref)
         if not target.scheme and not target.netloc and target.path:
             assert (path.parent / unquote(target.path)).is_file(), (path, ref)
-assert (SITE / "LICENSE").read_bytes() == (ROOT / "LICENSE").read_bytes()
+assert (SITE / "LICENSE").read_text(encoding="utf-8") == (ROOT / "LICENSE").read_text(encoding="utf-8")
 assert AUTHOR in (ROOT / "LICENSE").read_text(encoding="utf-8")
 assert "three.js authors" in (SITE / "vendor/three/LICENSE").read_text(encoding="utf-8")
 matrix = json.loads((SITE / "support-matrix.json").read_text(encoding="utf-8"))

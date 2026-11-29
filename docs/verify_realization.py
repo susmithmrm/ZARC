@@ -3,6 +3,7 @@
 """Check proposed architecture allocation, not semantic or product acceptance."""
 import csv
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,12 +206,14 @@ def main():
     for key, value in companion["declared"].items():
         assert candidate[key] == value, key
     # Pin the reviewed source observations; update and re-review when source changes.
-    import hashlib
     evidence = {e["id"]: e for e in companion["evidence"]}
     assert len(evidence) == len(companion["evidence"])
     for e in evidence.values():
         raw = (ROOT / e["path"]).read_bytes()
-        digest = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\x00" + raw).hexdigest()
+        digest = subprocess.run(
+            ["git", "hash-object", "--path=" + e["path"], str(ROOT / e["path"])],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
         assert digest == e["git_blob_sha"], "reviewed source changed: " + e["path"]
         assert e["anchor"] in raw.decode("utf-8"), e["id"]
     facts = {f["key"]: f["value"] for f in companion["selection"]["facts"]}
