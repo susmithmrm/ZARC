@@ -3,6 +3,10 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/detailed-design/companion-build-log-extract.json",
+  "docs/detailed-design/WP02-EXECUTION-REVIEW.md",
+  "tools/wp02_inventory.py",
+  "tests/wp02_inventory_test.py",
   "tests/fixtures/wp01/sample_contract.h",
   "tests/fixtures/wp01/sample_source.c",
   "tests/fixtures/wp01/sample_replacement.c",

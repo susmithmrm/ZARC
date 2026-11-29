@@ -21,6 +21,7 @@ jobs:
           python tests/architecture_selection_test.py
           python tests/wp01_graph_test.py
           python tests/wp01_components_test.py
+          python tests/wp02_inventory_test.py
       - name: Generate and verify candidate graph projections
         run: |
           mkdir -p candidate-graphs
@@ -32,6 +33,8 @@ jobs:
         run: |
           python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/source.json tests/fixtures/wp01/view.json --out candidate-graphs/component-composition.json
           python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/replacement.json tests/fixtures/wp01/view.json --out candidate-graphs/component-replacement.json
+      - name: Review companion native build log evidence
+        run: python tools/wp02_inventory.py docs/detailed-design/companion-build-log-extract.json config/targets/native-sim-companion.json --out candidate-graphs/companion-inventory-review.json
       - name: Inventory all engineering paths for source review
         run: python tools/wp01_source_inventory.py --out candidate-graphs/source-review-inventory.json
       - uses: actions/upload-artifact@v4

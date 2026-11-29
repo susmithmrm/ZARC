@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "REVIEWED_CI_LOG_EXTRACT",
+  "commit": "0a43c27152f935461a81a45b8d492e35f2b7057c",
+  "workflow_run": 46228902595,
+  "job_id": 141240057899,
+  "source": "https://github.com/susmithmrm/ZARC/actions/runs/46228902595/job/141240057899",
+  "manifest": "config/targets/native-sim-companion.json",
+  "log_timestamp": "2026-11-29T05:28:10.0297707Z",
+  "inventory": {
+    "status": "BUILD_INVENTORY_ONLY_NOT_ADMITTED",
+    "resolved_settings": {
+      "CONFIG_ZARC_REFERENCE_PROFILE": "\"companion\"",
+      "CONFIG_MAIN_STACK_SIZE": "8192",
+      "CONFIG_MAIN_THREAD_PRIORITY": "1",
+      "CONFIG_ZBUS": "y",
+      "CONFIG_PM_DEVICE_RUNTIME": "y",
+      "CONFIG_NVS": "y",
+      "CONFIG_SMP": null,
+      "CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE": "1024",
+      "CONFIG_SYSTEM_WORKQUEUE_PRIORITY": "-1",
+      "CONFIG_ISR_STACK_SIZE": "2048",
+      "CONFIG_IDLE_STACK_SIZE": "256",
+      "CONFIG_NUM_PREEMPT_PRIORITIES": "15"
+    },
+    "elf_symbols": {
+      "commands": [
+        72
+      ],
+      "lab_queue": [
+        72
+      ],
+      "replies": [
+        72
+      ],
+      "worker_stack": [
+        2048
+      ],
+      "zarc_observations": [
+        72
+      ]
+    },
+    "unresolved_symbols": []
+  },
+  "review_status": "OPEN",
+  "limitations": "Exact printed inventory summary only; not the full archived ELF/DTS/map, runtime runnable inventory, measurement or an independent review."
+}
