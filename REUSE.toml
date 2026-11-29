@@ -3,6 +3,22 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "tools/swe2_feasibility.py",
+  "tests/swe2_feasibility_test.py",
+  "tools/swe2_build_graph.py",
+  "tests/swe2_build_graph_test.py",
+  "platform/zephyr/architecture-lifecycle-probe/CMakeLists.txt",
+  "platform/zephyr/architecture-lifecycle-probe/prj.conf",
+  "platform/zephyr/architecture-lifecycle-probe/testcase.yaml",
+  "platform/zephyr/architecture-lifecycle-probe/src/main.c",
+  "tools/swe2_link_inventory.py",
+  "tests/swe2_link_inventory_test.py",
+  "tools/swe2_scope_review.py",
+  "tests/swe2_scope_review_test.py",
+  "tools/swe2_native_evidence.py",
+  "tests/swe2_native_evidence_test.py",
+  ".github/workflows/swe2-evidence.yml",
+  "docs/detailed-design/SWE2-CLOSURE-REVIEW.md",
   "docs/detailed-design/companion-build-log-extract.json",
   "docs/detailed-design/WP02-EXECUTION-REVIEW.md",
   "tools/wp02_inventory.py",
