@@ -57,6 +57,7 @@ struct owner {
 	uint64_t epoch;
 	uint64_t token;
 	bool outstanding;
+	enum operation expected_kind;
 	bool feedback_valid;
 	bool observed;
 	unsigned int releases;
@@ -75,6 +76,7 @@ static int submit(struct owner *o, enum operation kind, bool desired)
 	if (rc == 0) {
 		o->token = r.token;
 		o->outstanding = true;
+		o->expected_kind = kind;
 	}
 	return rc;
 }
@@ -82,7 +84,7 @@ static int submit(struct owner *o, enum operation kind, bool desired)
 static bool accept(struct owner *o, const struct response *r)
 {
 	if (!o->outstanding || r->epoch != o->epoch ||
-	    r->token != o->token) {
+	    r->token != o->token || r->kind != o->expected_kind) {
 		return false;
 	}
 	o->outstanding = false;
@@ -128,6 +130,8 @@ ZTEST(zarc_architecture, test_delayed_provider_and_independent_feedback)
 	zassert_not_equal(k_msgq_put(&probe_requests, &excess, K_NO_WAIT), 0);
 	struct response stale = {2u, o.token, APPLY, true};
 	zassert_false(accept(&o, &stale));
+	struct response wrong_kind = {o.epoch, o.token, SAMPLE, true};
+	zassert_false(accept(&o, &wrong_kind));
 	zassert_true(o.outstanding);
 	k_sem_give(&probe_allow);
 	/* Only the test harness waits, never the owner path. */

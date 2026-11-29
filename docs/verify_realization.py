@@ -146,34 +146,9 @@ def main():
         assert port["deadline_ms"] is None or port["deadline_ms"] > 0
         assert all(port[k] for k in ("producer", "consumer", "kind", "fields", "overflow", "initial", "test"))
     # Evaluate illustrative tri-state expression semantics; no actual applicability verdict.
-    def evaluate(rule, facts):
-        values = [facts.get(k) for k in rule["inputs"]]
-        assert all(value is True or value is False or value is None for value in values)
-        if rule["operator"] == "AND":
-            return False if False in values else True if all(x is True for x in values) else None
-        if rule["operator"] == "OR":
-            return True if True in values else False if all(x is False for x in values) else None
-        if rule["operator"] == "ASSIGNED_SCOPE":
-            return True if values[0] is True else None
-        return values[0]
-
+    from architecture_selection import evaluate, blockers as selection_blockers, report as selection_report
     def blockers(facts):
-        verdicts = {key: evaluate(rule, facts) for key, rule in rules.items()}
-        failures = set()
-        for key, rule in rules.items():
-            if verdicts[key] is not True:
-                continue
-            for dep in rule["prerequisites"]:
-                if verdicts[dep] is not True:
-                    failures.add((key, dep))
-            for fact in rule["conditional_facts"]:
-                if facts.get(fact) is not True:
-                    failures.add((key, fact))
-            for item in rule["conditional_dependencies"]:
-                trigger = facts.get(item["when"])
-                if trigger is None or (trigger is True and verdicts[item["require"]] is not True):
-                    failures.add((key, item["require"]))
-        return failures
+        return selection_blockers(rules, facts)
 
     assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"], {}) is None
     assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"],
@@ -246,6 +221,11 @@ def main():
     observations = {r["expression"]: r["candidate_value"] for r in companion["selection"]["observations"]}
     assert len(observations) == len(companion["selection"]["observations"]) == len(rules)
     assert observations == {key: evaluate(rule, facts) for key, rule in rules.items()}
+    derived = selection_report(selection, list(canonical.values()), catalog, companion)
+    assert derived["expression_results"] == observations
+    assert len(derived["requirements"]) == len(canonical)
+    assert all(r["applicability_approval"] == "OPEN" and r["acceptance"] == "NOT RUN"
+               for r in derived["requirements"])
     assert observations["ALL"] is None and observations["G1-C-LAB"] is False
     assert observations["SELECTED:BROKER"] is None and observations["SELECTED:TRANSPORT"] is None
     assert all(x["allocation"] == "OPEN" and set(x["evidence"]) <= set(evidence) for x in companion["actual_contexts"])

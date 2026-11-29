@@ -3,6 +3,8 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "tools/architecture_selection.py",
+  "tests/architecture_selection_test.py",
   "platform/zephyr/architecture-probe/CMakeLists.txt",
   "platform/zephyr/architecture-probe/prj.conf",
   "platform/zephyr/architecture-probe/testcase.yaml",

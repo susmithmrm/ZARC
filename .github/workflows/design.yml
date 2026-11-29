@@ -14,9 +14,17 @@ jobs:
         run: |
           python docs/verify_baseline.py
           python docs/verify_realization.py
+          python tests/architecture_selection_test.py
+          python tools/architecture_selection.py --out companion-selection-candidate.json
           python tests/project_status_test.py
           python docs/verify_documentation.py
           python docs/verify_publication.py
+      - name: Archive architecture candidate selection
+        uses: actions/upload-artifact@v4
+        with:
+          name: companion-selection-candidate
+          path: companion-selection-candidate.json
+          if-no-files-found: error
       - name: Check generated target matrix
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
       - name: Check renderer source and isolated fixtures
