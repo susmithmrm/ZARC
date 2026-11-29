@@ -69,6 +69,8 @@ jobs:
         run: west twister -T "$GITHUB_WORKSPACE/platform/zephyr" -p native_sim/native/64 --inline-logs -O "$GITHUB_WORKSPACE/twister-out"
       - name: Collect exact source and build inventory
         run: python tools/build_evidence.py --build twister-out --configuration native_sim-native-64 --out native-build-evidence.json
+      - name: Capture companion architecture build inventory
+        run: python tools/architecture_build_probe.py --build twister-out --out companion-build-inventory.json
       - name: Archive raw test evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +78,7 @@ jobs:
           name: zephyr-native-evidence
           path: |
             native-build-evidence.json
+            companion-build-inventory.json
             zephyr-revision.txt
             zephyr-simulator.patch
             zephyr-manifest-frozen.yml

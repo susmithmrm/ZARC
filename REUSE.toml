@@ -3,6 +3,11 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "platform/zephyr/architecture-probe/CMakeLists.txt",
+  "platform/zephyr/architecture-probe/prj.conf",
+  "platform/zephyr/architecture-probe/testcase.yaml",
+  "platform/zephyr/architecture-probe/src/main.c",
+  "tools/architecture_build_probe.py",
   "docs/realization/COMPANION-ADMISSION.md",
   "docs/realization/companion-admission.json",
   "docs/realization/ARCHITECTURE-REVIEW.md",
