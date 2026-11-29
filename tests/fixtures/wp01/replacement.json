@@ -5,7 +5,7 @@
   "interface_release": "1.0.0",
   "maintainer": "ZARC laboratory fixture",
   "license": "MIT",
-  "build_ref": "synthetic replacement metadata; no independent author or binary claimed",
+  "build_ref": "tests/fixtures/wp01/sample_replacement.c",
   "conformance_ref": "tests/wp01_components_test.py",
   "ports": [
     {
@@ -17,7 +17,9 @@
       "initial_validity": "unknown",
       "delivery": "latest",
       "lifetime": "copied",
-      "required": false
+      "required": false,
+      "unit": "count",
+      "version_evolution": "exact_only"
     }
   ],
   "runnables": [

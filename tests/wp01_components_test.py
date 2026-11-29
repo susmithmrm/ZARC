@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 import copy
+import hashlib
+import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -36,6 +39,34 @@ class ComponentTests(unittest.TestCase):
                          second["component_fingerprints"]["sample_view"])
         self.assertEqual(first["bindings"], second["bindings"])
 
+    def test_separate_object_build_and_replacement(self):
+        # Both package variants and the consumer are same-author laboratory
+        # fixtures. Independent supplier review and native placement stay open.
+        compose([self.source, self.view], self.allocation)
+        compose([self.replacement, self.view], self.allocation)
+        with tempfile.TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            def compile_object(path, output):
+                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror",
+                                "-pedantic", "-I", str(FIX), "-c", str(path),
+                                "-o", str(output)], check=True)
+            def build_run(name, inputs):
+                exe = tmp / name
+                subprocess.run(["cc", *map(str, inputs), "-o", str(exe)], check=True)
+                subprocess.run([str(exe)], check=True)
+            view, stand, combined = (tmp / (name + ".o") for name in
+                                     ("view", "standalone", "combined"))
+            compile_object(ROOT / self.view["build_ref"], view)
+            compile_object(FIX / "standalone.c", stand)
+            compile_object(FIX / "combined.c", combined)
+            view_digest = hashlib.sha256(view.read_bytes()).hexdigest()
+            for name, package in (("original", self.source), ("replacement", self.replacement)):
+                obj = tmp / (name + ".o")
+                compile_object(ROOT / package["build_ref"], obj)
+                build_run(name + "-standalone", [stand, obj])
+                build_run(name + "-combined", [combined, view, obj])
+                self.assertEqual(hashlib.sha256(view.read_bytes()).hexdigest(), view_digest)
+
     def test_invalid_compositions(self):
         for label, mutate in (
             ("duplicate identity", lambda p,a: p.append(copy.deepcopy(p[0]))),
@@ -43,7 +74,9 @@ class ComponentTests(unittest.TestCase):
             ("cycle", lambda p,a: p[0]["dependencies"].append(
                 {"id": "sample_view", "interface_release": "1.0.0"})),
             ("version mismatch", lambda p,a: p[0]["ports"][0].update(version="2.0.0")),
-            ("type mismatch", lambda p,a: p[0]["ports"][0].update(type="bool")),
+            ("type mismatch", lambda p,a: p[0]["ports"][0].update(type="bool", unit="boolean")),
+            ("bad unit", lambda p,a: p[0]["ports"][0].update(unit="seconds")),
+            ("implicit compatibility", lambda p,a: p[0]["ports"][0].update(version_evolution="automatic")),
             ("wrong delivery", lambda p,a: p[0]["ports"][0].update(delivery="counted")),
             ("invalid trigger", lambda p,a: p[0]["runnables"][0].update(trigger="unknown")),
             ("missing allocation", lambda p,a: p[0]["runnables"][0].pop("stack_bytes")),

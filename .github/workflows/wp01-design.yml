@@ -28,7 +28,7 @@ jobs:
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --out "candidate-graphs/$profile.json"
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --check "candidate-graphs/$profile.json"
           done
-      - name: Resolve benign typed component metadata
+      - name: Resolve benign typed component metadata and replacement
         run: |
           python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/source.json tests/fixtures/wp01/view.json --out candidate-graphs/component-composition.json
           python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/replacement.json tests/fixtures/wp01/view.json --out candidate-graphs/component-replacement.json

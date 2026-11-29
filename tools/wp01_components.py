@@ -73,10 +73,12 @@ def descriptor(d):
     resource_limits(d["resources"], "resources")
     ports = named(d["ports"], "ports")
     for p in ports.values():
-        fields(p, "id direction type version interaction initial_validity delivery lifetime required", "port")
+        fields(p, "id direction type unit version version_evolution interaction initial_validity delivery lifetime required", "port")
         require(p["direction"] in ("in", "out"), "port direction")
         require(p["type"] in ("uint16", "bool"), "fixture port type")
         version(p["version"], "port version")
+        require(p["unit"] == {"uint16": "count", "bool": "boolean"}[p["type"]], "fixture port unit")
+        require(p["version_evolution"] == "exact_only", "version evolution policy")
         require(p["interaction"] in ("sample", "event"), "fixture interaction")
         require(p["initial_validity"] == "unknown", "initial validity")
         require(p["delivery"] == {"sample": "latest", "event": "counted"}[p["interaction"]],
@@ -148,7 +150,7 @@ def compose(packages, allocation):
         require(out["direction"] == "out" and inp["direction"] == "in", "port direction mismatch")
         require(dst not in connected, "multiple producers for input")
         require(all(out[k] == inp[k] for k in
-                    ("type", "version", "interaction", "initial_validity", "delivery", "lifetime")),
+                    ("type", "unit", "version", "version_evolution", "interaction", "initial_validity", "delivery", "lifetime")),
                 "incompatible typed port")
         connected.add(dst)
         edges.append(dict(b))
