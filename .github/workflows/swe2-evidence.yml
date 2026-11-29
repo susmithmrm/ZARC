@@ -1,0 +1,55 @@
+name: SWE2 native evidence reconciliation
+on:
+  push:
+    paths:
+      - 'tools/swe2_native_evidence.py'
+      - 'tests/swe2_native_evidence_test.py'
+      - '.github/workflows/swe2-evidence.yml'
+  pull_request:
+    paths:
+      - 'tools/swe2_native_evidence.py'
+      - 'tests/swe2_native_evidence_test.py'
+      - '.github/workflows/swe2-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate original requirements and architecture
+        run: |
+          python docs/verify_baseline.py
+          python docs/verify_realization.py
+          python tests/swe2_native_evidence_test.py
+      - name: Confirm prior exact native build succeeded
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46232649785" --jq '[.head_sha,.conclusion,.name] | @tsv' > native-run-identity.txt
+          python - <<'PY'
+          from pathlib import Path
+          assert Path("native-run-identity.txt").read_text().strip().split("\t") == [
+              "b80f37d85b74cbae691521907828b3bb35d6b80a", "success", "Native Zephyr CI (implementation)"]
+          PY
+      - name: Download raw evidence from exact successful main run
+        uses: actions/download-artifact@v4
+        with:
+          name: zephyr-native-evidence
+          run-id: 46232649785
+          github-token: ${{ github.token }}
+          path: prior-native-evidence
+      - name: Reconcile native artifact hashes and configuration
+        run: python tools/swe2_native_evidence.py --archive prior-native-evidence --out swe2-native-reconciliation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swe2-native-reconciliation
+          path: |
+            swe2-native-reconciliation.json
+            native-run-identity.txt
+          if-no-files-found: error
