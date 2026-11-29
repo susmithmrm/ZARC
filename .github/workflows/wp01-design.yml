@@ -1,0 +1,34 @@
+name: WP01 composition engineering experiment
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  candidate-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Validate preserved requirements and logical design
+        run: |
+          python docs/verify_baseline.py
+          python docs/verify_realization.py
+          python docs/verify_publication.py
+      - name: Run existing composition and new graph regressions
+        run: |
+          python tests/target_manifest_test.py
+          python tests/architecture_selection_test.py
+          python tests/wp01_graph_test.py
+      - name: Generate and verify candidate graph projections
+        run: |
+          mkdir -p candidate-graphs
+          for profile in companion edge zonal integrated; do
+            python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --out "candidate-graphs/$profile.json"
+            python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --check "candidate-graphs/$profile.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wp01-candidate-graphs
+          path: candidate-graphs/
+          if-no-files-found: error
