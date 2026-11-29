@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/"host"))
 from zarc_host.broker import Gateway
 from zarc_host.lab_backend import LabBackend

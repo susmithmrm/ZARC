@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 942" role="img" aria-labelledby="title desc">
 <title id="title">ZARC modern vehicle reference architecture</title>
-<metadata>Copyright (c) 2026 Susmith Manalil Radhakrishnan; SPDX-License-Identifier: MIT. Original ZARC illustrative design diagram.</metadata>
+<metadata>Copyright (c) 2026 Susmith Manalil Radhakrishnan; Original ZARC illustrative design diagram.
+SPDX-License-Identifier: MIT</metadata>
 <desc id="desc">A central application processor hosts SDV Core, cockpit, optional compute services and a trusted ZARC Host broker. The broker uses a selected UART or IPC link to an independent companion controller and a switched Ethernet network to four ZARC zonal controllers. Zones own allocated local devices and can connect to intelligent edge nodes and legacy ECUs. An optional integrated real-time core is an alternative allocation, not a second device owner. Cloud services provide managed updates and telemetry, not direct physical commands.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#80d9d0"/></marker></defs>
 <style>

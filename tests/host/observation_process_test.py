@@ -2,7 +2,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"host"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"host"))
 from zarc_host.lab_backend import LabBackend
 p=subprocess.Popen([sys.argv[1],"301"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
 backend=None

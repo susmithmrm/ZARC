@@ -51,15 +51,14 @@ jobs:
           python -m http.server --bind 127.0.0.1 --directory site 8000 > render-check/server.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 10); do
-            if curl -fsS http://127.0.0.1:8000/index.html >/dev/null; then break; fi
-            sleep 1
-          done
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/index.html >/dev/null
           chrome=$(command -v google-chrome || command -v chromium)
           for page in index modern-architecture platform-adoption; do
+            page_url="http://127.0.0.1:8000/$page.html"
+            curl -fsS "$page_url" >/dev/null
             for viewport in desktop mobile; do
               if [ "$viewport" = desktop ]; then size=1440,1000; else size=390,844; fi
-              timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-$page-$viewport" --virtual-time-budget=3500 --screenshot="$PWD/render-check/$page-$viewport.png" "http://127.0.0.1:8000/$page.html"
+              timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-$page-$viewport" --virtual-time-budget=3500 --screenshot="$PWD/render-check/$page-$viewport.png" "$page_url"
               test -s "render-check/$page-$viewport.png"
             done
           done

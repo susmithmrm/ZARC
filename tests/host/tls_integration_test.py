@@ -11,7 +11,7 @@ import tempfile
 import threading
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "host"))
 from zarc_host.broker import Gateway
 from zarc_host.lab_backend import LabBackend
 from zarc_host.security import Principal, Policy, server_context, client_context

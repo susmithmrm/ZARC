@@ -2,7 +2,7 @@ import struct
 from pathlib import Path
 import sys
 import unittest
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"host"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"host"))
 from zarc_host.aaos import *
 from zarc_host.services import Binding, Service, sdv_availability, STATUSES
 from zarc_host.security import Policy, Principal

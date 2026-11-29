@@ -69,7 +69,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/build/generated
         run: |
           set -o pipefail
-          python tests/someip_integration_test.py build/desktop/zarc_controller_lab_pc build/someip/zarc_someip_service build/someip/zarc_someip_peer | tee someip-test.log
+          python tests/host/someip_integration_test.py build/desktop/zarc_controller_lab_pc build/someip/zarc_someip_service build/someip/zarc_someip_peer 2>&1 | tee someip-test.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

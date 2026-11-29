@@ -12,7 +12,7 @@ import grpc
 import zarc_service_pb2 as pb
 import zarc_service_pb2_grpc as rpc
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"host"))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"host"))
 from zarc_host.broker import Gateway
 from zarc_host.security import Policy,Principal
 from zarc_host.lab_backend import LabBackend

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import sys
 import unittest
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "host"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "host"))
 from zarc_host.security import Principal, Policy
 from zarc_host.broker import Gateway, parse_command
 

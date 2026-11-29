@@ -670,7 +670,7 @@ These sources were inspected. Their presence is not a pass; the execution record
 | [connect_tests.c](../../tests/connect_tests.c) | Retention capacity 16, overflow, duplicate conflict, retirement, framing and cache gaps |
 | [observation_tests.c](../../tests/observation_tests.c) | Barrier, stale quality, history overwrite gap and wrong epoch |
 | [sensor_tests.c](../../tests/sensor_tests.c) | Portable numeric boundaries and stale/fault/range behavior |
-| [session_renewal_test.py](../../tests/session_renewal_test.py) | Real host loopback retention saturation and explicit retirement |
+| [session_renewal_test.py](../../tests/host/session_renewal_test.py) | Real host loopback retention saturation and explicit retirement |
 | [provider-tests](../../platform/zephyr/provider-tests/src/main.c) | Watchdog spy gating, PM balance/failure, sensor unavailable/conversion, observation overflow, simulated IPC, UART/CAN/TCP loopback |
 | [native runtime testcase](../../platform/zephyr/runtime/testcase.yaml) | Edge/companion/zonal/integrated native smoke configurations |
 | [architecture probe](../../platform/zephyr/architecture-probe/src/main.c) | One-slot nonblocking handoff, delayed provider, independent feedback, stale completion and exhaustion |

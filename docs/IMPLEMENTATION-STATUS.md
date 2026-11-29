@@ -1,8 +1,18 @@
 # ZARC — implementation phase plan
 
-**Requirements baseline 1.0.0: frozen and released for internal development. Software architecture realization is proposed for review; implementation and verification acceptance remain open.**
+Use this guide to find the requirements, design, and evidence records for the checkout you are reviewing.
 
-The [single Z12 baseline](architecture/12-Requirements-Verification.csv) contains 267 baselined requirements; all acceptance evidence remains NOT RUN. The [derived trace](REQUIREMENT-TRACE.csv) assigns each an OPEN state. The [SWE.2 realization proposal](realization/SOFTWARE-ARCHITECTURE.md) allocates every Z12 ID to a primary responsibility; its candidate paths are not accepted implementation evidence. The [detailed architecture completion record](detailed-design/ARCHITECTURE-COMPLETION.md) supplies subordinate static, dynamic, interface, ownership, resource and verification contracts while preserving all admission gates and acceptance states. Detailed source and test behavior must be assessed before assigning implementation coverage. No source presence, simulator result, CI result or design review is counted as requirement acceptance.
+| Question | Authoritative record |
+|---|---|
+| What must ZARC do and how is it verified? | [Z12 requirements and acceptance criteria](architecture/12-Requirements-Verification.csv) and [requirements change control](architecture/BASELINE.md) |
+| What logical architecture was agreed for internal engineering? | [Logical baseline decision](realization/LOGICAL-BASELINE.md) and [SWE.2 realization](realization/SOFTWARE-ARCHITECTURE.md) |
+| What has been reviewed, and which design gaps remain? | [Detailed architecture review record](detailed-design/ARCHITECTURE-COMPLETION.md) |
+| Which configuration is being considered and which gates are open? | [Companion admission record](realization/COMPANION-ADMISSION.md) |
+| What implementation and acceptance evidence has been recorded? | [Derived requirement trace](REQUIREMENT-TRACE.csv) and [verification evidence guide](HIL-AND-EVIDENCE.md) |
+
+Run `python tools/project_status.py` from the repository root for current trace counts and candidate target status. The report reads the tracked trace and target manifests. Supply `--junit PATH` to report a particular test run alongside that status. Detailed source and test behavior must be assessed before assigning implementation coverage. Source presence, simulator results, CI results, and design review do not establish requirement acceptance.
+
+Keep local build output and generated reports under `build/`. Use exact-commit CI artifacts for shared build logs and test runs. When referencing a result from an earlier release or review, cite its commit or tag and preserve its original verdict. The published [requirements snapshot](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0) and [logical architecture snapshot](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0) preserve their original records.
 
 | Workstream | Planned result |
 |---|---|
