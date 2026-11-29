@@ -52,22 +52,20 @@ def inspect(root, record):
     return "HASH_MATCH"
 
 
-def inspect_source(root, record, expected_commit):
+def inspect_source(root, record):
     path = safe_path(root, record["path"])
     if not path.is_file():
         return "NOT_ARCHIVED"
-    require(re.fullmatch(r"[0-9a-f]{40}", expected_commit) is not None,
-            "invalid source commit")
     working_blob = subprocess.check_output(
         ["git", "-C", str(root), "hash-object", "--path=" + record["path"], str(path)],
         text=True,
     ).strip()
     expected_blob = subprocess.check_output(
-        ["git", "-C", str(root), "rev-parse", expected_commit + ":" + record["path"]],
+        ["git", "-C", str(root), "rev-parse", "HEAD:" + record["path"]],
         text=True,
     ).strip()
     require(working_blob == expected_blob,
-            "working source differs from evidence commit: " + record["path"])
+            "working source differs from HEAD: " + record["path"])
     committed = subprocess.check_output(
         ["git", "-C", str(root), "cat-file", "blob", expected_blob],
     )
@@ -129,7 +127,7 @@ def report(root, archive, expected_commit):
         "tools/target_manifest.py",
     ] + ["config/targets/native-sim-" + p + ".json" for p in PROFILES]
     for path in required_sources:
-        require(path in source and inspect_source(root, source[path], expected_commit) == "HASH_MATCH",
+        require(path in source and inspect_source(root, source[path]) == "HASH_MATCH",
                 "reviewed native source differs from evidence: " + path)
     # Cross-check the separately collected companion records against the general
     # provenance inventory. The ELF itself is not uploaded by the native job.

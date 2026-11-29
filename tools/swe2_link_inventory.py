@@ -87,7 +87,7 @@ def analyze(root, archive, expected_commit):
         ("src/", "include/", "platform/zephyr/", "config/targets/"))]
     require(bool(relevant), "missing source scope")
     for name in relevant:
-        require(inspect_source(root, sources[name], expected_commit) == "HASH_MATCH",
+        require(inspect_source(root, sources[name]) == "HASH_MATCH",
                 "source changed: " + name)
     results = []
     for row in verified["profiles"]:

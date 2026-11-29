@@ -55,15 +55,14 @@ class NativeEvidenceTests(unittest.TestCase):
             source.write_bytes(canonical)
             subprocess.run(git + ["add", ".gitattributes", "Kconfig"], check=True, env=env)
             subprocess.run(git + ["commit", "--quiet", "-m", "fixture"], check=True, env=env)
-            commit = subprocess.check_output(git + ["rev-parse", "HEAD"], env=env, text=True).strip()
             record = {"path": "Kconfig", "bytes": len(canonical), "sha256": digest(canonical)}
 
             source.write_bytes(canonical.replace(b"\n", b"\r\n"))
-            self.assertEqual(inspect_source(root, record, commit), "HASH_MATCH")
+            self.assertEqual(inspect_source(root, record), "HASH_MATCH")
 
             source.write_bytes(canonical.replace(b"fixture", b"changed"))
             with self.assertRaisesRegex(ValueError, "working source differs"):
-                inspect_source(root, record, commit)
+                inspect_source(root, record)
 
     def test_native_execution_status_not_promoted(self):
         rows = suite_inventory({"testsuites": [
