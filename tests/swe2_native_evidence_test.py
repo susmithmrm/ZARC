@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from swe2_native_evidence import indexed, inspect, read_settings, safe_path
+from swe2_native_evidence import indexed, inspect, read_settings, safe_path, suite_inventory
 from wp01_graph import digest
 
 
@@ -32,6 +32,19 @@ class NativeEvidenceTests(unittest.TestCase):
         row = {"path": "file", "bytes": 0, "sha256": digest(b"")}
         with self.assertRaises(ValueError):
             indexed([row, row])
+
+    def test_native_execution_status_not_promoted(self):
+        rows = suite_inventory({"testsuites": [
+            {"name": "executed", "status": "passed", "testcases": [{"status": "passed"}]},
+            {"name": "compile_only", "status": "notrun", "testcases": [{"status": "notrun"}]},
+            {"name": "unknown", "testcases": [{}]},
+        ]})
+        self.assertEqual([r["reported_status"] for r in rows], ["passed", "notrun", None])
+        self.assertEqual(rows[1]["case_status_counts"], {"notrun": 1})
+        self.assertEqual(rows[2]["cases_without_status"], 1)
+        self.assertTrue(all(r["acceptance"] == "NOT_ASSERTED" for r in rows))
+        with self.assertRaises(ValueError):
+            suite_inventory({"testsuites": []})
 
     def test_config_unknown_and_conflict(self):
         self.assertEqual(read_settings("CONFIG_A=y\n# CONFIG_B is not set\n"),

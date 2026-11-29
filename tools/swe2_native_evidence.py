@@ -65,6 +65,27 @@ def read_settings(raw):
     return result
 
 
+def suite_inventory(raw):
+    """Preserve native Twister verdicts; a successful CI job is not execution."""
+    require(isinstance(raw, dict) and isinstance(raw.get("testsuites"), list),
+            "missing Twister test suite inventory")
+    rows = []
+    for suite in raw["testsuites"]:
+        name = suite.get("name")
+        require(isinstance(name, str) and name, "missing suite identity")
+        cases = suite.get("testcases", [])
+        require(isinstance(cases, list), "invalid case list")
+        rows.append({"name": name, "platform": suite.get("platform"),
+                     "reported_status": suite.get("status"),
+                     "case_status_counts": {status: sum(c.get("status") == status for c in cases)
+                                            for status in sorted({str(c.get("status")) for c in cases
+                                                                  if c.get("status") is not None})},
+                     "cases_without_status": sum(c.get("status") is None for c in cases),
+                     "acceptance": "NOT_ASSERTED"})
+    require(bool(rows), "empty Twister inventory")
+    return rows
+
+
 def report(root, archive, expected_commit):
     build = load_json(archive / "native-build-evidence.json")
     companion = load_json(archive / "companion-build-inventory.json")
@@ -99,6 +120,10 @@ def report(root, archive, expected_commit):
             "incomplete companion provenance")
     archive_status = {name: inspect(archive, row) for name, row in artifacts.items()
                       if PurePosixPath(name).name in BUILD_KINDS}
+    twister_path = "twister-out/twister.json"
+    require(twister_path in artifacts, "Twister result not recorded")
+    twister_status = inspect(archive, artifacts[twister_path])
+    suites = suite_inventory(load_json(safe_path(archive, twister_path))) if twister_status == "HASH_MATCH" else []
     profiles = []
     for profile in PROFILES:
         manifest = load_json(root / f"config/targets/native-sim-{profile}.json")
@@ -146,7 +171,8 @@ def report(root, archive, expected_commit):
             "requirements": len(requirements), "primary_allocations": len(mapped),
             "native_build_artifact_counts": {s: list(archive_status.values()).count(s)
                                               for s in ("HASH_MATCH", "NOT_ARCHIVED")},
-            "profiles": profiles, "companion_reported_settings": companion["resolved_settings"],
+            "profiles": profiles, "twister_results_archive": twister_status,
+            "twister_suite_inventory": suites, "companion_reported_settings": companion["resolved_settings"],
             "companion_reported_elf_sections": companion["elf_sections"],
             "companion_reported_symbols": companion["elf_symbols"],
             "gates": {"A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED",
