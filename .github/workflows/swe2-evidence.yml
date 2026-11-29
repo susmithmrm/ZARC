@@ -7,6 +7,8 @@ on:
       - 'tools/swe2_scope_review.py'
       - 'tools/swe2_link_inventory.py'
       - 'tools/swe2_build_graph.py'
+      - 'tools/swe2_feasibility.py'
+      - 'tests/swe2_feasibility_test.py'
       - 'tests/swe2_build_graph_test.py'
       - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
@@ -18,6 +20,8 @@ on:
       - 'tools/swe2_scope_review.py'
       - 'tools/swe2_link_inventory.py'
       - 'tools/swe2_build_graph.py'
+      - 'tools/swe2_feasibility.py'
+      - 'tests/swe2_feasibility_test.py'
       - 'tests/swe2_build_graph_test.py'
       - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
@@ -42,6 +46,7 @@ jobs:
           python tests/swe2_scope_review_test.py
           python tests/swe2_link_inventory_test.py
           python tests/swe2_build_graph_test.py
+          python tests/swe2_feasibility_test.py
           python tools/swe2_scope_review.py --out swe2-scope-review.json
       - name: Confirm prior exact native build succeeded
         env:
@@ -81,6 +86,8 @@ jobs:
           path: corrected-native-evidence
       - name: Inspect verified native ELF storage and selected link symbols
         run: python tools/swe2_link_inventory.py --archive corrected-native-evidence --out swe2-link-inventory.json
+      - name: Analyze conditional architecture timing alternatives
+        run: python tools/swe2_feasibility.py --link-report swe2-link-inventory.json --out swe2-feasibility-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: swe2-native-reconciliation
@@ -90,4 +97,5 @@ jobs:
             swe2-scope-review.json
             corrected-native-run-identity.txt
             swe2-link-inventory.json
+            swe2-feasibility-review.json
           if-no-files-found: error
