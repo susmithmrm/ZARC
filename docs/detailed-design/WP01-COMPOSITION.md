@@ -53,3 +53,7 @@ MAN.3: WP01-U01 isolated engineering experiment only, owner role Platform/Verifi
 Mission review: openness/vendor neutrality, native independence and scope fidelity supported by reuse of public existing tooling and unchanged runtime. Determinism of projection testable; actual local timing/reliability OPEN. Visibility improved for declared facts; actual identities/authorization OPEN. Interoperability/evolution require concrete ports and deployment evidence; OPEN. Safety/security/product assurance OPEN. Optional AI unchanged, no runtime dependency. Lifecycle savings unmeasured; OPEN. No independent assessment.
 
 No accepted code/test trace change; report actual CI separately in PR. Do not merge into the architecture review branch before applicable approval.
+
+## Repository-wide review inventory
+
+The [source inventory generator](../../tools/wp01_source_inventory.py) enumerates every tracked engineering path under src/include/host/platform/interfaces/apps/tools/tests/config and root build inputs where present, from exact HEAD blob identities. It links each path to its existing candidate catalog references, and explicitly leaves behavioral review OPEN for every path. This records omissions for follow-up without inventing new primary requirements or treating a file name as an implementation trace. CI archives the inventory alongside the graph projections. The graph API returns detached data so later consumers cannot mutate the input manifest by editing a projected field; regression test verifies that behavior.

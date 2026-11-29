@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 """WP01 engineering graph projection. Not a product configuration authority."""
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
@@ -38,6 +39,8 @@ def graph(manifest, kconfig=None):
     kconfig, if supplied, is a caller-provided file, not authenticated build
     evidence. No native hardware binding or physical acceptance is inferred.
     """
+    if not isinstance(manifest, dict):
+        raise ValueError("manifest must be an object")
     if manifest.get("board") != "native_sim/native/64":
         raise ValueError("WP01 prototype restricted to native simulator")
     if set(manifest.get("features", {})) != FEATURES:
@@ -79,7 +82,7 @@ def graph(manifest, kconfig=None):
               "kind": "declared_startup_dependency", "source": "manifest.services.dependencies"}
              for s in sorted(manifest["services"], key=lambda s: s["id"])
              for dep in sorted(s["dependencies"])]
-    resources = [{"id": r["name"], "phase_owners": r["owners"],
+    resources = [{"id": r["name"], "phase_owners": copy.deepcopy(r["owners"]),
                   "runtime_owner": "service:" + str(services[r["owners"]["run"]]["id"]),
                   "native_binding": "UNRESOLVED", "source": "manifest.resources"}
                  for r in sorted(manifest["resources"], key=lambda r: r["name"])]
@@ -95,7 +98,7 @@ def graph(manifest, kconfig=None):
         "required_services": ["service:" + str(i) for i in ordered if by_id[i]["required"]],
         "resources": resources,
         "features": dict(sorted(manifest["features"].items())),
-        "declared_tasks": manifest["tasks"], "declared_budgets": manifest["budgets"],
+        "declared_tasks": copy.deepcopy(manifest["tasks"]), "declared_budgets": copy.deepcopy(manifest["budgets"]),
         "identity_stages": {"intended": "DECLARED_CANDIDATE", "configured": "UNRESOLVED",
                             "built": "UNRESOLVED", "deployed": "UNRESOLVED", "observed": "UNRESOLVED"},
         "deployment_units": "UNRESOLVED",

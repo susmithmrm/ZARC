@@ -27,6 +27,8 @@ jobs:
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --out "candidate-graphs/$profile.json"
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --check "candidate-graphs/$profile.json"
           done
+      - name: Inventory all engineering paths for source review
+        run: python tools/wp01_source_inventory.py --out candidate-graphs/source-review-inventory.json
       - uses: actions/upload-artifact@v4
         with:
           name: wp01-candidate-graphs

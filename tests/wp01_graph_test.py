@@ -74,6 +74,17 @@ class GraphTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     graph(manifest(), cfg)
 
+    def test_projection_is_detached_from_input(self):
+        m = manifest()
+        snapshot = copy.deepcopy(m)
+        g = graph(m)
+        g["resources"][0]["phase_owners"]["run"] = "broker"
+        g["declared_tasks"][0]["priority"] = 99
+        g["declared_budgets"]["ram_bytes"] = 1
+        self.assertEqual(m, snapshot)
+        with self.assertRaises(ValueError):
+            graph([])
+
     def test_duplicate_json(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "duplicate.json"
