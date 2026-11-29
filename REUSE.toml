@@ -3,6 +3,8 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "tools/swe2_scope_review.py",
+  "tests/swe2_scope_review_test.py",
   "tools/swe2_native_evidence.py",
   "tests/swe2_native_evidence_test.py",
   ".github/workflows/swe2-evidence.yml",

@@ -4,11 +4,15 @@ on:
     paths:
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
+      - 'tools/swe2_scope_review.py'
+      - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
   pull_request:
     paths:
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
+      - 'tools/swe2_scope_review.py'
+      - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +31,8 @@ jobs:
           python docs/verify_baseline.py
           python docs/verify_realization.py
           python tests/swe2_native_evidence_test.py
+          python tests/swe2_scope_review_test.py
+          python tools/swe2_scope_review.py --out swe2-scope-review.json
       - name: Confirm prior exact native build succeeded
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,4 +58,5 @@ jobs:
           path: |
             swe2-native-reconciliation.json
             native-run-identity.txt
+            swe2-scope-review.json
           if-no-files-found: error
