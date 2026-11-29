@@ -94,8 +94,8 @@ flowchart LR
       PEER[External peer or processor]
     end
 
-    JSON -->|TLS 1.3 plus client certificate| TLS
-    GRPC -->|TLS 1.3 plus client certificate| GRPCS
+    JSON -->|mTLS; library-default TLS policy| TLS
+    GRPC -->|mTLS; library-default TLS policy| GRPCS
     TLS --> GATEWAY
     GRPCS --> GATEWAY
     POLICY --> GATEWAY
@@ -465,7 +465,7 @@ All listed payload integers are unsigned little-endian.
 | REQUEST_STATUS, retired session | Length 8; current boot; nonzero older session; same current principal; nonzero ID; monotonic time; operation-wide allow | `UNKNOWN_OUTCOME` only, or `DENIED` | No retired capability/result disclosure |
 | SUBSCRIBE | `u32 capability`; allow SUBSCRIBE for that ID | `sequence:u64, capability:u32, value:u8, quality:u8, ready:u8, generation:u64, sample_tick:u64, source_sequence:u64`; length 40 | Snapshot-style one-time barrier response; no subscription record or persistent push |
 | HEALTH | `u32 capability`; allow HEALTH for that ID | `version:u8=1, id:u32, failures:u32, ready:u8, ownership:u8, sample_tick:u64, source_sequence:u64`; length 28 | Ownership bit 0 means pending, bit 1 means effect owned; health completion is not heartbeat |
-| UPDATE_STATUS | Length 0; allow UPDATE_STATUS with endpoint 0 | `version:u8=1, phase:u8, revision:u64, active_image:u64, active_version:u64, candidate_image:u64, candidate_version:u64, sample_tick:u64`; length 51 | Read-only decision status; no signature verifier, flash writer, or durable boot proof |
+| UPDATE_STATUS | Length 0; allow UPDATE_STATUS with endpoint 0 | `valid:u8=1, phase:u8, revision:u64, active_image:u64, active_version:u64, candidate_image:u64, candidate_version:u64, sample_tick:u64`; length 51 | Read-only decision status; no signature verifier, flash writer, or durable boot proof |
 | EVENT | `u64 cursor`; current boot/session; allow EVENT with endpoint 0, then allow EVENT for event object | Same 40-byte observation layout as SUBSCRIBE | Cursor polling of observation events; no diagnostic-store transport and no server push |
 
 `ZARC_OP_RESULT` = 10 is a response operation, not a client command. `ZARC_OP_EVENT` = 11 is a cursor query in the current dispatcher.

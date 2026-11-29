@@ -6,12 +6,15 @@ import csv
 import json
 import re
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 DETAIL = ROOT / "docs/detailed-design"
 REAL = ROOT / "docs/realization"
 ARCH = ROOT / "docs/architecture"
+INSPECTION_DATE = "2026-11-29"
+SOURCE_COMMIT = "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd"
+TARGET_COMMIT = "c626d6872cf9edd943d9773187aef43c2e960ac3"
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -25,11 +28,104 @@ EVIDENCE_CLASSES = (
 )
 REFERENCE_PATTERNS = tuple([f"P{i:02d}" for i in range(1, 10)] +
                            [f"R{i:02d}" for i in range(1, 10)])
+COMPONENT_IDS = {f"C{i:02d}" for i in range(1, 29)}
+INTERFACE_IDS = {f"I{i:02d}" for i in range(1, 19)}
+PACKAGE_IDS = {f"WP{i:02d}" for i in range(1, 7)}
+DELTA_IDS = {f"D{i:02d}" for i in range(1, 16)}
+FINDING_IDS = {f"RF{i:02d}" for i in range(1, 15)}
+API_EVIDENCE_CLASSES = {
+    "OBSERVED_SOURCE", "GIT_BLOB_IDENTITY", "CANDIDATE_TEST_REFERENCE", "PROPOSED_DESIGN_CONTEXT",
+}
+API_RETURN_TYPES = {
+    "bool", "void", "zarc_advisory_result", "zarc_cancel_status", "zarc_composition_status",
+    "zarc_config_status", "zarc_conn_status", "zarc_diag_result", "zarc_event_status", "zarc_status",
+    "zarc_stream_status", "zarc_update_status",
+}
+EXPECTED_DOCUMENTS = {
+    "WP01": ("docs/detailed-design/WP01-COMPOSITION.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "WP02-EVIDENCE": ("docs/detailed-design/WP02-EXECUTION-REVIEW.md", "OBSERVED_EVIDENCE_REVIEW", "EVIDENCE_REVIEW_NOT_ADMISSION"),
+    "WP02": ("docs/detailed-design/WP02-LOCAL-AUTHORITY.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "WP03": ("docs/detailed-design/WP03-OBSERVABILITY-SERVICES.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "WP04": ("docs/detailed-design/WP04-CONNECTIVITY-HOST.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "WP05": ("docs/detailed-design/WP05-DEPLOYMENT-ADVISORY.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "WP06": ("docs/detailed-design/WP06-ASSURANCE-ADOPTION.md", "DETAILED_DESIGN", "DETAILED_DESIGN_FOR_REVIEW"),
+    "API-MD": ("docs/detailed-design/OBSERVED-API-BASELINE.md", "OBSERVED_API_CONTRACT", "OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI"),
+    "API-JSON": ("docs/detailed-design/observed-api-baseline.json", "OBSERVED_API_CONTRACT_DATA", "OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI"),
+    "COMPLETION": ("docs/detailed-design/ARCHITECTURE-COMPLETION.md", "INTEGRATED_ARCHITECTURE_RECORD", "COMPLETE_FOR_REVIEW_NOT_ADMISSION"),
+}
+EXPECTED_PACKAGE_COMPONENTS = {
+    "WP01": ["C01"],
+    "WP02": ["C02", "C03", "C04", "C05", "C06"],
+    "WP03": ["C07", "C08", "C09", "C10", "C11"],
+    "WP04": ["C12", "C13", "C14", "C16", "C17", "C18"],
+    "WP05": ["C15", "C19"],
+    "WP06": ["C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28"],
+}
+EXPECTED_INTERFACE_ALLOCATION = {
+    "I01": ("WP04", ["WP02", "WP03", "WP06"]),
+    "I02": ("WP03", ["WP02", "WP06"]),
+    "I03": ("WP03", ["WP02", "WP04", "WP05", "WP06"]),
+    "I04": ("WP01", ["WP02", "WP06"]),
+    "I05": ("WP02", ["WP03", "WP05"]),
+    "I06": ("WP02", ["WP03"]),
+    "I07": ("WP03", ["WP05"]),
+    "I08": ("WP04", ["WP03"]),
+    "I09": ("WP04", ["WP03"]),
+    "I10": ("WP04", ["WP03"]),
+    "I11": ("WP01", ["WP02", "WP03", "WP04", "WP05", "WP06"]),
+    "I12": ("WP06", ["WP03", "WP04"]),
+    "I13": ("WP05", ["WP06"]),
+    "I14": ("WP04", ["WP02", "WP03", "WP05"]),
+    "I15": ("WP05", ["WP02"]),
+    "I16": ("WP06", ["WP05"]),
+    "I17": ("WP01", ["WP03", "WP04", "WP06"]),
+    "I18": ("WP06", ["WP02", "WP04", "WP05"]),
+}
+SYMBOL_FIELDS = {
+    "name", "declaration", "return_type", "source_unit", "summary", "preconditions", "outputs",
+    "state_effects", "error_semantics", "caller_context", "reentrancy", "ownership_lifetime",
+    "capacity_or_time_contract", "evidence_class", "header_ref", "source_ref", "tests",
+}
+SYMBOL_OPTIONAL_FIELDS = {"verification_gap"}
+CONTRACT_FIELDS = (
+    "summary", "preconditions", "outputs", "state_effects", "error_semantics", "caller_context",
+    "reentrancy", "ownership_lifetime", "capacity_or_time_contract",
+)
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def expect_keys(value, required, optional=(), context="record"):
+    require(isinstance(value, dict), context + " must be an object")
+    required = set(required)
+    optional = set(optional)
+    missing = required - set(value)
+    unknown = set(value) - required - optional
+    require(not missing, context + " missing fields: " + ", ".join(sorted(missing)))
+    require(not unknown, context + " unknown fields: " + ", ".join(sorted(unknown)))
+
+
+def expect_string(value, context):
+    require(isinstance(value, str) and value.strip(), context + " must be a nonempty string")
+
+
+def expect_bool(value, context):
+    require(type(value) is bool, context + " must be boolean")
+
+
+def expect_int(value, context, minimum=0):
+    require(type(value) is int and value >= minimum, context + " must be an integer")
+
+
+def expect_string_list(value, context, nonempty=False):
+    require(isinstance(value, list) and all(isinstance(item, str) and item for item in value),
+            context + " must be a string list")
+    require(len(value) == len(set(value)), context + " contains duplicates")
+    if nonempty:
+        require(bool(value), context + " must not be empty")
 
 
 def load_json(path):
@@ -39,21 +135,37 @@ def load_json(path):
             require(key not in result, "duplicate JSON field: " + key)
             result[key] = value
         return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+
+    def nonfinite(value):
+        raise ValueError("nonfinite JSON number: " + value)
+
+    try:
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique,
+                          parse_constant=nonfinite)
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ValueError("invalid JSON: " + str(path)) from error
 
 
-def load_csv(path, key):
+def load_csv(path, key, expected_fields):
     with path.open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    require(all(None not in row and None not in row.values() for row in rows), str(path))
+        reader = csv.DictReader(stream)
+        require(reader.fieldnames == expected_fields, "CSV schema: " + str(path))
+        rows = list(reader)
+    require(all(None not in row and None not in row.values() for row in rows), "CSV row width: " + str(path))
     result = {row[key]: row for row in rows}
     require(len(result) == len(rows), "duplicate CSV key: " + str(path))
     return result
 
 
 def safe_path(root, relative):
-    path = (root / relative).resolve()
-    require(path.is_relative_to(root.resolve()), "path escapes repository: " + relative)
+    require(isinstance(relative, str) and relative and "\\" not in relative,
+            "path must be a repository-relative POSIX string: " + repr(relative))
+    pure = PurePosixPath(relative)
+    require(not pure.is_absolute() and ".." not in pure.parts and pure.as_posix() == relative,
+            "path escapes repository: " + relative)
+    resolved_root = root.resolve()
+    path = (resolved_root / pure).resolve()
+    require(path.is_relative_to(resolved_root), "path escapes repository: " + relative)
     require(path.is_file(), "missing file: " + relative)
     return path
 
@@ -64,280 +176,982 @@ def git(root, *arguments):
     ).strip()
 
 
+def git_bytes(root, *arguments):
+    return subprocess.check_output(["git", "-C", str(root), *arguments], stderr=subprocess.PIPE)
+
+
+def validate_commit(root, commit):
+    require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "invalid commit identity")
+    try:
+        resolved = git(root, "rev-parse", "--verify", commit + "^{commit}")
+    except subprocess.CalledProcessError as error:
+        raise ValueError("source commit missing: " + commit) from error
+    require(resolved == commit, "source commit missing: " + commit)
+    return commit
+
+
 def blob(root, path):
     return git(root, "hash-object", "--path=" + path, str(safe_path(root, path)))
 
 
 def historical_blob(root, commit, path):
-    data = subprocess.check_output(
-        ["git", "-C", str(root), "cat-file", "blob", commit + ":" + path],
-    )
-    if b"\0" not in data:
-        data = data.replace(b"\r\n", b"\n")
+    safe_path(root, path)
+    validate_commit(root, commit)
+    try:
+        data = git_bytes(root, "cat-file", "blob", commit + ":" + path)
+    except subprocess.CalledProcessError as error:
+        raise ValueError("historical file missing: " + commit + ":" + path) from error
     return subprocess.check_output(
-        ["git", "-C", str(root), "hash-object", "--stdin"], input=data,
+        ["git", "-C", str(root), "hash-object", "--path=" + path, "--stdin"], input=data,
     ).decode("ascii").strip()
 
 
+def c_tokens(text):
+    tokens = []
+    index = 0
+    line = 1
+    line_start = True
+    size = len(text)
+    multi = ("...", "->", "++", "--", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||",
+             "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "##")
+    while index < size:
+        char = text[index]
+        if char in " \t\r\v\f":
+            index += 1
+            continue
+        if char == "\n":
+            line += 1
+            index += 1
+            line_start = True
+            continue
+        if text.startswith("//", index):
+            end = text.find("\n", index + 2)
+            index = size if end < 0 else end
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            require(end >= 0, "unterminated C comment")
+            segment = text[index:end + 2]
+            line += segment.count("\n")
+            if "\n" in segment:
+                line_start = segment.rfind("\n") == len(segment) - 1
+            index = end + 2
+            continue
+        if char == "#" and line_start:
+            while index < size:
+                end = text.find("\n", index)
+                if end < 0:
+                    index = size
+                    break
+                continued = text[index:end].endswith("\\")
+                index = end + 1
+                line += 1
+                line_start = True
+                if not continued:
+                    break
+            continue
+        line_start = False
+        start = index
+        start_line = line
+        if char.isalpha() or char == "_":
+            index += 1
+            while index < size and (text[index].isalnum() or text[index] == "_"):
+                index += 1
+        elif char in "\"'":
+            quote = char
+            index += 1
+            while index < size:
+                if text[index] == "\\":
+                    index += 2
+                    continue
+                if text[index] == quote:
+                    index += 1
+                    break
+                if text[index] == "\n":
+                    line += 1
+                index += 1
+            else:
+                raise ValueError("unterminated C literal")
+        elif char.isdigit():
+            index += 1
+            while index < size and (text[index].isalnum() or text[index] in "._"):
+                index += 1
+        else:
+            operator = next((item for item in multi if text.startswith(item, index)), None)
+            index += len(operator) if operator else 1
+        tokens.append((text[start:index], start_line))
+    return tokens
+
+
+def matching_token(tokens, start, opening="(", closing=")"):
+    require(tokens[start][0] == opening, "internal C parser error")
+    depth = 0
+    for index in range(start, len(tokens)):
+        value = tokens[index][0]
+        if value == opening:
+            depth += 1
+        elif value == closing:
+            depth -= 1
+            if depth == 0:
+                return index
+    raise ValueError("unbalanced C declaration")
+
+
+def public_declarations(path):
+    tokens = c_tokens(path.read_text(encoding="utf-8"))
+    result = {}
+    for index in range(1, len(tokens) - 1):
+        name, line = tokens[index]
+        if not re.fullmatch(r"zarc_[A-Za-z0-9_]+", name) or tokens[index + 1][0] != "(":
+            continue
+        return_type = tokens[index - 1][0]
+        if return_type not in API_RETURN_TYPES:
+            continue
+        close = matching_token(tokens, index + 1)
+        if close + 1 >= len(tokens) or tokens[close + 1][0] != ";":
+            continue
+        declaration = tuple(value for value, _line in tokens[index - 1:close + 2])
+        require(name not in result, "duplicate public declaration: " + name)
+        result[name] = {
+            "tokens": declaration, "return_type": return_type, "line": tokens[index - 1][1],
+        }
+    return result
+
+
+def source_definitions(path):
+    tokens = c_tokens(path.read_text(encoding="utf-8"))
+    result = {}
+    for index in range(1, len(tokens) - 1):
+        name, line = tokens[index]
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) or tokens[index + 1][0] != "(":
+            continue
+        return_type = tokens[index - 1][0]
+        if return_type not in API_RETURN_TYPES:
+            continue
+        close = matching_token(tokens, index + 1)
+        cursor = close + 1
+        while cursor < len(tokens) and tokens[cursor][0] not in {";", "{"}:
+            cursor += 1
+        if cursor >= len(tokens) or tokens[cursor][0] != "{":
+            continue
+        body_end = matching_token(tokens, cursor, "{", "}")
+        calls = {
+            tokens[position][0]
+            for position in range(cursor + 1, body_end)
+            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tokens[position][0])
+            and position + 1 < body_end and tokens[position + 1][0] == "("
+        }
+        require(name not in result, "duplicate C function definition: " + name + " in " + str(path))
+        result[name] = {
+            "tokens": tuple(value for value, _line in tokens[index - 1:close + 1]),
+            "return_type": return_type, "line": tokens[index - 1][1], "calls": calls,
+        }
+    return result
+
+
 def normalize_declaration(value):
-    return re.sub(r"\s+", "", value)
+    return tuple(token for token, _line in c_tokens(value))
+
+
+def signature_shape(tokens):
+    require(len(tokens) >= 4 and tokens[2] == "(" and tokens[-1] == ")", "invalid C signature")
+    parameters = []
+    current = []
+    depth = 0
+    for token in tokens[3:-1]:
+        if token == "," and depth == 0:
+            parameters.append(current)
+            current = []
+            continue
+        if token == "(":
+            depth += 1
+        elif token == ")":
+            depth -= 1
+        current.append(token)
+    if current or tokens[3:-1]:
+        parameters.append(current)
+    type_words = {"void", "const", "volatile", "restrict", "unsigned", "signed", "short", "long",
+                  "int", "char", "float", "double", "struct", "union", "enum", "bool", "size_t"}
+    shapes = []
+    for parameter in parameters:
+        if parameter and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", parameter[-1]):
+            name = parameter[-1]
+            is_type = name in type_words or name.startswith(("zarc_", "uint", "int"))
+            if not is_type:
+                parameter = parameter[:-1]
+        shapes.append(tuple(parameter))
+    return tokens[0], tokens[1], tuple(shapes)
+
+
+def visible_markdown(text):
+    lines = []
+    fence = None
+    for line in text.splitlines():
+        match = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if match:
+            marker = match.group(1)[0]
+            if fence is None:
+                fence = marker
+            elif fence == marker:
+                fence = None
+            continue
+        if fence is None:
+            lines.append(line)
+    text = "\n".join(lines)
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S)
 
 
 def validate_package_document(text, requirement_ids, interface_ids, supporting_interface_ids=()):
+    text = visible_markdown(text)
     declared_requirements = set(re.findall(r"\bZARC-[A-Z]+-\d{3}\b", text))
     missing_requirements = set(requirement_ids) - declared_requirements
     require(not missing_requirements,
             "package document requirement coverage: " + ", ".join(sorted(missing_requirements)))
-    declared_interfaces = set(re.findall(r"\bI(?:0[1-9]|1[0-8])\b", text))
-    missing_interfaces = set(interface_ids) - declared_interfaces
-    require(not missing_interfaces,
-            "package document primary interface coverage: " + ", ".join(sorted(missing_interfaces)))
-    missing_supporting = set(supporting_interface_ids) - declared_interfaces
-    require(not missing_supporting,
-            "package document supporting interface coverage: " + ", ".join(sorted(missing_supporting)))
+    declared_interfaces = set(re.findall(r"\bI\d{2}\b", text))
+    require(declared_interfaces <= INTERFACE_IDS,
+            "package document unknown interface: " + ", ".join(sorted(declared_interfaces - INTERFACE_IDS)))
+    expected_interfaces = set(interface_ids) | set(supporting_interface_ids)
+    require(declared_interfaces == expected_interfaces,
+            "package document interface set differs: " + ", ".join(sorted(declared_interfaces ^ expected_interfaces)))
     for evidence_class in EVIDENCE_CLASSES:
         require(evidence_class in text, "package document evidence class: " + evidence_class)
-    return len(declared_requirements & set(requirement_ids)), len(declared_interfaces & set(interface_ids))
+    return len(declared_requirements & set(requirement_ids)), len(set(interface_ids))
 
 
 def validate_reference_patterns(text):
+    text = visible_markdown(text)
     declared = set(re.findall(r"\b[PR]\d{2}\b", text))
+    require(declared <= set(REFERENCE_PATTERNS),
+            "unknown reference pattern: " + ", ".join(sorted(declared - set(REFERENCE_PATTERNS))))
     missing = set(REFERENCE_PATTERNS) - declared
     require(not missing, "reference pattern coverage: " + ", ".join(sorted(missing)))
-    return len(declared & set(REFERENCE_PATTERNS))
+    return len(declared)
 
 
-def public_declarations(path):
-    text = path.read_text(encoding="utf-8")
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"//[^\n]*", "", text)
-    text = re.sub(r"(?m)^\s*#.*$", "", text)
-    pattern = re.compile(
-        r"(?ms)^[ \t]*(?:bool|void|zarc_[A-Za-z0-9_]+)[ \t\r\n]+"
-        r"(zarc_[A-Za-z0-9_]+)[ \t\r\n]*\(([^;{}]*)\)[ \t\r\n]*;"
-    )
+def validate_catalog(root, catalog, requirement_ids):
+    expect_keys(catalog, {"schema", "baseline", "source_inspection_commit", "status", "note", "components"},
+                context="component catalog")
+    require(catalog["schema"] == 1 and catalog["baseline"] == "requirements-v1.0.0",
+            "component catalog identity")
+    require(catalog["status"] == "PROPOSED_FOR_REVIEW", "component catalog status")
+    expect_string(catalog["note"], "component catalog note")
+    validate_commit(root, catalog["source_inspection_commit"])
+    components = catalog["components"]
+    require(isinstance(components, list), "component list")
+    by_id = {}
+    for component in components:
+        expect_keys(component, {"id", "name", "placement", "requirements", "candidate_paths", "responsibility",
+                                "interfaces", "verification_design", "status", "design_review"},
+                    context="component " + str(component.get("id")))
+        cid = component["id"]
+        require(cid in COMPONENT_IDS and cid not in by_id, "unknown or duplicate component: " + str(cid))
+        by_id[cid] = component
+        for field in ("name", "placement", "responsibility", "verification_design"):
+            expect_string(component[field], cid + " " + field)
+        expect_string_list(component["requirements"], cid + " requirements", nonempty=True)
+        expect_string_list(component["candidate_paths"], cid + " candidate paths", nonempty=True)
+        expect_string_list(component["interfaces"], cid + " interfaces", nonempty=True)
+        require(set(component["requirements"]) <= requirement_ids, cid + " unknown requirement")
+        require(set(component["interfaces"]) <= INTERFACE_IDS, cid + " unknown interface")
+        require(component["status"] == "PROPOSED_FOR_REVIEW", cid + " status")
+        for path in component["candidate_paths"]:
+            safe_path(root, path)
+        reviews = component["design_review"]
+        require(isinstance(reviews, list), cid + " design review")
+        review_requirements = [review.get("requirement") for review in reviews]
+        require(len(review_requirements) == len(set(review_requirements)) and
+                set(review_requirements) == set(component["requirements"]), cid + " design review coverage")
+        for review in reviews:
+            expect_keys(review, {"requirement", "realization", "disposition", "scope_proposal",
+                                 "portfolio_nonwaivable", "additional_scope_proposals", "scope_resolution",
+                                 "verification_reference"}, context=cid + " design review")
+            expect_string(review["realization"], cid + " realization")
+            expect_string(review["scope_resolution"], cid + " scope resolution")
+            expect_bool(review["portfolio_nonwaivable"], cid + " portfolio_nonwaivable")
+            expect_string_list(review["additional_scope_proposals"], cid + " additional scopes")
+            require(review["disposition"] == "OPEN_REVIEW_AND_EVIDENCE", cid + " review disposition")
+            reference = review["verification_reference"]
+            expect_keys(reference, {"id", "method", "gate", "status", "acceptance_source"},
+                        context=cid + " verification reference")
+            for field in ("id", "method", "gate", "acceptance_source"):
+                expect_string(reference[field], cid + " verification " + field)
+            require(reference["status"] == "NOT RUN", cid + " verification status")
+    require(set(by_id) == COMPONENT_IDS, "component set")
+    allocated = [rid for component in components for rid in component["requirements"]]
+    require(len(allocated) == len(set(allocated)) and set(allocated) == requirement_ids,
+            "catalog requirement allocation")
+    return by_id
+
+
+def validate_interface_catalog(root, interface_catalog, components):
+    expect_keys(interface_catalog, {"schema", "status", "interfaces"}, context="interface catalog")
+    require(interface_catalog["schema"] == 1 and interface_catalog["status"] == "PROPOSED_FOR_REVIEW",
+            "interface catalog identity")
+    interfaces = interface_catalog["interfaces"]
+    require(isinstance(interfaces, list), "interface list")
+    by_id = {}
+    for interface in interfaces:
+        expect_keys(interface, {"id", "name", "authority", "participants", "data", "execution", "failure",
+                                "verification", "version"}, context="interface " + str(interface.get("id")))
+        iid = interface["id"]
+        require(iid in INTERFACE_IDS and iid not in by_id, "unknown or duplicate interface: " + str(iid))
+        by_id[iid] = interface
+        for field in ("name", "authority", "data", "execution", "failure", "verification", "version"):
+            expect_string(interface[field], iid + " " + field)
+        expect_string_list(interface["participants"], iid + " participants", nonempty=True)
+        require(set(interface["participants"]) <= COMPONENT_IDS, iid + " unknown participant")
+    require(set(by_id) == INTERFACE_IDS, "interface set")
+    for cid, component in components.items():
+        require(set(component["interfaces"]) <= INTERFACE_IDS, cid + " unknown interface")
+        for iid in component["interfaces"]:
+            require(cid in by_id[iid]["participants"], cid + " absent from interface participants: " + iid)
+    return by_id
+
+
+def validate_controlled_models(root, requirement_ids):
+    baseline = load_json(root / "docs/architecture/BASELINE.json")
+    expect_keys(baseline, {"schema", "baseline", "version", "release_type", "decision", "approval_scope",
+                           "author", "date", "canonical_register", "requirements", "acceptance_not_run",
+                           "initial_open_trace", "applicability_expressions", "diagrams", "controlled_files",
+                           "initial_snapshot", "external_admission"}, context="requirements baseline")
+    require(baseline["schema"] == 1 and baseline["baseline"] == "requirements-v1.0.0" and
+            baseline["version"] == "1.0.0", "requirements baseline identity")
+    require(baseline["requirements"] == baseline["acceptance_not_run"] == baseline["initial_open_trace"] == 267,
+            "requirements baseline counts")
+    require(baseline["applicability_expressions"] == 101 and baseline["diagrams"] == 26,
+            "requirements baseline expression/diagram counts")
+    require(baseline["external_admission"] == "OPEN", "requirements baseline admission")
+    for field in ("controlled_files", "initial_snapshot"):
+        expect_string_list([item.get("path") for item in baseline[field]], "baseline " + field, nonempty=True)
+        for item in baseline[field]:
+            expect_keys(item, {"path", "git_blob_sha"}, context="baseline controlled file")
+            safe_path(root, item["path"])
+            require(re.fullmatch(r"[0-9a-f]{40}", item["git_blob_sha"]), "baseline blob identity")
+
+    reference = load_json(root / "docs/realization/reference-design.json")
+    expect_keys(reference, {"schema", "baseline", "status", "configuration_analysis", "first_slice",
+                            "implementation_order", "implementation_order_basis", "lifecycle_model",
+                            "profile_realization", "deployment_policy_model", "cross_profile_ports",
+                            "retained_source_review"}, context="reference design")
+    require(reference["schema"] == 1 and reference["baseline"] == "requirements-v1.0.0" and
+            reference["status"] == "DESIGN_PROPOSAL_NOT_ADMISSION", "reference design identity")
+    profiles = reference["profile_realization"]
+    require(isinstance(profiles, list) and len(profiles) == 4, "reference profiles")
+    require({item.get("profile") for item in profiles} == {"companion", "edge", "zonal", "integrated"},
+            "reference profile set")
+    ports = reference["cross_profile_ports"]
+    require(isinstance(ports, list) and len(ports) == 9 and
+            {item.get("id") for item in ports} == set(REFERENCE_PATTERNS[9:]), "reference port set")
+    require(len(reference["configuration_analysis"]) == 4, "reference configuration analysis")
+    require(isinstance(reference["lifecycle_model"], dict) and isinstance(reference["deployment_policy_model"], dict),
+            "reference lifecycle/deployment models")
+
+    selection = load_json(root / "docs/realization/selection-model.json")
+    expect_keys(selection, {"schema", "baseline", "status", "authority", "semantics", "rules",
+                            "portfolio_nonwaivable", "scope_policy"}, context="selection model")
+    require(selection["schema"] == 1 and selection["baseline"] == "requirements-v1.0.0" and
+            selection["status"] == "DESIGN_PROPOSAL_NOT_ADMISSION", "selection model identity")
+    rules = selection["rules"]
+    require(isinstance(rules, list) and len(rules) == 101, "selection rule count")
+    for rule in rules:
+        expect_keys(rule, {"expression", "operator", "inputs", "prerequisites", "conditional_review",
+                           "frozen_interpretation", "conditional_facts", "conditional_dependencies",
+                           "fact_provenance", "review_status"}, context="selection rule")
+        for field in ("expression", "operator", "frozen_interpretation", "fact_provenance", "review_status"):
+            expect_string(rule[field], "selection rule " + field)
+        require(rule["conditional_review"] is None or
+                (isinstance(rule["conditional_review"], str) and rule["conditional_review"].strip()),
+                "selection rule conditional_review")
+        for field in ("inputs", "prerequisites", "conditional_facts"):
+            expect_string_list(rule[field], "selection rule " + field)
+        require(isinstance(rule["conditional_dependencies"], list), "selection rule conditional_dependencies")
+        for dependency in rule["conditional_dependencies"]:
+            expect_keys(dependency, {"when", "require"}, context="selection conditional dependency")
+            expect_string(dependency["when"], "selection dependency when")
+            expect_string(dependency["require"], "selection dependency require")
+        require(rule["review_status"] == "OPEN", "selection rule promotion")
+    require(isinstance(selection["portfolio_nonwaivable"], list) and selection["portfolio_nonwaivable"],
+            "selection portfolio obligations")
+    require(isinstance(selection["scope_policy"], dict), "selection scope policy")
+
+
+def validate_registers(root):
+    canonical_fields = ["ID", "Parent", "Profiles", "Requirement", "Design_ref", "Verification_ID", "Method",
+                        "Acceptance", "Gate", "Owner", "Status", "Evidence"]
+    trace_fields = ["Requirement", "Design", "Verification", "Method", "Acceptance", "Candidate_code",
+                    "Candidate_tests", "Status", "Open_evidence"]
+    canonical = load_csv(root / "docs/architecture/12-Requirements-Verification.csv", "ID", canonical_fields)
+    trace = load_csv(root / "docs/REQUIREMENT-TRACE.csv", "Requirement", trace_fields)
+    requirement_ids = set(canonical)
+    require(len(canonical) == len(trace) == 267 and set(trace) == requirement_ids,
+            "requirement registers")
+    require(all(re.fullmatch(r"ZARC-[A-Z]+-\d{3}", rid) for rid in requirement_ids),
+            "requirement identifier vocabulary")
+    for rid, row in canonical.items():
+        require(row["Status"] == "BASELINED" and row["Evidence"] == "NOT RUN", "canonical acceptance: " + rid)
+        require(all(row[field].strip() for field in canonical_fields), "empty canonical field: " + rid)
+        traced = trace[rid]
+        require(traced["Status"] == "OPEN" and not traced["Candidate_code"] and not traced["Candidate_tests"],
+                "trace acceptance: " + rid)
+        require(traced["Design"] == row["Design_ref"] and traced["Verification"] == row["Verification_ID"] and
+                traced["Method"] == row["Method"] and traced["Acceptance"] == row["Acceptance"],
+                "trace/canonical mismatch: " + rid)
+        require(all(traced[field].strip() for field in ("Design", "Verification", "Method", "Acceptance", "Open_evidence")),
+                "empty trace field: " + rid)
+    return canonical
+
+
+def validate_catalog_reviews(components, canonical):
+    for cid, component in components.items():
+        for review in component["design_review"]:
+            rid = review["requirement"]
+            reference = review["verification_reference"]
+            row = canonical[rid]
+            require(reference["id"] == row["Verification_ID"] and reference["method"] == row["Method"] and
+                    reference["gate"] == row["Gate"], "catalog verification mismatch: " + rid)
+
+
+def tree_paths(root, commit, paths):
+    raw = git_bytes(root, "ls-tree", "-rz", commit, "--", *paths)
     result = {}
-    for match in pattern.finditer(text):
-        name = match.group(1)
-        require(name not in result, "duplicate public declaration: " + name)
-        result[name] = match.group(0).strip()
-    return result
-
-
-def validate_api(root, api_path, inspected_head):
-    api = load_json(api_path)
-    require(api.get("schema_version") == 1, "unsupported observed API schema")
-    require(api.get("status") == "OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI", "API status")
-    require(api.get("inspected_head") == inspected_head, "API inspected head differs")
-    require(api.get("inspection_date") == "2026-11-29", "API inspection date")
-    headers = api.get("headers")
-    units = api.get("units")
-    require(isinstance(headers, list) and isinstance(units, list), "API inventories")
-    header_paths = [item.get("path") for item in headers]
-    require(len(header_paths) == len(set(header_paths)), "duplicate API header")
-    expected_headers = {p.relative_to(root).as_posix() for p in (root / "include/zarc").glob("*.h")}
-    require(set(header_paths) == expected_headers, "public header inventory differs")
-    unit_paths = [item.get("path") for item in units]
-    require(len(unit_paths) == len(set(unit_paths)), "duplicate API unit")
-    expected_units = {p.relative_to(root).as_posix() for p in (root / "src").glob("*.c")}
-    require(set(unit_paths) == expected_units, "public source unit inventory differs")
-    for item in headers + units:
-        path = item.get("path")
-        require(isinstance(path, str) and item.get("blob") == blob(root, path),
-                "reviewed API blob changed: " + str(path))
-    symbols = {}
-    for header in headers:
-        path = header["path"]
-        declared = public_declarations(safe_path(root, path))
-        listed = header.get("symbols")
-        require(isinstance(listed, list), "missing API symbols: " + path)
-        names = [item.get("name") for item in listed]
-        require(len(names) == len(set(names)) and set(names) == set(declared),
-                "public symbol inventory differs: " + path)
-        for symbol in listed:
-            name = symbol["name"]
-            require(name not in symbols, "duplicate public symbol: " + name)
-            require(normalize_declaration(symbol.get("declaration", "")) ==
-                    normalize_declaration(declared[name]), "declaration differs: " + name)
-            for field in ("return_type", "source_unit", "summary", "preconditions", "outputs",
-                          "state_effects", "error_semantics", "caller_context", "reentrancy",
-                          "ownership_lifetime", "capacity_or_time_contract"):
-                require(isinstance(symbol.get(field), str) and symbol[field].strip(),
-                        "missing API contract field: " + name + " " + field)
-            evidence = symbol.get("evidence_class")
-            require(isinstance(evidence, list) and
-                    {"OBSERVED_SOURCE", "GIT_BLOB_IDENTITY"} <= set(evidence), "API evidence class")
-            require(symbol["source_unit"] in unit_paths, "unknown API source unit: " + name)
-            tests = symbol.get("tests")
-            require(isinstance(tests, list), "missing candidate tests: " + name)
-            for test in tests:
-                safe_path(root, test)
-            if not tests:
-                require(bool(symbol.get("verification_gap")), "missing verification gap: " + name)
-            symbols[name] = symbol
-    require(api.get("counts") == {
-        "headers": len(header_paths), "units": len(unit_paths), "symbols": len(symbols),
-    }, "API inventory counts")
-    return len(header_paths), len(unit_paths), len(symbols)
-
-
-def validate_source(root, observation, catalog):
-    commit = observation.get("commit")
-    require(isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit), "source commit")
-    try:
-        resolved_commit = git(root, "rev-parse", "--verify", commit + "^{commit}")
-    except subprocess.CalledProcessError:
-        resolved_commit = None
-    require(resolved_commit == commit, "source commit missing")
-    roots = observation.get("tracked_roots")
-    require(roots == ["src", "include", "host", "platform", "interfaces", "apps", "config"],
-            "source observation roots")
-    raw = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-rz", commit, "--", *roots])
-    expected = {}
     for record in raw.split(b"\0"):
         if not record:
             continue
         metadata, path = record.split(b"\t", 1)
-        _mode, kind, sha = metadata.decode("ascii").split(" ")
+        _mode, kind, _sha = metadata.decode("ascii").split(" ")
         if kind == "blob":
-            expected[path.decode("utf-8")] = sha
-    raw_current = subprocess.check_output(
-        ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *roots]
-    )
+            result[path.decode("utf-8")] = True
+    return set(result)
+
+
+def validate_source(root, observation, catalog, api, canonical):
+    expect_keys(observation, {"commit", "inspection_date", "tracked_roots", "method",
+                              "carry_forward_verified", "limitation"}, context="source observation")
+    commit = observation["commit"]
+    require(commit == SOURCE_COMMIT and observation["inspection_date"] == INSPECTION_DATE,
+            "source observation identity")
+    roots = observation["tracked_roots"]
+    require(roots == ["src", "include", "host", "platform", "interfaces", "apps", "config"],
+            "source observation roots")
+    expect_string(observation["method"], "source observation method")
+    require("clean filters and path attributes" in observation["method"],
+            "source observation must use Git clean filters and path attributes")
+    expect_string(observation["limitation"], "source observation limitation")
+    carry = observation["carry_forward_verified"]
+    expect_keys(carry, {"target_commit", "audited_c_content_identical", "method"}, context="carry-forward")
+    target = carry["target_commit"]
+    require(target == TARGET_COMMIT, "carry-forward target")
+    expect_bool(carry["audited_c_content_identical"], "carry-forward identity")
+    require(carry["audited_c_content_identical"], "carry-forward identity not verified")
+    expect_string(carry["method"], "carry-forward method")
+    validate_commit(root, commit)
+    validate_commit(root, target)
+
+    expected = tree_paths(root, commit, roots)
+    target_paths = tree_paths(root, target, roots)
+    require(expected == target_paths, "carry-forward source membership differs")
+    raw_current = git_bytes(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *roots)
     current = {item.decode("utf-8") for item in raw_current.split(b"\0") if item}
-    require(current == set(expected), "reviewed source tree membership changed")
-    for path in expected:
-        require(historical_blob(root, commit, path) == blob(root, path), "reviewed source changed: " + path)
+    require(current == expected, "reviewed source tree membership changed")
+    for path in sorted(expected):
+        require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
+                "reviewed source changed: " + path)
+
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
-    for path in candidate_paths:
-        require(historical_blob(root, commit, path) == blob(root, path), "reviewed catalog candidate changed: " + path)
-    return len(expected), len(candidate_paths)
+    for path in sorted(candidate_paths):
+        require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
+                "reviewed catalog candidate changed: " + path)
+
+    candidate_tests = {test for header in api["headers"] for symbol in header["symbols"] for test in symbol["tests"]}
+    candidate_tests.update(test for unit in api["units"] for test in unit["tests"])
+    for path in sorted(candidate_tests):
+        require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
+                "reviewed candidate C test changed: " + path)
+    return len(expected), len(candidate_paths), len(candidate_tests)
+
+
+def reaches(graph, public_nodes, direct, test, target):
+    pending = [public_nodes[name] for name in direct.get(test, set()) if name in public_nodes]
+    target_node = public_nodes[target]
+    seen = set()
+    while pending:
+        node = pending.pop()
+        if node == target_node:
+            return True
+        if node in seen:
+            continue
+        seen.add(node)
+        pending.extend(graph.get(node, set()) - seen)
+    return False
+
+
+def parse_markdown_cells(line):
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def validate_api_markdown(text, api, symbols, headers, units):
+    require(re.search(r"(?m)^\*\*Status:\*\* `OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI`\\?$", text),
+            "API Markdown status")
+    require("**Inspected HEAD:** `" + api["inspected_head"] + "`" in text, "API Markdown inspected HEAD")
+    require("**Audit carry-forward:** `" + api["carry_forward_verified"]["target_commit"] + "`" in text,
+            "API Markdown carry-forward")
+    require("**Inspection date:** `" + api["inspection_date"] + "`" in text, "API Markdown inspection date")
+    require(f"**Inventory:** {len(headers)} public headers, {len(units)} corresponding source units, {len(symbols)} public functions" in text,
+            "API Markdown inventory")
+    for evidence_class in API_EVIDENCE_CLASSES:
+        require("`" + evidence_class + "`" in text, "API Markdown evidence class: " + evidence_class)
+
+    blob_rows = {}
+    allocation_rows = {}
+    for line in text.splitlines():
+        if line.startswith("| `include/zarc/"):
+            cells = parse_markdown_cells(line)
+            require(len(cells) == 5, "API Markdown blob row")
+            blob_rows[cells[0].strip("`")] = (cells[1].strip("`"), cells[2].strip("`"),
+                                               cells[3].strip("`"), int(cells[4]))
+        elif line.startswith("| `src/"):
+            cells = parse_markdown_cells(line)
+            require(len(cells) == 3, "API Markdown allocation row")
+            allocation_rows[cells[0].strip("`")] = (cells[1], cells[2])
+    require(set(blob_rows) == set(headers), "API Markdown blob header set")
+    unit_by_path = {unit["path"]: unit for unit in units}
+    for path, header in headers.items():
+        unit_path = "src/" + Path(path).stem + ".c"
+        require(blob_rows[path] == (header["blob"], unit_path, unit_by_path[unit_path]["blob"], len(header["symbols"])),
+                "API Markdown blob row: " + path)
+    require(set(allocation_rows) == set(unit_by_path), "API Markdown unit allocation set")
+    for path, unit in unit_by_path.items():
+        markdown_components = ", ".join(re.findall(r"C\d{2}", unit["component"]))
+        require(allocation_rows[path] == (markdown_components, ", ".join(unit["interfaces"])),
+                "API Markdown unit allocation: " + path)
+
+    markdown_symbols = {path: [] for path in headers}
+    current = None
+    heading = re.compile(r"^### 5\.\d+ `(include/zarc/[^`]+\.h)` — (\d+) functions?$")
+    for line in text.splitlines():
+        match = heading.match(line)
+        if match:
+            current = match.group(1)
+            require(current in markdown_symbols and int(match.group(2)) == len(headers[current]["symbols"]),
+                    "API Markdown section count: " + current)
+            continue
+        if not line.startswith("| [`zarc_"):
+            continue
+        require(current is not None, "API Markdown symbol outside section")
+        cells = parse_markdown_cells(line)
+        require(len(cells) == 6, "API Markdown symbol row")
+        name_match = re.match(r"\[`(zarc_[A-Za-z0-9_]+)`\]\(([^)]+)\)", cells[0])
+        source_match = re.match(r"\[[^]]+\]\(([^)]+)\)", cells[1])
+        require(name_match and source_match, "API Markdown symbol refs")
+        name = name_match.group(1)
+        tests = re.findall(r"\]\(\.\./\.\./(tests/[^)#]+\.c)\)", cells[5])
+        markdown_symbols[current].append((name, name_match.group(2), source_match.group(1), tests))
+    for path, header in headers.items():
+        expected = [(symbol["name"], symbol["header_ref"], symbol["source_ref"], symbol["tests"])
+                    for symbol in header["symbols"]]
+        require(markdown_symbols[path] == expected, "API Markdown symbol table: " + path)
+    require(re.search(r"Result: \*\*PASS — 19 headers, 19 units, 112 symbols", text),
+            "API Markdown completeness result")
+    for wording in ("strict duplicate-key/nonfinite-JSON rejection", "Git-attribute-aware historical/current blob identity",
+                    "full static/internal/cross-unit call graph", "exact tokenized declaration/definition equality"):
+        require(wording in text, "API Markdown validation method: " + wording)
+
+
+def validate_api(root, api_path, inspected_head, catalog, canonical, interface_catalog, markdown_path):
+    api = load_json(api_path)
+    expect_keys(api, {"schema_version", "status", "inspected_head", "inspection_date", "carry_forward_verified",
+                      "baseline", "scope", "counts", "evidence_classes", "common_contract", "headers", "units"},
+                context="observed API")
+    require(api["schema_version"] == 1 and api["status"] == "OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI",
+            "observed API identity")
+    require(api["inspected_head"] == inspected_head and api["inspection_date"] == INSPECTION_DATE,
+            "observed API inspection identity")
+    carry = api["carry_forward_verified"]
+    expect_keys(carry, {"target_commit", "audited_c_content_identical", "method"}, context="API carry-forward")
+    require(carry["target_commit"] == TARGET_COMMIT, "API carry-forward target")
+    expect_bool(carry["audited_c_content_identical"], "API carry-forward identity")
+    require(carry["audited_c_content_identical"], "API carry-forward not verified")
+    expect_string(carry["method"], "API carry-forward method")
+    require(api["baseline"] == {"requirements": "requirements-v1.0.0",
+                                "requirements_commit": EXPECTED_TAGS["requirements-v1.0.0"]},
+            "API requirements baseline")
+    expect_keys(api["scope"], {"inventory", "boundary", "authority", "verification"}, context="API scope")
+    for field, value in api["scope"].items():
+        expect_string(value, "API scope " + field)
+    expect_keys(api["evidence_classes"], API_EVIDENCE_CLASSES, context="API evidence classes")
+    for field, value in api["evidence_classes"].items():
+        expect_string(value, "API evidence class " + field)
+    common = api["common_contract"]
+    expect_keys(common, {"rules", "ownership_vocabulary", "error_vocabulary", "time_and_capacity"},
+                context="API common contract")
+    expect_string_list(common["rules"], "API common rules", nonempty=True)
+    expect_keys(common["ownership_vocabulary"], {"caller_owned", "borrowed", "copied", "retained",
+                                                  "effect_owned", "output_on_success"}, context="API ownership")
+    expect_keys(common["error_vocabulary"], API_RETURN_TYPES - {"void"}, context="API errors")
+    expect_keys(common["time_and_capacity"], {"time", "observed_capacities", "serialization"},
+                context="API time/capacity")
+    for field, value in common["ownership_vocabulary"].items():
+        expect_string(value, "API ownership " + field)
+    for field, value in common["error_vocabulary"].items():
+        expect_string(value, "API error " + field)
+    for field, value in common["time_and_capacity"].items():
+        expect_string(value, "API time/capacity " + field)
+
+    headers_list = api["headers"]
+    units_list = api["units"]
+    require(isinstance(headers_list, list) and isinstance(units_list, list), "API inventories")
+    expected_headers = {path.relative_to(root).as_posix() for path in (root / "include/zarc").glob("*.h")}
+    expected_units = {path.relative_to(root).as_posix() for path in (root / "src").glob("*.c")}
+    headers = {}
+    units = {}
+    symbols = {}
+    header_declarations = {}
+    for header in headers_list:
+        expect_keys(header, {"path", "blob", "symbols"}, context="API header")
+        path = header["path"]
+        require(path in expected_headers and path not in headers, "unknown or duplicate API header: " + str(path))
+        safe_path(root, path)
+        require(re.fullmatch(r"[0-9a-f]{40}", header["blob"]), "API header blob: " + path)
+        require(header["blob"] == historical_blob(root, inspected_head, path) == blob(root, path),
+                "reviewed API header blob changed: " + path)
+        require(isinstance(header["symbols"], list), "missing API symbols: " + path)
+        headers[path] = header
+        declared = public_declarations(safe_path(root, path))
+        header_declarations[path] = declared
+        names = [symbol.get("name") for symbol in header["symbols"]]
+        require(len(names) == len(set(names)) and names == list(declared), "public symbol inventory differs: " + path)
+        for symbol in header["symbols"]:
+            expect_keys(symbol, SYMBOL_FIELDS, SYMBOL_OPTIONAL_FIELDS, context="API symbol " + str(symbol.get("name")))
+            name = symbol["name"]
+            require(name not in symbols, "duplicate public symbol: " + name)
+            for field in ("name", "declaration", "return_type", "source_unit", "header_ref", "source_ref"):
+                expect_string(symbol[field], name + " " + field)
+            for field in CONTRACT_FIELDS:
+                expect_string(symbol[field], name + " " + field)
+            require(symbol["return_type"] in API_RETURN_TYPES and
+                    symbol["return_type"] == declared[name]["return_type"], "API return type: " + name)
+            require(normalize_declaration(symbol["declaration"]) == declared[name]["tokens"],
+                    "declaration differs: " + name)
+            expected_unit = "src/" + Path(path).stem + ".c"
+            require(symbol["source_unit"] == expected_unit, "API source unit: " + name)
+            require(symbol["header_ref"] == "../../" + path + "#L" + str(declared[name]["line"]),
+                    "API header reference: " + name)
+            evidence = symbol["evidence_class"]
+            expect_string_list(evidence, name + " evidence class", nonempty=True)
+            require(set(evidence) <= API_EVIDENCE_CLASSES, name + " unknown evidence class")
+            require({"OBSERVED_SOURCE", "GIT_BLOB_IDENTITY"} <= set(evidence), name + " missing evidence class")
+            tests = symbol["tests"]
+            expect_string_list(tests, name + " tests")
+            for test in tests:
+                require(test.startswith("tests/") and test.endswith(".c"), name + " invalid candidate test")
+                safe_path(root, test)
+            require(("CANDIDATE_TEST_REFERENCE" in evidence) == bool(tests), name + " test evidence mismatch")
+            if not tests:
+                require(isinstance(symbol.get("verification_gap"), str) and symbol["verification_gap"].strip(),
+                        "missing verification gap: " + name)
+            elif "verification_gap" in symbol:
+                expect_string(symbol["verification_gap"], name + " verification gap")
+            symbols[name] = symbol
+    require(set(headers) == expected_headers and len(headers) == 19, "public header inventory differs")
+
+    source_definitions_by_path = {}
+    all_definitions = {}
+    for path in sorted(expected_units):
+        definitions = source_definitions(safe_path(root, path))
+        source_definitions_by_path[path] = definitions
+        for name, definition in definitions.items():
+            all_definitions.setdefault(name, []).append((path, definition))
+    for name, symbol in symbols.items():
+        matches = all_definitions.get(name, [])
+        require(len(matches) == 1 and matches[0][0] == symbol["source_unit"],
+                "public source definition: " + name)
+        definition = matches[0][1]
+        declaration = header_declarations[symbol["source_unit"].replace("src/", "include/zarc/").replace(".c", ".h")][name]
+        require(signature_shape(definition["tokens"]) == signature_shape(declaration["tokens"][:-1]),
+                "source/header signature differs: " + name)
+        require(symbol["source_ref"] == "../../" + symbol["source_unit"] + "#L" + str(definition["line"]),
+                "API source reference: " + name)
+
+    for unit in units_list:
+        expect_keys(unit, {"path", "blob", "component", "interfaces", "requirement_ids", "tests", "notes"},
+                    context="API unit")
+        path = unit["path"]
+        require(path in expected_units and path not in units, "unknown or duplicate API unit: " + str(path))
+        safe_path(root, path)
+        require(re.fullmatch(r"[0-9a-f]{40}", unit["blob"]), "API unit blob: " + path)
+        require(unit["blob"] == historical_blob(root, inspected_head, path) == blob(root, path),
+                "reviewed API unit blob changed: " + path)
+        component_ids = re.findall(r"C\d{2}", unit["component"])
+        require(component_ids and len(component_ids) == len(set(component_ids)) and
+                set(component_ids) <= COMPONENT_IDS, "API unit components: " + path)
+        label = "allocation" if len(component_ids) == 1 else "allocations"
+        require(unit["component"] == ", ".join(component_ids) +
+                " (candidate catalog " + label + ", not accepted trace)", "API component wording: " + path)
+        expected_requirements = {rid for cid in component_ids for rid in catalog[cid]["requirements"]}
+        expect_string_list(unit["requirement_ids"], path + " requirement IDs", nonempty=True)
+        require(set(unit["requirement_ids"]) == expected_requirements and set(unit["requirement_ids"]) <= set(canonical),
+                "API unit requirement allocation: " + path)
+        expected_interfaces = {iid for cid in component_ids for iid in catalog[cid]["interfaces"]}
+        expect_string_list(unit["interfaces"], path + " interfaces", nonempty=True)
+        require(set(unit["interfaces"]) == expected_interfaces and set(unit["interfaces"]) <= set(interface_catalog),
+                "API unit interface allocation: " + path)
+        expect_string_list(unit["tests"], path + " tests", nonempty=True)
+        for test in unit["tests"]:
+            require(test.startswith("tests/") and test.endswith(".c"), path + " invalid candidate test")
+            safe_path(root, test)
+        expect_string(unit["notes"], path + " notes")
+        units[path] = unit
+    require(set(units) == expected_units and len(units) == 19, "public source unit inventory differs")
+    require(api["counts"] == {"headers": len(headers), "units": len(units), "symbols": len(symbols)} and
+            len(symbols) == 112, "API inventory counts")
+
+    all_nodes = {(path, name) for path, definitions in source_definitions_by_path.items()
+                 for name in definitions}
+    public_nodes = {name: (symbol["source_unit"], name) for name, symbol in symbols.items()}
+    graph = {}
+    for path, definitions in source_definitions_by_path.items():
+        for name, definition in definitions.items():
+            edges = set()
+            for called in definition["calls"]:
+                if (path, called) in all_nodes:
+                    edges.add((path, called))
+                elif called in public_nodes:
+                    edges.add(public_nodes[called])
+            graph[(path, name)] = edges
+    test_paths = sorted({test for symbol in symbols.values() for test in symbol["tests"]} |
+                        {test for unit in units.values() for test in unit["tests"]})
+    direct = {}
+    for test in test_paths:
+        tokens = c_tokens(safe_path(root, test).read_text(encoding="utf-8"))
+        direct[test] = {tokens[index][0] for index in range(len(tokens) - 1)
+                        if tokens[index][0] in symbols and tokens[index + 1][0] == "("}
+    for name, symbol in symbols.items():
+        has_direct_call = any(name in direct.get(test, set()) for test in symbol["tests"])
+        require(("verification_gap" in symbol) == (not has_direct_call),
+                "direct-call verification gap mismatch: " + name)
+        for test in symbol["tests"]:
+            require(reaches(graph, public_nodes, direct, test, name), "candidate test does not reach API symbol: " + name + " " + test)
+    for path, unit in units.items():
+        unit_symbols = {symbol["name"] for header in headers.values() for symbol in header["symbols"]
+                        if symbol["source_unit"] == path}
+        for test in unit["tests"]:
+            require(any(reaches(graph, public_nodes, direct, test, name) for name in unit_symbols),
+                    "candidate test does not reach API unit: " + path + " " + test)
+    gaps = sorted(name for name, symbol in symbols.items() if not symbol["tests"])
+    require(gaps == ["zarc_cache_invalidate"], "API verification gap set")
+    validate_api_markdown(safe_path(root, markdown_path).read_text(encoding="utf-8"), api, symbols, headers, list(units.values()))
+    return len(headers), len(units), len(symbols), len(test_paths), gaps
+
+
+def validate_completion_model(model, root, catalog, interfaces, canonical):
+    expect_keys(model, {"schema", "status", "baseline", "logical_baseline", "inspection_date", "authority",
+                        "evidence_classes", "documents", "packages", "interfaces", "acceptance", "admission_gates",
+                        "source_observation", "observed_api", "open_deltas", "review_findings", "verification_hooks"},
+                context="completion model")
+    require(model["schema"] == 1 and model["status"] == "DETAILED_ARCHITECTURE_COMPLETE_FOR_REVIEW_ADMISSION_OPEN",
+            "completion identity")
+    require(model["baseline"] == "requirements-v1.0.0" and model["logical_baseline"] == "architecture-v1.0.0" and
+            model["inspection_date"] == INSPECTION_DATE, "completion baseline")
+    authority = model["authority"]
+    expect_keys(authority, {"normative_register", "change_control", "meaning"}, context="completion authority")
+    require(authority["normative_register"] == "docs/architecture/12-Requirements-Verification.csv" and
+            authority["change_control"] == "AGENTS.md and docs/architecture/BASELINE.md", "completion authority sources")
+    for field, value in authority.items():
+        expect_string(value, "completion authority " + field)
+    require("not admitted SWE.3 work products" in authority["meaning"], "completion authority overclaim")
+    expect_keys(model["evidence_classes"], EVIDENCE_CLASSES, context="completion evidence classes")
+    for field, value in model["evidence_classes"].items():
+        expect_string(value, "completion evidence class " + field)
+
+    documents = model["documents"]
+    require(isinstance(documents, list), "missing documents")
+    doc_by_id = {}
+    for item in documents:
+        expect_keys(item, {"id", "path", "kind", "status"}, context="completion document")
+        did = item["id"]
+        require(did in EXPECTED_DOCUMENTS and did not in doc_by_id, "unknown or duplicate document: " + str(did))
+        require((item["path"], item["kind"], item["status"]) == EXPECTED_DOCUMENTS[did],
+                "document metadata: " + did)
+        safe_path(root, item["path"])
+        doc_by_id[did] = item
+    require(set(doc_by_id) == set(EXPECTED_DOCUMENTS), "document set")
+
+    packages = model["packages"]
+    require(isinstance(packages, list), "missing packages")
+    package_by_id = {}
+    assigned = []
+    requirement_count = 0
+    for package in packages:
+        expect_keys(package, {"id", "document", "components", "requirement_count", "status", "scope"},
+                    context="completion package")
+        pid = package["id"]
+        require(pid in PACKAGE_IDS and pid not in package_by_id, "unknown or duplicate package: " + str(pid))
+        require(package["document"] == pid and pid in doc_by_id, "unknown package document: " + pid)
+        require(package["status"] == "DETAILED_DESIGN_FOR_REVIEW", "package status: " + pid)
+        expect_string(package["scope"], pid + " scope")
+        ids = package["components"]
+        expect_string_list(ids, pid + " components", nonempty=True)
+        require(ids == EXPECTED_PACKAGE_COMPONENTS[pid], "package component allocation: " + pid)
+        assigned.extend(ids)
+        count = sum(len(catalog[cid]["requirements"]) for cid in ids)
+        require(type(package["requirement_count"]) is int and package["requirement_count"] == count,
+                "package requirement count: " + pid)
+        requirement_count += count
+        package_by_id[pid] = package
+    require(set(package_by_id) == PACKAGE_IDS, "package set")
+    require(len(assigned) == len(set(assigned)) and set(assigned) == COMPONENT_IDS,
+            "component package coverage")
+    require(requirement_count == 267, "detailed requirement coverage")
+
+    coverage = model["interfaces"]
+    require(isinstance(coverage, list), "missing interface coverage")
+    covered = {}
+    for item in coverage:
+        expect_keys(item, {"id", "primary_package", "supporting_packages", "contract_status"},
+                    context="completion interface")
+        iid = item["id"]
+        require(iid in INTERFACE_IDS and iid not in covered, "unknown or duplicate interface coverage: " + str(iid))
+        primary, supporting = EXPECTED_INTERFACE_ALLOCATION[iid]
+        require(item["primary_package"] == primary and item["supporting_packages"] == supporting,
+                "interface package allocation: " + iid)
+        expect_string_list(item["supporting_packages"], iid + " supporting packages")
+        require(primary in package_by_id and set(supporting) <= PACKAGE_IDS, "unknown interface package: " + iid)
+        require(item["contract_status"] == "PROPOSED_DESIGN_OPEN_ALLOCATION", "interface status: " + iid)
+        refs = [primary, *supporting]
+        package_components = {cid for ref in refs for cid in package_by_id[ref]["components"]}
+        require(package_components & set(interfaces[iid]["participants"]),
+                "interface has no package participant: " + iid)
+        covered[iid] = item
+    require(set(covered) == INTERFACE_IDS, "interface package coverage")
+
+    documented_requirements = 0
+    documented_interfaces = 0
+    package_texts = []
+    all_requirement_ids = set(canonical)
+    for pid in sorted(package_by_id):
+        package = package_by_id[pid]
+        text = safe_path(root, doc_by_id[package["document"]]["path"]).read_text(encoding="utf-8")
+        package_texts.append(text)
+        requirement_ids = {rid for cid in package["components"] for rid in catalog[cid]["requirements"]}
+        primary_interfaces = {iid for iid, item in covered.items() if item["primary_package"] == pid}
+        supporting_interfaces = {iid for iid, item in covered.items() if pid in item["supporting_packages"]}
+        count, interface_count = validate_package_document(
+            text, requirement_ids, primary_interfaces, supporting_interfaces)
+        require(all(rid in all_requirement_ids for rid in re.findall(r"\bZARC-[A-Z]+-\d{3}\b", visible_markdown(text))),
+                "package unknown requirement: " + pid)
+        documented_requirements += count
+        documented_interfaces += interface_count
+    require(documented_requirements == 267 and documented_interfaces == 18,
+            "documented package coverage")
+    documented_reference_patterns = validate_reference_patterns("\n".join(package_texts))
+
+    require(model["acceptance"] == {
+        "requirements": 267, "canonical_status": "BASELINED", "canonical_evidence": "NOT RUN",
+        "trace_status": "OPEN", "candidate_code_populated": False, "candidate_tests_populated": False,
+    }, "acceptance state")
+    gates = model["admission_gates"]
+    require(isinstance(gates, list), "missing admission gates")
+    gate_status = {}
+    for item in gates:
+        expect_keys(item, {"id", "status", "responsible_role", "closure_evidence"}, context="admission gate")
+        gid = item["id"]
+        require(gid in EXPECTED_GATES and gid not in gate_status, "unknown or duplicate admission gate: " + str(gid))
+        expect_string(item["responsible_role"], gid + " responsible role")
+        expect_string(item["closure_evidence"], gid + " closure evidence")
+        gate_status[gid] = item["status"]
+    require(gate_status == EXPECTED_GATES, "admission gate state")
+
+    for register_name, expected_ids in (("open_deltas", DELTA_IDS), ("review_findings", FINDING_IDS)):
+        records = model[register_name]
+        require(isinstance(records, list), "missing " + register_name)
+        by_id = {}
+        for item in records:
+            if register_name == "open_deltas":
+                expect_keys(item, {"id", "title", "status", "evidence_class", "sources", "components", "interfaces",
+                                   "gates", "owner_role", "disposition"}, context="open delta")
+                expect_string(item["title"], "delta title")
+                expect_string(item["disposition"], "delta disposition")
+                require(item["status"] == "OPEN", "open delta status: " + str(item.get("id")))
+            else:
+                expect_keys(item, {"id", "severity", "status", "finding", "required_disposition", "evidence_class",
+                                   "sources", "components", "interfaces", "gates", "owner_role"}, context="review finding")
+                expect_string(item["finding"], "finding evidence")
+                expect_string(item["required_disposition"], "finding disposition")
+                require(item["severity"] in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}, "finding severity")
+                expected_status = "CORRECTED_IN_RECORD" if item.get("id") == "RF14" else "OPEN"
+                require(item["status"] == expected_status, "finding status: " + str(item.get("id")))
+            rid = item["id"]
+            require(rid in expected_ids and rid not in by_id, "unknown or duplicate " + register_name + ": " + str(rid))
+            require(item["evidence_class"] in {"OBSERVED_IMPLEMENTATION", "PROPOSED_DESIGN"},
+                    register_name + " evidence class: " + rid)
+            expect_string(item["owner_role"], rid + " owner role")
+            expect_string_list(item["sources"], rid + " sources", nonempty=True)
+            expect_string_list(item["components"], rid + " components", nonempty=True)
+            expect_string_list(item["interfaces"], rid + " interfaces", nonempty=True)
+            expect_string_list(item["gates"], rid + " gates", nonempty=True)
+            require(set(item["components"]) <= COMPONENT_IDS, rid + " unknown component")
+            require(set(item["interfaces"]) <= INTERFACE_IDS, rid + " unknown interface")
+            require(set(item["gates"]) <= set(EXPECTED_GATES), rid + " unknown gate")
+            for path in item["sources"]:
+                safe_path(root, path)
+            by_id[rid] = item
+        require(set(by_id) == expected_ids, register_name + " set")
+
+    hooks = model["verification_hooks"]
+    expect_keys(hooks, {"structural_gate", "regression", "existing_baseline", "candidate_tests", "required_external"},
+                context="verification hooks")
+    require(hooks["structural_gate"] == "docs/verify_architecture_completion.py" and
+            hooks["regression"] == "tests/architecture_completion_test.py", "verification hook identity")
+    safe_path(root, hooks["structural_gate"])
+    safe_path(root, hooks["regression"])
+    expect_string_list(hooks["existing_baseline"], "existing baseline validators", nonempty=True)
+    for path in hooks["existing_baseline"]:
+        safe_path(root, path)
+    expect_string(hooks["candidate_tests"], "candidate test statement")
+    expect_string_list(hooks["required_external"], "required external evidence", nonempty=True)
+    return documented_requirements, documented_interfaces, documented_reference_patterns
 
 
 def validate(model, root=ROOT):
     root = root.resolve()
-    require(model.get("schema") == 1, "unsupported completion schema")
-    require(model.get("status") == "DETAILED_ARCHITECTURE_COMPLETE_FOR_REVIEW_ADMISSION_OPEN",
-            "completion status")
-    require(model.get("baseline") == "requirements-v1.0.0", "completion baseline")
-    require(model.get("logical_baseline") == "architecture-v1.0.0", "logical baseline")
+    require(isinstance(model, dict), "completion model must be an object")
     for tag, expected in EXPECTED_TAGS.items():
         require(git(root, "rev-parse", tag + "^{commit}") == expected, "baseline tag moved: " + tag)
-    catalog = load_json(root / "docs/realization/component-catalog.json")
-    interfaces = load_json(root / "docs/realization/interface-catalog.json")["interfaces"]
-    components = {item["id"]: item for item in catalog["components"]}
-    interface_ids = {item["id"] for item in interfaces}
-    require(len(components) == len(catalog["components"]) == 28, "component catalog")
-    require(len(interface_ids) == len(interfaces) == 18, "interface catalog")
-    documents = model.get("documents")
-    require(isinstance(documents, list), "missing documents")
-    doc_by_id = {item.get("id"): item for item in documents}
-    require(len(doc_by_id) == len(documents), "duplicate document")
-    for item in documents:
-        safe_path(root, item["path"])
-        require(item.get("status") and item.get("kind"), "document metadata")
-    packages = model.get("packages")
-    require(isinstance(packages, list), "missing packages")
-    package_by_id = {item.get("id"): item for item in packages}
-    require(len(package_by_id) == len(packages), "duplicate package")
-    require(set(package_by_id) == {"WP01", "WP02", "WP03", "WP04", "WP05", "WP06"}, "package set")
-    assigned = []
-    requirement_count = 0
-    for package in packages:
-        require(package["document"] in doc_by_id, "unknown package document")
-        require(package["status"] == "DETAILED_DESIGN_FOR_REVIEW", "package status")
-        ids = package.get("components")
-        require(isinstance(ids, list) and ids and len(ids) == len(set(ids)), "package components")
-        require(set(ids) <= set(components), "unknown package component")
-        assigned.extend(ids)
-        count = sum(len(components[cid]["requirements"]) for cid in ids)
-        require(package.get("requirement_count") == count, "package requirement count: " + package["id"])
-        requirement_count += count
-    require(len(assigned) == len(set(assigned)) and set(assigned) == set(components),
-            "component package coverage")
-    require(requirement_count == 267, "detailed requirement coverage")
-    coverage = model.get("interfaces")
-    require(isinstance(coverage, list), "missing interface coverage")
-    covered = {item.get("id"): item for item in coverage}
-    require(len(covered) == len(coverage) and set(covered) == interface_ids, "interface package coverage")
-    for iid, item in covered.items():
-        require(item.get("primary_package") in package_by_id, "unknown primary package: " + iid)
-        refs = [item["primary_package"], *item.get("supporting_packages", [])]
-        require(refs and all(ref in package_by_id for ref in refs), "unknown interface package: " + iid)
-        require(len(refs) == len(set(refs)), "duplicate interface package: " + iid)
-        require(item.get("contract_status") == "PROPOSED_DESIGN_OPEN_ALLOCATION", "interface status: " + iid)
-        participants = set(next(i for i in interfaces if i["id"] == iid)["participants"])
-        package_components = {cid for ref in refs for cid in package_by_id[ref]["components"]}
-        require(package_components & participants, "interface has no package participant: " + iid)
-    documented_requirements = 0
-    documented_interfaces = 0
-    package_texts = []
-    for package in packages:
-        document_path = safe_path(root, doc_by_id[package["document"]]["path"])
-        text = document_path.read_text(encoding="utf-8")
-        package_texts.append(text)
-        requirement_ids = {rid for cid in package["components"] for rid in components[cid]["requirements"]}
-        interface_ids = {iid for iid, item in covered.items()
-                         if item["primary_package"] == package["id"]}
-        supporting_interface_ids = {iid for iid, item in covered.items()
-                                    if package["id"] in item.get("supporting_packages", [])}
-        package_requirement_count, interface_count = validate_package_document(
-            text, requirement_ids, interface_ids, supporting_interface_ids)
-        documented_requirements += package_requirement_count
-        documented_interfaces += interface_count
-    require(documented_requirements == 267, "documented requirement coverage")
-    require(documented_interfaces == 18, "documented primary interface coverage")
-    documented_reference_patterns = validate_reference_patterns("\n".join(package_texts))
-    gates = model.get("admission_gates")
-    require(isinstance(gates, list), "missing admission gates")
-    gate_status = {item.get("id"): item.get("status") for item in gates}
-    require(len(gate_status) == len(gates) and gate_status == EXPECTED_GATES, "admission gate state")
-    for item in gates:
-        require(item.get("closure_evidence") and item.get("responsible_role"), "gate closure metadata")
-    require(model.get("acceptance") == {
-        "requirements": 267, "canonical_status": "BASELINED", "canonical_evidence": "NOT RUN",
-        "trace_status": "OPEN", "candidate_code_populated": False, "candidate_tests_populated": False,
-    }, "acceptance state")
-    canonical = load_csv(root / "docs/architecture/12-Requirements-Verification.csv", "ID")
-    trace = load_csv(root / "docs/REQUIREMENT-TRACE.csv", "Requirement")
-    require(len(canonical) == len(trace) == 267 and set(canonical) == set(trace), "requirement registers")
-    catalog_requirements = [rid for component in components.values() for rid in component["requirements"]]
-    require(len(catalog_requirements) == len(set(catalog_requirements)) and
-            set(catalog_requirements) == set(canonical), "catalog requirement allocation")
-    for rid, row in canonical.items():
-        require(row["Status"] == "BASELINED" and row["Evidence"] == "NOT RUN", "canonical acceptance: " + rid)
-        row = trace[rid]
-        require(row["Status"] == "OPEN" and not row["Candidate_code"] and not row["Candidate_tests"],
-                "trace acceptance: " + rid)
-    deltas = model.get("open_deltas")
-    require(isinstance(deltas, list) and deltas, "missing open deltas")
-    delta_ids = [item.get("id") for item in deltas]
-    require(len(delta_ids) == len(set(delta_ids)), "duplicate open delta")
-    for item in deltas:
-        require(item.get("status") == "OPEN" and item.get("disposition") and item.get("owner_role"),
-                "open delta metadata: " + str(item.get("id")))
-        require(item.get("evidence_class") in {"OBSERVED_IMPLEMENTATION", "PROPOSED_DESIGN"},
-                "open delta evidence class")
-        for path in item.get("sources", []):
-            safe_path(root, path)
-        require(set(item.get("gates", [])) <= set(EXPECTED_GATES), "unknown delta gate")
-    observation = model.get("source_observation")
-    require(isinstance(observation, dict) and observation.get("inspection_date") == "2026-11-29",
-            "source observation")
-    source_files, candidate_files = validate_source(root, observation, catalog)
-    api_path = safe_path(root, model["observed_api"]["json"])
-    headers, units, symbols = validate_api(root, api_path, observation["commit"])
-    require(model["observed_api"]["markdown"] == "docs/detailed-design/OBSERVED-API-BASELINE.md",
-            "API Markdown path")
-    safe_path(root, model["observed_api"]["markdown"])
+    canonical_path = "docs/architecture/12-Requirements-Verification.csv"
+    require(historical_blob(root, EXPECTED_TAGS["requirements-v1.0.0"], canonical_path) == blob(root, canonical_path),
+            "canonical requirements differ from frozen tag: " + canonical_path)
+    canonical = validate_registers(root)
+    requirement_ids = set(canonical)
+    validate_controlled_models(root, requirement_ids)
+    catalog_list = load_json(root / "docs/realization/component-catalog.json")
+    components = validate_catalog(root, catalog_list, requirement_ids)
+    validate_catalog_reviews(components, canonical)
+    interface_list = load_json(root / "docs/realization/interface-catalog.json")
+    interfaces = validate_interface_catalog(root, interface_list, components)
+    documented_requirements, documented_interfaces, documented_patterns = validate_completion_model(
+        model, root, components, interfaces, canonical)
+    observation = model["source_observation"]
+    api = load_json(safe_path(root, model["observed_api"]["json"]))
+    require(model["observed_api"] == {
+        "markdown": "docs/detailed-design/OBSERVED-API-BASELINE.md",
+        "json": "docs/detailed-design/observed-api-baseline.json",
+        "status": "OBSERVED_IMPLEMENTATION_NOT_APPROVED_ABI",
+    }, "observed API metadata")
+    source_files, candidate_files, candidate_tests = validate_source(
+        root, observation, catalog_list, api, canonical)
+    headers, units, symbols, reachable_tests, gaps = validate_api(
+        root, safe_path(root, model["observed_api"]["json"]), observation["commit"], components, canonical,
+        interfaces, model["observed_api"]["markdown"])
     return {
-        "packages": len(packages), "components": len(components), "interfaces": len(interfaces),
-        "requirements": requirement_count, "public_headers": headers, "source_units": units,
+        "packages": len(model["packages"]), "components": len(components), "interfaces": len(interfaces),
+        "requirements": len(requirement_ids), "public_headers": headers, "source_units": units,
         "public_symbols": symbols, "reviewed_source_files": source_files,
-        "reviewed_catalog_candidates": candidate_files, "open_deltas": len(deltas),
+        "reviewed_catalog_candidates": candidate_files, "reviewed_candidate_c_tests": candidate_tests,
+        "reachable_candidate_tests": reachable_tests, "api_verification_gaps": gaps,
+        "open_deltas": len(model["open_deltas"]), "review_findings": len(model["review_findings"]),
         "documented_requirements": documented_requirements,
         "documented_primary_interfaces": documented_interfaces,
-        "documented_reference_patterns": documented_reference_patterns,
+        "documented_reference_patterns": documented_patterns,
         "admission": "NOT_ADMITTED", "acceptance": "NOT_RUN",
     }
 

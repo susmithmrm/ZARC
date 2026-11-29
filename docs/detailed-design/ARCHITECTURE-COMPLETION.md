@@ -6,6 +6,12 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 This record and its package documents are candidate SWE.2 supporting detailed-design analyses, with proposed SWE.3 unit/lifecycle semantics where explicitly labeled. They are not admitted SWE.3 work products. They do not replace Z12, move a released tag, close any of the 267 requirement records, admit a target, establish an approved ABI, or claim physical, safety, cybersecurity, regulatory, supplier or Automotive SPICE conformity.
 
+## Maintainer sign-off and phase handoff
+
+On 29 November 2026, Susmith Manalil Radhakrishnan, project maintainer, reviewed and accepted the logical architecture in `architecture-v1.0.0` (`0a43c27152f935461a81a45b8d492e35f2b7057c`) for internal development. The maintainer directed the project to proceed to detailed design, unit construction and verification planning under the frozen Z12 allocations.
+
+Configuration admission remains open. A01–A07 retain the dispositions in this record, including evidence and independent review obligations. Proposed detailed design and exact configuration acceptance remain subject to their applicable gates.
+
 ## 1. Completion meaning and evidence classes
 
 | Class | Meaning in this record | Admission effect |
@@ -202,7 +208,7 @@ The [completion model](architecture-completion.json) carries the authoritative R
 |---|---|---|---|
 | RF01 | HIGH / OPEN | Batch success does not imply sample acceptance, freshness or health; rejected/FAULT samples can accompany `true`. | Define failure/validity policy and vectors before admission. |
 | RF02 | HIGH / OPEN | Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement. | Reconcile header, authorization policy and implementation under review. |
-| RF03 | HIGH / OPEN | Wire dispatch refreshes/mutates runtime before operation, length and scope rejection. | Approve ordering or validate/authorize before mutating refresh. |
+| RF03 | HIGH / OPEN | In the final connected, matching-session data-operation branch, wire dispatch refreshes/mutates runtime before operation, length and scope rejection; HELLO and same-principal stale-session status paths bypass full refresh. | Approve branch-specific ordering or validate/authorize before mutating refresh. |
 | RF04 | HIGH / OPEN | Later desired-valued feedback can complete pending work without immutable effect-token causality. | Specify and verify token-correlated completion/removal. |
 | RF05 | HIGH / OPEN | Session renewal can retire expired/unknown ledger entries without provider-ownership reconciliation. | Prove no future execution before retention is erased. |
 | RF06 | HIGH / OPEN | Runtime ignores aggregate composition-start failure and can run without a failed required extension; the existing test encodes that behavior. | Correct readiness policy and regression expectation after admission. |

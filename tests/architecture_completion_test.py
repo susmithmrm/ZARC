@@ -17,6 +17,31 @@ class ArchitectureCompletionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.model = gate.load_json(ROOT / "docs/detailed-design/architecture-completion.json")
+        cls.canonical = gate.validate_registers(ROOT)
+        cls.components = gate.validate_catalog(
+            ROOT, gate.load_json(ROOT / "docs/realization/component-catalog.json"), set(cls.canonical))
+        cls.interfaces = gate.validate_interface_catalog(
+            ROOT, gate.load_json(ROOT / "docs/realization/interface-catalog.json"), cls.components)
+
+    def validate_model(self, model, interfaces=None):
+        return gate.validate_completion_model(
+            model, ROOT, self.components, self.interfaces if interfaces is None else interfaces, self.canonical)
+
+    def validate_api_record(self, mutate=None, markdown_text=None):
+        api = gate.load_json(ROOT / self.model["observed_api"]["json"])
+        if mutate:
+            mutate(api)
+        if markdown_text is not None:
+            headers = {header["path"]: header for header in api["headers"]}
+            symbols = {symbol["name"]: symbol for header in api["headers"] for symbol in header["symbols"]}
+            gate.validate_api_markdown(markdown_text, api, symbols, headers, api["units"])
+            return len(headers), len(api["units"]), len(symbols)
+        with tempfile.TemporaryDirectory() as temp:
+            api_path = Path(temp) / "api.json"
+            api_path.write_text(json.dumps(api), encoding="utf-8")
+            return gate.validate_api(
+                ROOT, api_path, self.model["source_observation"]["commit"], self.components,
+                self.canonical, self.interfaces, self.model["observed_api"]["markdown"])
 
     def test_complete_review_record(self):
         result = gate.validate(self.model)
@@ -27,8 +52,16 @@ class ArchitectureCompletionTests(unittest.TestCase):
         self.assertEqual(result["documented_requirements"], 267)
         self.assertEqual(result["documented_primary_interfaces"], 18)
         self.assertEqual(result["documented_reference_patterns"], 18)
-        self.assertGreaterEqual(result["public_headers"], 19)
-        self.assertGreater(result["public_symbols"], 90)
+        self.assertEqual(result["public_headers"], 19)
+        self.assertEqual(result["source_units"], 19)
+        self.assertEqual(result["public_symbols"], 112)
+        self.assertEqual(result["reviewed_source_files"], 112)
+        self.assertEqual(result["reviewed_catalog_candidates"], 93)
+        self.assertEqual(result["reviewed_candidate_c_tests"], 19)
+        self.assertEqual(result["reachable_candidate_tests"], 19)
+        self.assertEqual(result["api_verification_gaps"], ["zarc_cache_invalidate"])
+        self.assertEqual(result["open_deltas"], 15)
+        self.assertEqual(result["review_findings"], 14)
         self.assertEqual(result["admission"], "NOT_ADMITTED")
         self.assertEqual(result["acceptance"], "NOT_RUN")
 
@@ -36,18 +69,25 @@ class ArchitectureCompletionTests(unittest.TestCase):
         text = " ".join(gate.EVIDENCE_CLASSES) + " ZARC-SYS-010 I04"
         with self.assertRaisesRegex(ValueError, "requirement coverage"):
             gate.validate_package_document(text, {"ZARC-SYS-010", "ZARC-SYS-011"}, {"I04"})
-        with self.assertRaisesRegex(ValueError, "primary interface coverage"):
+        with self.assertRaisesRegex(ValueError, "package document interface set differs"):
             gate.validate_package_document(text, {"ZARC-SYS-010"}, {"I04", "I11"})
 
-    def test_package_document_requires_supporting_interface_coverage(self):
+    def test_package_document_requires_exact_supporting_interface_coverage(self):
         text = " ".join(gate.EVIDENCE_CLASSES) + " ZARC-SYS-010 I04"
-        with self.assertRaisesRegex(ValueError, "supporting interface coverage"):
+        with self.assertRaisesRegex(ValueError, "package document interface set differs: I11"):
             gate.validate_package_document(text, {"ZARC-SYS-010"}, {"I04"}, {"I11"})
 
     def test_package_document_requires_evidence_classes(self):
         text = "ZARC-SYS-010 I04 " + " ".join(gate.EVIDENCE_CLASSES[:-1])
         with self.assertRaisesRegex(ValueError, "evidence class: OPEN_EXTERNAL"):
             gate.validate_package_document(text, {"ZARC-SYS-010"}, {"I04"})
+
+    def test_comments_and_fenced_code_cannot_satisfy_coverage(self):
+        visible = gate.visible_markdown(
+            "<!-- ZARC-SYS-010 I04 OPEN_EXTERNAL -->\n```text\nZARC-SYS-011 I11\n```\n")
+        self.assertNotIn("ZARC-SYS-010", visible)
+        self.assertNotIn("I04", visible)
+        self.assertNotIn("OPEN_EXTERNAL", visible)
 
     def test_reference_pattern_coverage_is_required(self):
         text = " ".join(gate.REFERENCE_PATTERNS[:-1])
@@ -58,75 +98,74 @@ class ArchitectureCompletionTests(unittest.TestCase):
         model = copy.deepcopy(self.model)
         model["packages"][0]["components"] = []
         model["packages"][0]["requirement_count"] = 0
-        with self.assertRaisesRegex(ValueError, "package components"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "WP01 components must not be empty"):
+            self.validate_model(model)
 
     def test_duplicate_component_assignment_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["packages"][1]["components"].append("C01")
         model["packages"][1]["requirement_count"] += 14
-        with self.assertRaisesRegex(ValueError, "component package coverage"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "package component allocation: WP02"):
+            self.validate_model(model)
 
     def test_wrong_requirement_count_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["packages"][0]["requirement_count"] = 13
         with self.assertRaisesRegex(ValueError, "package requirement count"):
-            gate.validate(model)
+            self.validate_model(model)
 
     def test_missing_interface_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["interfaces"].pop()
         with self.assertRaisesRegex(ValueError, "interface package coverage"):
-            gate.validate(model)
+            self.validate_model(model)
 
     def test_duplicate_interface_coverage_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["interfaces"].append(copy.deepcopy(model["interfaces"][0]))
-        with self.assertRaisesRegex(ValueError, "interface package coverage"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "unknown or duplicate interface coverage: I01"):
+            self.validate_model(model)
 
     def test_duplicate_interface_package_reference_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["interfaces"][0]["supporting_packages"].append(model["interfaces"][0]["primary_package"])
-        with self.assertRaisesRegex(ValueError, "duplicate interface package"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "interface package allocation: I01"):
+            self.validate_model(model)
 
     def test_interface_requires_a_participating_component(self):
-        model = copy.deepcopy(self.model)
-        model["interfaces"][0]["primary_package"] = "WP01"
-        model["interfaces"][0]["supporting_packages"] = []
-        with self.assertRaisesRegex(ValueError, "interface has no package participant"):
-            gate.validate(model)
+        interfaces = copy.deepcopy(self.interfaces)
+        interfaces["I01"]["participants"] = ["C01"]
+        with self.assertRaisesRegex(ValueError, "interface has no package participant: I01"):
+            self.validate_model(self.model, interfaces)
 
     def test_gate_promotion_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["admission_gates"][0]["status"] = "PASS"
         with self.assertRaisesRegex(ValueError, "admission gate state"):
-            gate.validate(model)
+            self.validate_model(model)
 
     def test_acceptance_promotion_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["acceptance"]["trace_status"] = "PASS"
         with self.assertRaisesRegex(ValueError, "acceptance state"):
-            gate.validate(model)
+            self.validate_model(model)
 
     def test_missing_document_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["documents"][0]["path"] = "docs/detailed-design/not-present.md"
-        with self.assertRaisesRegex(ValueError, "missing file"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "document metadata: WP01"):
+            self.validate_model(model)
 
     def test_closed_delta_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["open_deltas"][0]["status"] = "CLOSED"
-        with self.assertRaisesRegex(ValueError, "open delta metadata"):
-            gate.validate(model)
+        with self.assertRaisesRegex(ValueError, "open delta status: D01"):
+            self.validate_model(model)
 
     def test_unknown_source_commit_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["source_observation"]["commit"] = "0" * 40
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "source commit missing"):
             gate.validate(model)
 
     def test_changed_reviewed_blob_is_rejected(self):
@@ -142,39 +181,184 @@ class ArchitectureCompletionTests(unittest.TestCase):
         path = "apps/controller_pc.c"
         self.assertEqual(gate.historical_blob(ROOT, commit, path), gate.blob(ROOT, path))
 
-    def test_api_missing_symbol_is_rejected(self):
-        api = gate.load_json(ROOT / self.model["observed_api"]["json"])
-        api["headers"][0]["symbols"].pop()
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "api.json"
-            path.write_text(json.dumps(api), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "public symbol inventory differs"):
-                gate.validate_api(ROOT, path, self.model["source_observation"]["commit"])
-
-    def test_api_changed_declaration_is_rejected(self):
-        api = gate.load_json(ROOT / self.model["observed_api"]["json"])
-        api["headers"][0]["symbols"][0]["declaration"] = "int " + api["headers"][0]["symbols"][0]["declaration"]
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "api.json"
-            path.write_text(json.dumps(api), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "declaration differs"):
-                gate.validate_api(ROOT, path, self.model["source_observation"]["commit"])
-
-    def test_api_contract_field_is_required(self):
-        api = gate.load_json(ROOT / self.model["observed_api"]["json"])
-        del api["headers"][0]["symbols"][0]["ownership_lifetime"]
-        with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "api.json"
-            path.write_text(json.dumps(api), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "missing API contract field"):
-                gate.validate_api(ROOT, path, self.model["source_observation"]["commit"])
-
     def test_duplicate_json_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "duplicate.json"
             path.write_text('{"schema": 1, "schema": 1}', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "duplicate JSON field"):
                 gate.load_json(path)
+
+    def test_nonfinite_json_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for value in ("NaN", "Infinity", "-Infinity"):
+                with self.subTest(value=value):
+                    path = Path(temp) / "nonfinite.json"
+                    path.write_text('{"value": ' + value + '}', encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "nonfinite JSON number"):
+                        gate.load_json(path)
+
+    def test_safe_path_rejects_noncanonical_and_escaping_paths(self):
+        for value in ("/etc/passwd", "../outside", "docs/../README.md", "docs\\README.md", "./README.md", ""):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "path"):
+                    gate.safe_path(ROOT, value)
+        self.assertEqual(gate.safe_path(ROOT, "README.md"), (ROOT / "README.md").resolve())
+
+    def test_c_lexer_ignores_comments_directives_and_strings(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "sample.h"
+            path.write_text(
+                '#define DECL(x) bool hidden(x);\n'
+                '/* bool zarc_commented(void); */\n'
+                'static const char *text = "bool zarc_fake(void);";\n'
+                'bool zarc_real(const char *);\n', encoding="utf-8")
+            declarations = gate.public_declarations(path)
+            self.assertEqual(list(declarations), ["zarc_real"])
+            self.assertEqual(declarations["zarc_real"]["line"], 4)
+
+    def test_signature_shape_ignores_parameter_names_not_types(self):
+        unnamed = gate.c_tokens("bool zarc_f(const char *, unsigned long);")[:-1]
+        named = gate.c_tokens("bool zarc_f(const char *text, unsigned long count)")
+        wrong_type = gate.c_tokens("bool zarc_f(const char *, unsigned int);")[:-1]
+        self.assertEqual(gate.signature_shape(unnamed), gate.signature_shape(named))
+        self.assertNotEqual(gate.signature_shape(unnamed), gate.signature_shape(wrong_type))
+
+    def test_api_missing_symbol_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "public symbol inventory differs"):
+            self.validate_api_record(lambda api: api["headers"][0]["symbols"].pop())
+
+    def test_api_changed_declaration_is_rejected(self):
+        def mutate(api):
+            api["headers"][0]["symbols"][0]["declaration"] = "int " + api["headers"][0]["symbols"][0]["declaration"]
+        with self.assertRaisesRegex(ValueError, "declaration differs"):
+            self.validate_api_record(mutate)
+
+    def test_api_token_boundaries_are_enforced(self):
+        def mutate(api):
+            symbol = api["headers"][0]["symbols"][0]
+            symbol["declaration"] = symbol["declaration"].replace("size_t capacity", "size_t const capacity", 1)
+        with self.assertRaisesRegex(ValueError, "declaration differs"):
+            self.validate_api_record(mutate)
+
+    def test_api_contract_field_is_required(self):
+        with self.assertRaisesRegex(ValueError, "missing fields: ownership_lifetime"):
+            self.validate_api_record(lambda api: api["headers"][0]["symbols"][0].pop("ownership_lifetime"))
+
+    def test_api_unknown_field_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unknown fields"):
+            self.validate_api_record(lambda api: api["headers"][0]["symbols"][0].update(unexpected=True))
+
+    def test_api_schema_and_count_mutations_are_rejected(self):
+        mutations = (
+            (lambda api: api.update(schema_version=2), "observed API identity"),
+            (lambda api: api["counts"].update(symbols=111), "API inventory counts"),
+            (lambda api: api.update(extra=True), "unknown fields"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.validate_api_record(mutate)
+
+    def test_api_return_type_source_unit_and_refs_are_exact(self):
+        mutations = (
+            (lambda symbol: symbol.update(return_type="int"), "API return type"),
+            (lambda symbol: symbol.update(source_unit="src/other.c"), "API source unit"),
+            (lambda symbol: symbol.update(header_ref="../../include/zarc/advisory.h#L1"), "API header reference"),
+            (lambda symbol: symbol.update(source_ref="../../src/advisory.c#L1"), "API source reference"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.validate_api_record(lambda api, mutate=mutate: mutate(api["headers"][0]["symbols"][0]))
+
+    def test_api_evidence_vocabulary_and_test_consistency(self):
+        def remove_test_evidence(symbol):
+            symbol["tests"] = []
+            symbol["evidence_class"].remove("CANDIDATE_TEST_REFERENCE")
+
+        mutations = (
+            (lambda symbol: symbol.update(evidence_class=["UNKNOWN"]), "unknown evidence class"),
+            (lambda symbol: symbol.update(evidence_class=["OBSERVED_SOURCE", "GIT_BLOB_IDENTITY"]), "test evidence mismatch"),
+            (remove_test_evidence, "missing verification gap"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    self.validate_api_record(lambda api, mutate=mutate: mutate(api["headers"][0]["symbols"][0]))
+
+    def test_api_irrelevant_candidate_test_is_rejected(self):
+        def mutate(api):
+            symbol = next(symbol for header in api["headers"] for symbol in header["symbols"]
+                          if symbol["name"] == "zarc_advisory_init")
+            symbol["tests"].append("tests/connect_tests.c")
+        with self.assertRaisesRegex(ValueError, "candidate test does not reach API symbol"):
+            self.validate_api_record(mutate)
+
+    def test_api_irrelevant_unit_test_is_rejected(self):
+        def mutate(api):
+            unit = next(unit for unit in api["units"] if unit["path"] == "src/advisory.c")
+            unit["tests"].append("tests/connect_tests.c")
+        with self.assertRaisesRegex(ValueError, "candidate test does not reach API unit"):
+            self.validate_api_record(mutate)
+
+    def test_api_component_wording_and_allocation_are_exact(self):
+        def mutate(api):
+            api["units"][0]["component"] = "C99"
+        with self.assertRaisesRegex(ValueError, "API unit components"):
+            self.validate_api_record(mutate)
+
+    def test_api_markdown_drift_is_rejected(self):
+        text = (ROOT / self.model["observed_api"]["markdown"]).read_text(encoding="utf-8")
+        text = text.replace("include/zarc/runtime.h#L50", "include/zarc/runtime.h#L999", 1)
+        with self.assertRaisesRegex(ValueError, "API Markdown symbol table"):
+            self.validate_api_record(markdown_text=text)
+
+    def test_api_markdown_requires_hardened_method(self):
+        text = (ROOT / self.model["observed_api"]["markdown"]).read_text(encoding="utf-8")
+        text = text.replace("full static/internal/cross-unit call graph", "a partial call graph", 1)
+        with self.assertRaisesRegex(ValueError, "API Markdown validation method"):
+            self.validate_api_record(markdown_text=text)
+
+    def test_unknown_document_id_is_rejected(self):
+        model = copy.deepcopy(self.model)
+        model["documents"][0]["id"] = "UNKNOWN"
+        with self.assertRaisesRegex(ValueError, "unknown or duplicate document"):
+            self.validate_model(model)
+
+    def test_duplicate_document_id_is_rejected(self):
+        model = copy.deepcopy(self.model)
+        model["documents"].append(copy.deepcopy(model["documents"][0]))
+        with self.assertRaisesRegex(ValueError, "unknown or duplicate document"):
+            self.validate_model(model)
+
+    def test_exact_delta_finding_and_gate_sets_are_required(self):
+        mutations = (
+            (lambda model: model["open_deltas"].pop(), "open_deltas set"),
+            (lambda model: model["review_findings"].pop(), "review_findings set"),
+            (lambda model: model["admission_gates"].pop(), "admission gate state"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                model = copy.deepcopy(self.model)
+                mutate(model)
+                with self.assertRaisesRegex(ValueError, message):
+                    self.validate_model(model)
+
+    def test_unknown_allocation_identifiers_are_rejected(self):
+        mutations = (
+            (lambda model: model["packages"][0].update(id="WP99"), "unknown or duplicate package"),
+            (lambda model: model["interfaces"][0].update(id="I99"), "unknown or duplicate interface coverage"),
+            (lambda model: model["admission_gates"][0].update(id="A99"), "unknown or duplicate admission gate"),
+            (lambda model: model["review_findings"][0]["components"].append("C99"), "unknown component"),
+            (lambda model: model["review_findings"][0]["interfaces"].append("I99"), "unknown interface"),
+            (lambda model: model["review_findings"][0]["gates"].append("A99"), "unknown gate"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                model = copy.deepcopy(self.model)
+                mutate(model)
+                with self.assertRaisesRegex(ValueError, message):
+                    self.validate_model(model)
 
     def test_all_public_headers_have_declarations(self):
         for path in sorted((ROOT / "include/zarc").glob("*.h")):

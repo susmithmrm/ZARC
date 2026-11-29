@@ -384,7 +384,7 @@
     },
     {
       "id": "RF03", "severity": "HIGH", "status": "OPEN",
-      "finding": "Wire dispatch refreshes/mutates runtime before operation, length and scope rejection.",
+      "finding": "In the final connected, matching-session data-operation branch, wire dispatch refreshes/mutates runtime before operation, length and scope rejection; HELLO and same-principal stale-session status paths bypass full refresh.",
       "required_disposition": "Approve ordering or validate/authorize before mutating refresh.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
       "sources": ["src/runtime_wire.c", "src/runtime.c", "include/zarc/runtime_wire.h"],
