@@ -71,14 +71,18 @@ jobs:
         run: python tools/build_evidence.py --build twister-out --configuration native_sim-native-64 --out native-build-evidence.json
       - name: Capture companion architecture build inventory
         run: python tools/architecture_build_probe.py --build twister-out --out companion-build-inventory.json
+      - name: Reconcile current raw native build artifacts
+        run: python tools/swe2_native_evidence.py --archive . --expected-commit "$GITHUB_SHA" --out swe2-native-reconciliation.json
       - name: Archive raw test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: zephyr-native-evidence
+          include-hidden-files: true
           path: |
             native-build-evidence.json
             companion-build-inventory.json
+            swe2-native-reconciliation.json
             zephyr-revision.txt
             zephyr-simulator.patch
             zephyr-manifest-frozen.yml
@@ -89,4 +93,5 @@ jobs:
             twister-out/**/zephyr/.config
             twister-out/**/zephyr/zephyr.dts
             twister-out/**/zephyr/zephyr.map
+            twister-out/**/zephyr/zephyr.elf
           if-no-files-found: warn

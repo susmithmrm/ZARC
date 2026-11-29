@@ -90,6 +90,7 @@ def report(root, archive, expected_commit):
     companion_records = {}
     for row in companion["artifacts"]:
         name = "twister-out/" + row["path"]
+        require(PurePosixPath(name).name not in companion_records, "duplicate companion artifact kind")
         require(name in artifacts, "companion artifact not in build provenance")
         require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
                 "companion artifact provenance mismatch")
@@ -159,9 +160,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--expected-commit", default=EVIDENCE_COMMIT)
     args = parser.parse_args()
     try:
-        result = report(ROOT, args.archive, EVIDENCE_COMMIT)
+        require(re.fullmatch(r"[0-9a-f]{40}", args.expected_commit) is not None, "invalid expected commit")
+        result = report(ROOT, args.archive, args.expected_commit)
         args.out.write_bytes(canonical(result))
         print(canonical({k: v for k, v in result.items() if k not in
                         ("profiles", "companion_reported_elf_sections")}).decode("utf-8"), end="")
