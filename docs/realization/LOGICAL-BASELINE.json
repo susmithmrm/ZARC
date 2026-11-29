@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "baseline": "architecture-v1.0.0",
+  "decision": "INTERNAL_LOGICAL_DESIGN_SNAPSHOT",
+  "release_type": "logical_architecture_prerelease",
+  "date": "2026-11-29",
+  "author": "Susmith Manalil Radhakrishnan",
+  "requirements_baseline": "requirements-v1.0.0",
+  "requirements_commit": "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd",
+  "reviewed_experiment_commit": "dbb9a6a574612542eff6c14c4bac3f91cb4d4b36",
+  "approval_scope": "User-authorized internal logical snapshot only; no completed SWE.2 acceptance or independent sign-off",
+  "requirements": 267,
+  "components": 28,
+  "interface_families": 18,
+  "applicability_expressions": 101,
+  "profiles": 4,
+  "acceptance_open": 267,
+  "configuration_admission": "NOT_ADMITTED",
+  "open_gates": {
+    "A01": "OPEN",
+    "A02": "BLOCKED",
+    "A03": "BLOCKED",
+    "A04": "BLOCKED",
+    "A05": "BLOCKED",
+    "A06": "OPEN",
+    "A07": "OPEN"
+  },
+  "controlled_logical_files": [
+    {
+      "path": "docs/architecture/realization/17-Development-Allocation.csv",
+      "git_blob_sha": "72abbe89cd382722758f525185c906c79362194f"
+    },
+    {
+      "path": "docs/realization/ARCHITECTURE-REVIEW.md",
+      "git_blob_sha": "a1c6d07256aafd54bcb9f4f385ef88d482181b98"
+    },
+    {
+      "path": "docs/realization/COMPANION-ADMISSION.md",
+      "git_blob_sha": "049902e9e888dfa14cd68210e57009fe2ef2fbab"
+    },
+    {
+      "path": "docs/realization/CONFIGURATION-ANALYSIS.md",
+      "git_blob_sha": "1a2ebd8ed7d45cb17ccc3acd87d62194e681cbbe"
+    },
+    {
+      "path": "docs/realization/LOGICAL-BASELINE.md",
+      "git_blob_sha": "df756a5ea90599fc9ecce087fcecb8d53f1656c8"
+    },
+    {
+      "path": "docs/realization/SOFTWARE-ARCHITECTURE.md",
+      "git_blob_sha": "77915e852a5919f5c3dafefae55e09cf7e775af0"
+    },
+    {
+      "path": "docs/realization/companion-admission.json",
+      "git_blob_sha": "bbca5f9e5ebff0498b80bca17cf93e873ae3b2fe"
+    },
+    {
+      "path": "docs/realization/component-catalog.json",
+      "git_blob_sha": "c634eeb79a7b7a48addc10b39e6a21320adcc7b6"
+    },
+    {
+      "path": "docs/realization/interface-catalog.json",
+      "git_blob_sha": "f451d162e4bc299ed78e0c21382712922c3e86de"
+    },
+    {
+      "path": "docs/realization/reference-design.json",
+      "git_blob_sha": "63fbb5bb41422fd2b0629c8139351820375c63ae"
+    },
+    {
+      "path": "docs/realization/selection-model.json",
+      "git_blob_sha": "186f259577ab678fa258ced9f981fe82d413c761"
+    }
+  ],
+  "initial_evidence_snapshot": [
+    {
+      "path": "AGENTS.md",
+      "git_blob_sha": "e86ee111b9284c282b1baa5bd24101678600acd4"
+    },
+    {
+      "path": "docs/architecture/BASELINE.json",
+      "git_blob_sha": "f3e079ddc09a33bef29eb22982390504b87434fe"
+    },
+    {
+      "path": "docs/REQUIREMENT-TRACE.csv",
+      "git_blob_sha": "44cb5ff889d68172c381c9594df4cbcac1e2d870"
+    },
+    {
+      "path": "docs/verify_realization.py",
+      "git_blob_sha": "3995e3fb4a480bb6f7dbe31ffbbee0e728f25698"
+    },
+    {
+      "path": "tools/architecture_selection.py",
+      "git_blob_sha": "b5b8733250cef937943dae16cb81ea41a75b0648"
+    },
+    {
+      "path": "tests/architecture_selection_test.py",
+      "git_blob_sha": "da32136c04f74ca33cff9f8bacc96a674e15aeed"
+    },
+    {
+      "path": "tools/architecture_build_probe.py",
+      "git_blob_sha": "049499b85f2b1818663175730adffafec6babedb"
+    },
+    {
+      "path": "platform/zephyr/architecture-probe/CMakeLists.txt",
+      "git_blob_sha": "7fab02cce2027906ea5dbd55bc748f9a8052207a"
+    },
+    {
+      "path": "platform/zephyr/architecture-probe/prj.conf",
+      "git_blob_sha": "155133c66cca84e41a8edb183ccc21c1ca237a67"
+    },
+    {
+      "path": "platform/zephyr/architecture-probe/testcase.yaml",
+      "git_blob_sha": "5f5cebc4f75cce2bc7a1e1cd64b462dd27703659"
+    },
+    {
+      "path": "platform/zephyr/architecture-probe/src/main.c",
+      "git_blob_sha": "4ae95d3c4555865391d42979935c5d08bafbda51"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha": "16f59b112c09c9e47186e2543192941ab53a9723"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob_sha": "905f789240d9c4741a47422edcfdca6fbb53e2e6"
+    },
+    {
+      "path": ".github/workflows/design.yml",
+      "git_blob_sha": "204e8574f42c8ed9b6d348aea7fde579a3801c12"
+    },
+    {
+      "path": ".github/workflows/zephyr.yml",
+      "git_blob_sha": "85e718105068881cbee3056fc1b585bd5b610b01"
+    }
+  ],
+  "prior_ci": [
+    {
+      "name": "Desktop CI (implementation)",
+      "run_id": 46207711863
+    },
+    {
+      "name": "Design baseline and public assets",
+      "run_id": 46207711766
+    },
+    {
+      "name": "Generated service CI (implementation)",
+      "run_id": 46207711754
+    },
+    {
+      "name": "COVESA runtime CI (implementation)",
+      "run_id": 46207711745
+    },
+    {
+      "name": "Native Zephyr CI (implementation)",
+      "run_id": 46207711732
+    }
+  ]
+}
