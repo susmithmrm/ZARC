@@ -3,6 +3,12 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "tools/wp01_components.py",
+  "tests/fixtures/wp01/source.json",
+  "tests/fixtures/wp01/view.json",
+  "tests/fixtures/wp01/replacement.json",
+  "tests/fixtures/wp01/composition.json",
+  "tests/wp01_components_test.py",
   "tools/wp01_source_inventory.py",
   "tools/wp01_graph.py",
   "tests/wp01_graph_test.py",

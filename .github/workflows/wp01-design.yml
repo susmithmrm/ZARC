@@ -20,6 +20,7 @@ jobs:
           python tests/target_manifest_test.py
           python tests/architecture_selection_test.py
           python tests/wp01_graph_test.py
+          python tests/wp01_components_test.py
       - name: Generate and verify candidate graph projections
         run: |
           mkdir -p candidate-graphs
@@ -27,6 +28,10 @@ jobs:
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --out "candidate-graphs/$profile.json"
             python tools/wp01_graph.py "config/targets/native-sim-$profile.json" --check "candidate-graphs/$profile.json"
           done
+      - name: Resolve benign typed component metadata
+        run: |
+          python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/source.json tests/fixtures/wp01/view.json --out candidate-graphs/component-composition.json
+          python tools/wp01_components.py tests/fixtures/wp01/composition.json tests/fixtures/wp01/replacement.json tests/fixtures/wp01/view.json --out candidate-graphs/component-replacement.json
       - name: Inventory all engineering paths for source review
         run: python tools/wp01_source_inventory.py --out candidate-graphs/source-review-inventory.json
       - uses: actions/upload-artifact@v4

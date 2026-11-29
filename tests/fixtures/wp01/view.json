@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "sample_view",
+  "release": "1.0.0",
+  "interface_release": "1.0.0",
+  "maintainer": "ZARC laboratory fixture",
+  "license": "MIT",
+  "build_ref": "synthetic metadata fixture; no binary claimed",
+  "conformance_ref": "tests/wp01_components_test.py",
+  "ports": [
+    {
+      "id": "sample",
+      "direction": "in",
+      "type": "uint16",
+      "version": "1.0.0",
+      "interaction": "sample",
+      "initial_validity": "unknown",
+      "delivery": "latest",
+      "lifetime": "copied",
+      "required": true
+    }
+  ],
+  "runnables": [
+    {
+      "id": "tick",
+      "trigger": "periodic",
+      "period_us": 10000,
+      "deadline_us": 8000,
+      "execution_us": 500,
+      "blocking_us": 0,
+      "jitter_us": 100,
+      "stack_bytes": 256,
+      "priority": 5,
+      "miss": "unavailable"
+    }
+  ],
+  "resources": {
+    "ram_bytes": 512,
+    "flash_bytes": 1024,
+    "queue_slots": 1
+  },
+  "lifecycle": [
+    "initialize",
+    "start",
+    "quiesce",
+    "stop"
+  ],
+  "dependencies": [
+    {
+      "id": "sample_source",
+      "interface_release": "1.0.0"
+    }
+  ],
+  "criticality": "benign_fixture",
+  "failure": "unavailable",
+  "state_schema": "1.0.0"
+}
