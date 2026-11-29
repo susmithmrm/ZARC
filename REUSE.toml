@@ -3,6 +3,8 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "tools/swe2_build_graph.py",
+  "tests/swe2_build_graph_test.py",
   "platform/zephyr/architecture-lifecycle-probe/CMakeLists.txt",
   "platform/zephyr/architecture-lifecycle-probe/prj.conf",
   "platform/zephyr/architecture-lifecycle-probe/testcase.yaml",

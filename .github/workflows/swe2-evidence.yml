@@ -6,6 +6,8 @@ on:
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
       - 'tools/swe2_link_inventory.py'
+      - 'tools/swe2_build_graph.py'
+      - 'tests/swe2_build_graph_test.py'
       - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
@@ -15,6 +17,8 @@ on:
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
       - 'tools/swe2_link_inventory.py'
+      - 'tools/swe2_build_graph.py'
+      - 'tests/swe2_build_graph_test.py'
       - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
@@ -37,6 +41,7 @@ jobs:
           python tests/swe2_native_evidence_test.py
           python tests/swe2_scope_review_test.py
           python tests/swe2_link_inventory_test.py
+          python tests/swe2_build_graph_test.py
           python tools/swe2_scope_review.py --out swe2-scope-review.json
       - name: Confirm prior exact native build succeeded
         env:
