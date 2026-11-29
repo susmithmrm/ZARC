@@ -4,6 +4,7 @@
 import argparse
 import csv
 import re
+import subprocess
 from pathlib import Path, PurePosixPath
 
 from wp01_graph import canonical, digest, graph, load_json
@@ -48,6 +49,30 @@ def inspect(root, record):
     raw = path.read_bytes()
     require(len(raw) == record["bytes"] and digest(raw) == record["sha256"],
             "artifact digest/size mismatch: " + record["path"])
+    return "HASH_MATCH"
+
+
+def inspect_source(root, record, expected_commit):
+    path = safe_path(root, record["path"])
+    if not path.is_file():
+        return "NOT_ARCHIVED"
+    require(re.fullmatch(r"[0-9a-f]{40}", expected_commit) is not None,
+            "invalid source commit")
+    working_blob = subprocess.check_output(
+        ["git", "-C", str(root), "hash-object", "--path=" + record["path"], str(path)],
+        text=True,
+    ).strip()
+    expected_blob = subprocess.check_output(
+        ["git", "-C", str(root), "rev-parse", expected_commit + ":" + record["path"]],
+        text=True,
+    ).strip()
+    require(working_blob == expected_blob,
+            "working source differs from evidence commit: " + record["path"])
+    committed = subprocess.check_output(
+        ["git", "-C", str(root), "cat-file", "blob", expected_blob],
+    )
+    require(len(committed) == record["bytes"] and digest(committed) == record["sha256"],
+            "source digest/size mismatch: " + record["path"])
     return "HASH_MATCH"
 
 
@@ -104,7 +129,7 @@ def report(root, archive, expected_commit):
         "tools/target_manifest.py",
     ] + ["config/targets/native-sim-" + p + ".json" for p in PROFILES]
     for path in required_sources:
-        require(path in source and inspect(root, source[path]) == "HASH_MATCH",
+        require(path in source and inspect_source(root, source[path], expected_commit) == "HASH_MATCH",
                 "reviewed native source differs from evidence: " + path)
     # Cross-check the separately collected companion records against the general
     # provenance inventory. The ELF itself is not uploaded by the native job.

@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from swe2_native_evidence import indexed, inspect, report, require, safe_path
+from swe2_native_evidence import indexed, inspect, inspect_source, report, require, safe_path
 from wp01_graph import canonical, load_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,7 +87,8 @@ def analyze(root, archive, expected_commit):
         ("src/", "include/", "platform/zephyr/", "config/targets/"))]
     require(bool(relevant), "missing source scope")
     for name in relevant:
-        require(inspect(root, sources[name]) == "HASH_MATCH", "source changed: " + name)
+        require(inspect_source(root, sources[name], expected_commit) == "HASH_MATCH",
+                "source changed: " + name)
     results = []
     for row in verified["profiles"]:
         profile = row["profile"]
