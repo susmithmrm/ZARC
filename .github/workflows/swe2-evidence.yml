@@ -5,6 +5,8 @@ on:
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
+      - 'tools/swe2_link_inventory.py'
+      - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
   pull_request:
@@ -12,6 +14,8 @@ on:
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
+      - 'tools/swe2_link_inventory.py'
+      - 'tests/swe2_link_inventory_test.py'
       - 'tests/swe2_scope_review_test.py'
       - '.github/workflows/swe2-evidence.yml'
   workflow_dispatch:
@@ -32,6 +36,7 @@ jobs:
           python docs/verify_realization.py
           python tests/swe2_native_evidence_test.py
           python tests/swe2_scope_review_test.py
+          python tests/swe2_link_inventory_test.py
           python tools/swe2_scope_review.py --out swe2-scope-review.json
       - name: Confirm prior exact native build succeeded
         env:
@@ -52,6 +57,25 @@ jobs:
           path: prior-native-evidence
       - name: Reconcile native artifact hashes and configuration
         run: python tools/swe2_native_evidence.py --archive prior-native-evidence --out swe2-native-reconciliation.json
+      - name: Verify corrected native evidence run identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46233479319" --jq '[.head_sha,.conclusion,.name] | @tsv' > corrected-native-run-identity.txt
+          python - <<'PY'
+          from pathlib import Path
+          assert Path("corrected-native-run-identity.txt").read_text().strip().split("\t") == [
+              "e24f43c666d60a28b0830115ea4d1f6dff6caaf9", "success", "Native Zephyr CI (implementation)"]
+          PY
+      - name: Download corrected raw native evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: zephyr-native-evidence
+          run-id: 46233479319
+          github-token: ${{ github.token }}
+          path: corrected-native-evidence
+      - name: Inspect verified native ELF storage and selected link symbols
+        run: python tools/swe2_link_inventory.py --archive corrected-native-evidence --out swe2-link-inventory.json
       - uses: actions/upload-artifact@v4
         with:
           name: swe2-native-reconciliation
@@ -59,4 +83,6 @@ jobs:
             swe2-native-reconciliation.json
             native-run-identity.txt
             swe2-scope-review.json
+            corrected-native-run-identity.txt
+            swe2-link-inventory.json
           if-no-files-found: error
