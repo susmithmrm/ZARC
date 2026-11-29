@@ -3,6 +3,9 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/realization/LOGICAL-BASELINE.md",
+  "docs/realization/LOGICAL-BASELINE.json",
+  ".github/workflows/architecture-release.yml",
   "tools/architecture_selection.py",
   "tests/architecture_selection_test.py",
   "platform/zephyr/architecture-probe/CMakeLists.txt",

@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-**Work package:** SWA-001 | **Status:** proposed for accountable architecture review; not approved for product admission.
+**Work package:** SWA-001 | **Status:** logical design frozen for internal reference on publication of architecture-v1.0.0; exact configuration admission and independent agreement OPEN. See [logical baseline decision](LOGICAL-BASELINE.md).
 **Baseline:** [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0). **Source inspection:** 6268a18f172c33de55d524de5bfb6a4590cb4989.
 **Authority:** [Z12](../architecture/12-Requirements-Verification.csv), Z02–Z10 and [baseline policy](../architecture/BASELINE.md). This work product realizes, but does not extend, the frozen specification. The [development allocation](../architecture/realization/17-Development-Allocation.csv) is the single row-level planning trace. [Component catalog](component-catalog.json) and [interface catalog](interface-catalog.json) define proposed responsibility and contracts. Component IDs are architecture IDs, not new requirements. No application source change or acceptance is asserted. Exact interface schemas, product budgets and HSI approval remain work to complete before affected implementation/admission.
 

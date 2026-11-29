@@ -1400,7 +1400,8 @@
         "release/interface/state versions:separate",
         "security epoch:allocated or reviewed inapplicable",
         "actual active identity:observed or unknown",
-        "eligibility/recovery:approved references"
+        "eligibility/recovery:approved references",
+        "target hardware/configuration:immutable references; dependency readiness and compatibility window:approved"
       ],
       "bounds": "OPEN per-artifact state schema, activation/recovery bounds and authorized dependency order",
       "failure": "No activation unless compatible and eligible; failure reports actual state and allocated recovery/unavailability; no desired-as-installed",
@@ -1451,7 +1452,8 @@
         "provider/model/job/schema:versioned identity as applicable",
         "input shape/unit/quality/age:approved",
         "output validity/uncertainty:explicit",
-        "job/ownership token:allocated"
+        "job/ownership token:allocated",
+        "output timestamp/timebase:declared; confidence or applicable uncertainty and validity:explicit"
       ],
       "bounds": "OPEN target job, buffer, concurrency, memory, deadline and energy; no default AI selection",
       "failure": "Unavailable/expired/failed advisory cannot directly drive physical effect; independently allocated deterministic local function continues",

@@ -220,7 +220,7 @@
         },
         {
           "requirement": "ZARC-VER-023",
-          "realization": "C01 versioned predicate resolver derives applicability; unknown facts remain unresolved, portfolio separate.",
+          "realization": "C01 versioned predicate resolver derives applicability from approved capability/deployment facts; unknown facts and unresolved mandatory allocations block admission, no independent per-ID switches. Portfolio obligations separate; standalone, legacy distributed, zonal, companion, integrated and AI enabled/disabled coverage OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "CONFIGURATION_AND_PROGRAM",
           "portfolio_nonwaivable": false,
@@ -424,7 +424,7 @@
         },
         {
           "requirement": "ZARC-SYS-015",
-          "realization": "C02 single owner or non-actuating state; C13 path availability is not failover authority; external approved ownership analysis.",
+          "realization": "C02 single owner or approved non-actuating state; C13 path availability is not failover authority. Require approved synchronization assumptions, ownership-transfer eligibility and state validity across peer loss, partition and restart; exact external ownership analysis OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -1205,7 +1205,7 @@
       "design_review": [
         {
           "requirement": "ZARC-SYS-006",
-          "realization": "C05 readiness depends on C01 admission and C04 mandatory initialization, not a global default.",
+          "realization": "C05 readiness requires C01 configuration admission, all mandatory capability and dependency checks and C04 allocated initialization; no global default. Separate independent function readiness from aggregate controller reporting.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "CONFIGURATION",
           "portfolio_nonwaivable": false,
@@ -1761,7 +1761,7 @@
         },
         {
           "requirement": "ZARC-SVC-016",
-          "realization": "I08 diagnostic operation eligibility, authorization, session expiry and simultaneous-client bounds.",
+          "realization": "I08 diagnostic operation state preconditions, authorization, response semantics, session expiry and simultaneous-client/resource bounds; concrete selected diagnostic contract OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -1867,7 +1867,7 @@
       "design_review": [
         {
           "requirement": "ZARC-SVC-010",
-          "realization": "C10 per-block consistency, schema, integrity, defaults, atomicity, retention/endurance and approved migration.",
+          "realization": "C10 per-block consistency, schema, integrity, defaults, atomicity, retention/endurance, read/write completion and approved migration; explicitly allocate redundancy where selected. Native storage provider and recovery evidence OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -2925,7 +2925,7 @@
         },
         {
           "requirement": "ZARC-ASR-006",
-          "realization": "C15 approved artifact authenticity, identity, target and dependent compatibility before eligibility.",
+          "realization": "C15 approved artifact authenticity, immutable identity, target hardware and configuration, and dependent deployment-unit compatibility before activation eligibility; exact provider and compatibility matrix OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -3021,7 +3021,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-028",
-          "realization": "C15/C18 multi-node compatibility window, dependency order and actual states; offline/failed activation disposition.",
+          "realization": "C15/C18 approved dependency order, required readiness, compatibility window and actual states; specify disposition of offline, older and failed-activation nodes. External coordinator and exact plan OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -3417,7 +3417,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-029",
-          "realization": "C17 data purpose, minimization, access, retention and deletion; C18 scoped export.",
+          "realization": "C17 product-defined purpose, minimization, access, retention and deletion or anonymization; C18 scoped export and C08 observation classification. Approved data assessment OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -3659,7 +3659,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-059",
-          "realization": "C19 output provider/model identity, validity, uncertainty and advisory semantics independent of observed effect.",
+          "realization": "C19 output includes provider/model identity, timestamp/timebase, validity, confidence or applicable uncertainty and advisory semantics independent of observed effect. Consumer validity policy and exact schema OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -3723,7 +3723,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-064",
-          "realization": "C19 domain boundaries, degraded sensor and shift scenarios, quantified fallback and limitations.",
+          "realization": "C19 selected operating-domain boundaries, degraded sensor and distribution-shift scenarios, uncertainty behavior, quantified fallback and limitations; approved representative evaluation OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -3916,7 +3916,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-045",
-          "realization": "C20 reference kit portfolio >=50 configured signal contracts; physical and simulated channels separately enumerated.",
+          "realization": "C20 publish reproducible benign low-voltage edge and zonal kits, BOM, wiring, manifests, measured footprint, integration effort and limitations; >=50 configured signal contracts across kits with independent reproduction and separate physical/simulated channels OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "SELECTED_SCOPE_REQUIRES_APPROVAL",
           "portfolio_nonwaivable": false,
@@ -4798,7 +4798,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-048",
-          "realization": "C25 per-profile and component/domain boot/timing/memory/CPU/power, overhead and uncertainty; physical energy.",
+          "realization": "C25 per-profile and component/domain boot, latency, jitter, RAM, flash, CPU and power, instrumentation overhead and uncertainty; active, idle, sleep and wake as applicable, physical energy evidence OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "CONFIGURATION_AND_PROGRAM",
           "portfolio_nonwaivable": false,
@@ -5108,7 +5108,7 @@
         },
         {
           "requirement": "ZARC-SUP-003",
-          "realization": "C27 support owner/dates, patch/EOL/migration/funding assumptions; C23 archived inputs, independent rebuild.",
+          "realization": "C27 publish maintenance ownership, support duration, patch and response policy, API deprecation, dependency EOL and migration route for each platform release; C23 archived inputs and independent rebuild; actual commitments OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "RELEASE",
           "portfolio_nonwaivable": false,
@@ -5176,7 +5176,7 @@
         },
         {
           "requirement": "ZARC-ADOPT-039",
-          "realization": "C27 governance/decision/ownership/succession and exercised independent contribution.",
+          "realization": "C27 publish contribution and review process, API decision authority, conflict-of-interest management, ownership and succession; exercised independent contribution and governance review OPEN.",
           "disposition": "OPEN_REVIEW_AND_EVIDENCE",
           "scope_proposal": "PROGRAM",
           "portfolio_nonwaivable": true,

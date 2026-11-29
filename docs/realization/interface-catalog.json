@@ -136,7 +136,7 @@
         "C09",
         "C11"
       ],
-      "data": "Block/artifact ID, schema, revision, length, unit/range, integrity and approval provenance, staged/active state",
+      "data": "Block/artifact ID, schema, revision, length, unit/range, integrity and approval provenance, staged/active state; read/write completion semantics and selected redundancy",
       "execution": "M5 eligible mode; bounded storage work; copy/ownership and durable commit separate from authorization",
       "failure": "Corrupt/full/interrupted/incompatible records recover approved state or explicit unavailable",
       "verification": "Schema migration, range, interrupted writes and physical storage limits",
@@ -153,7 +153,7 @@
         "C17",
         "C21"
       ],
-      "data": "Event/code mapping, measured quality, qualification, enable/storage, counters/aging, freeze-frame and scoped diagnostic request",
+      "data": "Event/code mapping, measured quality, qualification, enable/storage, counters/aging, freeze-frame and scoped diagnostic request; operation response semantics, session expiry and resource bounds",
       "execution": "R2 bounded event processing; C3 authorized session; O4 bounded export",
       "failure": "Disabled storage does not fabricate healthy state; unsupported/unavailable/denied separate",
       "verification": "Golden events and selected independent tester",
@@ -171,7 +171,7 @@
       ],
       "data": "Mode domain, requested state, readiness mask or explicit set, deadline, wake reason, result/fallback",
       "execution": "Bounded coordination; guest, controller, vehicle and physical authority separate",
-      "failure": "Missing readiness invokes approved fallback; host restart cannot directly change output",
+      "failure": "Missing readiness invokes approved fallback; host restart cannot directly change output; distinguish peer restart, loss and partition; approved synchronization and failover authority never inferred from path health.",
       "verification": "Mode matrix, independent restart and approved wake/power cases",
       "version": "design-v1; concrete ABI/schema pending configuration review"
     },
@@ -254,7 +254,7 @@
         "C05",
         "C26"
       ],
-      "data": "Artifact and target ID, release/interface/state versions, actual active identity, approved security epoch where applicable, status and recovery policy",
+      "data": "Artifact and target ID, release/interface/state versions, actual active identity, approved security epoch where applicable, status and recovery policy; exact target hardware and configuration identity, dependent deployment-unit compatibility, required readiness and compatibility window",
       "execution": "M5 eligible boundary; approved native provider or vendor service; coordinated activation external when selected",
       "failure": "Failed compatibility/health yields refusal or approved recovery; no fabricated installed status",
       "verification": "Whole image/data/module scoped conformance, physical recovery where applicable",
@@ -295,7 +295,7 @@
         "C25",
         "C26"
       ],
-      "data": "Provider/model/schema ID, input units/shape/provenance/time/quality, bounded job, output validity/uncertainty and advice",
+      "data": "Provider/model/schema ID, input units/shape/provenance/time/quality, bounded job, output validity/uncertainty and advice; output timestamp and timebase, confidence or applicable uncertainty, validity interval",
       "execution": "Optional isolated or budgeted local/external execution; explicit completion lifetime; no physical-resource handle",
       "failure": "Expired/unavailable/low-confidence output ignored per policy; independent deterministic behavior",
       "verification": "Model compatibility, resource bounds and approved evaluation data",
