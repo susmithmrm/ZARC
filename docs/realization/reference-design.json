@@ -248,7 +248,7 @@
     "schema": 1,
     "status": "DESIGN_PROPOSAL_NOT_ADMISSION",
     "baseline": "requirements-v1.0.0",
-    "scope": "Benign standalone virtual indicator only; native_sim/native/64, Zephyr v4.2.0. No remote or physical actuator admission. This is a proposed minimum-core subset; the actual existing candidate also selects virtual PM, zbus and NVS. No claim of feature-off compilation or complete configuration resolution.",
+    "scope": "Independent edge minimum-core analysis slice (not implementation priority); benign standalone virtual indicator only; native_sim/native/64, Zephyr v4.2.0. No remote or physical actuator admission. This is a proposed minimum-core subset; the actual existing candidate also selects virtual PM, zbus and NVS. No claim of feature-off compilation or complete configuration resolution.",
     "source_manifest": "config/targets/native-sim-edge.json",
     "endpoint": {
       "endpoint_id": 1,
@@ -787,6 +787,388 @@
         "Full resolved port graph and actual schema/ABI",
         "Independent local access policy and recovery approval"
       ]
+    },
+    "sequence": "EDGE_SANITY_SLICE_ONLY; companion-first implementation remains frozen Z00 and Z22 order."
+  },
+  "implementation_order": [
+    "companion",
+    "edge",
+    "zonal",
+    "integrated"
+  ],
+  "implementation_order_basis": "Z00 baseline review and Z22 initial companion bench. Edge is useful as a parallel minimum-core architecture analysis, not a replacement for companion-first sequencing. All actual implementation admission remains OPEN.",
+  "lifecycle_model": {
+    "status": "PROPOSED_FOR_REVIEW",
+    "basis": "Z05 and D09; each transition bound and fallback requires approved exact allocation.",
+    "states": [
+      "REGISTERED",
+      "INITIALIZED",
+      "STARTING",
+      "READY",
+      "QUIESCING",
+      "SUSPENDED",
+      "STOPPED",
+      "DEGRADED",
+      "FAILED"
+    ],
+    "transitions": [
+      {
+        "from": "REGISTERED",
+        "to": "INITIALIZED",
+        "owner": "C05",
+        "preconditions": "Resolve mandatory dependencies, allocate resources in order",
+        "deadline": "OPEN per-service init budget",
+        "failure": "Reverse release acquired resources; FAILED if unsuccessful"
+      },
+      {
+        "from": "REGISTERED",
+        "to": "FAILED",
+        "owner": "C05",
+        "preconditions": "Failed initialization; record cause",
+        "deadline": "OPEN rollback bound",
+        "failure": "Keep dependent functions unavailable; retain unresolved ownership explicitly"
+      },
+      {
+        "from": "INITIALIZED",
+        "to": "STARTING",
+        "owner": "C05",
+        "preconditions": "Initialization complete; allocated startup checks pending",
+        "deadline": "OPEN start budget",
+        "failure": "FAILED with bounded cleanup"
+      },
+      {
+        "from": "STARTING",
+        "to": "READY",
+        "owner": "C05",
+        "preconditions": "All mandatory checks and fresh allocated feedback valid",
+        "deadline": "OPEN readiness deadline",
+        "failure": "No readiness if checks fail or expire"
+      },
+      {
+        "from": "STARTING",
+        "to": "FAILED",
+        "owner": "C05",
+        "preconditions": "Required check fails or deadline expires",
+        "deadline": "OPEN cleanup deadline",
+        "failure": "Reverse release only acquired resources"
+      },
+      {
+        "from": "READY",
+        "to": "QUIESCING",
+        "owner": "C05",
+        "preconditions": "Authorized eligible quiesce; reject non-exempt new work",
+        "deadline": "OPEN quiesce bound",
+        "failure": "Resolve outstanding ownership or FAILED; never free pending buffer"
+      },
+      {
+        "from": "READY",
+        "to": "DEGRADED",
+        "owner": "C05/C06",
+        "preconditions": "Allocated fault or loss of dependency/progress",
+        "deadline": "OPEN detection/reaction bound",
+        "failure": "Independent function remains available per policy"
+      },
+      {
+        "from": "QUIESCING",
+        "to": "SUSPENDED",
+        "owner": "C05/C04",
+        "preconditions": "Approved suspend after owned work disposition",
+        "deadline": "OPEN suspend bound",
+        "failure": "Failed transition remains explicit"
+      },
+      {
+        "from": "QUIESCING",
+        "to": "STOPPED",
+        "owner": "C05/C04",
+        "preconditions": "Stop releases acquired resources after completion",
+        "deadline": "OPEN stop bound",
+        "failure": "Retain unresolved resource disposition"
+      },
+      {
+        "from": "QUIESCING",
+        "to": "FAILED",
+        "owner": "C05",
+        "preconditions": "Quiesce timeout or failure",
+        "deadline": "OPEN fault disposition bound",
+        "failure": "No fabricated stop or readiness"
+      },
+      {
+        "from": "SUSPENDED",
+        "to": "STARTING",
+        "owner": "C05/C04",
+        "preconditions": "Resume dependencies, epoch and feedback revalidation",
+        "deadline": "OPEN resume bound",
+        "failure": "FAILED or unavailable; no stale readiness"
+      },
+      {
+        "from": "STOPPED",
+        "to": "INITIALIZED",
+        "owner": "C05",
+        "preconditions": "Approved reinitialization from stopped, acquire resources anew",
+        "deadline": "OPEN init bound",
+        "failure": "FAILED and reverse rollback"
+      },
+      {
+        "from": "DEGRADED",
+        "to": "QUIESCING",
+        "owner": "C05",
+        "preconditions": "Approved recovery/shutdown transition",
+        "deadline": "OPEN quiesce bound",
+        "failure": "Degraded or FAILED, independent scope preserved"
+      },
+      {
+        "from": "FAILED",
+        "to": "REGISTERED",
+        "owner": "C05",
+        "preconditions": "Approved recovery, no unresolved competing ownership",
+        "deadline": "OPEN recovery bound",
+        "failure": "Remain FAILED if prerequisites not valid"
+      }
+    ],
+    "reset": "Reset is a new producer epoch, not an ordinary READY transition; revoke prior readiness/session validity, evaluate reset cause and retained state, enter REGISTERED only under approved boot ownership. Actual hardware reset authority external.",
+    "readiness": "READY requires mandatory allocated dependencies and fresh feedback, not service registration or alive progress. Required remote services do not gate unrelated local functions unless expressly allocated.",
+    "failure": "All unspecified transitions refused or handled through approved fault policy; absence of a configured transition is not successful completion."
+  },
+  "profile_realization": [
+    {
+      "profile": "companion",
+      "code": "C",
+      "manifest": "config/targets/native-sim-companion.json",
+      "sequence": 1,
+      "endpoint_ids": [
+        1
+      ],
+      "local_ports": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09"
+      ],
+      "selected_design_families": [
+        "I01",
+        "I03",
+        "I09",
+        "I10",
+        "I14"
+      ],
+      "nodes": [
+        "local authority",
+        "native provider",
+        "local observation",
+        "session adapter",
+        "bounded lab link",
+        "trusted broker",
+        "vehicle/guest policy where selected"
+      ],
+      "interaction": "Broker sends scoped typed intent through independent link session; owner admits within local eligibility; independent feedback confirms outcome. Host loss invalidates only remote link assumptions. Guest readiness is bounded and separate from physical readiness.",
+      "dependencies": "Local owner depends on native resources and approved local policy, not broker availability. Broker and power fixture must not become required dependency of independent local control; reconcile manifest service flags and runtime gating.",
+      "unresolved": [
+        "Current lab-local queue is not physical UART, no G1-C-LAB admission.",
+        "Exact broker placement, authenticated principal allocation, independent host fixture, separate console and physical UART profile.",
+        "Per-link capacity, workload, acceptance/refusal latency and lifecycle bounds.",
+        "Actual trace/health and feature exclusion; no claim of two host implementations."
+      ],
+      "verification": [
+        "Independent host restart and lost link; local operation continues.",
+        "Separate request acceptance and observed completion, timeout unknown, stale session refusal.",
+        "Nominal physical UART workload and 24h timing only on approved G1-C-LAB bench."
+      ]
+    },
+    {
+      "profile": "edge",
+      "code": "E",
+      "manifest": "config/targets/native-sim-edge.json",
+      "sequence": 2,
+      "endpoint_ids": [
+        1
+      ],
+      "local_ports": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09"
+      ],
+      "selected_design_families": [],
+      "nodes": [
+        "local authority",
+        "native provider",
+        "local observation",
+        "local policy",
+        "supervision"
+      ],
+      "interaction": "Cold start and independent local operation with authorized local observation and actual deployment identity; no host link, network, AI or cloud dependency.",
+      "dependencies": "Build-time selection excludes exclusive disabled services; independently versioned local components share static whole-image deployment.",
+      "unresolved": [
+        "Actual PM/zbus/NVS and runnable inventory not reconciled.",
+        "Independent physical MCU classes and vendor portability, conventional peers as selected.",
+        "All port and resource approvals."
+      ],
+      "verification": [
+        "Cold start without external link; valid/stale/unavailable sample and independent output feedback.",
+        "Feature-off map/binary inspection and local catalog consistency.",
+        "Physical autonomous fixture and independent conventional CAN/CAN FD/LIN as separately selected."
+      ]
+    },
+    {
+      "profile": "zonal",
+      "code": "Z",
+      "manifest": "config/targets/native-sim-zonal.json",
+      "sequence": 3,
+      "endpoint_ids": [
+        1,
+        2,
+        3
+      ],
+      "local_ports": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09"
+      ],
+      "selected_design_families": [
+        "I01",
+        "I03",
+        "I09",
+        "I10",
+        "I11",
+        "I14"
+      ],
+      "nodes": [
+        "per-resource local owner",
+        "per-endpoint failure domain",
+        "selected native network",
+        "typed router",
+        "power and wake owner where allocated",
+        "local catalog"
+      ],
+      "interaction": "Per-endpoint ownership and queue budget; link/path health, wake and typed routing remain separate. Endpoint loss never silently changes physical ownership or invalidates independent functions.",
+      "dependencies": "Resolved topology relates physical resources, wake and routes; optional transport and power management depend on local eligibility, never the reverse for independent functions.",
+      "unresolved": [
+        "Three simulated indicators do not represent independent physical controllers.",
+        "Exact physical topology, HSI, traffic classes, CAN/LIN/Ethernet and redundant-path policies if selected.",
+        "Four participating physical controllers with independent failure domains for portfolio proof; independent peers and physical budgets."
+      ],
+      "verification": [
+        "Endpoint outage and restart, independent function budget, stale/gap reconciliation.",
+        "Contradictory topology/duplicate exclusive owner rejected; selected group/cyclic mapping and traffic class conformance.",
+        "Physical four-controller hybrid/zonal and separate conventional peer fixtures."
+      ]
+    },
+    {
+      "profile": "integrated",
+      "code": "I",
+      "manifest": "config/targets/native-sim-integrated.json",
+      "sequence": 4,
+      "endpoint_ids": [
+        1,
+        2
+      ],
+      "local_ports": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09"
+      ],
+      "selected_design_families": [
+        "I01",
+        "I03",
+        "I09",
+        "I10",
+        "I11",
+        "I13",
+        "I14"
+      ],
+      "nodes": [
+        "independent RT domain",
+        "native IPC adapter",
+        "application domain/guest",
+        "owned local devices",
+        "actual domain identity",
+        "independent protection where allocated"
+      ],
+      "interaction": "IPC transmits typed intents and authorized observations; RT domain owns allocated I/O. Peer restart clears stale IPC session, not independent local state; revalidate compatibility and reconcile actual identities.",
+      "dependencies": "Approved processor-domain HSI, boot dependencies, reset/clock/memory/DMA ownership and native isolation; no assumption of symmetric reset or shared-memory coherency.",
+      "unresolved": [
+        "Simulator IPC is not physical inter-core isolation or heterogeneous SoC.",
+        "Actual core and interrupt mapping, native IPC lifetime, coherency, isolation and interference analysis.",
+        "Selected guest/hypervisor, multi-image and accelerator scopes separately admitted."
+      ],
+      "verification": [
+        "Independent IPC peer restart, bounded buffers and old-session refusal.",
+        "Incompatible domain configuration and ownership conflict rejected.",
+        "Physical independent reset/isolation and approved shared resource stress; selected update/recovery separately."
+      ]
     }
+  ],
+  "deployment_policy_model": {
+    "status": "PROPOSED_FOR_REVIEW",
+    "basis": "Z04, Z08, D18, D23, D24",
+    "classes": [
+      {
+        "kind": "WHOLE_IMAGE",
+        "owner": "OPEN exact artifact and accountable activation/replacement owner",
+        "eligibility": "Approved compatibility and lifecycle boundary",
+        "recovery": "OPEN exact artifact, state compatibility and recovery disposition; actual installed identity only"
+      },
+      {
+        "kind": "MULTI_IMAGE",
+        "owner": "OPEN exact artifact and accountable activation/replacement owner",
+        "eligibility": "Approved compatibility and lifecycle boundary",
+        "recovery": "OPEN exact artifact, state compatibility and recovery disposition; actual installed identity only"
+      },
+      {
+        "kind": "ISOLATED_MODULE",
+        "owner": "OPEN exact artifact and accountable activation/replacement owner",
+        "eligibility": "Admitted loader, isolation, memory, recovery and bounded activation",
+        "recovery": "OPEN exact artifact, state compatibility and recovery disposition; actual installed identity only"
+      },
+      {
+        "kind": "DATA_UNIT",
+        "owner": "OPEN exact artifact and accountable activation/replacement owner",
+        "eligibility": "Approved compatibility and lifecycle boundary",
+        "recovery": "OPEN exact artifact, state compatibility and recovery disposition; actual installed identity only"
+      },
+      {
+        "kind": "VENDOR_SERVICE_REPLACEMENT",
+        "owner": "OPEN exact artifact and accountable activation/replacement owner",
+        "eligibility": "Approved vendor/service replacement procedure, not assumed local activation",
+        "recovery": "OPEN exact artifact, state compatibility and recovery disposition; actual installed identity only"
+      }
+    ],
+    "states": [
+      "ACTIVE",
+      "STAGED",
+      "TRIAL",
+      "RECOVERY",
+      "UNAVAILABLE"
+    ],
+    "identity_stages": [
+      "INTENDED",
+      "CONFIGURED",
+      "BUILT",
+      "DEPLOYED",
+      "OBSERVED"
+    ],
+    "invariant": "Required inventory and recovery policy exist even if no runtime update capability is selected. Data-only does not imply firmware boot evidence. Applicable security epoch distinct from release and interface/state versions."
   }
 }

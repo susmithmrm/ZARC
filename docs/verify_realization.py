@@ -79,14 +79,28 @@ def main():
     assert selection["status"] == "DESIGN_PROPOSAL_NOT_ADMISSION"
     assert len(rules) == len(selection["rules"])
     assert set(rules) == {r["Profiles"] for r in canonical.values()}
+    import re
+    dictionary = dict(re.findall(r"(?m)^\| `([^`]+)` \| (.+?) \|$", (ARCH / "09-Verification-Engineering.md").read_text(encoding="utf-8")))
+    assert set(dictionary) == set(rules)
+    required_portfolio = {"ZARC-" + suffix for suffix in (
+        "PL-006", "SUP-015", "SUP-016", "SUP-018", "ADOPT-001", "ADOPT-022",
+        "ADOPT-039", "ADOPT-042", "ADOPT-044", "ADOPT-082")}
+    assert set(selection["portfolio_nonwaivable"]) == required_portfolio
+    reviewed = {x["requirement"]: x for c in catalog["components"] for x in c["design_review"]}
+    assert {rid for rid, review in reviewed.items() if review["portfolio_nonwaivable"]} == required_portfolio
+    assert all(review["scope_resolution"].startswith("OPEN") for review in reviewed.values())
     for rule in rules.values():
+        assert rule["frozen_interpretation"] == dictionary[rule["expression"]]
+        assert rule["review_status"] == "OPEN"
+        assert rule["fact_provenance"]
+        assert all(d["require"] in rules and d["when"] for d in rule["conditional_dependencies"])
         assert rule["operator"] in ("FACT", "AND", "OR", "ASSIGNED_SCOPE")
         assert rule["inputs"]
         assert all(p in rules and p != rule["expression"] for p in rule["prerequisites"])
     # Reject cycles in declared prerequisite relationships.
     def visit(key, ancestry):
         assert key not in ancestry, key
-        for dep in rules[key]["prerequisites"]:
+        for dep in rules[key]["prerequisites"] + [d["require"] for d in rules[key]["conditional_dependencies"]]:
             visit(dep, ancestry | {key})
     for key in rules:
         visit(key, set())
@@ -136,12 +150,27 @@ def main():
             return False if False in values else True if all(x is True for x in values) else None
         if rule["operator"] == "OR":
             return True if True in values else False if all(x is False for x in values) else None
+        if rule["operator"] == "ASSIGNED_SCOPE":
+            return True if values[0] is True else None
         return values[0]
 
     def blockers(facts):
         verdicts = {key: evaluate(rule, facts) for key, rule in rules.items()}
-        return {(key, dep) for key, rule in rules.items() if verdicts[key] is True
-                for dep in rule["prerequisites"] if verdicts[dep] is not True}
+        failures = set()
+        for key, rule in rules.items():
+            if verdicts[key] is not True:
+                continue
+            for dep in rule["prerequisites"]:
+                if verdicts[dep] is not True:
+                    failures.add((key, dep))
+            for fact in rule["conditional_facts"]:
+                if facts.get(fact) is not True:
+                    failures.add((key, fact))
+            for item in rule["conditional_dependencies"]:
+                trigger = facts.get(item["when"])
+                if trigger is None or (trigger is True and verdicts[item["require"]] is not True):
+                    failures.add((key, item["require"]))
+        return failures
 
     assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"], {}) is None
     assert evaluate(rules["SELECTED:EDGE_AI_OR_EXTERNAL_AI"],
@@ -154,6 +183,41 @@ def main():
     assert ("SELECTED:COORDINATED_UPDATE", "SELECTED:UPDATE") in blockers(
         {"capability.COORDINATED_UPDATE": True, "capability.UPDATE": False})
     assert evaluate(rules["ALL"], {}) is None
+    assert evaluate(rules["ALL"], {"approved_requirement_scope_assignment": False}) is None
+    assert evaluate(rules["G1-C-LAB"], {"profile.C": True, "approved_reference_scope.G1-C-LAB": True,
+                    "approved_reference_scope.physical_bench": False, "resolved_bindings.uart_admitted": False}) is False
+    assert ("SELECTED:TSN", "SELECTED:TIME_SYNC") in blockers({"capability.TSN": True, "capability.ETHERNET": True})
+    assert ("SELECTED:TSN", "SELECTED:TIME_SYNC") not in blockers({"capability.TSN": True, "capability.ETHERNET": True,
+                    "approved_tsn.schedule_requires_time_sync": False})
+    assert ("SELECTED:SCORE", "SELECTED:HOST") in blockers({"capability.SCORE": True})
+    assert ("SELECTED:CYCLIC_SIGNALS", "approved_signal_transport.applicable") in blockers({"capability.CYCLIC_SIGNALS": True})
+
+    assert ref["implementation_order"] == ["companion", "edge", "zonal", "integrated"]
+    profiles = ref["profile_realization"]
+    assert [p["profile"] for p in profiles] == ref["implementation_order"]
+    for profile in profiles:
+        candidate = json.loads((ROOT / profile["manifest"]).read_text(encoding="utf-8"))
+        assert candidate["profile"] == profile["profile"]
+        runtime = candidate.get("profile_runtime") or candidate["benign_runtime"]
+        endpoints = runtime.get("endpoint_ids") or [runtime["endpoint_id"]]
+        assert profile["endpoint_ids"] == endpoints
+        assert set(profile["local_ports"]) == {port["id"] for port in ports}
+        assert set(profile["selected_design_families"]) <= families
+        assert all(profile[k] for k in ("interaction", "dependencies", "unresolved", "verification"))
+    lifecycle = ref["lifecycle_model"]
+    edges = {(t["from"], t["to"]) for t in lifecycle["transitions"]}
+    diagram = (ARCH / "diagrams/D09.mmd").read_text(encoding="utf-8")
+    expected_edges = {(a.upper(), b.upper()) for a, b in re.findall(r"(?m)^\s+(\w+) --> (\w+)", diagram)}
+    assert len(edges) == len(lifecycle["transitions"])
+    assert edges == expected_edges, (edges, expected_edges)
+    for transition in lifecycle["transitions"]:
+        assert transition["deadline"].startswith("OPEN")
+        assert all(transition[k] for k in ("owner", "preconditions", "failure"))
+    deployment = ref["deployment_policy_model"]
+    assert {x["kind"] for x in deployment["classes"]} == {
+        "WHOLE_IMAGE", "MULTI_IMAGE", "ISOLATED_MODULE", "DATA_UNIT", "VENDOR_SERVICE_REPLACEMENT"}
+    assert deployment["identity_stages"] == ["INTENDED", "CONFIGURED", "BUILT", "DEPLOYED", "OBSERVED"]
+    assert all(x["owner"].startswith("OPEN") for x in deployment["classes"])
 
     # Check proposed first-slice static graph; not actual resolved build or permission grant.
     def graph_check(graph):

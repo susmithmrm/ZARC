@@ -185,6 +185,8 @@ These are current architecture risks, not historical reports. Residual acceptanc
 
 ## 9. Integration and handoff plan
 
+Follow the frozen Z00 sequence: companion-first benign non-safety reference, then independent smart-edge evaluation, then zonal and integrated RT. The edge minimum-core slice is a parallel analysis aid, not a change of implementation priority. All four profile design records, lifecycle transitions matching D09 and deployment class policies are in [reference design data](reference-design.json).
+
 | Package | Dependency and entry | Exit and planned SWE.3–6 evidence |
 |---|---|---|
 | WP01 composition and applicability | Approved C01 contracts and native facts | Typed descriptors, resolver, graph, conflict fixtures; selected feature exclusion; C24 evidence schema |

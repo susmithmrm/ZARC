@@ -21,9 +21,9 @@ Preferred design: keep the native RT owner serialized and separate bounded provi
 
 The four simulator profiles are candidate fixtures, not equivalent physical proof. Companion and zone currently have no selected physical UART/CAN/LIN, and integrated IPC is simulated. No G1-C-LAB allocation follows merely from a companion profile. The frozen 24 h/10 ms, 100 ms nominal UART, 20% headroom and strict queue occupancy criteria remain scoped to their approved physical reference only.
 
-## 2. First design slice — standalone virtual indicator
+## 2. Minimum-core analysis slice — standalone virtual indicator
 
-Select the existing edge simulator manifest as a proposed initial SWE.3 candidate after review. This is deliberately a narrow benign scope: endpoint 1, 10 ms release period, 8 ms allocated deadline, 50 ms feedback age, 40 ms health limit, maximum 100 ms request validity. These are manifest allocations, not new Z12 thresholds. No remote link, physical actuator, production safety function or AI is admitted.
+Use the edge simulator manifest as an independent minimum-core analysis example. The frozen Z00 baseline specifies companion-first implementation; the example does not supersede that sequence. The companion design must pass the applicable review gates before its SWE.3 admission. This is deliberately a narrow benign scope: endpoint 1, 10 ms release period, 8 ms allocated deadline, 50 ms feedback age, 40 ms health limit, maximum 100 ms request validity. These are manifest allocations, not new Z12 thresholds. No remote link, physical actuator, production safety function or AI is admitted.
 
 | Boundary | Proposed concrete port | Direction and ownership | Capacity / timing |
 |---|---|---|---|
@@ -43,7 +43,11 @@ The proposed minimum-core static graph in the reference design data has eight lo
 
 The [derived predicate model](selection-model.json) covers every canonical expression, with source facts, derived aliases and explicit prerequisite checks. Inputs come from approved product selections, resolved native bindings/ports, graph, lifecycle and data assessment, with source/version. Three-valued evaluation distinguishes true, false and unknown. A missing fact, unknown prerequisite or contradiction blocks affected admission; false is not an approved N/A until rationale and reviewer are recorded. Scope proposals per requirement are in the component catalog; program, release and portfolio obligations cannot disappear through an image selection. The checker exercises representative tri-state/implication cases (unknown facts, AI OR, zonal derivation, companion UART selection, missing broker prerequisites and contradictory update dependency). This is a design-level sanity check, not a production resolver or complete VER-023 verification. Conditional subcases (e.g. TSN synchronization, service inventory, cyclic transport and per-artifact activation) require product allocation.
 
-## 4. Admission criteria and architecture decisions
+## 4. All four profile allocations and lifecycle
+
+The [reference design data](reference-design.json) describes companion, edge, zonal and integrated RT profile placement, local versus selected remote contract families, actual manifest endpoint IDs, dependencies, verification direction and unresolved allocations. Companion-first sequencing is preserved. The local authority, health, observation and native provider contracts remain common. Each additional link, endpoint, guest or processor domain requires its own allocation and approved bounds. The D09 lifecycle transition table and all five deployment-unit classes are explicitly represented, with owner, eligibility and failure behavior; all quantitative transition/recovery bounds remain OPEN. No simulated profile is accepted as physical topology or target evidence.
+
+## 5. Admission criteria and architecture decisions
 
 | Gate | Evidence required before affected SWE.3 admission | Current disposition |
 |---|---|---|

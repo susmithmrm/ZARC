@@ -3,16 +3,21 @@
   "baseline": "requirements-v1.0.0",
   "status": "DESIGN_PROPOSAL_NOT_ADMISSION",
   "authority": "Z09 predicate dictionary; this is a derived implementation design, not a new authority",
-  "semantics": "Facts are typed TRUE/FALSE/UNKNOWN only with approved source/version and scope. Absence of evidence is UNKNOWN, never FALSE. ALL requires an approved scope assignment; portfolio obligations cannot be waived by image features. Implication violations or unknown prerequisites block affected admission. False predicate requires reviewed non-applicability rationale. Candidate manifests are not approved evidence.",
+  "semantics": "Facts are typed TRUE/FALSE/UNKNOWN only with approved source/version and scope. Absence of evidence is UNKNOWN, never FALSE. ALL requires an approved scope assignment; portfolio obligations cannot be waived by image features. Implication violations or unknown prerequisites block affected admission. False predicate requires reviewed non-applicability rationale. Candidate manifests are not approved evidence. ALL is evaluated separately for each requirement ID and assigned scope instance; it never accepts an image-level false as non-applicability. Conditional obligations use independently derived facts and unresolved triggers block affected admission.",
   "rules": [
     {
       "expression": "ALL",
       "operator": "ASSIGNED_SCOPE",
       "inputs": [
-        "approved_scope_assignment"
+        "approved_requirement_scope_assignment"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": "Resolve per requirement ID and scope instance, never a global image switch.",
+      "frozen_interpretation": "Applicable to assigned image, release, program or portfolio scope; record rationale for conditional subcases.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "C:UART",
@@ -22,16 +27,29 @@
         "resolved_bindings.uart_admitted"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Companion profile with admitted UART link.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "G1-C-LAB",
-      "operator": "FACT",
+      "operator": "AND",
       "inputs": [
-        "approved_reference_scope.G1-C-LAB"
+        "profile.C",
+        "approved_reference_scope.G1-C-LAB",
+        "approved_reference_scope.physical_bench",
+        "resolved_bindings.uart_admitted"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Benign companion lab allocation only.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "I",
@@ -40,17 +58,27 @@
         "profile.I"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Integrated real-time island profile.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "I:IPC",
       "operator": "AND",
       "inputs": [
         "profile.I",
-        "resolved_bindings.ipc_admitted"
+        "resolved_bindings.ipc_selected"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Integrated island with selected interprocessor communication.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ACCELERATOR",
@@ -59,7 +87,12 @@
         "capability.ACCELERATOR"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Delegated DSP, NPU, GPU or specialized accelerator used.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ACTUATORS",
@@ -68,7 +101,12 @@
         "capability.ACTUATORS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Allocated physical actuator service present.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ADVANCED_NETWORK",
@@ -77,7 +115,12 @@
         "capability.ADVANCED_NETWORK"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "CAN XL or FlexRay binding admitted.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:AI_ASSISTED_DEV",
@@ -86,7 +129,12 @@
         "capability.AI_ASSISTED_DEV"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "AI-generated engineering artifacts included in controlled lifecycle.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:AI_SAFETY",
@@ -98,7 +146,12 @@
         "SELECTED:SAFETY_SCOPE",
         "SELECTED:EDGE_AI_OR_EXTERNAL_AI"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Safety-related AI allocated; implies SAFETY_SCOPE and local or external AI.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:AUTOMOTIVE_DIAGNOSTICS",
@@ -109,7 +162,12 @@
       "prerequisites": [
         "SELECTED:DIAGNOSTICS"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Automotive diagnostic service catalog admitted; implies DIAGNOSTICS.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:BROKER",
@@ -121,7 +179,12 @@
         "SELECTED:HOST",
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Trusted host mediation; implies HOST and TRANSPORT.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CALIBRATION",
@@ -130,7 +193,12 @@
         "capability.CALIBRATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Versioned calibration or approved measurement/calibration service; allocate each subcase.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CAN",
@@ -139,7 +207,12 @@
         "capability.CAN"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Physical CAN or CAN FD selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CANCELLATION",
@@ -148,7 +221,12 @@
         "capability.CANCELLATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Service supports cancellation of admitted requests.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CAN_DIAGNOSTICS",
@@ -161,7 +239,12 @@
         "SELECTED:AUTOMOTIVE_DIAGNOSTICS",
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "ISO-TP diagnostic profile; implies CAN, AUTOMOTIVE_DIAGNOSTICS and TRANSPORT.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:COMMERCIAL_PILOT",
@@ -172,7 +255,12 @@
       "prerequisites": [
         "SELECTED:INDUSTRY_PILOT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Comparative supplier development-effort pilot; implies INDUSTRY_PILOT.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:COMPONENTS",
@@ -181,7 +269,12 @@
         "capability.COMPONENTS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Reusable typed application component admitted, including a single component.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:COORDINATED_UPDATE",
@@ -192,7 +285,14 @@
       "prerequisites": [
         "SELECTED:UPDATE"
       ],
-      "conditional_review": "versioned dependency graph"
+      "conditional_review": "versioned dependency graph",
+      "conditional_facts": [
+        "approved_deployment.versioned_dependencies"
+      ],
+      "frozen_interpretation": "Coordinated multi-node update; implies UPDATE and versioned dependencies.",
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CO_SIMULATION",
@@ -201,7 +301,12 @@
         "capability.CO_SIMULATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Versioned FMI or equivalent co-simulation interface selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:CYCLIC_SIGNALS",
@@ -210,7 +315,14 @@
         "capability.CYCLIC_SIGNALS"
       ],
       "prerequisites": [],
-      "conditional_review": "applicable signal transport"
+      "conditional_review": "applicable signal transport",
+      "conditional_facts": [
+        "approved_signal_transport.applicable"
+      ],
+      "frozen_interpretation": "Cyclic signal exchange allocated; implies applicable signal transport.",
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DATA",
@@ -219,7 +331,12 @@
         "capability.DATA"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Typed data transformation across representation boundaries.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DECOMMISSION",
@@ -228,7 +345,12 @@
         "capability.DECOMMISSION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Product replacement, retirement or data/identity disposition workflow allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DIAGNOSTICS",
@@ -237,7 +359,12 @@
         "capability.DIAGNOSTICS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Diagnostic event manager or diagnostic operation/session service; allocate subcases.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DIGITAL_TWIN",
@@ -246,7 +373,12 @@
         "capability.DIGITAL_TWIN"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Visualization or digital-twin telemetry interface selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DMA",
@@ -255,7 +387,12 @@
         "capability.DMA"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "DMA or shared-memory transfer used.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DOIP",
@@ -268,7 +405,12 @@
         "SELECTED:ETHERNET",
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Diagnostics over IP admitted; implies AUTOMOTIVE_DIAGNOSTICS, applicable Ethernet and TRANSPORT.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:DOMAIN_PACK",
@@ -277,7 +419,12 @@
         "capability.DOMAIN_PACK"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Reusable domain reference pack selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:EDGE_AI",
@@ -286,7 +433,12 @@
         "capability.EDGE_AI"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "On-device model inference selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:EDGE_AI_OR_EXTERNAL_AI",
@@ -296,7 +448,12 @@
         "capability.EXTERNAL_AI"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Derived OR of on-device inference and external AI advisory input; never a separate toggle.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ETHERNET",
@@ -305,7 +462,12 @@
         "capability.ETHERNET"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Ethernet binding admitted, including edge Ethernet.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:EVENTS",
@@ -314,7 +476,12 @@
         "capability.EVENTS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Event notification or subscription interface allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:EXTERNAL_OPERATIONS",
@@ -323,7 +490,12 @@
         "capability.EXTERNAL_OPERATIONS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "External typed operation or request interface exposed.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:FLEET",
@@ -335,7 +507,12 @@
         "SELECTED:HOST",
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Fleet-facing host integration selected; implies HOST and allocated transport.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:FUNCTION_INHIBITION",
@@ -344,7 +521,12 @@
         "capability.FUNCTION_INHIBITION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Diagnostic function-availability/inhibition policy allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:GROUPED_SIGNALS",
@@ -353,7 +535,12 @@
         "capability.GROUPED_SIGNALS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Coherent grouped signal representation or exchange allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:HARDWARE_TIMING",
@@ -362,7 +549,12 @@
         "capability.HARDWARE_TIMING"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Hardware-triggered acquisition or output timing allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:HOST",
@@ -371,7 +563,12 @@
         "capability.HOST"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Host adapter or host-facing service selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:INDUSTRIAL",
@@ -380,7 +577,12 @@
         "capability.INDUSTRIAL"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Industrial or off-highway integration contract selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:INDUSTRY_PILOT",
@@ -389,7 +591,12 @@
         "capability.INDUSTRY_PILOT"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "External industry partner evaluation agreed.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ISOLATION",
@@ -398,7 +605,12 @@
         "capability.ISOLATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Protection or isolation allocation requires enforcement.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:LEGACY",
@@ -407,7 +619,12 @@
         "capability.LEGACY"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Legacy ECU/network interoperability selected; portfolio proof remains separate.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:LEGACY_IMPORT",
@@ -416,7 +633,12 @@
         "capability.LEGACY_IMPORT"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Authorized legacy engineering-description translation selected; portfolio proof remains separate.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:LIN",
@@ -425,7 +647,12 @@
         "capability.LIN"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Physical LIN profile selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:LOCALIZATION",
@@ -434,7 +661,12 @@
         "capability.LOCALIZATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Partner-facing localized documentation deliverable selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:LOCKSTEP",
@@ -443,7 +675,12 @@
         "capability.LOCKSTEP"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Lockstep or split-lock configuration allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:MANUFACTURING",
@@ -454,7 +691,12 @@
       "prerequisites": [
         "SELECTED:SOFTWARE_INVENTORY"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Factory provisioning/end-of-line scope; implies SOFTWARE_INVENTORY for traceable units.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:MEMORY",
@@ -463,7 +705,12 @@
         "capability.MEMORY"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Special target memory placement or initialization constraints apply.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:MIXED_CRITICALITY",
@@ -475,7 +722,12 @@
         "SELECTED:ISOLATION",
         "SELECTED:SAFETY_SCOPE"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Different criticality allocations share resources; implies ISOLATION and applicable SAFETY_SCOPE.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:MULTI_APP",
@@ -486,7 +738,14 @@
       "prerequisites": [
         "SELECTED:COMPONENTS"
       ],
-      "conditional_review": "enforceable application resource allocations"
+      "conditional_review": "enforceable application resource allocations",
+      "conditional_facts": [
+        "approved_isolation.enforceable_resource_allocations"
+      ],
+      "frozen_interpretation": "At least two independently allocated consolidated applications; implies COMPONENTS and resource enforcement.",
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:NETWORK_MANAGEMENT",
@@ -495,7 +754,12 @@
         "capability.NETWORK_MANAGEMENT"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Network availability, sleep or wake policy allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:NETWORK_SECURITY",
@@ -504,7 +768,12 @@
         "capability.NETWORK_SECURITY"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Selected network-protection provider/profile allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:NUMERIC",
@@ -513,7 +782,12 @@
         "capability.NUMERIC"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Portable numerical algorithm has precision/overflow constraints.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:OBSERVATIONS",
@@ -522,7 +796,12 @@
         "resolved_ports.external_observations_present"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Versioned external observations exposed; derive from interface contract.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PACKED_SIGNALS",
@@ -531,7 +810,12 @@
         "capability.PACKED_SIGNALS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "External packed frame/signal mapping selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PARTNER",
@@ -540,7 +824,12 @@
         "capability.PARTNER"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Supplier customer-variant/IP integration deliverable selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PERCEPTION",
@@ -549,7 +838,12 @@
         "capability.PERCEPTION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Raw perception or related supervision allocated across compute domains.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PERIPHERALS",
@@ -558,7 +852,12 @@
         "capability.PERIPHERALS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Physical peripheral interface selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PERSISTENCE",
@@ -567,7 +866,12 @@
         "capability.PERSISTENCE"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Persistent configuration, state or block storage allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PERSONAL_DATA_OR_PRIVACY",
@@ -576,7 +880,12 @@
         "approved_data_assessment.obligation_present"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Applicable personal-data or privacy obligation derived from assessment.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:PM",
@@ -585,7 +894,12 @@
         "capability.PM"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Device/system power management including selected frequency transitions.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:POWER",
@@ -594,7 +908,12 @@
         "capability.POWER"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Power-domain control or supervision service selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:POWER_LOSS_NOTIFICATION",
@@ -603,7 +922,12 @@
         "capability.POWER_LOSS_NOTIFICATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Allocated notification before loss of supply selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:POWER_SUPERVISION",
@@ -612,7 +936,12 @@
         "capability.POWER_SUPERVISION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "External safety PMIC or voltage/clock/thermal supervision allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:REDUNDANT_CONTROL",
@@ -621,7 +950,12 @@
         "capability.REDUNDANT_CONTROL"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Redundant physical-resource control/ownership configuration.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:REDUNDANT_NETWORK",
@@ -630,7 +964,12 @@
         "capability.REDUNDANT_NETWORK"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Redundant communication paths; does not imply redundant controller ownership.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:REFERENCE_BENCH",
@@ -639,7 +978,12 @@
         "capability.REFERENCE_BENCH"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Reference kit/bench deliverable selected; portfolio proof separate.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:REGULATED_VEHICLE",
@@ -648,7 +992,12 @@
         "capability.REGULATED_VEHICLE"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Vehicle regulatory/update evidence allocated by responsible approval holder.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:RELOCATABLE_COMPONENTS",
@@ -659,7 +1008,12 @@
       "prerequisites": [
         "SELECTED:COMPONENTS"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Component relocation approved; implies COMPONENTS.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ROUTING",
@@ -668,7 +1022,12 @@
         "capability.ROUTING"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Signal/service gateway or routing mapping allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SAFETY_COMMUNICATION",
@@ -680,7 +1039,12 @@
         "SELECTED:SAFETY_SCOPE",
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Safety-related communication allocated; implies SAFETY_SCOPE and transport.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SAFETY_SCOPE",
@@ -689,7 +1053,12 @@
         "capability.SAFETY_SCOPE"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Safety responsibility allocated by item/system analysis.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SCORE",
@@ -697,8 +1066,15 @@
       "inputs": [
         "capability.SCORE"
       ],
-      "prerequisites": [],
-      "conditional_review": null
+      "prerequisites": [
+        "SELECTED:HOST"
+      ],
+      "conditional_review": "Approved selected host interface scope and exact S-CORE release.",
+      "frozen_interpretation": "Selected S-CORE boundary admitted; host interface scope applies.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SDV",
@@ -709,7 +1085,12 @@
       "prerequisites": [
         "SELECTED:HOST"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "High-performance SDV host interface; implies HOST.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SENSORS",
@@ -718,7 +1099,12 @@
         "capability.SENSORS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Typed sensor samples from allocated device/provider.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SERIALIZATION",
@@ -727,7 +1113,12 @@
         "capability.SERIALIZATION"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Encoder/decoder for external serialized data present.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SERVICE",
@@ -736,7 +1127,17 @@
         "capability.SERVICE"
       ],
       "prerequisites": [],
-      "conditional_review": "SOFTWARE_INVENTORY where exposed"
+      "conditional_review": "SOFTWARE_INVENTORY where exposed",
+      "conditional_dependencies": [
+        {
+          "when": "approved_service.inventory_exposed",
+          "require": "SELECTED:SOFTWARE_INVENTORY"
+        }
+      ],
+      "frozen_interpretation": "Service/maintenance interface selected; derive inventory if exposed.",
+      "conditional_facts": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SHARED_RESOURCE",
@@ -745,7 +1146,12 @@
         "capability.SHARED_RESOURCE"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Multiple authorized requesters share an allocated resource.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SILICON_DIAGNOSTICS",
@@ -754,7 +1160,12 @@
         "capability.SILICON_DIAGNOSTICS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Vendor silicon diagnostics allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SMP",
@@ -763,7 +1174,12 @@
         "capability.SMP"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "SMP or AMP selected; core and resource allocation applies.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SOC_IPC",
@@ -774,7 +1190,12 @@
       "prerequisites": [
         "SELECTED:TRANSPORT"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "SoC mailbox/PCIe/vendor IPC; implies applicable TRANSPORT.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SOFTWARE_INVENTORY",
@@ -783,7 +1204,12 @@
         "resolved_lifecycle.inventory_required"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Component/version/config inventory required by manufacture, service or update allocation.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SOME_IP",
@@ -792,7 +1218,12 @@
         "capability.SOME_IP"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "SOME/IP binding admitted.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SOME_IP_HOST",
@@ -804,7 +1235,12 @@
         "SELECTED:SOME_IP",
         "SELECTED:HOST"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Host SOME/IP binding; implies SOME_IP and HOST.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SOVD",
@@ -815,7 +1251,12 @@
       "prerequisites": [
         "SELECTED:DIAGNOSTICS"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "ASAM SOVD mapping selected; implies applicable diagnostics.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:SYSTEM_SLEEP",
@@ -826,7 +1267,12 @@
       "prerequisites": [
         "SELECTED:PM"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "System-level wake/sleep; implies PM.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:T1S",
@@ -837,7 +1283,12 @@
       "prerequisites": [
         "SELECTED:ETHERNET"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Physical 10BASE-T1S segment selected; implies ETHERNET.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:TIME_SYNC",
@@ -846,7 +1297,12 @@
         "capability.TIME_SYNC"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Synchronized time quality required by allocated contracts.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:TOOL_INTEROP",
@@ -855,7 +1311,12 @@
         "capability.TOOL_INTEROP"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Versioned engineering-data exchange selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:TRANSPORT",
@@ -864,7 +1325,12 @@
         "resolved_bindings.managed_link_present"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Managed communication link/provider; derive from resolved bindings.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:TSN",
@@ -875,7 +1341,17 @@
       "prerequisites": [
         "SELECTED:ETHERNET"
       ],
-      "conditional_review": "TIME_SYNC where allocated by selected schedule"
+      "conditional_review": "TIME_SYNC where allocated by selected schedule",
+      "conditional_dependencies": [
+        {
+          "when": "approved_tsn.schedule_requires_time_sync",
+          "require": "SELECTED:TIME_SYNC"
+        }
+      ],
+      "frozen_interpretation": "TSN traffic policy selected; implies ETHERNET and applicable TIME_SYNC.",
+      "conditional_facts": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:UPDATE",
@@ -886,7 +1362,14 @@
       "prerequisites": [
         "SELECTED:SOFTWARE_INVENTORY"
       ],
-      "conditional_review": "firmware-specific versus data-only verification selected by artifact policy"
+      "conditional_review": "firmware-specific versus data-only verification selected by artifact policy",
+      "conditional_facts": [
+        "approved_deployment.artifact_classes_resolved"
+      ],
+      "frozen_interpretation": "Firmware or independently activated deployment unit (including selected configuration, calibration or model data) has an allocated update/replacement policy; implies SOFTWARE_INVENTORY. Evaluate every selected artifact class; physical flash/boot and verified-boot evidence applies only to allocated firmware/trust-chain scope. Data-specific verification follows ADOPT-005/061/062 as applicable.",
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VEHICLE_MODE",
@@ -895,7 +1378,12 @@
         "capability.VEHICLE_MODE"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Vehicle-mode availability policy selected; distinct from device and host lifecycle.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VERIFIED_BOOT",
@@ -904,7 +1392,12 @@
         "capability.VERIFIED_BOOT"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Target verified boot/trust-chain configuration allocated.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VHAL",
@@ -915,7 +1408,12 @@
       "prerequisites": [
         "SELECTED:HOST"
       ],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "AAOS vehicle hardware interface; implies HOST.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VIRTUALIZATION",
@@ -924,7 +1422,15 @@
         "capability.VIRTUALIZATION"
       ],
       "prerequisites": [],
-      "conditional_review": "approved host lifecycle and actual resource assignment"
+      "conditional_review": "approved host lifecycle and actual resource assignment",
+      "conditional_facts": [
+        "approved_hsi.actual_resource_assignment",
+        "approved_host.lifecycle_allocated"
+      ],
+      "frozen_interpretation": "Hypervisor or VM deployment selected; allocation and host lifecycle apply.",
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VIRTUAL_ECU",
@@ -933,7 +1439,12 @@
         "capability.VIRTUAL_ECU"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Virtual ECU model/provider and deterministic scenarios selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:VSS",
@@ -942,7 +1453,12 @@
         "capability.VSS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "COVESA VSS mapping selected.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ZBUS",
@@ -951,7 +1467,12 @@
         "capability.ZBUS"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Native zbus channel/observer path used.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "SELECTED:ZONE",
@@ -961,7 +1482,12 @@
         "topology.zonal"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Derived from Z profile or allocated zonal topology; not a separate opt-out.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     },
     {
       "expression": "Z",
@@ -970,7 +1496,30 @@
         "profile.Z"
       ],
       "prerequisites": [],
-      "conditional_review": null
+      "conditional_review": null,
+      "frozen_interpretation": "Zonal controller profile.",
+      "conditional_facts": [],
+      "conditional_dependencies": [],
+      "fact_provenance": "Each boolean input is a derived, scoped fact from versioned native configuration, approved product/interface/deployment allocation, or approved program/portfolio record. No per-requirement or manual capability override.",
+      "review_status": "OPEN"
     }
-  ]
+  ],
+  "portfolio_nonwaivable": [
+    "ZARC-PL-006",
+    "ZARC-SUP-015",
+    "ZARC-SUP-016",
+    "ZARC-SUP-018",
+    "ZARC-ADOPT-001",
+    "ZARC-ADOPT-022",
+    "ZARC-ADOPT-039",
+    "ZARC-ADOPT-042",
+    "ZARC-ADOPT-044",
+    "ZARC-ADOPT-082"
+  ],
+  "scope_policy": {
+    "ALL": "A mandatory obligation is assigned to the relevant scope instance(s). Missing or incompatible assignment is unresolved; ALL cannot become N/A by setting a boolean false.",
+    "SELECTED": "Predicate true does not mean verified. False requires approved rationale and scoped provenance. A missing/unknown fact is unresolved, including unknown conditional dependency trigger.",
+    "portfolio": "Maintain separate obligation records for each nonwaivable portfolio ID, even when a specific image omits its capability. A portfolio obligation does not force unrelated firmware to link optional services.",
+    "subcases": "Each selected artifact/port/service/target has its own record; broad predicates never close all subcases using one successful example."
+  }
 }
