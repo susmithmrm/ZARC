@@ -14,6 +14,8 @@ jobs:
         run: |
           python docs/verify_baseline.py
           python docs/verify_realization.py
+          python docs/verify_architecture_completion.py
+          python tests/architecture_completion_test.py
           python tests/architecture_selection_test.py
           python tools/architecture_selection.py --out companion-selection-candidate.json
           python tests/project_status_test.py
