@@ -50,6 +50,8 @@ path = [
   "docs/detailed-design/architecture-completion.json",
   "docs/verify_architecture_completion.py",
   "tests/architecture_completion_test.py",
+  "tests/baseline_validation_test.py",
+  "tests/realization_validation_test.py",
   ".github/workflows/wp01-design.yml",
   "docs/realization/LOGICAL-BASELINE.md",
   "docs/realization/LOGICAL-BASELINE.json",

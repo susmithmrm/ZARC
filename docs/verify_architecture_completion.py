@@ -658,8 +658,12 @@ def validate_source(root, observation, catalog, api, canonical):
                 "reviewed source changed: " + path)
 
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
+    # Pin the maintained verification tool separately from the historical observation.
+    maintained_candidates = {"docs/verify_baseline.py": "95fe3e576692238735a421f41d51e7f6e2150f05"}
     for path in sorted(candidate_paths):
-        require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
+        target_blob = historical_blob(root, target, path)
+        require(historical_blob(root, commit, path) == target_blob
+                and blob(root, path) == maintained_candidates.get(path, target_blob),
                 "reviewed catalog candidate changed: " + path)
 
     candidate_tests = {test for header in api["headers"] for symbol in header["symbols"] for test in symbol["tests"]}
