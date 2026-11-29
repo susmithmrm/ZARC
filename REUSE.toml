@@ -3,6 +3,7 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/realization/ARCHITECTURE-REVIEW.md",
   "docs/realization/CONFIGURATION-ANALYSIS.md",
   "docs/realization/reference-design.json",
   "docs/realization/selection-model.json",

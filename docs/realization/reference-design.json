@@ -977,7 +977,20 @@
         "Independent host restart and lost link; local operation continues.",
         "Separate request acceptance and observed completion, timeout unknown, stale session refusal.",
         "Nominal physical UART workload and 24h timing only on approved G1-C-LAB bench."
-      ]
+      ],
+      "local_port_instantiation": "P01–P05 endpoint field is the resolved endpoint ID, not literal 1 outside the edge example; instantiate per endpoint and allocate distinct owned pending/effect state. P06–P09 resolve service/object/principal IDs per exact graph; do not multiply shared budgets implicitly.",
+      "cross_profile_ports": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R08"
+      ],
+      "optional_cross_profile_ports": [
+        "R07",
+        "R09"
+      ],
+      "profile_contract_status": "OPEN: proposed port instances, not wire ABI, physical admission or a claim that all optional paths are present in current fixture."
     },
     {
       "profile": "edge",
@@ -1017,7 +1030,14 @@
         "Cold start without external link; valid/stale/unavailable sample and independent output feedback.",
         "Feature-off map/binary inspection and local catalog consistency.",
         "Physical autonomous fixture and independent conventional CAN/CAN FD/LIN as separately selected."
-      ]
+      ],
+      "local_port_instantiation": "P01–P05 endpoint field is the resolved endpoint ID, not literal 1 outside the edge example; instantiate per endpoint and allocate distinct owned pending/effect state. P06–P09 resolve service/object/principal IDs per exact graph; do not multiply shared budgets implicitly.",
+      "cross_profile_ports": [],
+      "optional_cross_profile_ports": [
+        "R07",
+        "R09"
+      ],
+      "profile_contract_status": "OPEN: proposed port instances, not wire ABI, physical admission or a claim that all optional paths are present in current fixture."
     },
     {
       "profile": "zonal",
@@ -1067,7 +1087,21 @@
         "Endpoint outage and restart, independent function budget, stale/gap reconciliation.",
         "Contradictory topology/duplicate exclusive owner rejected; selected group/cyclic mapping and traffic class conformance.",
         "Physical four-controller hybrid/zonal and separate conventional peer fixtures."
-      ]
+      ],
+      "local_port_instantiation": "P01–P05 endpoint field is the resolved endpoint ID, not literal 1 outside the edge example; instantiate per endpoint and allocate distinct owned pending/effect state. P06–P09 resolve service/object/principal IDs per exact graph; do not multiply shared budgets implicitly.",
+      "cross_profile_ports": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R08"
+      ],
+      "optional_cross_profile_ports": [
+        "R07",
+        "R09"
+      ],
+      "profile_contract_status": "OPEN: proposed port instances, not wire ABI, physical admission or a claim that all optional paths are present in current fixture."
     },
     {
       "profile": "integrated",
@@ -1117,7 +1151,21 @@
         "Independent IPC peer restart, bounded buffers and old-session refusal.",
         "Incompatible domain configuration and ownership conflict rejected.",
         "Physical independent reset/isolation and approved shared resource stress; selected update/recovery separately."
-      ]
+      ],
+      "local_port_instantiation": "P01–P05 endpoint field is the resolved endpoint ID, not literal 1 outside the edge example; instantiate per endpoint and allocate distinct owned pending/effect state. P06–P09 resolve service/object/principal IDs per exact graph; do not multiply shared budgets implicitly.",
+      "cross_profile_ports": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R06",
+        "R07",
+        "R08"
+      ],
+      "optional_cross_profile_ports": [
+        "R09"
+      ],
+      "profile_contract_status": "OPEN: proposed port instances, not wire ABI, physical admission or a claim that all optional paths are present in current fixture."
     }
   ],
   "deployment_policy_model": {
@@ -1170,5 +1218,382 @@
       "OBSERVED"
     ],
     "invariant": "Required inventory and recovery policy exist even if no runtime update capability is selected. Data-only does not imply firmware boot evidence. Applicable security epoch distinct from release and interface/state versions."
-  }
+  },
+  "cross_profile_ports": [
+    {
+      "id": "R01",
+      "family": "I10",
+      "direction": "C16/C13 provider to C12 session owner",
+      "name": "Link capability and lifecycle",
+      "fields": [
+        "link_id:stable",
+        "provider/version:identifier",
+        "order/delivery:enum",
+        "maximum_bytes:approved bound",
+        "queue/reservation:approved counts",
+        "readiness:enum",
+        "completion_token:owned identity"
+      ],
+      "bounds": "OPEN per-link maximum encoded size, ingress/egress/core/bulk capacity, timebase and completion bound",
+      "failure": "Unavailable/busy/invalid; do not reuse buffers before synchronized completion; local owner unaffected",
+      "requirements": [
+        "ZARC-CON-002",
+        "ZARC-CON-010",
+        "ZARC-CON-012",
+        "ZARC-CON-013",
+        "ZARC-CON-017",
+        "ZARC-CON-018",
+        "ZARC-NET-002",
+        "ZARC-NET-006"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R02",
+      "family": "I01",
+      "direction": "C16 authorized broker or selected peer to C12/C02",
+      "name": "Versioned remote typed intent",
+      "fields": [
+        "link/session:separate identities",
+        "principal:verified reference",
+        "method/schema:versioned ID",
+        "request:scoped ID",
+        "endpoint:resolved ID",
+        "typed value/unit/range:approved schema",
+        "validity/age/uncertainty:declared clock units"
+      ],
+      "bounds": "OPEN contract-specific sizes, arrival and concurrent request limits; retention and exclusive expiry",
+      "failure": "Reserve owned effect before acceptance; refuse outside authorization/eligibility/bounds; duplicate consistent result; timeout unknown",
+      "requirements": [
+        "ZARC-SYS-003",
+        "ZARC-CON-001",
+        "ZARC-CON-003",
+        "ZARC-CON-004",
+        "ZARC-CON-005",
+        "ZARC-CON-006",
+        "ZARC-CON-007",
+        "ZARC-CON-008",
+        "ZARC-CON-014",
+        "ZARC-CON-016",
+        "ZARC-CON-023",
+        "ZARC-ASR-004",
+        "ZARC-HOST-010"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R03",
+      "family": "I03",
+      "direction": "C08 authorized observation to selected C12/C16/peer consumer",
+      "name": "Snapshot and event stream",
+      "fields": [
+        "object:resolved ID",
+        "boot:producer epoch",
+        "generation/sequence:ordered counters",
+        "link/session:separate reference",
+        "timebase/sync epoch/uncertainty:declared",
+        "quality/state:explicit",
+        "correlation:allocated ID"
+      ],
+      "bounds": "OPEN per-path snapshot/event budget, retention, bounded handover and sampling",
+      "failure": "Detect sequence gaps; invalidate affected cache; reconcile snapshot barrier; no false healthy/fresh state; drop/overload does not block R1",
+      "requirements": [
+        "ZARC-SVC-008",
+        "ZARC-SVC-009",
+        "ZARC-SVC-028",
+        "ZARC-SVC-029",
+        "ZARC-CON-009",
+        "ZARC-CON-015",
+        "ZARC-CON-032",
+        "ZARC-PL-024",
+        "ZARC-HOST-002"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R04",
+      "family": "I09",
+      "direction": "C11 mode authority to C16 guest coordinator and back",
+      "name": "Independent mode and guest readiness",
+      "fields": [
+        "mode_domain:stable",
+        "requested/observed state:versioned enum",
+        "required guest set:allocated IDs",
+        "request/epoch:identity",
+        "deadline:local or approved coordinated timebase",
+        "disposition:enum"
+      ],
+      "bounds": "OPEN coordination deadline, eligible modes, guest quotas and independent readiness set",
+      "failure": "Missing guest or host timeout yields approved degraded response; revalidate local eligibility; no direct guest actuation",
+      "requirements": [
+        "ZARC-SYS-005",
+        "ZARC-SVC-018",
+        "ZARC-HOST-004",
+        "ZARC-HOST-007",
+        "ZARC-HOST-008",
+        "ZARC-HOST-009",
+        "ZARC-HOST-013"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R05",
+      "family": "I10",
+      "direction": "C14 selected routing adapter and C13 network provider",
+      "name": "Endpoint and traffic allocation",
+      "fields": [
+        "endpoint/link/path:stable IDs",
+        "route/schema version:identity",
+        "class:approved class",
+        "sequence/quality:typed",
+        "bandwidth/queue/deadline:allocated"
+      ],
+      "bounds": "OPEN per-path independent queue, line/processing utilization, maximum frame and approved workload",
+      "failure": "Contain endpoint loss; explicit drop/duplicate/gap policy; redundancy never grants physical ownership",
+      "requirements": [
+        "ZARC-SYS-014",
+        "ZARC-SYS-015",
+        "ZARC-CON-022",
+        "ZARC-CON-028",
+        "ZARC-CON-030",
+        "ZARC-CON-031",
+        "ZARC-NET-004",
+        "ZARC-NET-007",
+        "ZARC-NET-010"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R06",
+      "family": "I11",
+      "direction": "C04 native domain integrator and C13 IPC provider",
+      "name": "Processor-domain compatibility record",
+      "fields": [
+        "domains:IDs",
+        "reset/boot/clock/memory/IRQ/DMA:versioned ownership facts",
+        "native backend:identity",
+        "compatibility:approved set",
+        "isolation:allocated capability"
+      ],
+      "bounds": "OPEN target HSI, memory/coherency, interrupt/clock and actual protection; no physical assumptions from simulator",
+      "failure": "Incompatible or unresolved ownership blocks admission; independent restart invalidates only affected link/peer assumptions",
+      "requirements": [
+        "ZARC-PL-013",
+        "ZARC-PL-019",
+        "ZARC-RT-022",
+        "ZARC-RT-023",
+        "ZARC-NET-002",
+        "ZARC-NET-003",
+        "ZARC-NET-006",
+        "ZARC-HOST-011",
+        "ZARC-ASR-002"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R07",
+      "family": "I13",
+      "direction": "C15 allocated local deployment owner and C18 external coordinator when selected",
+      "name": "Deployment unit and actual identity",
+      "fields": [
+        "artifact/unit/target:immutable IDs",
+        "release/interface/state versions:separate",
+        "security epoch:allocated or reviewed inapplicable",
+        "actual active identity:observed or unknown",
+        "eligibility/recovery:approved references"
+      ],
+      "bounds": "OPEN per-artifact state schema, activation/recovery bounds and authorized dependency order",
+      "failure": "No activation unless compatible and eligible; failure reports actual state and allocated recovery/unavailability; no desired-as-installed",
+      "requirements": [
+        "ZARC-PL-025",
+        "ZARC-PL-024",
+        "ZARC-ASR-006",
+        "ZARC-ASR-007",
+        "ZARC-ASR-017",
+        "ZARC-ASR-019",
+        "ZARC-ASR-030",
+        "ZARC-HOST-015",
+        "ZARC-ADOPT-028"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R08",
+      "family": "I14",
+      "direction": "C17 approved identity/access provider to C12/C16/C08",
+      "name": "Scoped authorization decision",
+      "fields": [
+        "principal/provider:verified references",
+        "role/object/operation:allocated IDs",
+        "validity:declared",
+        "policy_version:immutable",
+        "outcome:allow/deny/unresolved"
+      ],
+      "bounds": "OPEN identity lifecycle, policy owner and decision timing; no unapproved boolean trust",
+      "failure": "Deny outside allocation; no protected disclosure; independent C02 local eligibility still required",
+      "requirements": [
+        "ZARC-ASR-004",
+        "ZARC-ASR-005",
+        "ZARC-ASR-014",
+        "ZARC-ASR-027",
+        "ZARC-ASR-029",
+        "ZARC-HOST-010",
+        "ZARC-ADOPT-029"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    },
+    {
+      "id": "R09",
+      "family": "I15",
+      "direction": "C19 selected advisory/accelerator provider to C02",
+      "name": "Optional bounded advice or non-ML accelerator job",
+      "fields": [
+        "provider/model/job/schema:versioned identity as applicable",
+        "input shape/unit/quality/age:approved",
+        "output validity/uncertainty:explicit",
+        "job/ownership token:allocated"
+      ],
+      "bounds": "OPEN target job, buffer, concurrency, memory, deadline and energy; no default AI selection",
+      "failure": "Unavailable/expired/failed advisory cannot directly drive physical effect; independently allocated deterministic local function continues",
+      "requirements": [
+        "ZARC-SYS-009",
+        "ZARC-RT-029",
+        "ZARC-PL-018",
+        "ZARC-ADOPT-054",
+        "ZARC-ADOPT-056",
+        "ZARC-ADOPT-057",
+        "ZARC-ADOPT-058",
+        "ZARC-ADOPT-059",
+        "ZARC-ADOPT-069"
+      ],
+      "status": "OPEN_REVIEW_AND_ALLOCATION"
+    }
+  ],
+  "retained_source_review": [
+    {
+      "id": "A-SRC-01",
+      "files": [
+        "platform/zephyr/runtime/src/main.c",
+        "platform/zephyr/runtime/src/provider_fixture.c"
+      ],
+      "finding": "Provider exchange can self-suspend up to 4 ms; repeated sample/effect exchanges may consume provisional deadline.",
+      "requirements": [
+        "ZARC-RT-002",
+        "ZARC-RT-009",
+        "ZARC-RT-019",
+        "ZARC-RT-034",
+        "ZARC-ADOPT-053"
+      ],
+      "direction": "Bound and analyze native owner/provider handoff; nonblocking local path preferred. No assumption of current schedulability.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-02",
+      "files": [
+        "platform/zephyr/runtime/src/main.c",
+        "src/runtime.c"
+      ],
+      "finding": "Profile extensions marked required and main checks aggregate composition readiness. Local API separates core/health admission but top-level fixture can terminate before independent local function is demonstrated.",
+      "requirements": [
+        "ZARC-SYS-001",
+        "ZARC-SYS-006",
+        "ZARC-SVC-003",
+        "ZARC-SVC-013",
+        "ZARC-HOST-002"
+      ],
+      "direction": "Define required dependencies per allocated function and separate whole-system reporting from local owner admission. Verify independent optional provider failure.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-03",
+      "files": [
+        "platform/zephyr/runtime/src/main.c",
+        "platform/zephyr/runtime/src/observation_fixture.c"
+      ],
+      "finding": "Observation pump returns false on gap/invalid transfer and main exits on failure. This smoke behavior does not prove bounded observation failure containment.",
+      "requirements": [
+        "ZARC-RT-014",
+        "ZARC-SVC-009",
+        "ZARC-SVC-013",
+        "ZARC-SVC-028",
+        "ZARC-CON-015"
+      ],
+      "direction": "Preserve allocated local control on observation-only failure; explicitly invalidate view, count gap and reconcile with a bounded path. Review actual overhead.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-04",
+      "files": [
+        "platform/zephyr/runtime/src/maintenance_fixture.c",
+        "platform/zephyr/runtime/CMakeLists.txt",
+        "platform/zephyr/runtime/src/main.c"
+      ],
+      "finding": "NVS boot identity and diagnostic load gate simulator startup and persistence is linked. Counter is not secure against cloning/loss; mandatory minimal storage dependency and physical recovery are unproven.",
+      "requirements": [
+        "ZARC-SYS-010",
+        "ZARC-SVC-007",
+        "ZARC-SVC-010",
+        "ZARC-PL-024",
+        "ZARC-ASR-019"
+      ],
+      "direction": "Separate required epoch/identity policy from optional persistence; approved storage/epoch provider and unavailable disposition. Verify selected/disabled features and actual identity without invented trust.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-05",
+      "files": [
+        "include/zarc/composition.h",
+        "include/zarc/controller.h",
+        "include/zarc/connect.h",
+        "include/zarc/observations.h"
+      ],
+      "finding": "Fixed service, dependency, endpoint, request and event capacity plus a single controller link; descriptor lacks complete metadata and current service state enum does not fully express D09 transitions.",
+      "requirements": [
+        "ZARC-SYS-011",
+        "ZARC-SYS-017",
+        "ZARC-CON-002",
+        "ZARC-CON-016",
+        "ZARC-SVC-001",
+        "ZARC-SVC-011",
+        "ZARC-RT-005"
+      ],
+      "direction": "Generated descriptor/port/runnable/resource allocation, separate link state, state and transition conformance with approved capacity. Preserve native execution.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-06",
+      "files": [
+        "include/zarc/runtime_wire.h",
+        "include/zarc/connect.h"
+      ],
+      "finding": "Codec consumes identity/scope and transit age from trusted caller; codec is not an authentication or freshness proof. Existing bounded frame and retention are candidate values, not approved universal wire limits.",
+      "requirements": [
+        "ZARC-CON-001",
+        "ZARC-CON-014",
+        "ZARC-CON-023",
+        "ZARC-ASR-004",
+        "ZARC-ASR-005",
+        "ZARC-HOST-010"
+      ],
+      "direction": "Approved provider and per-contract schema, timing, scope and resource policy; separate source identity from session and actual local eligibility.",
+      "status": "OPEN"
+    },
+    {
+      "id": "A-SRC-07",
+      "files": [
+        "src/runtime.c",
+        "platform/zephyr/runtime/src/main.c"
+      ],
+      "finding": "Runtime periodic completion uses the supplied now timestamp, not an independent measurement of full execution completion; main performs additional observation work after step.",
+      "requirements": [
+        "ZARC-RT-010",
+        "ZARC-RT-019",
+        "ZARC-RT-033",
+        "ZARC-VER-009",
+        "ZARC-ADOPT-048"
+      ],
+      "direction": "Measure actual declared release-to-completion boundaries independently including relevant native and provider work; distinguish metric from WCET and physical evidence.",
+      "status": "OPEN"
+    }
+  ]
 }

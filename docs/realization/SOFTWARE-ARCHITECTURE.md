@@ -200,6 +200,8 @@ WP03/WP04/WP05 can proceed in independently reviewable units once shared contrac
 
 ## 10. SWE.2 review and mission gate
 
+The [architecture consistency review](ARCHITECTURE-REVIEW.md) records cross-checks against the frozen documents and diagrams, corrected design inconsistencies and current implementation-phase risks. The reference design defines additional cross-profile contract instances and exact per-endpoint instantiation; no candidate wire limits are universal product limits.
+
 | Practice | Current disposition |
 |---|---|
 | Static architecture (BP1) | Proposed component/placement and interface definitions; concrete resolved graphs and interface review open |

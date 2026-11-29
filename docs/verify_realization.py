@@ -48,6 +48,9 @@ def check(catalog, interface_catalog, canonical, allocation):
             assert rid in canonical and rid not in owners, rid
             owners[rid] = cid
             a, z = allocation[rid], canonical[rid]
+            vr = review[rid]["verification_reference"]
+            assert (vr["id"], vr["method"], vr["gate"]) == (z["Verification_ID"], z["Method"], z["Gate"]), rid
+            assert vr["status"] == "NOT RUN" and vr["acceptance_source"], rid
             assert a["Implementation unit"] == f"{cid} — {c['name']}", rid
             assert a["Host-based verification work product"] == c["verification_design"], rid
             assert (a["Design"], a["Responsible role"], a["Acceptance condition"], a["Verification ID"]) == (
@@ -204,6 +207,22 @@ def main():
         assert set(profile["local_ports"]) == {port["id"] for port in ports}
         assert set(profile["selected_design_families"]) <= families
         assert all(profile[k] for k in ("interaction", "dependencies", "unresolved", "verification"))
+    cross_ports = {p["id"]: p for p in ref["cross_profile_ports"]}
+    assert len(cross_ports) == len(ref["cross_profile_ports"])
+    for port in cross_ports.values():
+        assert port["family"] in families and port["status"] == "OPEN_REVIEW_AND_ALLOCATION"
+        assert port["bounds"].startswith("OPEN") and port["fields"] and port["failure"]
+        assert port["requirements"] and set(port["requirements"]) <= set(canonical)
+    for profile in profiles:
+        assert set(profile["cross_profile_ports"] + profile["optional_cross_profile_ports"]) <= set(cross_ports)
+        assert not set(profile["cross_profile_ports"]) & set(profile["optional_cross_profile_ports"])
+        assert profile["local_port_instantiation"] and profile["profile_contract_status"].startswith("OPEN")
+        if profile["profile"] == "edge":
+            assert not profile["cross_profile_ports"]
+    for finding in ref["retained_source_review"]:
+        assert finding["status"] == "OPEN" and finding["direction"] and finding["finding"]
+        assert set(finding["requirements"]) <= set(canonical)
+        assert all((ROOT / p).is_file() for p in finding["files"])
     lifecycle = ref["lifecycle_model"]
     edges = {(t["from"], t["to"]) for t in lifecycle["transitions"]}
     diagram = (ARCH / "diagrams/D09.mmd").read_text(encoding="utf-8")
