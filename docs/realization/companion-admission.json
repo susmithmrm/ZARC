@@ -1,0 +1,1319 @@
+{
+  "schema": 1,
+  "baseline": "requirements-v1.0.0",
+  "status": "NOT_ADMITTED",
+  "source_review_commit": "f14329e79ad22737862123ba0516bcfa5bf1c788",
+  "manifest": "config/targets/native-sim-companion.json",
+  "purpose": "Companion-first candidate architecture admission record; source observations are not approved product facts. No change to normative requirements or existing application.",
+  "evidence": [
+    {
+      "id": "E01",
+      "path": "config/targets/native-sim-companion.json",
+      "git_blob_sha": "a1e3527268494461d27460670a7d6f611da1f42f",
+      "anchor": "\"profile\": \"companion\"",
+      "observation": "Manifest declares one endpoint and core, health, power and broker services; candidate only."
+    },
+    {
+      "id": "E02",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "k_sleep(K_MSEC(1))",
+      "observation": "Existing owner uses polling sleep, not proof of periodic release."
+    },
+    {
+      "id": "E03",
+      "path": "platform/zephyr/runtime/src/provider_fixture.c",
+      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "anchor": "k_msgq_get(&replies,r,K_MSEC(4))",
+      "observation": "Blocking provider exchange invalidates no-self-suspension assumption."
+    },
+    {
+      "id": "E04",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "zarc_composition_required_ready(&runtime.composition)",
+      "observation": "Aggregate readiness checked by smoke application before provider start."
+    },
+    {
+      "id": "E05",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "!zarc_profile_observer_pump(&observer,&runtime.observations)",
+      "observation": "Observation error is treated as reference application failure."
+    },
+    {
+      "id": "E06",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "if(!zarc_profile_maintenance_open(&boot,&restored))return 1;",
+      "observation": "NVS identity and diagnostic load gate fixture startup."
+    },
+    {
+      "id": "E07",
+      "path": "platform/zephyr/adapters/observation_bus.c",
+      "git_blob_sha": "ce089aafc20e5ea391480c78af5d1cc0d8d78a98",
+      "anchor": "ZBUS_LISTENER_DEFINE(zarc_observer,copy_observation)",
+      "observation": "Listener runs on publication path; actual timing cost remains unmeasured."
+    },
+    {
+      "id": "E08",
+      "path": "platform/zephyr/runtime/src/provider_fixture.c",
+      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "anchor": "K_MSGQ_DEFINE(commands,sizeof(struct command),2,8)",
+      "observation": "Two command slots."
+    },
+    {
+      "id": "E09",
+      "path": "platform/zephyr/runtime/src/provider_fixture.c",
+      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "anchor": "K_MSGQ_DEFINE(replies,sizeof(struct reply),2,8)",
+      "observation": "Two reply slots."
+    },
+    {
+      "id": "E10",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "K_MSGQ_DEFINE(lab_queue,sizeof(struct encoded),2,8)",
+      "observation": "Two lab-frame slots; same caller encodes, queues, dequeues and dispatches."
+    },
+    {
+      "id": "E11",
+      "path": "platform/zephyr/adapters/observation_bus.c",
+      "git_blob_sha": "ce089aafc20e5ea391480c78af5d1cc0d8d78a98",
+      "anchor": "K_MSGQ_DEFINE(zarc_observations,sizeof(zarc_observation_event),4,8)",
+      "observation": "Four observation queue slots."
+    },
+    {
+      "id": "E12",
+      "path": "platform/zephyr/runtime/prj.conf",
+      "git_blob_sha": "79a6b7ca2d2897c779b823544daa5f48b0473381",
+      "anchor": "CONFIG_NVS=y",
+      "observation": "Selected native simulator NVS configuration, not physical durability."
+    },
+    {
+      "id": "E13",
+      "path": "platform/zephyr/runtime/prj.conf",
+      "git_blob_sha": "79a6b7ca2d2897c779b823544daa5f48b0473381",
+      "anchor": "CONFIG_PM_DEVICE_RUNTIME=y",
+      "observation": "Selected native virtual PM."
+    },
+    {
+      "id": "E14",
+      "path": "platform/zephyr/runtime/prj.conf",
+      "git_blob_sha": "79a6b7ca2d2897c779b823544daa5f48b0473381",
+      "anchor": "CONFIG_ZBUS=y",
+      "observation": "Selected native zbus."
+    },
+    {
+      "id": "E15",
+      "path": "include/zarc/connect.h",
+      "git_blob_sha": "009c0d3135cfbf8898c1359cbfb974697e3fc43e",
+      "anchor": "#define ZARC_REQUEST_LIMIT 16u",
+      "observation": "Existing fixed request retention, not an approved per-link budget."
+    },
+    {
+      "id": "E16",
+      "path": "platform/zephyr/runtime/src/main.c",
+      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "anchor": "return principal==1; /* fixed simulation identity only */",
+      "observation": "Fixture identity is not evidence of approved identity/role provider."
+    },
+    {
+      "id": "E17",
+      "path": "src/runtime.c",
+      "git_blob_sha": "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
+      "anchor": "zarc_periodic_complete(&r->cycle,release.release,now,&on_time)",
+      "observation": "Runtime timestamp is caller-supplied; full actual runnable completion not demonstrated."
+    },
+    {
+      "id": "E18",
+      "path": "platform/zephyr/runtime/CMakeLists.txt",
+      "git_blob_sha": "11e03c41075460f5743d824f5e01f298c3f30b15",
+      "anchor": "target_sources(app PRIVATE src/main.c src/provider_fixture.c src/observation_fixture.c src/maintenance_fixture.c",
+      "observation": "Current selected build includes observation and maintenance fixtures."
+    },
+    {
+      "id": "E19",
+      "path": "tools/target_manifest.py",
+      "git_blob_sha": "bd988a3500d6d8d963578724f952141c863cdd29",
+      "anchor": "raise ValueError(\"unsupported simulator profile feature\")",
+      "observation": "Current manifest checker restricts simulator features; general resolver not implemented."
+    }
+  ],
+  "declared": {
+    "services": [
+      {
+        "id": 1,
+        "name": "core",
+        "required": true,
+        "supported": true,
+        "dependencies": []
+      },
+      {
+        "id": 2,
+        "name": "health",
+        "required": true,
+        "supported": true,
+        "dependencies": [
+          1
+        ]
+      },
+      {
+        "id": 3,
+        "name": "power",
+        "required": true,
+        "supported": true,
+        "dependencies": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": 4,
+        "name": "broker",
+        "required": true,
+        "supported": true,
+        "dependencies": [
+          1,
+          2
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "name": "virtual_indicator_1",
+        "owners": {
+          "reset": "simulator",
+          "boot": "simulator",
+          "run": "core",
+          "maintenance": "simulator",
+          "shutdown": "simulator"
+        }
+      }
+    ],
+    "features": {
+      "uart": false,
+      "can": false,
+      "ipc": false,
+      "watchdog": false,
+      "flash": true,
+      "mcuboot": false,
+      "pm": true,
+      "smp": false,
+      "zbus": true
+    },
+    "tasks": [
+      {
+        "name": "controller_owner",
+        "context": "R1",
+        "period_us": 10000,
+        "deadline_us": 8000,
+        "execution_us": 1000,
+        "blocking_us": 4000,
+        "jitter_us": 100,
+        "priority": 1,
+        "stack_bytes": 8192
+      },
+      {
+        "name": "virtual_device",
+        "context": "R2",
+        "period_us": 10000,
+        "deadline_us": 8000,
+        "execution_us": 500,
+        "blocking_us": 0,
+        "jitter_us": 100,
+        "priority": 5,
+        "stack_bytes": 2048
+      }
+    ],
+    "budgets": {
+      "ram_bytes": 65536,
+      "flash_bytes": 262144,
+      "core_queue": 4,
+      "bulk_queue": 2
+    },
+    "profile_runtime": {
+      "period_ms": 10,
+      "deadline_ms": 8,
+      "feedback_max_age_ms": 50,
+      "health_limit_ms": 40,
+      "max_validity_ms": 100,
+      "endpoint_ids": [
+        1
+      ]
+    }
+  },
+  "selection": {
+    "facts": [
+      {
+        "key": "profile.C",
+        "value": true,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "profile.I",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "profile.Z",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "resolved_bindings.uart_admitted",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "resolved_bindings.ipc_selected",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "approved_reference_scope.physical_bench",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.CAN",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.SMP",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.PERSISTENCE",
+        "value": true,
+        "evidence": [
+          "E06",
+          "E12"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.PM",
+        "value": true,
+        "evidence": [
+          "E13"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.ZBUS",
+        "value": true,
+        "evidence": [
+          "E14"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.SERIALIZATION",
+        "value": true,
+        "evidence": [
+          "E10"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.ACTUATORS",
+        "value": false,
+        "evidence": [
+          "E01",
+          "E03"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      },
+      {
+        "key": "capability.VERIFIED_BOOT",
+        "value": false,
+        "evidence": [
+          "E01"
+        ],
+        "scope": "candidate fixture only; not approved applicability"
+      }
+    ],
+    "observations": [
+      {
+        "expression": "ALL",
+        "candidate_value": null
+      },
+      {
+        "expression": "C:UART",
+        "candidate_value": false
+      },
+      {
+        "expression": "G1-C-LAB",
+        "candidate_value": false
+      },
+      {
+        "expression": "I",
+        "candidate_value": false
+      },
+      {
+        "expression": "I:IPC",
+        "candidate_value": false
+      },
+      {
+        "expression": "SELECTED:ACCELERATOR",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:ACTUATORS",
+        "candidate_value": false
+      },
+      {
+        "expression": "SELECTED:ADVANCED_NETWORK",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:AI_ASSISTED_DEV",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:AI_SAFETY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:AUTOMOTIVE_DIAGNOSTICS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:BROKER",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:CALIBRATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:CAN",
+        "candidate_value": false
+      },
+      {
+        "expression": "SELECTED:CANCELLATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:CAN_DIAGNOSTICS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:COMMERCIAL_PILOT",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:COMPONENTS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:COORDINATED_UPDATE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:CO_SIMULATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:CYCLIC_SIGNALS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DATA",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DECOMMISSION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DIAGNOSTICS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DIGITAL_TWIN",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DMA",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DOIP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:DOMAIN_PACK",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:EDGE_AI",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:EDGE_AI_OR_EXTERNAL_AI",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:ETHERNET",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:EVENTS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:EXTERNAL_OPERATIONS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:FLEET",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:FUNCTION_INHIBITION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:GROUPED_SIGNALS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:HARDWARE_TIMING",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:HOST",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:INDUSTRIAL",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:INDUSTRY_PILOT",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:ISOLATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:LEGACY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:LEGACY_IMPORT",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:LIN",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:LOCALIZATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:LOCKSTEP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:MANUFACTURING",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:MEMORY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:MIXED_CRITICALITY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:MULTI_APP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:NETWORK_MANAGEMENT",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:NETWORK_SECURITY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:NUMERIC",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:OBSERVATIONS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PACKED_SIGNALS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PARTNER",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PERCEPTION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PERIPHERALS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PERSISTENCE",
+        "candidate_value": true
+      },
+      {
+        "expression": "SELECTED:PERSONAL_DATA_OR_PRIVACY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:PM",
+        "candidate_value": true
+      },
+      {
+        "expression": "SELECTED:POWER",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:POWER_LOSS_NOTIFICATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:POWER_SUPERVISION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:REDUNDANT_CONTROL",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:REDUNDANT_NETWORK",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:REFERENCE_BENCH",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:REGULATED_VEHICLE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:RELOCATABLE_COMPONENTS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:ROUTING",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SAFETY_COMMUNICATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SAFETY_SCOPE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SCORE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SDV",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SENSORS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SERIALIZATION",
+        "candidate_value": true
+      },
+      {
+        "expression": "SELECTED:SERVICE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SHARED_RESOURCE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SILICON_DIAGNOSTICS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SMP",
+        "candidate_value": false
+      },
+      {
+        "expression": "SELECTED:SOC_IPC",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SOFTWARE_INVENTORY",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SOME_IP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SOME_IP_HOST",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SOVD",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:SYSTEM_SLEEP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:T1S",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:TIME_SYNC",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:TOOL_INTEROP",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:TRANSPORT",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:TSN",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:UPDATE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:VEHICLE_MODE",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:VERIFIED_BOOT",
+        "candidate_value": false
+      },
+      {
+        "expression": "SELECTED:VHAL",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:VIRTUALIZATION",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:VIRTUAL_ECU",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:VSS",
+        "candidate_value": null
+      },
+      {
+        "expression": "SELECTED:ZBUS",
+        "candidate_value": true
+      },
+      {
+        "expression": "SELECTED:ZONE",
+        "candidate_value": null
+      },
+      {
+        "expression": "Z",
+        "candidate_value": false
+      }
+    ],
+    "requirement_disposition": "All 267 remain OPEN. Candidate false is not approved N/A. All other facts and scope assignments unresolved; portfolio obligations remain separately tracked."
+  },
+  "actual_contexts": [
+    {
+      "id": "A-R1",
+      "owner": "C02/C03",
+      "trigger": "main thread polling loop, candidate 10 ms release ledger",
+      "priority": 1,
+      "stack_bytes": 8192,
+      "work": "sampling, runtime step, inline observation and smoke link/power actions",
+      "blocking": "4 ms provider reply wait per exchange, other execution unmeasured",
+      "evidence": [
+        "E02",
+        "E03",
+        "E17"
+      ],
+      "allocation": "OPEN"
+    },
+    {
+      "id": "A-R2",
+      "owner": "C04",
+      "trigger": "commands queue; arrival not proven periodic",
+      "priority": 5,
+      "stack_bytes": 2048,
+      "work": "sample, effect, virtual PM and reply",
+      "blocking": "wait for queue while idle; execution and minimum interarrival not established",
+      "evidence": [
+        "E03",
+        "E08",
+        "E09",
+        "E13"
+      ],
+      "allocation": "OPEN"
+    },
+    {
+      "id": "A-O4",
+      "owner": "C08",
+      "trigger": "inline zbus publish listener",
+      "priority": null,
+      "stack_bytes": null,
+      "work": "copy and pump in publisher path; not independent observer thread",
+      "blocking": "nonblocking queue operation does not establish bounded total publisher time",
+      "evidence": [
+        "E05",
+        "E07",
+        "E11"
+      ],
+      "allocation": "OPEN"
+    },
+    {
+      "id": "A-M5",
+      "owner": "C10/C15",
+      "trigger": "startup and shutdown",
+      "priority": null,
+      "stack_bytes": null,
+      "work": "NVS restore/commit, native PM transition",
+      "blocking": "storage and PM costs unresolved",
+      "evidence": [
+        "E06",
+        "E12",
+        "E13"
+      ],
+      "allocation": "OPEN"
+    },
+    {
+      "id": "A-KERNEL",
+      "owner": "C03/C04",
+      "trigger": "native kernel, simulator IRQ, idle, system work and resolved vendor contexts",
+      "priority": null,
+      "stack_bytes": null,
+      "work": "exact compiled/runtime inventory must be captured; no assumed list completeness",
+      "blocking": "unknown",
+      "evidence": [
+        "E01",
+        "E18"
+      ],
+      "allocation": "OPEN"
+    }
+  ],
+  "queues": [
+    {
+      "name": "commands",
+      "slots": 2,
+      "evidence": "E08",
+      "purpose": "provider command",
+      "classification": "OPEN class, element bytes, maximum arrivals, lifetime and capacity accounting"
+    },
+    {
+      "name": "replies",
+      "slots": 2,
+      "evidence": "E09",
+      "purpose": "provider completion",
+      "classification": "OPEN class, element bytes, maximum arrivals, lifetime and capacity accounting"
+    },
+    {
+      "name": "lab_queue",
+      "slots": 2,
+      "evidence": "E10",
+      "purpose": "lab-local serialized frame",
+      "classification": "OPEN class, element bytes, maximum arrivals, lifetime and capacity accounting"
+    },
+    {
+      "name": "zarc_observations",
+      "slots": 4,
+      "evidence": "E11",
+      "purpose": "native observation event",
+      "classification": "OPEN class, element bytes, maximum arrivals, lifetime and capacity accounting"
+    }
+  ],
+  "proposed": {
+    "scope": "Benign simulated indicator; physical UART companion and independent host integration remain later exact configurations, not selected by this record.",
+    "service_dependencies": [
+      {
+        "id": "local_authority",
+        "component": "C02",
+        "requires": [
+          "native_device",
+          "local_policy",
+          "supervision"
+        ]
+      },
+      {
+        "id": "native_device",
+        "component": "C04",
+        "requires": []
+      },
+      {
+        "id": "local_policy",
+        "component": "C17",
+        "requires": []
+      },
+      {
+        "id": "supervision",
+        "component": "C06",
+        "requires": []
+      },
+      {
+        "id": "local_catalog",
+        "component": "C08",
+        "requires": [
+          "local_authority",
+          "local_policy"
+        ]
+      },
+      {
+        "id": "remote_session",
+        "component": "C12",
+        "requires": [
+          "local_authority",
+          "lab_link",
+          "local_policy"
+        ]
+      },
+      {
+        "id": "lab_link",
+        "component": "C13",
+        "requires": []
+      },
+      {
+        "id": "guest_policy",
+        "component": "C11",
+        "requires": [
+          "remote_session"
+        ]
+      },
+      {
+        "id": "maintenance",
+        "component": "C10",
+        "requires": []
+      }
+    ],
+    "note": "Dependency graph is proposed responsibility-level startup eligibility, not generated native graph. Selected optional remote, observation and maintenance failure cannot gate unrelated local authority. If an identity provider is required for a specific local allocation, resolve it explicitly; do not silently substitute an untrusted default.",
+    "workload": "Proposed simulation analysis envelope: one local sample opportunity per declared 10 ms period, one outstanding benign effect per endpoint, bounded remote admission and bounded observer work. The last two arrival/service and retention bounds require approval before analysis.",
+    "handoff": "Periodic local owner must not wait for provider or host completion; native queue/mailbox handoff and independent feedback, no new scheduler. Keep issued token until actual completion or synchronized cancellation; missing/late sample remains stale/unknown. Proposed worker trigger is event-based; specify arrival envelope, priority, blocking and response analysis before admission.",
+    "ports": [
+      {
+        "family": "I02",
+        "instances": [
+          "P01",
+          "P03"
+        ],
+        "owner": "C02/C04",
+        "capacity": "propose one latest sample and one outstanding effect for endpoint 1; exact bytes and service bound OPEN",
+        "failure": "Stale/missing feedback invalidates observed quality; no new effect outside approved eligibility."
+      },
+      {
+        "family": "I01",
+        "instances": [
+          "P02",
+          "R02"
+        ],
+        "owner": "C02/C12",
+        "capacity": "one proposed admitted effect at a time, remote pending/result retention OPEN",
+        "failure": "Busy/refused/unknown explicit; acceptance distinct from observed result."
+      },
+      {
+        "family": "I03",
+        "instances": [
+          "P04",
+          "R03"
+        ],
+        "owner": "C08",
+        "capacity": "latest coherent local snapshot, separate counted event allocation OPEN",
+        "failure": "Gap invalidates affected view, local control continues."
+      },
+      {
+        "family": "I06",
+        "instances": [
+          "P05"
+        ],
+        "owner": "C06",
+        "capacity": "one latest progress record per context plus counted misses; exact bounds OPEN",
+        "failure": "Alive, logical and deadline quality independent."
+      },
+      {
+        "family": "I05",
+        "instances": [
+          "P06"
+        ],
+        "owner": "C05",
+        "capacity": "one serialized lifecycle transition; approved deadline OPEN",
+        "failure": "No readiness until required checks; reverse release acquired resources."
+      },
+      {
+        "family": "I12",
+        "instances": [
+          "P07"
+        ],
+        "owner": "C08",
+        "capacity": "resolved object catalog; authorized bounded extraction OPEN",
+        "failure": "Protected/unavailable explicit."
+      },
+      {
+        "family": "I13",
+        "instances": [
+          "P08"
+        ],
+        "owner": "C15",
+        "capacity": "one whole-image identity plus selected data inventory; size and actual identity source OPEN",
+        "failure": "Unknown active identity not desired version."
+      },
+      {
+        "family": "I14",
+        "instances": [
+          "P09",
+          "R08"
+        ],
+        "owner": "C17",
+        "capacity": "approved decision bound OPEN",
+        "failure": "No unapproved intent or protected disclosure; local fixture identity is not product trust."
+      },
+      {
+        "family": "I10",
+        "instances": [
+          "R01"
+        ],
+        "owner": "C13/C12",
+        "capacity": "selected lab-link buffers and per-link reservations OPEN; no physical UART selected",
+        "failure": "Link unavailable does not disable unrelated local behavior."
+      },
+      {
+        "family": "I09",
+        "instances": [
+          "R04"
+        ],
+        "owner": "C11/C16",
+        "capacity": "required guest set and coordination deadline OPEN",
+        "failure": "Unavailable guest remains separate from measured physical state."
+      }
+    ],
+    "budgets": [
+      {
+        "metric": "startup",
+        "unit": "ms",
+        "declared": null,
+        "method": "cold-start to actual required readiness",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "RAM",
+        "unit": "bytes",
+        "declared": 65536,
+        "method": "actual sections, stacks, pools, native overhead, reserved areas",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "flash",
+        "unit": "bytes",
+        "declared": 262144,
+        "method": "actual linker/partition accounting",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "CPU",
+        "unit": "percent",
+        "declared": null,
+        "method": "per-context and shared-domain utilization and interference",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "local deadline",
+        "unit": "ms",
+        "declared": 8,
+        "method": "actual release-to-completion under approved workload",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "jitter",
+        "unit": "us",
+        "declared": null,
+        "method": "actual release/finish variation and clock uncertainty",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "energy",
+        "unit": "mJ",
+        "declared": null,
+        "method": "physical measurement only; simulator limitations",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "headroom",
+        "unit": "percent",
+        "declared": null,
+        "method": "actual separate RAM/flash and approved scope",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "core queue",
+        "unit": "slots",
+        "declared": 4,
+        "method": "per-class allocation/arrival/service; actual high water",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      },
+      {
+        "metric": "bulk queue",
+        "unit": "slots",
+        "declared": 2,
+        "method": "reserved critical separation and loss accounting",
+        "approved": false,
+        "owner": "RT/Platform/Verification allocation review"
+      }
+    ]
+  },
+  "gates": [
+    {
+      "id": "A01",
+      "status": "OPEN",
+      "exit": "Accountable maintainer and affected-party agreement, explicit reference scope, roles and approved review."
+    },
+    {
+      "id": "A02",
+      "status": "BLOCKED",
+      "exit": "Resolved native build graph, actual dependency/ownership and optional-feature separation; candidate manifest is not complete graph."
+    },
+    {
+      "id": "A03",
+      "status": "BLOCKED",
+      "exit": "Approved facts and complete selection resolution including host and transport distinctions; review every non-applicability and scope assignment."
+    },
+    {
+      "id": "A04",
+      "status": "BLOCKED",
+      "exit": "Actual native runnable inventory, workload and bounded handoff, supported timing analysis; current provider suspends."
+    },
+    {
+      "id": "A05",
+      "status": "BLOCKED",
+      "exit": "Actual RAM/flash/CPU/stack/queue/energy/startup allocations and measurements; candidate declarations incomplete."
+    },
+    {
+      "id": "A06",
+      "status": "OPEN",
+      "exit": "Approve lifecycle transition bounds, local fallback and role/object policy; fixture trust is not product authorization."
+    },
+    {
+      "id": "A07",
+      "status": "OPEN",
+      "exit": "Review configuration-specific verification cases, evidence plan and reviewer independence; no acceptance tests executed by this change."
+    }
+  ],
+  "verification_plan": [
+    {
+      "id": "C-V01",
+      "requirements": [
+        "ZARC-SYS-001",
+        "ZARC-RT-004",
+        "ZARC-SVC-013",
+        "ZARC-HOST-002"
+      ],
+      "kind": "integration",
+      "plan": "Lab link unavailable/restart; approved local indicator function continues within allocated timing; remote view unavailable; reconcile new session.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V02",
+      "requirements": [
+        "ZARC-SYS-006",
+        "ZARC-SVC-003",
+        "ZARC-SVC-004",
+        "ZARC-SVC-011"
+      ],
+      "kind": "negative",
+      "plan": "Missing required local provider, initialization failure and timeout prevent affected readiness; reverse acquired-resource release.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V03",
+      "requirements": [
+        "ZARC-RT-002",
+        "ZARC-RT-009",
+        "ZARC-RT-019",
+        "ZARC-RT-034",
+        "ZARC-ADOPT-053"
+      ],
+      "kind": "analysis/measurement",
+      "plan": "Capture native configuration and runnable inventory, independent release/completion timestamps, full workload and interference; reject unsupported analysis and missing budgets.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V04",
+      "requirements": [
+        "ZARC-RT-005",
+        "ZARC-RT-014",
+        "ZARC-RT-020",
+        "ZARC-CON-016"
+      ],
+      "kind": "boundary",
+      "plan": "Exercise allocated queue capacity and one over, completion/cancellation ownership, bulk pressure and reserved core capacity; no early buffer reuse.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V05",
+      "requirements": [
+        "ZARC-SYS-004",
+        "ZARC-CON-007",
+        "ZARC-CON-008",
+        "ZARC-CON-015",
+        "ZARC-SVC-028"
+      ],
+      "kind": "integration",
+      "plan": "Accepted benign intent versus measured feedback, unconfirmed outcome and observation gap; bounded coherent read-only reconciliation.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V06",
+      "requirements": [
+        "ZARC-SVC-005",
+        "ZARC-SVC-006",
+        "ZARC-SVC-007",
+        "ZARC-SVC-011"
+      ],
+      "kind": "integration",
+      "plan": "Quiesce with outstanding work, suspend/resume revalidation, stop/restart epoch and approved fallback; do not infer readiness.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V07",
+      "requirements": [
+        "ZARC-SVC-009",
+        "ZARC-SVC-013",
+        "ZARC-SVC-029",
+        "ZARC-RT-033"
+      ],
+      "kind": "measurement",
+      "plan": "Observer loss and bounded overload, trace-on/off timing and memory; local behavior not dependent on view.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V08",
+      "requirements": [
+        "ZARC-SYS-010",
+        "ZARC-PL-003",
+        "ZARC-PL-009",
+        "ZARC-VER-023",
+        "ZARC-VER-024"
+      ],
+      "kind": "review/build",
+      "plan": "Resolve exact configuration/feature graph, inspect actual image selection, compare documentation to graph, reject conflict and unapproved scope.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V09",
+      "requirements": [
+        "ZARC-PL-024",
+        "ZARC-PL-025",
+        "ZARC-ASR-019",
+        "ZARC-SVC-010"
+      ],
+      "kind": "review/contract",
+      "plan": "Reconcile five identities; allocate image/data policies, invalid retained state and recovery; no claim of secure counter or physical durability.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V10",
+      "requirements": [
+        "ZARC-ASR-004",
+        "ZARC-ASR-029",
+        "ZARC-HOST-010"
+      ],
+      "kind": "contract",
+      "plan": "Approved role/object policy and independent local eligibility; synthetic out-of-scope view/intent rejected; no fixture trust promotion.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V11",
+      "requirements": [
+        "ZARC-HOST-008",
+        "ZARC-HOST-009",
+        "ZARC-SYS-005"
+      ],
+      "kind": "integration",
+      "plan": "Guest readiness independently reported; deadline/fallback and separate physical feedback, selected host scope only.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    },
+    {
+      "id": "C-V12",
+      "requirements": [
+        "ZARC-RT-010",
+        "ZARC-RT-011",
+        "ZARC-RT-012",
+        "ZARC-RT-013",
+        "ZARC-ADOPT-053"
+      ],
+      "kind": "external physical",
+      "plan": "Separate approved G1-C-LAB physical fixture, exact 24 h and nominal UART workload, memory and queue criteria from Z12; no simulator credit.",
+      "status": "NOT RUN",
+      "review": "OPEN exact procedure, expected/actual evidence, scope and reviewer"
+    }
+  ]
+}

@@ -223,6 +223,57 @@ def main():
         assert finding["status"] == "OPEN" and finding["direction"] and finding["finding"]
         assert set(finding["requirements"]) <= set(canonical)
         assert all((ROOT / p).is_file() for p in finding["files"])
+    companion = json.loads((REAL / "companion-admission.json").read_text(encoding="utf-8"))
+    assert companion["baseline"] == manifest["baseline"] and companion["status"] == "NOT_ADMITTED"
+    candidate = json.loads((ROOT / companion["manifest"]).read_text(encoding="utf-8"))
+    assert candidate["profile"] == "companion"
+    for key, value in companion["declared"].items():
+        assert candidate[key] == value, key
+    # Pin the reviewed source observations; update and re-review when source changes.
+    import hashlib
+    evidence = {e["id"]: e for e in companion["evidence"]}
+    assert len(evidence) == len(companion["evidence"])
+    for e in evidence.values():
+        raw = (ROOT / e["path"]).read_bytes()
+        digest = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\x00" + raw).hexdigest()
+        assert digest == e["git_blob_sha"], "reviewed source changed: " + e["path"]
+        assert e["anchor"] in raw.decode("utf-8"), e["id"]
+    facts = {f["key"]: f["value"] for f in companion["selection"]["facts"]}
+    assert len(facts) == len(companion["selection"]["facts"])
+    assert all(type(value) is bool for value in facts.values())
+    assert all(set(f["evidence"]) <= set(evidence) and f["evidence"] for f in companion["selection"]["facts"])
+    assert set(facts) <= {key for rule in rules.values() for key in rule["inputs"]}
+    observations = {r["expression"]: r["candidate_value"] for r in companion["selection"]["observations"]}
+    assert len(observations) == len(companion["selection"]["observations"]) == len(rules)
+    assert observations == {key: evaluate(rule, facts) for key, rule in rules.items()}
+    assert observations["ALL"] is None and observations["G1-C-LAB"] is False
+    assert observations["SELECTED:BROKER"] is None and observations["SELECTED:TRANSPORT"] is None
+    assert all(x["allocation"] == "OPEN" and set(x["evidence"]) <= set(evidence) for x in companion["actual_contexts"])
+    assert all(q["slots"] > 0 and q["evidence"] in evidence for q in companion["queues"])
+    assert {q["name"]: q["slots"] for q in companion["queues"]} == {
+        "commands": 2, "replies": 2, "lab_queue": 2, "zarc_observations": 4}
+    proposed = companion["proposed"]
+    deps = {n["id"]: n["requires"] for n in proposed["service_dependencies"]}
+    assert len(deps) == len(proposed["service_dependencies"])
+    def walk(node, ancestry):
+        assert node in deps and node not in ancestry
+        for child in deps[node]:
+            walk(child, ancestry | {node})
+    for node in deps:
+        walk(node, set())
+    def closure(node):
+        return {node} | set().union(*(closure(x) for x in deps[node]))
+    assert not closure("local_authority") & {"remote_session", "lab_link", "guest_policy", "maintenance", "local_catalog"}
+    local_ports = {p["id"] for p in ref["first_slice"]["ports"]}
+    remote_ports = {p["id"] for p in ref["cross_profile_ports"]}
+    assert all(p["family"] in families and set(p["instances"]) <= local_ports | remote_ports
+               and p["capacity"] and p["failure"] for p in proposed["ports"])
+    assert all(not b["approved"] and b["method"] and b["owner"] for b in proposed["budgets"])
+    assert {g["id"] for g in companion["gates"]} == {"A01", "A02", "A03", "A04", "A05", "A06", "A07"}
+    assert all(g["status"] in ("OPEN", "BLOCKED") and g["exit"] for g in companion["gates"])
+    assert all(c["status"] == "NOT RUN" and set(c["requirements"]) <= set(canonical)
+               and c["plan"] and c["review"] for c in companion["verification_plan"])
+    assert len({c["id"] for c in companion["verification_plan"]}) == len(companion["verification_plan"])
     lifecycle = ref["lifecycle_model"]
     edges = {(t["from"], t["to"]) for t in lifecycle["transitions"]}
     diagram = (ARCH / "diagrams/D09.mmd").read_text(encoding="utf-8")

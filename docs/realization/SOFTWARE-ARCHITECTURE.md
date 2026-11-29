@@ -185,6 +185,8 @@ These are current architecture risks, not historical reports. Residual acceptanc
 
 ## 9. Integration and handoff plan
 
+The [companion admission record](COMPANION-ADMISSION.md) evaluates the first candidate against A01–A07, retaining unresolved scope, resource and timing findings. No candidate is admitted on structural validation.
+
 Follow the frozen Z00 sequence: companion-first benign non-safety reference, then independent smart-edge evaluation, then zonal and integrated RT. The edge minimum-core slice is a parallel analysis aid, not a change of implementation priority. All four profile design records, lifecycle transitions matching D09 and deployment class policies are in [reference design data](reference-design.json).
 
 | Package | Dependency and entry | Exit and planned SWE.3–6 evidence |

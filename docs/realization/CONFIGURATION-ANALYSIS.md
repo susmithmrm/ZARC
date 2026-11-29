@@ -49,6 +49,8 @@ The [reference design data](reference-design.json) describes companion, edge, zo
 
 ## 5. Admission criteria and architecture decisions
 
+See [the companion-first admission increment](COMPANION-ADMISSION.md) for source-bound candidate facts, context and queue inventory, proposed local dependencies and verification cases. It refines this analysis without closing any admission gate.
+
 | Gate | Evidence required before affected SWE.3 admission | Current disposition |
 |---|---|---|
 | A01 | Accountable scope and architecture/port agreement, reviewer and dependencies | OPEN |
