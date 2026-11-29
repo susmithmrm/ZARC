@@ -4,9 +4,9 @@
 import argparse
 import copy
 import hashlib
-import json
 from pathlib import Path
 
+from evidence_io import atomic_write, dumps, load, read_bytes
 from target_manifest import generate, reconcile_kconfig, validate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,19 +18,12 @@ def digest(data):
 
 
 def canonical(value):
-    return (json.dumps(value, sort_keys=True, separators=(",", ":"),
-                       ensure_ascii=True, allow_nan=False) + "\n").encode("utf-8")
+    return (dumps(value, sort_keys=True, separators=(",", ":"),
+                  ensure_ascii=True) + "\n").encode("utf-8")
 
 
 def load_json(path):
-    def unique(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate JSON field: " + key)
-            result[key] = value
-        return result
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    return load(path)
 
 
 def graph(manifest, kconfig=None):
@@ -55,7 +48,7 @@ def graph(manifest, kconfig=None):
     native = {"status": "UNRESOLVED", "kconfig_sha256": None, "dts": "UNRESOLVED",
               "build_identity": "UNRESOLVED"}
     if kconfig is not None:
-        raw = kconfig.read_bytes()
+        raw = read_bytes(kconfig) if isinstance(kconfig, (str, Path)) else bytes(kconfig)
         settings = {}
         for line in raw.decode("utf-8").splitlines():
             if line.startswith("CONFIG_") and "=" in line:
@@ -67,9 +60,9 @@ def graph(manifest, kconfig=None):
             if key in settings:
                 raise ValueError("duplicate Kconfig setting: " + key)
             settings[key] = value
-        if settings.get("CONFIG_ZARC_REFERENCE_PROFILE") != json.dumps(manifest["profile"]):
+        if settings.get("CONFIG_ZARC_REFERENCE_PROFILE") != dumps(manifest["profile"]):
             raise ValueError("Kconfig reference profile mismatch")
-        reconcile_kconfig(manifest, kconfig)
+        reconcile_kconfig(manifest, raw)
         native["status"] = "SUPPLIED_KCONFIG_FEATURES_MATCH_NOT_ADMITTED"
         native["kconfig_sha256"] = digest(raw)
     by_id = {s["id"]: s for s in manifest["services"]}
@@ -135,7 +128,7 @@ def main():
         if args.check:
             verify_projection(load_json(args.check), manifest, args.kconfig)
         elif args.out:
-            args.out.write_bytes(canonical(result))
+            atomic_write(args.out, canonical(result))
         else:
             print(canonical(result).decode("utf-8"), end="")
     except (KeyError, TypeError, ValueError, OSError) as error:

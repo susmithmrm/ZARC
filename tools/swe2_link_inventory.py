@@ -2,13 +2,14 @@
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 """SWE.2 native simulator link/storage inventory; never execute archived binaries."""
 import argparse
-import json
 import re
 import subprocess
+import tempfile
 from pathlib import Path, PurePosixPath
 
-from swe2_native_evidence import indexed, inspect, inspect_source, report, require, safe_path
-from wp01_graph import canonical, load_json
+from evidence_io import atomic_write, checked_output, dumps, load as load_json, read_bytes
+from swe2_native_evidence import indexed, inspect, inspect_source, read_settings, report, require, safe_path, verified_snapshot
+from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIOR_BUILD = "7451942ecb1acea77321b9c547957e5da2a97547"
@@ -98,20 +99,21 @@ def analyze(root, archive, expected_commit):
         for name in artifacts:
             if PurePosixPath(name).name == ".config":
                 cfg = safe_path(archive, name)
-                if cfg.is_file() and 'CONFIG_ZARC_REFERENCE_PROFILE="' + profile + '"' in cfg.read_text():
+                if cfg.is_file() and read_settings(read_bytes(cfg)).get(
+                        "CONFIG_ZARC_REFERENCE_PROFILE") == '"' + profile + '"':
                     matches.append(name)
         require(len(matches) == 1, "ambiguous profile config")
         cfg = PurePosixPath(matches[0])
         name = (cfg.parent / "zephyr.elf").as_posix()
-        require(name in artifacts and inspect(archive, artifacts[name]) == "HASH_MATCH",
-                "ELF missing or unverifiable for " + profile)
-        elf = safe_path(archive, name)
-        symbols = parse_nm(subprocess.check_output(
-            ["nm", "-S", "--defined-only", "--radix=x", str(elf)], text=True))
-        require(bool(symbols), "no sized ELF symbols")
-        item = profile_inventory(profile, symbols)
-        item["elf"] = artifacts[name]
-        item["elf_sections"] = subprocess.check_output(["size", "-A", str(elf)], text=True)
+        require(name in artifacts, "ELF missing from provenance for " + profile)
+        with tempfile.TemporaryDirectory(prefix="zarc-elf-") as temp:
+            elf = verified_snapshot(archive, artifacts[name], temp)
+            symbols = parse_nm(checked_output(
+                ["nm", "-S", "--defined-only", "--radix=x", str(elf)], text=True))
+            require(bool(symbols), "no sized ELF symbols")
+            item = profile_inventory(profile, symbols)
+            item["elf"] = artifacts[name]
+            item["elf_sections"] = checked_output(["size", "-A", str(elf)], text=True)
         results.append(item)
     return {"status": "NATIVE_LINK_STORAGE_EVIDENCE_NOT_ADMITTED",
             "evidence_commit": expected_commit, "source_hash_count": len(relevant),
@@ -132,13 +134,13 @@ def main():
     try:
         require(re.fullmatch(r"[0-9a-f]{40}", a.expected_commit) is not None, "invalid commit")
         result = analyze(ROOT, a.archive, a.expected_commit)
-        a.out.write_bytes(canonical(result))
-        print(json.dumps({"status": result["status"], "commit": result["evidence_commit"],
-                          "source_hash_count": result["source_hash_count"],
-                          "profiles": [{"profile": x["profile"], "ipc": x["ipc_symbol_review"],
-                                        "queues": {q["queue"]: q["storage"] for q in x["queues"]},
-                                        "context_symbols": [c["symbol"] for c in x["native_context_symbol_candidates"]]}
-                                       for x in result["profiles"]]}, sort_keys=True))
+        atomic_write(a.out, canonical(result))
+        print(dumps({"status": result["status"], "commit": result["evidence_commit"],
+                     "source_hash_count": result["source_hash_count"],
+                     "profiles": [{"profile": x["profile"], "ipc": x["ipc_symbol_review"],
+                                   "queues": {q["queue"]: q["storage"] for q in x["queues"]},
+                                   "context_symbols": [c["symbol"] for c in x["native_context_symbol_candidates"]]}
+                                  for x in result["profiles"]]}, sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
         p.exit(1, "Rejected: " + str(error) + "\n")
 

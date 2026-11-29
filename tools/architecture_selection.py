@@ -3,8 +3,9 @@
 """SWE.2 candidate selection experiment; no product applicability approval."""
 import argparse
 import csv
-import json
 from pathlib import Path
+
+from evidence_io import atomic_write, dumps, load as load_json
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL = ROOT / "docs/realization"
@@ -61,29 +62,64 @@ def report(model, canonical, catalog, admission):
     rules = {r["expression"]: r for r in model["rules"]}
     if len(rules) != len(model["rules"]):
         raise ValueError("duplicate rules")
-    evidence = {e["id"] for e in admission["evidence"]}
+    evidence = set()
+    for item in admission["evidence"]:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]:
+            raise ValueError("invalid evidence ID")
+        identifier = item["id"]
+        if identifier in evidence:
+            raise ValueError("duplicate evidence ID")
+        evidence.add(identifier)
+    component_ids = set()
+    for component in catalog["components"]:
+        if (not isinstance(component, dict) or not isinstance(component.get("id"), str)
+                or not component["id"]):
+            raise ValueError("invalid component ID")
+        identifier = component["id"]
+        if identifier in component_ids:
+            raise ValueError("duplicate component ID")
+        component_ids.add(identifier)
     facts = {}
     allowed = {key for r in rules.values() for key in r["inputs"] + r["conditional_facts"]}
     allowed |= {d["when"] for r in rules.values() for d in r["conditional_dependencies"]}
     for item in admission["selection"]["facts"]:
-        key = item["key"]
-        if (key not in allowed or key == "approved_requirement_scope_assignment"
-                or key in facts or type(item["value"]) is not bool
-                or not item["evidence"] or not set(item["evidence"]) <= evidence):
-            raise ValueError("invalid or unproven candidate fact: " + key)
+        if not isinstance(item, dict):
+            raise ValueError("invalid candidate fact record")
+        key = item.get("key")
+        references = item.get("evidence")
+        if (not isinstance(key, str) or not key or key not in allowed
+                or key == "approved_requirement_scope_assignment" or key in facts
+                or type(item.get("value")) is not bool
+                or not isinstance(references, list) or not references
+                or any(not isinstance(ref, str) or not ref for ref in references)
+                or len(references) != len(set(references))
+                or not set(references) <= evidence
+                or not isinstance(item.get("scope"), str) or not item["scope"].strip()):
+            raise ValueError("invalid or unproven candidate fact: " + repr(key))
         facts[key] = item["value"]
     raw = {key: evaluate(rule, facts) for key, rule in rules.items()}
     issues = blockers(rules, facts)
     blocked = {key for key, _ in issues}
+    primary = {}
+    for component in catalog["components"]:
+        for rid in component["requirements"]:
+            if not isinstance(rid, str) or not rid or rid in primary:
+                raise ValueError("invalid or duplicate primary allocation")
+            primary[rid] = component["id"]
     review = {}
     for c in catalog["components"]:
         for item in c["design_review"]:
+            if (not isinstance(item, dict) or not isinstance(item.get("requirement"), str)
+                    or not item["requirement"]):
+                raise ValueError("invalid requirement design")
             rid = item["requirement"]
             if rid in review:
                 raise ValueError("duplicate requirement design")
             review[rid] = (c["id"], item)
     ids = {r["ID"] for r in canonical}
-    if len(ids) != len(canonical) or ids != set(review):
+    if len(ids) != len(canonical) or ids != set(review) or ids != set(primary):
+        raise ValueError("requirement allocation mismatch")
+    if any(review[rid][0] != primary[rid] for rid in ids):
         raise ValueError("requirement allocation mismatch")
     if set(rules) != {r["Profiles"] for r in canonical}:
         raise ValueError("selection dictionary mismatch")
@@ -120,7 +156,7 @@ def report(model, canonical, catalog, admission):
 
 def load():
     def read(name):
-        return json.loads((REAL / name).read_text(encoding="utf-8"))
+        return load_json(REAL / name)
     with (ROOT / "docs/architecture/12-Requirements-Verification.csv").open(
             encoding="utf-8", newline="") as f:
         canonical = list(csv.DictReader(f))
@@ -133,12 +169,12 @@ def main():
     a = p.parse_args()
     result = report(*load())
     if a.out:
-        a.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        atomic_write(a.out, dumps(result, indent=2) + "\n")
     counts = {}
     for r in result["requirements"]:
         counts[r["disposition"]] = counts.get(r["disposition"], 0) + 1
-    print(json.dumps({"status": result["status"], "requirements": len(result["requirements"]),
-                      "expressions": len(result["expression_results"]), "dispositions": counts}, sort_keys=True))
+    print(dumps({"status": result["status"], "requirements": len(result["requirements"]),
+                 "expressions": len(result["expression_results"]), "dispositions": counts}, sort_keys=True))
 
 
 if __name__ == "__main__":

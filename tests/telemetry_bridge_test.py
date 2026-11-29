@@ -1,7 +1,7 @@
 import json
-import subprocess
 import sys
 import threading
+import time
 import unittest
 from copy import deepcopy
 from http.server import ThreadingHTTPServer
@@ -12,8 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tools" / "lab"))
+sys.path.insert(0, str(ROOT / "tests" / "host"))
 from telemetry_bridge import (TelemetrySource, make_handler,
                               simulated_channel_catalogue, validate_simulated_channels)
+from process_readiness import start_controller
 from zarc_host.lab_backend import LabBackend
 
 
@@ -26,6 +28,25 @@ class Backend:
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
+
+    def invalidate(self):
+        self.invalidations += 1
+
+
+class BlockingBackend:
+    def __init__(self):
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self.calls = 0
+        self.invalidations = 0
+
+    def snapshot(self, _capability):
+        self.calls += 1
+        self.entered.set()
+        if not self.release.wait(timeout=5):
+            raise TimeoutError("fixture snapshot was not released")
+        return dict(status="COMPLETED", value=1, quality=1,
+                    generation=9, boot=55)
 
     def invalidate(self):
         self.invalidations += 1
@@ -100,6 +121,163 @@ class TelemetryBridgeTests(unittest.TestCase):
         self.assertNotIn("last_good", state)
         self.assertEqual(backend.invalidations, 1)
 
+    def test_completed_observation_validation_preserves_last_good(self):
+        valid = dict(status="COMPLETED", value=1, quality=1,
+                     generation=9, boot=55)
+        cases = []
+        for field in ("value", "quality", "boot", "generation"):
+            cases.append((f"missing {field}", {k: v for k, v in valid.items()
+                                               if k != field}))
+        invalid_values = {
+            "value": (True, 1.0, -1, 4),
+            "quality": (True, 1.0, -1, 4),
+            "boot": (True, 1.0, 0, -1, 1 << 64),
+            "generation": (True, 1.0, -1, 1 << 64),
+        }
+        for field, values in invalid_values.items():
+            for value in values:
+                cases.append((f"{field}={value!r}", {**valid, field: value}))
+        for label, observation in cases:
+            with self.subTest(label=label):
+                ticks = iter(range(100, 1000))
+                backend = Backend(valid)
+                source = TelemetrySource(backend, clock_ms=lambda: next(ticks))
+                self.assertEqual(source.poll_once()["status"], "COMPLETED")
+                before = source.snapshot()
+                backend.result = observation
+                state = source.poll_once()
+                self.assertEqual(state["status"], "UNAVAILABLE")
+                for field in ("value", "quality", "boot", "generation"):
+                    self.assertNotIn(field, state)
+                self.assertEqual(state["last_good"], before["last_good"])
+                self.assertNotEqual(state["captured_at_ms"], before["captured_at_ms"])
+                self.assertEqual(backend.invalidations, 1)
+
+    def test_completed_observation_accepts_typed_boundaries(self):
+        observations = (
+            dict(status="COMPLETED", value=0, quality=0, boot=1, generation=0),
+            dict(status="COMPLETED", value=3, quality=3, boot=(1 << 64) - 1,
+                 generation=(1 << 64) - 1),
+        )
+        for observation in observations:
+            with self.subTest(observation=observation):
+                source = TelemetrySource(Backend(observation))
+                state = source.poll_once()
+                self.assertEqual(state["status"], "COMPLETED")
+                self.assertEqual(state["last_good"]["value"], observation["value"])
+                self.assertEqual(state["last_good"]["quality"], observation["quality"])
+
+    def test_double_start_and_restart_are_rejected(self):
+        backend = BlockingBackend()
+        source = TelemetrySource(backend, poll_seconds=30)
+        self.addCleanup(source.stop)
+        self.addCleanup(backend.release.set)
+        source.start()
+        with self.assertRaises(RuntimeError):
+            source.start()
+        backend.release.set()
+        source.stop(timeout=2)
+        self.assertEqual(backend.invalidations, 1)
+        source.stop(timeout=2)
+        self.assertEqual(backend.invalidations, 1)
+        with self.assertRaises(RuntimeError):
+            source.start()
+        with self.assertRaises(RuntimeError):
+            source.poll_once()
+
+    def test_concurrent_snapshot_and_poll_are_bounded_and_serialized(self):
+        backend = BlockingBackend()
+        source = TelemetrySource(backend, poll_seconds=30)
+        self.addCleanup(source.stop)
+        self.addCleanup(backend.release.set)
+        source.start()
+        self.assertTrue(backend.entered.wait(timeout=1))
+        before = source.snapshot()
+        self.assertEqual(before["status"], "UNAVAILABLE")
+
+        snapshots = []
+        snapshot_thread = threading.Thread(target=lambda: snapshots.append(source.snapshot()),
+                                           daemon=True)
+        snapshot_thread.start()
+        snapshot_thread.join(timeout=0.5)
+        self.assertFalse(snapshot_thread.is_alive(), "snapshot blocked behind backend poll")
+        self.assertEqual(snapshots, [before])
+
+        poll_started = threading.Event()
+        polled = []
+        errors = []
+        def poll():
+            poll_started.set()
+            try:
+                polled.append(source.poll_once())
+            except BaseException as error:
+                errors.append(error)
+        poll_thread = threading.Thread(target=poll, daemon=True)
+        poll_thread.start()
+        self.assertTrue(poll_started.wait(timeout=1))
+        self.assertFalse(polled, "concurrent poll bypassed backend serialization")
+        backend.release.set()
+        poll_thread.join(timeout=2)
+        self.assertFalse(poll_thread.is_alive())
+        self.assertEqual(errors, [])
+        self.assertEqual(polled[0]["status"], "COMPLETED")
+        source.stop(timeout=2)
+        self.assertEqual(source.snapshot()["status"], "COMPLETED")
+        self.assertEqual(backend.invalidations, 1)
+
+    def test_bounded_stop_keeps_live_worker_backend_and_discards_late_sample(self):
+        backend = BlockingBackend()
+        source = TelemetrySource(backend, poll_seconds=30)
+        self.addCleanup(source.stop)
+        self.addCleanup(backend.release.set)
+        source.start()
+        self.assertTrue(backend.entered.wait(timeout=1))
+        before = source.snapshot()
+        started = time.monotonic()
+        with self.assertRaises(TimeoutError):
+            source.stop(timeout=0.05)
+        self.assertLess(time.monotonic() - started, 1)
+        self.assertEqual(backend.invalidations, 0)
+        self.assertTrue(source._thread.is_alive())
+        self.assertEqual(source.snapshot(), before)
+        with self.assertRaises(RuntimeError):
+            source.poll_once()
+        backend.release.set()
+        source._thread.join(timeout=2)
+        self.assertFalse(source._thread.is_alive())
+        source.stop(timeout=1)
+        self.assertEqual(backend.calls, 1)
+        self.assertEqual(backend.invalidations, 1)
+        self.assertEqual(source.snapshot(), before)
+        with self.assertRaises(RuntimeError):
+            source.start()
+
+    def test_stop_waits_for_in_flight_manual_poll_before_invalidation(self):
+        backend = BlockingBackend()
+        source = TelemetrySource(backend)
+        self.addCleanup(source.stop)
+        self.addCleanup(backend.release.set)
+        before = source.snapshot()
+        errors = []
+        def poll():
+            try:
+                source.poll_once()
+            except BaseException as error:
+                errors.append(error)
+        worker = threading.Thread(target=poll, daemon=True)
+        worker.start()
+        self.assertTrue(backend.entered.wait(timeout=1))
+        with self.assertRaises(TimeoutError):
+            source.stop(timeout=0.05)
+        self.assertEqual(backend.invalidations, 0)
+        backend.release.set()
+        worker.join(timeout=2)
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(errors, [])
+        source.stop(timeout=1)
+        self.assertEqual(backend.invalidations, 1)
+        self.assertEqual(source.snapshot(), before)
+
     def test_http_is_read_only_and_origin_scoped(self):
         source = TelemetrySource(Backend({"status": "UNAVAILABLE"}))
         server = ThreadingHTTPServer(("127.0.0.1", 0),
@@ -131,12 +309,15 @@ class TelemetryBridgeTests(unittest.TestCase):
             with self.assertRaises(HTTPError) as error:
                 urlopen(bad_origin, timeout=2)
             self.assertEqual(error.exception.code, 403)
+            error.exception.close()
             with self.assertRaises(HTTPError) as missing:
                 urlopen(url.replace("/snapshot", "/control"), timeout=2)
             self.assertEqual(missing.exception.code, 404)
+            missing.exception.close()
             with self.assertRaises(HTTPError) as no_write:
                 urlopen(Request(url.replace("/snapshot", "/channels"), method="POST"), timeout=2)
             self.assertEqual(no_write.exception.code, 501)
+            no_write.exception.close()
         finally:
             server.shutdown()
             server.server_close()
@@ -144,14 +325,10 @@ class TelemetryBridgeTests(unittest.TestCase):
 
 
 def test_controller_integration(binary):
-    process = subprocess.Popen([binary, "71"], stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE, text=True)
+    controller = start_controller([binary, "71"])
     source = None
     try:
-        line = process.stdout.readline().strip()
-        if not line.isdecimal():
-            raise AssertionError("reference controller did not publish its port")
-        source = TelemetrySource(LabBackend(int(line)))
+        source = TelemetrySource(LabBackend(controller.port))
         state = source.poll_once()
         if state["status"] != "COMPLETED" or state["provenance"] != "simulated_controller":
             raise AssertionError(f"unexpected controller observation: {state}")
@@ -160,12 +337,7 @@ def test_controller_integration(binary):
     finally:
         if source is not None:
             source.stop()
-        process.terminate()
-        try:
-            process.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=2)
+        controller.close()
 
 
 if __name__ == "__main__":

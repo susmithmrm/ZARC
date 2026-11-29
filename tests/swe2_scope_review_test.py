@@ -1,12 +1,18 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
+from contextlib import redirect_stderr
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import architecture_selection
 from architecture_selection import blockers, evaluate, load
-from swe2_scope_review import review
+from swe2_scope_review import main as scope_main, review
 
 
 class ScopeTests(unittest.TestCase):
@@ -73,6 +79,44 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(all(r["applicability_approval"] == "OPEN" and
                             r["acceptance"] == "NOT RUN" and r["accountable_owner_role"]
                             for r in result["requirements"]))
+
+    def test_cli_rejects_duplicate_and_nonfinite_json_without_replacing_output(self):
+        cases = (
+            ('{"baseline":"first","baseline":"second"}', "duplicate JSON field"),
+            ('{"baseline":"architecture-v1.0.0","value":1e999}', "nonfinite JSON number"),
+        )
+        for raw, message in cases:
+            with self.subTest(message=message), tempfile.TemporaryDirectory() as d:
+                work = Path(d)
+                real = work / "realization"
+                real.mkdir()
+                (real / "selection-model.json").write_text(raw, encoding="utf-8")
+                output = work / "review.json"
+                output.write_bytes(b"previous")
+                argv = ["swe2_scope_review.py", "--out", str(output)]
+                errors = io.StringIO()
+                with mock.patch.object(architecture_selection, "REAL", real), \
+                        mock.patch.object(sys, "argv", argv), redirect_stderr(errors), \
+                        self.assertRaises(SystemExit) as failure:
+                    scope_main()
+                self.assertEqual(failure.exception.code, 1)
+                self.assertIn(message, errors.getvalue())
+                self.assertEqual(output.read_bytes(), b"previous")
+
+    def test_atomic_output_failure_preserves_previous_review(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "review.json"
+            output.write_bytes(b"previous")
+            argv = ["swe2_scope_review.py", "--out", str(output)]
+            errors = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch("evidence_io.os.replace", side_effect=OSError("replace failed")), \
+                    redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+                scope_main()
+            self.assertEqual(failure.exception.code, 1)
+            self.assertIn("replace failed", errors.getvalue())
+            self.assertEqual(output.read_bytes(), b"previous")
+            self.assertEqual(list(Path(d).glob("review.json.*.tmp")), [])
 
 
 if __name__ == "__main__":

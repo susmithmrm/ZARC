@@ -1,23 +1,59 @@
 """Fail-closed structural evidence gate. Not a substitute for engineering review."""
 import argparse
 import csv
-import hashlib
-import json
+import io
 from pathlib import Path
 import re
 
-ROOT = Path(__file__).resolve().parents[1]
+from evidence_io import MAX_ARTIFACT_BYTES, load, read_bytes, sha256_file
 
-def read_csv(path):
-    with path.open(encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE_FIELDS = ("ID", "Parent", "Profiles", "Requirement", "Design_ref", "Verification_ID",
+                   "Method", "Acceptance", "Gate", "Owner", "Status", "Evidence")
+TRACE_FIELDS = ("Requirement", "Design", "Verification", "Method", "Acceptance", "Candidate_code",
+                "Candidate_tests", "Status", "Open_evidence")
+
+def read_csv(path, limit=MAX_ARTIFACT_BYTES):
+    snapshot = read_bytes(path, limit)
+    try:
+        text = snapshot.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("CSV must be UTF-8: " + str(path)) from error
+    reader = csv.reader(io.StringIO(text, newline=""), strict=True)
+    try:
+        header = next(reader)
+    except StopIteration:
+        raise ValueError("CSV has no header: " + str(path)) from None
+    except csv.Error as error:
+        raise ValueError("invalid CSV header: " + str(error)) from None
+    if not header or len(header) != len(set(header)):
+        raise ValueError("empty or duplicate CSV header: " + str(path))
+    rows = []
+    try:
+        for number, values in enumerate(reader, 2):
+            if len(values) != len(header):
+                raise ValueError(f"CSV row {number} width mismatch: {path}")
+            rows.append(dict(zip(header, values)))
+    except csv.Error as error:
+        raise ValueError("invalid CSV row: " + str(error)) from None
+    return rows
 
 def trace_errors(root):
     baseline = read_csv(root / "docs/architecture/12-Requirements-Verification.csv")
     trace = read_csv(root / "docs/REQUIREMENT-TRACE.csv")
-    base = {r["ID"]: r for r in baseline}
-    records = {r["Requirement"]: r for r in trace}
     errors = []
+    baseline_fields = set(BASELINE_FIELDS) - set(baseline[0]) if baseline else set()
+    trace_fields = set(TRACE_FIELDS) - set(trace[0]) if trace else set()
+    if not baseline:
+        errors.append("baseline requirement register must not be empty")
+    elif baseline_fields:
+        errors.append("baseline requirement register has missing columns")
+    if not trace:
+        errors.append("trace requirement register must not be empty")
+    elif trace_fields:
+        errors.append("trace requirement register has missing columns")
+    base = {r["ID"]: r for r in baseline} if not baseline_fields else {}
+    records = {r["Requirement"]: r for r in trace} if not trace_fields else {}
     if len(base) != len(baseline) or len(records) != len(trace) or set(base) != set(records):
         errors.append("trace must contain exactly the unique baseline requirements")
     for rid, row in records.items():
@@ -38,6 +74,8 @@ def trace_errors(root):
 
 def evidence_errors(base, record, directory, configuration, commit):
     errors = []
+    if not isinstance(base, dict) or not base:
+        errors.append("empty baseline requirement register")
     if not re.fullmatch(r"[0-9a-f]{40}",commit):
         errors.append("invalid commit identity")
     if record.get("configuration") != configuration or record.get("commit") != commit:
@@ -54,11 +92,11 @@ def evidence_errors(base, record, directory, configuration, commit):
         p = (directory / manifest_path).resolve()
         if not p.is_relative_to(directory.resolve()) or not p.is_file():
             errors.append("missing configuration manifest artifact")
-        elif hashlib.sha256(p.read_bytes()).hexdigest() != record.get("manifest_sha256"):
+        elif sha256_file(p) != record.get("manifest_sha256"):
             errors.append("configuration manifest hash mismatch")
     items = record.get("requirements",[])
-    if not isinstance(items,list) or any(not isinstance(x,dict) for x in items):
-        return errors+["invalid requirements collection"]
+    if not isinstance(items,list) or not items or any(not isinstance(x,dict) for x in items):
+        return errors+["invalid or empty requirements collection"]
     by_id = {x.get("id"):x for x in items}
     if len(items)!=len(by_id) or set(by_id)!=set(base):
         errors.append("evidence must address each baseline requirement exactly once")
@@ -70,7 +108,8 @@ def evidence_errors(base, record, directory, configuration, commit):
         if row.get("applicability") == "NOT_APPLICABLE":
             if base[rid]["Profiles"] == "ALL":
                 errors.append(f"{rid}: mandatory ALL requirement cannot be excluded")
-            if not row.get("rationale") or not row.get("reviewer") or not row.get("approval"):
+            if any(not isinstance(row.get(key),str) or not row[key].strip()
+                   for key in ("rationale","reviewer","approval")):
                 errors.append(f"{rid}: unreviewed exclusion")
             continue
         if row.get("applicability") != "APPLICABLE" or row.get("verdict") != "PASS":
@@ -87,7 +126,7 @@ def evidence_errors(base, record, directory, configuration, commit):
         if not path or not p.is_relative_to(directory.resolve()) or not p.is_file():
             errors.append(f"{rid}: missing raw artifact")
             continue
-        if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
+        if sha256_file(p)!=digest:
             errors.append(f"{rid}: artifact hash mismatch")
     return errors
 
@@ -104,7 +143,7 @@ def main():
             errors.append("release requires evidence file, configuration and exact commit")
         else:
             try:
-                record=json.loads(args.evidence.read_text(encoding="utf-8"))
+                record=load(args.evidence)
                 errors.extend(evidence_errors(baseline,record,args.evidence.resolve().parent,args.configuration,args.commit))
             except (ValueError,OSError,TypeError,AttributeError) as e:
                 errors.append(f"invalid evidence: {e}")

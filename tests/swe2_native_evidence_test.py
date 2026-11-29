@@ -6,9 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from swe2_native_evidence import indexed, inspect, inspect_source, read_settings, safe_path, suite_inventory
+from swe2_native_evidence import (indexed, inspect, inspect_source, read_settings,
+                                  requirement_allocations, safe_path, suite_inventory,
+                                  verified_snapshot)
 from wp01_graph import digest
 
 
@@ -24,11 +27,50 @@ class NativeEvidenceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "digest"):
                 inspect(root, record)
 
+    def test_verified_snapshot_is_private_and_hash_bound(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as snapshot:
+            root = Path(tmp)
+            record = {"path": "native.elf", "bytes": 3, "sha256": digest(b"abc")}
+            (root / "native.elf").write_bytes(b"abc")
+            verified = verified_snapshot(root, record, snapshot)
+            (root / "native.elf").write_bytes(b"abd")
+            self.assertEqual(verified.read_bytes(), b"abc")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                verified_snapshot(root, record, snapshot)
+
     def test_invalid_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ("../outside", "/outside", "nested/../../outside", "a\\b"):
                 with self.assertRaises(ValueError):
                     safe_path(Path(tmp), name)
+
+    def test_escaping_symlink_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp)
+            link = root / "link"
+            target = Path(outside) / "artifact"
+            original = Path.resolve
+
+            def resolve(path, *args, **kwargs):
+                return target if path == link else original(path, *args, **kwargs)
+
+            with mock.patch.object(Path, "resolve", resolve):
+                with self.assertRaisesRegex(ValueError, "escapes root"):
+                    safe_path(root, "link")
+
+    def test_duplicate_requirement_ids_are_not_collapsed(self):
+        requirements = [{"ID": "R1"}, {"ID": "R1"}]
+        catalog = {"components": [{"id": "C1", "requirements": ["R1"]}]}
+        with self.assertRaisesRegex(ValueError, "duplicate requirement ID"):
+            requirement_allocations(requirements, catalog)
+
+    def test_requirement_allocations_require_exact_partition(self):
+        requirements = [{"ID": "R1"}, {"ID": "R2"}]
+        catalog = {"components": [{"id": "C1", "requirements": ["R1", "R2"]}]}
+        self.assertEqual(requirement_allocations(requirements, catalog), (2, 2))
+        catalog["components"][0]["requirements"].append("R2")
+        with self.assertRaisesRegex(ValueError, "duplicate primary allocation"):
+            requirement_allocations(requirements, catalog)
 
     def test_duplicate_evidence(self):
         row = {"path": "file", "bytes": 0, "sha256": digest(b"")}

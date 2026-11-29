@@ -1,8 +1,9 @@
 """Candidate supplier admission checks. Acceptance requires independent review."""
 import argparse
-import json
 from pathlib import Path
 import re
+
+from evidence_io import load
 
 def validate_api_lifecycle(policy):
     """Validate an explicitly declared exact-version compatibility policy.
@@ -77,10 +78,14 @@ def validate(record):
                 errors.append("invalid dependency")
                 continue
             name=item.get("name")
-            if not isinstance(name,str) or not name.strip() or name in seen:
+            if not isinstance(name,str) or not name.strip():
                 errors.append("missing or duplicate dependency name")
             else:
-                seen.add(name)
+                name=name.strip()
+                if name in seen:
+                    errors.append("missing or duplicate dependency name")
+                else:
+                    seen.add(name)
             for key in ("version","license","review_reference"):
                 if not isinstance(item.get(key),str) or not item[key].strip():
                     errors.append("dependency missing "+key)
@@ -90,7 +95,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)
     a=p.parse_args()
-    errors=validate(json.loads(a.submission.read_text(encoding="utf-8")))
+    errors=validate(load(a.submission))
     if errors:
         print("\n".join(errors))
         return 1

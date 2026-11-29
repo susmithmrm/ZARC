@@ -1,20 +1,29 @@
 """Conservative requirement change-impact inventory, not ABI compatibility approval."""
 import argparse
-import csv
-import json
 from pathlib import Path
 import subprocess
+import sys
+
+from evidence_io import checked_output, dumps, load
+from verify_evidence import read_csv
 
 DEPENDENCY_FIELDS = ("name", "version", "source", "revision", "license")
 
-def impact(rows,paths):
+def impact(rows,paths,expected_ids=None):
     by_path={}
     ids=set()
     for row in rows:
-        rid=row["Requirement"];ids.add(rid)
+        rid=row["Requirement"]
+        if not isinstance(rid,str) or not rid.strip() or rid.strip()!=rid or rid in ids:
+            raise ValueError("blank or duplicate requirement ID")
+        ids.add(rid)
         for field in ("Candidate_code","Candidate_tests"):
             for path in filter(None,row[field].split(";")):
                 by_path.setdefault(path,set()).add(rid)
+    if not ids:
+        raise ValueError("requirement trace is empty")
+    if expected_ids is not None and ids!=set(expected_ids):
+        raise ValueError("trace requirement IDs differ from baseline")
     direct=set();unmapped=[]
     for path in sorted(set(paths)):
         if path in by_path:direct.update(by_path[path])
@@ -61,7 +70,7 @@ def dependency_changes(before,after):
     return changes
 
 def _review_key(item):
-    return json.dumps({"name":item.get("name"),"change":item.get("change"),
+    return dumps({"name":item.get("name"),"change":item.get("change"),
         "before":item.get("before"),"after":item.get("after")},sort_keys=True,separators=(",",":"))
 
 def validate_dependency_reviews(changes,reviews,inventory_status):
@@ -124,7 +133,7 @@ def validate_dependency_reviews(changes,reviews,inventory_status):
         "approval_asserted":False,"release_authorized":False}
 
 def _read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load(path)
 
 def main(argv=None):
     p=argparse.ArgumentParser()
@@ -138,11 +147,17 @@ def main(argv=None):
     a=p.parse_args(argv)
     root=Path(__file__).resolve().parents[1]
     def revision(ref):
-        return subprocess.check_output(["git","-C",str(root),"rev-parse","--verify",ref+"^{commit}"],text=True).strip()
-    base,head=revision(a.base),revision(a.head)
-    names=subprocess.check_output(["git","-C",str(root),"diff","--no-renames","--name-only","-z",base,head,"--"]).decode().split("\0")
-    with (root/"docs/REQUIREMENT-TRACE.csv").open(newline="",encoding="utf-8") as f:
-        result=impact(csv.DictReader(f),filter(None,names))
+        return checked_output(["git","-C",str(root),"rev-parse","--verify",ref+"^{commit}"],text=True).strip()
+    try:
+        base,head=revision(a.base),revision(a.head)
+        names=checked_output(["git","-C",str(root),"diff","--no-renames","--name-only","-z",base,head,"--"],text=True).split("\0")
+        baseline=read_csv(root/"docs/architecture/12-Requirements-Verification.csv")
+        trace=read_csv(root/"docs/REQUIREMENT-TRACE.csv")
+        expected_ids={row["ID"] for row in baseline}
+        result=impact(trace,filter(None,names),expected_ids)
+    except (OSError,ValueError,TypeError,KeyError,subprocess.CalledProcessError) as exc:
+        print(f"cannot build change impact: {exc}",file=sys.stderr)
+        return 2
     result.update(base=base,head=head,scope="review transitive dependencies and version decisions; no ABI approval inferred")
     dependency_args=(a.dependency_before,a.dependency_after,a.dependency_reviews,a.dependency_inventory_status)
     if any(value is not None for value in dependency_args):
@@ -158,8 +173,8 @@ def main(argv=None):
             raise SystemExit(f"invalid dependency review input: {exc}") from exc
         result["dependency_review"]={**report,"changes":changes,"errors":errors}
         if errors:
-            print(json.dumps(result,indent=2))
+            print(dumps(result,indent=2))
             return 1
-    print(json.dumps(result,indent=2))
+    print(dumps(result,indent=2))
     return 0
 if __name__=="__main__":raise SystemExit(main())

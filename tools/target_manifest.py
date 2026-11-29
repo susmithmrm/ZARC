@@ -5,10 +5,11 @@ approved evidence may promote a configuration beyond CANDIDATE.
 """
 import argparse
 import hashlib
-import json
 import math
 from pathlib import Path
 import re
+
+from evidence_io import atomic_write, dumps, load, read_bytes
 
 PROFILES={"edge": {"core","health"}, "companion":{"core","health","power","broker"},
           "zonal":{"core","health","endpoint"}, "integrated":{"core","health","ipc"}}
@@ -155,6 +156,10 @@ def hardware_lifecycle_delta(before,after):
                             changes.append({"field":name,"id":identity,"change":"CHANGED",
                                             "attribute":field,"before":old[identity][field],
                                             "after":new[identity][field]})
+        if before["review_reference"]!=after["review_reference"]:
+            changes.append({"field":"review_reference","change":"CHANGED",
+                            "before":before["review_reference"],
+                            "after":after["review_reference"]})
         for side,record in (("before",before),("after",after)):
             if record["review_status"]!="REVIEWED" or not record["review_reference"].strip():
                 changes.append({"field":"review_status","record":side,
@@ -255,7 +260,9 @@ def validate(m):
     for key in ("target","board","soc","revision","zephyr","toolchain","maintainer"):
         if not isinstance(m.get(key),str) or not m[key].strip():
             raise ValueError("missing "+key)
-    if m.get("schema")!=1 or m.get("api_major")!=1 or m.get("maturity")!="CANDIDATE":
+    if (type(m.get("schema")) is not int or m["schema"]!=1 or
+            type(m.get("api_major")) is not int or m["api_major"]!=1 or
+            m.get("maturity")!="CANDIDATE"):
         raise ValueError("only schema/API 1 and candidate scope admitted")
     if "profile_budgets" in m:
         validate_profile_budget_declarations(m["profile_budgets"],m.get("profile"))
@@ -331,6 +338,8 @@ def validate(m):
         for k in ("period_us","deadline_us","execution_us","stack_bytes"):
             if not number(t[k]):
                 raise ValueError("missing positive task budget")
+        if t["deadline_us"]>t["period_us"]:
+            raise ValueError("task deadline exceeds period")
         if not number(t["blocking_us"],0) or not number(t["jitter_us"],0) or not number(t["priority"],0,255):
             raise ValueError("invalid scheduling allocation")
         if t["context"]=="I0" and t["blocking_us"]:
@@ -383,10 +392,23 @@ def validate(m):
     return ordered
 
 def reconcile_kconfig(m,path):
+    if isinstance(path,bytes):
+        raw=path
+    elif isinstance(path,str):
+        raw=path.encode("utf-8")
+    else:
+        raw=read_bytes(path)
     values={}
-    for line in path.read_text().splitlines():
+    for line in raw.decode("utf-8").splitlines():
         if line.startswith("CONFIG_") and "=" in line:
-            k,v=line.split("=",1);values[k]=v=="y"
+            k,v=line.split("=",1);enabled=v=="y"
+        elif line.startswith("# CONFIG_") and line.endswith(" is not set"):
+            k=line[2:-11];enabled=False
+        else:
+            continue
+        if k in values:
+            raise ValueError("duplicate Kconfig setting: "+k)
+        values[k]=enabled
     mapping={"uart":"CONFIG_UART_ASYNC_API","can":"CONFIG_CAN","ipc":"CONFIG_IPC_SERVICE",
              "watchdog":"CONFIG_WATCHDOG","flash":"CONFIG_NVS","mcuboot":"CONFIG_MCUBOOT_IMG_MANAGER",
              "pm":"CONFIG_PM","smp":"CONFIG_SMP","zbus":"CONFIG_ZBUS"}
@@ -396,7 +418,7 @@ def reconcile_kconfig(m,path):
 
 def generate(m):
     ordered=validate(m)
-    canonical=json.dumps(m,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()
+    canonical=dumps(m,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("utf-8")
     digest=hashlib.sha256(canonical).hexdigest()
     runtime_macros=""
     if "benign_runtime" in m or "profile_runtime" in m:
@@ -407,9 +429,9 @@ def generate(m):
         runtime_macros+=f'#define ZARC_PROFILE_NAME "{m["profile"]}"\n'
         runtime_macros+=f"#define ZARC_PROFILE_ENDPOINT_COUNT {len(ids)}u\n"
         runtime_macros+="#define ZARC_PROFILE_ENDPOINTS {"+",".join("{"+str(id)+"u,"+str(runtime["feedback_max_age_ms"])+"u}" for id in ids)+"}\n"
-        for key,value in runtime.items():
+        for key in sorted(runtime):
             if key=="endpoint_ids":continue
-            runtime_macros+=f"#define ZARC_RUNTIME_{key.upper()} {value}u\n"
+            runtime_macros+=f"#define ZARC_RUNTIME_{key.upper()} {runtime[key]}u\n"
         runtime_macros+=f'#define ZARC_RUNTIME_MAIN_STACK {m["tasks"][0]["stack_bytes"]}u\n'
         runtime_macros+=f'#define ZARC_RUNTIME_MAIN_PRIORITY {m["tasks"][0]["priority"]}u\n'
         runtime_macros+=f'#define ZARC_RUNTIME_WORKER_STACK {m["tasks"][1]["stack_bytes"]}u\n'
@@ -434,22 +456,20 @@ def main():
         if args.compare_lifecycle:
             if args.manifest or args.kconfig or args.header:
                 p.error("--compare-lifecycle cannot be combined with manifest generation options")
-            old_manifest,new_manifest=(json.loads(path.read_text(encoding="utf-8"))
-                                       for path in args.compare_lifecycle)
+            old_manifest,new_manifest=(load(path) for path in args.compare_lifecycle)
             if not isinstance(old_manifest,dict) or not isinstance(new_manifest,dict):
                 raise ValueError("target manifests must be objects")
             result=hardware_lifecycle_delta(old_manifest.get("hardware_lifecycle"),
                                             new_manifest.get("hardware_lifecycle"))
-            print(json.dumps(result,indent=2,sort_keys=True))
+            print(dumps(result,indent=2,sort_keys=True))
             return 2 if result["verdict"]=="REVIEW_REQUIRED" else 0
         if args.manifest is None:
             p.error("manifest is required unless --compare-lifecycle is used")
-        m=json.loads(args.manifest.read_text(encoding="utf-8"))
+        m=load(args.manifest)
         header=generate(m)
         if args.kconfig:reconcile_kconfig(m,args.kconfig)
         if args.header:
-            args.header.parent.mkdir(parents=True,exist_ok=True)
-            args.header.write_text(header,encoding="utf-8")
+            atomic_write(args.header,header)
         print("Candidate composition admitted; no target support claim")
     except (KeyError,TypeError,ValueError,OSError) as e:
         print("Rejected:",e)

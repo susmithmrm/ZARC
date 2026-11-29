@@ -6,6 +6,7 @@ request/actuation path. Data is explicitly marked as simulated-controller data.
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import math
 import threading
 import time
 
@@ -115,17 +116,33 @@ def simulated_channel_catalogue():
 
 
 class TelemetrySource:
+    """Single-use observation source with serialized backend access.
+
+    ``poll_once`` is also allowed before ``start`` for one-shot consumers.
+    ``start`` may be called once; after ``stop`` neither restart nor polling is
+    allowed. Stop never invalidates the backend until the worker and any
+    in-flight manual poll have exited.
+    """
     def __init__(self, backend, capability=1, poll_seconds=0.2, clock_ms=None):
         if type(capability) is not int or capability <= 0:
             raise ValueError("capability must be positive")
-        if type(poll_seconds) not in (int, float) or poll_seconds <= 0:
-            raise ValueError("poll interval must be positive")
+        if (type(poll_seconds) not in (int, float) or
+                not math.isfinite(poll_seconds) or poll_seconds <= 0):
+            raise ValueError("poll interval must be positive and finite")
+        if clock_ms is not None and not callable(clock_ms):
+            raise ValueError("clock must be callable")
         self.backend = backend
         self.capability = capability
         self.poll_seconds = poll_seconds
         self.clock_ms = clock_ms or (lambda: int(time.time() * 1000))
         self._lock = threading.Lock()
+        self._poll_lock = threading.Lock()
+        self._lifecycle_lock = threading.Lock()
+        self._stop_lock = threading.Lock()
         self._stop = threading.Event()
+        self._started = False
+        self._stop_requested = False
+        self._closed = False
         self._thread = None
         self._last_good = None
         self._state = {"schema": 1, "status": "UNAVAILABLE",
@@ -134,62 +151,116 @@ class TelemetrySource:
                        "capability": capability}
 
     def start(self):
-        if self._thread is not None:
-            return
-        self._thread = threading.Thread(target=self._run, name="zarc-telemetry",
-                                        daemon=True)
-        self._thread.start()
+        with self._lifecycle_lock:
+            if self._started or self._stop_requested:
+                raise RuntimeError("TelemetrySource is single-use")
+            thread = threading.Thread(target=self._run, name="zarc-telemetry",
+                                      daemon=True)
+            self._thread = thread
+            self._started = True
+            try:
+                thread.start()
+            except BaseException:
+                self._thread = None
+                self._started = False
+                raise
 
-    def stop(self):
-        self._stop.set()
-        if self._thread is not None:
-            self._thread.join(timeout=2)
-        self.backend.invalidate()
+    def stop(self, timeout=2.0):
+        if (type(timeout) not in (int, float) or not math.isfinite(timeout)
+                or timeout <= 0):
+            raise ValueError("stop timeout must be positive and finite")
+        deadline = time.monotonic() + timeout
+        if not self._stop_lock.acquire(timeout=timeout):
+            raise TimeoutError("another stop is still in progress")
+        try:
+            with self._lifecycle_lock:
+                if self._closed:
+                    return
+                self._stop_requested = True
+                self._stop.set()
+                thread = self._thread
+            if thread is not None and thread.is_alive():
+                thread.join(timeout=max(0.0, deadline - time.monotonic()))
+                if thread.is_alive():
+                    raise TimeoutError("telemetry worker did not stop")
+            if not self._poll_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
+                raise TimeoutError("telemetry poll did not stop")
+            try:
+                self.backend.invalidate()
+                with self._lifecycle_lock:
+                    self._closed = True
+            finally:
+                self._poll_lock.release()
+        finally:
+            self._stop_lock.release()
 
     def snapshot(self):
         with self._lock:
             result = dict(self._state)
-        if self._last_good is not None:
-            result["last_good"] = dict(self._last_good)
+            if self._last_good is not None:
+                result["last_good"] = dict(self._last_good)
         return result
 
+    def _unavailable(self, status, now):
+        return {"schema": 1, "status": status,
+                "provenance": "simulated_controller",
+                "captured_at_ms": now,
+                "capability": self.capability}
+
     def poll_once(self):
-        now = self.clock_ms()
-        try:
-            observation = self.backend.snapshot(self.capability)
-            if observation.get("status") == "COMPLETED":
-                if observation.get("quality") not in (0, 1, 2, 3):
-                    raise ValueError("invalid observation quality")
-                self._last_good = {
-                    "value": observation["value"],
-                    "quality": observation["quality"],
-                    "generation": observation["generation"],
-                    "boot": observation["boot"],
-                    "captured_at_ms": now,
-                }
-                state = {"schema": 1, "status": "COMPLETED",
-                         "provenance": "simulated_controller",
-                         "captured_at_ms": now,
-                         "capability": self.capability,
-                         **self._last_good}
-            else:
-                state = {"schema": 1, "status": observation.get("status", "UNAVAILABLE"),
-                         "provenance": "simulated_controller",
-                         "captured_at_ms": now,
-                         "capability": self.capability}
-        except (OSError, ValueError, KeyError, TypeError):
-            self.backend.invalidate()
-            state = {"schema": 1, "status": "UNAVAILABLE",
-                     "provenance": "simulated_controller",
-                     "captured_at_ms": now,
-                     "capability": self.capability}
-        with self._lock:
-            self._state = state
-        return self.snapshot()
+        with self._lifecycle_lock:
+            if self._stop_requested:
+                raise RuntimeError("TelemetrySource has been stopped")
+        with self._poll_lock:
+            with self._lifecycle_lock:
+                if self._stop_requested:
+                    raise RuntimeError("TelemetrySource has been stopped")
+            now = self.clock_ms()
+            last_good = None
+            try:
+                observation = self.backend.snapshot(self.capability)
+                if not isinstance(observation, dict):
+                    raise ValueError("observation must be an object")
+                if observation.get("status") == "COMPLETED":
+                    value = observation["value"]
+                    quality = observation["quality"]
+                    boot = observation["boot"]
+                    generation = observation["generation"]
+                    if (type(value) is not int or not 0 <= value <= 3 or
+                            type(quality) is not int or not 0 <= quality <= 3 or
+                            type(boot) is not int or not 1 <= boot <= 0xFFFFFFFFFFFFFFFF or
+                            type(generation) is not int or
+                            not 0 <= generation <= 0xFFFFFFFFFFFFFFFF):
+                        raise ValueError("invalid observation values")
+                    last_good = {"value": value, "quality": quality,
+                                 "generation": generation, "boot": boot,
+                                 "captured_at_ms": now}
+                    state = {"schema": 1, "status": "COMPLETED",
+                             "provenance": "simulated_controller",
+                             "captured_at_ms": now,
+                             "capability": self.capability,
+                             **last_good}
+                else:
+                    state = self._unavailable(observation.get("status", "UNAVAILABLE"), now)
+            except (OSError, ValueError, KeyError, TypeError):
+                self.backend.invalidate()
+                state = self._unavailable("UNAVAILABLE", now)
+            with self._lifecycle_lock:
+                if not self._stop_requested:
+                    with self._lock:
+                        self._state = state
+                        if last_good is not None:
+                            self._last_good = last_good
+            return self.snapshot()
 
     def _run(self):
         while not self._stop.is_set():
-            self.poll_once()
+            try:
+                self.poll_once()
+            except RuntimeError:
+                if self._stop.is_set():
+                    return
+                raise
             self._stop.wait(self.poll_seconds)
 
 

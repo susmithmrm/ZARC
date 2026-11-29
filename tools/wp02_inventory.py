@@ -3,6 +3,8 @@
 """Compare reported native stack settings to candidate task declarations."""
 import argparse
 from pathlib import Path
+from evidence_io import atomic_write
+from target_manifest import validate
 from wp01_graph import canonical, load_json
 
 NATIVE_STACKS = {
@@ -28,6 +30,7 @@ def compare(record, manifest):
     if inv["status"] != "BUILD_INVENTORY_ONLY_NOT_ADMITTED" or settings.get(
             "CONFIG_ZARC_REFERENCE_PROFILE") != '"companion"':
         raise ValueError("wrong build context")
+    validate(manifest)
     tasks = {t["name"]: t for t in manifest["tasks"]}
     main = integer(settings.get("CONFIG_MAIN_STACK_SIZE"), "main")
     worker_sizes = inv["elf_symbols"].get("worker_stack")
@@ -61,7 +64,7 @@ def main():
     a = p.parse_args()
     try:
         result = compare(load_json(a.record), load_json(a.manifest))
-        a.out.write_bytes(canonical(result))
+        atomic_write(a.out, canonical(result))
     except (ValueError, TypeError, KeyError, OSError) as error:
         p.exit(1, "Rejected: " + str(error) + "\n")
 

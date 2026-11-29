@@ -1,10 +1,17 @@
 import hashlib
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from build_evidence import file_record
+from build_evidence import file_record, is_build_artifact, source_record, tracked_source_clean
+from architecture_build_probe import capture
+from evidence_io import (atomic_write, checked_output, dumps, loads, read_bytes,
+                         sha256_file)
+from patch_uart_emulator import main as patch_uart_main, patch as patch_uart
 from supplier_admission import validate,validate_api_lifecycle,upgrade_is_compatible
 
 class Tests(unittest.TestCase):
@@ -16,6 +23,181 @@ class Tests(unittest.TestCase):
             self.assertEqual(file_record(root,p)["path"],"artifact")
             with self.assertRaises(ValueError):
                 file_record(root/"subdirectory",p)
+    def test_build_graph_and_archive_are_inventory_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for name in ("build.ninja","app/libapp.a","generated/zarc_manifest.h","unrelated.txt"):
+                path=root/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(b"fixture")
+                self.assertEqual(is_build_artifact(path),name!="unrelated.txt")
+
+    def test_build_probe_uses_checkout_git_identity_and_confines_build(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            build=root/"build/companion"
+            build.mkdir(parents=True)
+            (build/".config").write_text('CONFIG_ZARC_REFERENCE_PROFILE="companion"\n',encoding="utf-8")
+            for name in ("zephyr.dts","zephyr.map","zephyr.elf"):
+                (build/name).write_bytes(b"fixture")
+            def output(command,**kwargs):
+                if "rev-parse" in command:
+                    return "a"*40+"\n"
+                if "nm" in command:
+                    return "0000 0004 B commands\n"
+                return "section bytes\n"
+            with mock.patch("architecture_build_probe.checked_output",side_effect=output):
+                record=capture(root,build)
+            self.assertEqual(record["commit"],"a"*40)
+            self.assertEqual(record["artifacts"][0]["path"],"build/companion/.config")
+            with self.assertRaisesRegex(ValueError,"inside the checkout"):
+                capture(root,Path(d).parent/"outside")
+
+    def test_build_probe_rejects_escaping_config_symlink(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            root=Path(d);build=root/"build/companion";build.mkdir(parents=True)
+            config=build/".config"
+            config.write_text('CONFIG_ZARC_REFERENCE_PROFILE="companion"\n',encoding="utf-8")
+            target=Path(outside)/".config"
+            original=Path.resolve
+            def resolve(path,*args,**kwargs):
+                return target if path==config else original(path,*args,**kwargs)
+            with mock.patch.object(Path,"resolve",resolve):
+                with self.assertRaisesRegex(ValueError,"escapes confined root"):
+                    capture(root,build)
+
+    def test_strict_json_and_bounded_reads(self):
+        for raw in ('{"a":1,"a":2}','{"a":NaN}','{"a":Infinity}','{"a":1e999}'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):
+                loads(raw)
+        for value in (float("nan"),float("inf"),float("-inf")):
+            with self.subTest(value=value),self.assertRaises(ValueError):
+                dumps({"value":value})
+        with tempfile.TemporaryDirectory() as d:
+            artifact=Path(d)/"artifact";artifact.write_bytes(b"abc")
+            self.assertEqual(read_bytes(artifact),b"abc")
+            self.assertEqual(sha256_file(artifact),hashlib.sha256(b"abc").hexdigest())
+            with self.assertRaisesRegex(ValueError,"size limit"):
+                read_bytes(artifact,limit=2)
+            with self.assertRaisesRegex(ValueError,"size limit"):
+                sha256_file(artifact,limit=2)
+            for limit in (-1, True, 1.5):
+                with self.subTest(limit=limit),self.assertRaisesRegex(ValueError,"invalid artifact size limit"):
+                    read_bytes(artifact,limit=limit)
+                with self.subTest(hash_limit=limit),self.assertRaisesRegex(ValueError,"invalid artifact size limit"):
+                    sha256_file(artifact,limit=limit)
+
+    def test_atomic_write_preserves_previous_file_and_cleans_temporary(self):
+        with tempfile.TemporaryDirectory() as d:
+            artifact=Path(d)/"artifact";artifact.write_bytes(b"previous")
+            with mock.patch("evidence_io.os.replace",side_effect=OSError("replace failed")):
+                with self.assertRaisesRegex(OSError,"replace failed"):
+                    atomic_write(artifact,b"next")
+            self.assertEqual(artifact.read_bytes(),b"previous")
+            self.assertEqual(list(Path(d).glob("artifact.*.tmp")),[])
+            atomic_write(artifact,b"next")
+            self.assertEqual(artifact.read_bytes(),b"next")
+
+    def test_checked_output_bounds_timeout_output_and_failures(self):
+        self.assertEqual(checked_output([sys.executable,"-c",
+            "import sys;sys.stdout.buffer.write(sys.stdin.buffer.read())"],input_data=b"input"),b"input")
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            checked_output([sys.executable,"-c",
+                "import sys;sys.stderr.buffer.write(b'bad');sys.exit(3)"])
+        self.assertEqual(failure.exception.returncode,3)
+        self.assertEqual(failure.exception.stderr,b"bad")
+        with self.assertRaisesRegex(ValueError,"timed out"):
+            checked_output([sys.executable,"-c","import time;time.sleep(5)"],timeout=0.2)
+        with self.assertRaisesRegex(ValueError,"output exceeds limit"):
+            checked_output([sys.executable,"-c",
+                "import sys;sys.stdout.buffer.write(b'x'*4096)"],max_output=1024)
+
+    def test_tracked_source_clean_does_not_trust_filters_or_index_flags(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);env=os.environ.copy()
+            env.update({"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"safe.directory",
+                        "GIT_CONFIG_VALUE_0":str(root)})
+            git=["git","-C",str(root)]
+            def run(*args):
+                return subprocess.run(git+list(args),check=True,env=env,
+                                      capture_output=True).stdout
+            run("init","--quiet");run("config","user.name","ZARC test")
+            run("config","user.email","zarc-test@example.invalid")
+            run("config","commit.gpgsign","false")
+            (root/".gitattributes").write_text("* text=auto eol=lf\n",encoding="ascii")
+            source=root/"source.txt";canonical=b"VALUE=OK\n"
+            source.write_bytes(canonical)
+            binary=root/"binary.dat";binary.write_bytes(b"\0abc")
+            run("add",".gitattributes","source.txt","binary.dat")
+            run("commit","--quiet","-m","fixture")
+            self.assertTrue(tracked_source_clean(root))
+            source.write_bytes(canonical.replace(b"\n",b"\r\n"))
+            self.assertTrue(tracked_source_clean(root))
+            source.write_bytes(b"VALUE=CHANGED\n")
+            self.assertFalse(tracked_source_clean(root))
+            binary.write_bytes(b"\0abd")
+            self.assertFalse(tracked_source_clean(root))
+            binary.write_bytes(b"\0abc");source.write_bytes(canonical)
+            for flag in ("--assume-unchanged","--skip-worktree"):
+                run("update-index",flag,"source.txt")
+                self.assertFalse(tracked_source_clean(root))
+                run("update-index","--no-"+flag[2:],"source.txt")
+            source.write_bytes(b"VALUE=STAGED\n");run("add","source.txt")
+            source.write_bytes(canonical)
+            self.assertFalse(tracked_source_clean(root))
+            run("reset","--quiet","HEAD","--","source.txt")
+            self.assertTrue(tracked_source_clean(root))
+            run("config","filter.zarc.test.clean","tr a-z A-Z")
+            run("config","filter.zarc.test.required","true")
+            (root/".gitattributes").write_text(
+                "* text=auto eol=lf\nsource.txt filter=zarc.test\n",encoding="ascii")
+            run("add",".gitattributes","source.txt");run("commit","--quiet","-m","filter")
+            self.assertTrue(tracked_source_clean(root))
+            source.write_bytes(b"value=ok\n")
+            self.assertFalse(tracked_source_clean(root))
+
+    def test_source_symlink_is_inventoried_without_following_target(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            with mock.patch.object(Path,"is_symlink",return_value=True),mock.patch(
+                    "build_evidence.os.readlink",return_value="../outside"):
+                record=source_record(root,"link")
+            self.assertEqual(record["path"],"link")
+            self.assertEqual(record["bytes"],len(b"../outside"))
+            self.assertEqual(record["sha256"],hashlib.sha256(b"../outside").hexdigest())
+
+    @staticmethod
+    def uart_fixture():
+        return ("static void uart_emul_rx_stop(void) {\n"
+                "\tuint8_t *rx_buf = NULL;\n"
+                "\trx_buf = data->rx_buf;\n"
+                "\tuart_emul_post_event(dev, &rx_buf_released_event);\n"
+                "\tuart_emul_simple_event(dev, UART_RX_DISABLED);\n"
+                "}\n"
+                "static void uart_emul_async_rx_disable_handler(void) {}\n")
+
+    def test_uart_patch_is_context_checked_and_confined(self):
+        fixture=self.uart_fixture();changed=patch_uart(fixture)
+        self.assertIn("uint8_t *rx_buf_next = NULL;",changed)
+        self.assertEqual(changed.count("rx_buf_released_event.data.rx_buf.buf = rx_buf_next;"),1)
+        crlf=fixture.replace("\n","\r\n")
+        self.assertEqual(patch_uart(crlf),changed.replace("\n","\r\n"))
+        with self.assertRaises(ValueError):
+            patch_uart(fixture.replace("rx_buf = data->rx_buf;","rx_buf = other;"))
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
+            root=Path(d);path=root/"drivers/serial/uart_emul.c"
+            path.parent.mkdir(parents=True);path.write_text(fixture,encoding="utf-8")
+            source_newline="\r\n" if b"\r\n" in path.read_bytes() else "\n"
+            self.assertEqual(patch_uart_main([str(root)]),0)
+            self.assertEqual(path.read_bytes(),changed.replace("\n",source_newline).encode("utf-8"))
+            target=Path(outside)/"uart_emul.c";original=Path.resolve
+            def resolve(candidate,*args,**kwargs):
+                return target if candidate==path else original(candidate,*args,**kwargs)
+            with mock.patch.object(Path,"resolve",resolve),mock.patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as failure:
+                    patch_uart_main([str(root)])
+            self.assertEqual(failure.exception.code,2)
+
     def test_supplier(self):
         record={k:"fixture" for k in ("supplier","component","version","maintainer","support_policy",
             "change_policy","license","api_contract","resource_budget","limitations","evidence_reference")}
@@ -29,6 +211,27 @@ class Tests(unittest.TestCase):
         record["status"]="CANDIDATE"
         record["dependencies"]=[{"name":"test","version":"1"}]
         self.assertTrue(validate(record))
+    def test_supplier_normalizes_dependency_names_before_duplicate_detection(self):
+        record={k:"fixture" for k in ("supplier","component","version","maintainer","support_policy",
+            "change_policy","license","api_contract","resource_budget","limitations","evidence_reference")}
+        record.update(revision="a"*40,status="CANDIDATE",api_lifecycle={
+            "supported_versions":["1.0"],"deprecated_versions":[],
+            "compatible_upgrades":[]})
+        dependency={"name":" dup ","version":"1","license":"MIT","review_reference":"review-1"}
+        record["dependencies"]=[dependency]
+        self.assertEqual(validate(record),[])
+        record["dependencies"].append(dict(dependency,name="dup"))
+        self.assertTrue(any("duplicate dependency name" in error
+                            for error in validate(record)))
+    def test_supplier_cli_rejects_duplicate_json_fields(self):
+        root=Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            submission=Path(d)/"submission.json"
+            submission.write_text('{"status":"CANDIDATE","status":"SUPPORTED"}',encoding="utf-8")
+            result=subprocess.run([sys.executable,str(root/"tools/supplier_admission.py"),
+                str(submission)],capture_output=True,text=True,check=False)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("duplicate JSON field",result.stderr)
 
     def test_api_lifecycle_requires_closed_exact_version_declarations(self):
         valid={"supported_versions":["v1","v2","v3"],

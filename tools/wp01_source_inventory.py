@@ -2,9 +2,11 @@
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 """Inventory tracked engineering files for review; no behavior verdict."""
 import argparse
-import json
-import subprocess
 from pathlib import Path
+import subprocess
+import sys
+
+from evidence_io import atomic_write, checked_output, dumps, load
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOTS = {"src", "include", "host", "platform", "interfaces", "apps", "tools", "tests", "config"}
@@ -12,10 +14,10 @@ ROOTS = {"src", "include", "host", "platform", "interfaces", "apps", "tools", "t
 
 def inventory(root):
     root = root.resolve()
-    catalog = json.loads((root / "docs/realization/component-catalog.json").read_text(encoding="utf-8"))
-    baseline = json.loads((root / "docs/realization/LOGICAL-BASELINE.json").read_text(encoding="utf-8"))
-    commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
-    raw = subprocess.check_output(["git", "-C", str(root), "ls-tree", "-rz", "HEAD"])
+    catalog = load(root / "docs/realization/component-catalog.json")
+    baseline = load(root / "docs/realization/LOGICAL-BASELINE.json")
+    commit = checked_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    raw = checked_output(["git", "-C", str(root), "ls-tree", "-rz", "HEAD"])
     tracked = {}
     for record in raw.split(b"\0"):
         if not record:
@@ -46,14 +48,20 @@ def inventory(root):
             "files": rows}
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
-    a = p.parse_args()
-    report = inventory(ROOT)
-    a.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "files"}, sort_keys=True))
+    a = p.parse_args(argv)
+    try:
+        report = inventory(ROOT)
+        rendered = dumps(report, indent=2, sort_keys=True) + "\n"
+        atomic_write(a.out, rendered)
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as error:
+        print(f"cannot build source inventory: {error}", file=sys.stderr)
+        return 2
+    print(dumps({k: v for k, v in report.items() if k != "files"}, sort_keys=True))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

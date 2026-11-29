@@ -6,14 +6,17 @@ Off-target engineering evidence only. No compiler command from the database is
 executed. Native build targets are queried with fixed tool arguments.
 """
 import argparse
-import json
 import subprocess
+import tempfile
 from collections import Counter
 from pathlib import Path
 
-from swe2_native_evidence import indexed, inspect, read_settings, require, safe_path
+from evidence_io import (atomic_write, checked_output, dumps, load as load_json, loads,
+                         read_bytes, read_bytes_confined)
+from swe2_native_evidence import (confined_bytes, indexed, inspect, read_settings, require,
+                                  safe_path, verified_snapshot)
 from target_manifest import generate
-from wp01_graph import canonical, digest, load_json
+from wp01_graph import canonical, digest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("companion", "edge", "zonal", "integrated")
@@ -24,13 +27,13 @@ ELF_TARGET = "zephyr/zephyr.elf"
 
 
 def run(directory, *command):
-    return subprocess.check_output(command, cwd=directory, text=True)
+    return checked_output(command, cwd=directory, text=True)
 
 
 def classify(db, build_dir, root, zephyr_root):
     require(isinstance(db, list), "invalid Ninja compilation database")
     result = {"project": [], "generated": [], "zephyr": [], "other": []}
-    seen = set()
+    seen = {}
     for row in db:
         require(isinstance(row, dict), "invalid compilation record")
         file = row.get("file")
@@ -42,9 +45,11 @@ def classify(db, build_dir, root, zephyr_root):
         src = (directory / file).resolve()
         obj = (directory / out).resolve()
         key = (src, obj)
+        normalized = {**row, "directory": str(directory), "file": str(src), "output": str(obj)}
         if key in seen:
+            require(seen[key] == normalized, "conflicting compilation records")
             continue
-        seen.add(key)
+        seen[key] = normalized
         require(obj.is_relative_to(build_dir.resolve()), "compile output outside build")
         if src.is_relative_to(build_dir.resolve()):
             category, name = "generated", src.relative_to(build_dir.resolve()).as_posix()
@@ -76,42 +81,60 @@ def match_archive(project, members):
     return rows, sorted(name for name in members if Path(name).name not in matched)
 
 
+def recorded_artifact(root, build_dir, relative, artifacts):
+    name = (build_dir / relative).relative_to(root).as_posix()
+    require(name in artifacts and inspect(root, artifacts[name]) == "HASH_MATCH",
+            "build artifact missing or unverifiable: " + name)
+    return name, artifacts[name]
+
+
 def graph_for(root, build_dir, zephyr_root, profile, source, artifacts):
-    require((build_dir / "build.ninja").is_file(), "missing Ninja build graph")
+    root = root.resolve()
+    build_dir = build_dir.resolve()
+    require(build_dir.is_relative_to(root), "build graph outside checkout")
+    graph_name, graph_record = recorded_artifact(root, build_dir, "build.ninja", artifacts)
     manifest = load_json(root / f"config/targets/native-sim-{profile}.json")
-    header = build_dir / "generated/zarc_manifest.h"
-    require(header.is_file(), "generated manifest missing")
+    header_name, header_record = recorded_artifact(root, build_dir, "generated/zarc_manifest.h", artifacts)
     expected = generate(manifest).encode("utf-8")
-    require(header.read_bytes() == expected, "actual generated manifest mismatch")
-    raw = json.loads(run(build_dir, "ninja", "-t", "compdb"))
-    compilation = classify(raw, build_dir, root, zephyr_root)
-    project = [r for r in compilation["project"] if r["source"].startswith(PROJECT_ROOTS)]
-    require(bool(project), "no project compile units identified")
-    for row in project:
-        name = row["source"]
-        require(name in source and inspect(root, source[name]) == "HASH_MATCH",
-                "project compilation source not reconciled: " + name)
-    members = run(build_dir, "ar", "t", APP_TARGET).splitlines()
-    require(bool(members), "application archive empty")
-    app, unmatched = match_archive(project, members)
-    elf_name = (build_dir / ELF_TARGET).relative_to(root).as_posix()
-    require(elf_name in artifacts and inspect(root, artifacts[elf_name]) == "HASH_MATCH",
-            "actual ELF provenance mismatch")
-    ipc = [r["source"] for r in app if r["source"] in {
-        "platform/zephyr/adapters/ipc.c", "platform/zephyr/runtime/src/ipc_fixture.c"}]
-    # Build membership is not identical to linked code/data reachability.
-    return {"profile": profile, "generated_manifest_sha256": digest(expected),
-            "manifest_header": "BYTE_IDENTICAL",
-            "elf_sha256": artifacts[elf_name]["sha256"],
-            "project_compilation_to_archive": app, "unmatched_archive_members": unmatched,
-            "compile_counts": {k: len(v) for k, v in compilation.items()},
-            "zephyr_compilation_units": compilation["zephyr"],
-            "generated_compilation_units": compilation["generated"],
-            "other_compilation_units": compilation["other"],
-            "ipc_compile_units": ipc,
-            "app_target_dependencies": run(build_dir, "ninja", "-t", "query", APP_TARGET),
-            "elf_target_dependencies": run(build_dir, "ninja", "-t", "query", ELF_TARGET),
-            "runtime_component_graph": "UNRESOLVED_NOT_ADMITTED"}
+    with tempfile.TemporaryDirectory(prefix="zarc-build-graph-") as temp:
+        graph = verified_snapshot(root, graph_record, temp, "build.ninja")
+        header_snapshot = verified_snapshot(root, header_record, temp, "zarc_manifest.h")
+        require(read_bytes(header_snapshot) == expected, "actual generated manifest mismatch")
+
+        def ninja(*arguments):
+            return run(build_dir, "ninja", "-f", str(graph), *arguments)
+
+        raw = loads(ninja("-t", "compdb"))
+        compilation = classify(raw, build_dir, root, zephyr_root)
+        project = [r for r in compilation["project"] if r["source"].startswith(PROJECT_ROOTS)]
+        require(bool(project), "no project compile units identified")
+        for row in project:
+            name = row["source"]
+            require(name in source and inspect(root, source[name]) == "HASH_MATCH",
+                    "project compilation source not reconciled: " + name)
+        archive_name, archive_record = recorded_artifact(root, build_dir, APP_TARGET, artifacts)
+        archive = verified_snapshot(root, archive_record, temp, "libapp.a")
+        members = run(temp, "ar", "t", str(archive)).splitlines()
+        require(bool(members), "application archive empty")
+        app, unmatched = match_archive(project, members)
+        elf_name, elf_record = recorded_artifact(root, build_dir, ELF_TARGET, artifacts)
+        ipc = [r["source"] for r in app if r["source"] in {
+            "platform/zephyr/adapters/ipc.c", "platform/zephyr/runtime/src/ipc_fixture.c"}]
+        # Build membership is not identical to linked code/data reachability.
+        return {"profile": profile, "generated_manifest_sha256": digest(expected),
+                "manifest_header": "BYTE_IDENTICAL", "manifest_header_sha256": header_record["sha256"],
+                "build_ninja": graph_name, "build_ninja_sha256": graph_record["sha256"],
+                "application_archive": archive_name, "application_archive_sha256": archive_record["sha256"],
+                "elf_sha256": elf_record["sha256"],
+                "project_compilation_to_archive": app, "unmatched_archive_members": unmatched,
+                "compile_counts": {k: len(v) for k, v in compilation.items()},
+                "zephyr_compilation_units": compilation["zephyr"],
+                "generated_compilation_units": compilation["generated"],
+                "other_compilation_units": compilation["other"],
+                "ipc_compile_units": ipc,
+                "app_target_dependencies": ninja("-t", "query", APP_TARGET),
+                "elf_target_dependencies": ninja("-t", "query", ELF_TARGET),
+                "runtime_component_graph": "UNRESOLVED_NOT_ADMITTED"}
 
 
 def capture(root, build_root, zephyr_root, expected_commit):
@@ -119,7 +142,7 @@ def capture(root, build_root, zephyr_root, expected_commit):
     build_root = build_root.resolve()
     require(build_root.is_relative_to(root), "build outside checkout")
     require(zephyr_root.is_dir(), "Zephyr source unavailable")
-    evidence = load_json(root / "native-build-evidence.json")
+    evidence = loads(read_bytes_confined(root, "native-build-evidence.json"))
     require(evidence["commit"] == expected_commit and evidence["tracked_source_clean"] is True,
             "incorrect native build provenance")
     source, artifacts = indexed(evidence["source"]), indexed(evidence["build_artifacts"])
@@ -127,14 +150,15 @@ def capture(root, build_root, zephyr_root, expected_commit):
     for profile in PROFILES:
         configs = []
         for cfg in build_root.rglob(".config"):
-            if read_settings(cfg.read_text(encoding="utf-8")).get(
-                    "CONFIG_ZARC_REFERENCE_PROFILE") == '"' + profile + '"':
-                configs.append(cfg)
+            config_name = cfg.relative_to(root).as_posix()
+            settings = read_settings(confined_bytes(root, config_name))
+            if settings.get("CONFIG_ZARC_REFERENCE_PROFILE") == '"' + profile + '"':
+                configs.append((cfg, safe_path(root, config_name)))
         require(len(configs) == 1, "ambiguous generated profile: " + profile)
-        config_name = configs[0].relative_to(root).as_posix()
+        config_name = configs[0][0].relative_to(root).as_posix()
         require(config_name in artifacts and inspect(root, artifacts[config_name]) == "HASH_MATCH",
                 "Kconfig provenance mismatch")
-        result.append(graph_for(root, configs[0].parent.parent, zephyr_root,
+        result.append(graph_for(root, configs[0][1].parent, zephyr_root,
                                 profile, source, artifacts))
     return {"status": "RESOLVED_NATIVE_BUILD_RELATIONSHIPS_NOT_ADMITTED",
             "commit": expected_commit, "profiles": result,
@@ -153,15 +177,15 @@ def main():
     a = p.parse_args()
     try:
         result = capture(ROOT, a.build, a.zephyr, a.expected_commit)
-        a.out.write_bytes(canonical(result))
-        print(json.dumps({"status": result["status"], "commit": result["commit"],
-                          "profiles": [{"profile": x["profile"], "compile_counts": x["compile_counts"],
-                                        "header": x["manifest_header"],
-                                        "matched_archive_members": sum(y["status"] == "ARCHIVE_MEMBER_MATCH"
-                                                                       for y in x["project_compilation_to_archive"]),
-                                        "unmatched_archive_members": x["unmatched_archive_members"],
-                                        "ipc_compile_units": x["ipc_compile_units"]}
-                                       for x in result["profiles"]]}, sort_keys=True))
+        atomic_write(a.out, canonical(result))
+        print(dumps({"status": result["status"], "commit": result["commit"],
+                     "profiles": [{"profile": x["profile"], "compile_counts": x["compile_counts"],
+                                   "header": x["manifest_header"],
+                                   "matched_archive_members": sum(y["status"] == "ARCHIVE_MEMBER_MATCH"
+                                                                  for y in x["project_compilation_to_archive"]),
+                                   "unmatched_archive_members": x["unmatched_archive_members"],
+                                   "ipc_compile_units": x["ipc_compile_units"]}
+                                  for x in result["profiles"]]}, sort_keys=True))
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
         p.exit(1, "Rejected: " + str(error) + "\n")
 

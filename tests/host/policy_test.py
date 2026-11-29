@@ -10,9 +10,13 @@ class Backend:
     def __init__(self):
         self.calls = []
         self.fail = False
-        self.invalidated = False
+        self.invalidations = 0
         self.boot = 10
         self.session = 11
+
+    @property
+    def invalidated(self):
+        return self.invalidations > 0
     def snapshot(self, cap):
         self.calls.append(("snapshot", cap))
         return {"status": "COMPLETED", "value": 1}
@@ -23,7 +27,26 @@ class Backend:
         return {"status": "ACCEPTED", "boot": self.boot,
                 "session": self.session, "request_id": 12}
     def invalidate(self):
-        self.invalidated = True
+        self.invalidations += 1
+
+class RetainedBackend(Backend):
+    """Deterministic accepted identities for retention-boundary tests."""
+    def __init__(self, request_ids):
+        super().__init__()
+        self.request_ids = iter(request_ids)
+
+    def snapshot(self, cap):
+        self.calls.append(("snapshot", cap))
+        return {"status": "COMPLETED", "value": 1}
+
+    def request(self, cap, desired, validity):
+        self.calls.append(("request", cap, desired, validity))
+        return {"status": "ACCEPTED", "boot": self.boot,
+                "session": self.session, "request_id": next(self.request_ids)}
+
+    def request_status(self, rid, *, boot, session):
+        self.calls.append(("request_status", rid, boot, session))
+        return {"status": "COMPLETED"}
 
 class Tests(unittest.TestCase):
     def test_principal_policy_is_immutable_and_strictly_typed(self):
@@ -107,26 +130,63 @@ class Tests(unittest.TestCase):
     def test_retained_request_ownership(self):
         a=Principal("a",frozenset({1}),frozenset({1}),100)
         b=Principal("b",frozenset({1}),frozenset({1}),100)
-        class Retained(Backend):
-            boot=10
-            session=11
-            def request(self,cap,desired,validity):
-                return dict(status="ACCEPTED",boot=10,session=11,request_id=12)
-            def request_status(self,rid,*,boot,session):
-                self.calls.append((rid,boot,session))
-                return dict(status="COMPLETED")
-        backend=Retained()
+        backend=RetainedBackend([12])
         gateway=Gateway(Policy({"1"*64:a,"2"*64:b}),backend)
         write=b'{"operation":"request","capability":1,"desired":2,"validity":100}'
         query=b'{"operation":"request_status","capability":1,"boot":10,"session":11,"request_id":12}'
         self.assertEqual(gateway.dispatch(a,b'{"operation":"snapshot","capability":1}')["status"],"COMPLETED")
         backend.calls.clear()
         self.assertEqual(gateway.dispatch(a,write)["status"],"ACCEPTED")
+        backend.calls.clear()
         self.assertEqual(gateway.dispatch(b,query)["status"],"UNKNOWN_OUTCOME")
         self.assertFalse(backend.calls)
         self.assertEqual(gateway.dispatch(a,query)["status"],"COMPLETED")
-        self.assertEqual(backend.calls,[(12,10,11)])
+        self.assertEqual(backend.calls,[("request_status",12,10,11)])
         self.assertEqual(gateway.dispatch(a,query.replace(b'"session":11',b'"session":12'))["status"],"UNKNOWN_OUTCOME")
+
+    def test_retained_capacity_exhaustion_fails_closed_without_retry(self):
+        principal=Principal("operator",frozenset({1}),frozenset({1}),100)
+        backend=RetainedBackend(range(1,18))
+        gateway=Gateway(Policy({"1"*64:principal}),backend)
+        snapshot=b'{"operation":"snapshot","capability":1}'
+        write=b'{"operation":"request","capability":1,"desired":2,"validity":100}'
+        self.assertEqual(gateway.dispatch(principal,snapshot)["status"],"COMPLETED")
+        for request_id in range(1,17):
+            accepted=gateway.dispatch(principal,write)
+            self.assertEqual(accepted["status"],"ACCEPTED")
+            self.assertEqual(accepted["request_id"],request_id)
+        self.assertEqual(len(gateway._owners),16)
+        requests=sum(call[0]=="request" for call in backend.calls)
+        self.assertEqual(gateway.dispatch(principal,write),{"status":"UNKNOWN_OUTCOME"})
+        self.assertEqual(backend.invalidations,1)
+        self.assertFalse(gateway._owners)
+        self.assertFalse(gateway._snapshot_ready)
+        self.assertEqual(sum(call[0]=="request" for call in backend.calls),requests+1)
+        self.assertFalse(any(call[0]=="request_status" for call in backend.calls))
+        self.assertEqual(gateway.dispatch(principal,write),{"status":"UNAVAILABLE"})
+        self.assertEqual(sum(call[0]=="request" for call in backend.calls),requests+1)
+        self.assertEqual(backend.invalidations,1)
+
+    def test_cross_owner_same_identity_fails_closed_without_retry(self):
+        a=Principal("a",frozenset({1}),frozenset({1}),100)
+        b=Principal("b",frozenset({1}),frozenset({1}),100)
+        backend=RetainedBackend([12,12])
+        gateway=Gateway(Policy({"1"*64:a,"2"*64:b}),backend)
+        snapshot=b'{"operation":"snapshot","capability":1}'
+        write=b'{"operation":"request","capability":1,"desired":2,"validity":100}'
+        query=b'{"operation":"request_status","capability":1,"boot":10,"session":11,"request_id":12}'
+        self.assertEqual(gateway.dispatch(a,snapshot)["status"],"COMPLETED")
+        self.assertEqual(gateway.dispatch(a,write)["status"],"ACCEPTED")
+        self.assertEqual(gateway.dispatch(b,write),{"status":"UNKNOWN_OUTCOME"})
+        self.assertEqual(backend.invalidations,1)
+        self.assertFalse(gateway._owners)
+        self.assertFalse(gateway._snapshot_ready)
+        self.assertEqual(gateway.dispatch(b,query),{"status":"UNKNOWN_OUTCOME"})
+        self.assertEqual(sum(call[0]=="request" for call in backend.calls),2)
+        self.assertFalse(any(call[0]=="request_status" for call in backend.calls))
+        self.assertEqual(gateway.dispatch(b,write),{"status":"UNAVAILABLE"})
+        self.assertEqual(sum(call[0]=="request" for call in backend.calls),2)
+        self.assertEqual(backend.invalidations,1)
     def test_accepted_request_requires_valid_retained_identity(self):
         principal=Principal("operator",frozenset({1}),frozenset({1}),100)
         valid={"status":"ACCEPTED","boot":10,"session":11,"request_id":12}

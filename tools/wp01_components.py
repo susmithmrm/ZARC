@@ -7,7 +7,8 @@ import argparse
 import re
 from pathlib import Path
 
-from wp01_graph import canonical, digest, load_json
+from evidence_io import atomic_write, load
+from wp01_graph import canonical, digest
 
 IDENT = re.compile(r"[a-z][a-z0-9_]{0,63}")
 VERSION = re.compile(r"(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})")
@@ -175,7 +176,7 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     try:
-        a.out.write_bytes(canonical(compose([load_json(x) for x in a.packages], load_json(a.allocation))))
+        atomic_write(a.out, canonical(compose([load(x) for x in a.packages], load(a.allocation))))
     except (ValueError, TypeError, KeyError, OSError) as error:
         p.exit(1, "Rejected: " + str(error) + "\n")
 

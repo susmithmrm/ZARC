@@ -3,11 +3,11 @@
 """SWE.2 A03 review aid; no new selection rules or applicability approval."""
 import argparse
 import copy
-import json
 from collections import Counter
 from pathlib import Path
 
 from architecture_selection import blockers, evaluate, load, report
+from evidence_io import atomic_write, dumps
 from wp01_graph import canonical as encode
 
 
@@ -53,16 +53,21 @@ def review():
             "note": "Candidate false is not approved N/A; all product and portfolio scope decisions remain OPEN."}
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
-    a = p.parse_args()
-    result = review()
-    a.out.write_bytes(encode(result))
-    print(json.dumps({"status": result["status"], "facts": len(result["candidate_fact_review"]),
-                      "expressions": result["expression_counts"],
-                      "requirements": len(result["requirements"])}, sort_keys=True))
+    a = p.parse_args(argv)
+    try:
+        result = review()
+        rendered = encode(result)
+        atomic_write(a.out, rendered)
+        print(dumps({"status": result["status"], "facts": len(result["candidate_fact_review"]),
+                     "expressions": result["expression_counts"],
+                     "requirements": len(result["requirements"])}, sort_keys=True))
+    except (KeyError, TypeError, ValueError, OSError) as error:
+        p.exit(1, "Rejected: " + str(error) + "\n")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

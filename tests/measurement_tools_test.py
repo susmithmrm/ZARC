@@ -1,15 +1,22 @@
 import csv
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
+import io
 import json
+import math
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 import unittest
+from unittest import mock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+import change_impact as change_impact_tool
+import wp01_source_inventory
 from timing_evidence import (evaluate_cycles,evaluate_transport,evaluate_profile,validate_profile_plan,
-                             evaluate_timestamps,validate_timestamp_plan)
-from change_impact import impact,dependency_changes,validate_dependency_reviews
+                             evaluate_timestamps,validate_timestamp_plan,evaluate_evidence,
+                             _trace_rows,TRACE_HEADERS,PROFILE_METRICS)
+from change_impact import impact,dependency_changes,validate_dependency_reviews,main as change_impact_main
 class Tests(unittest.TestCase):
     def test_cycles(self):
         rows=[dict(release_us=i*10,start_us=i*10,completion_us=i*10+3) for i in range(4)]
@@ -40,6 +47,16 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):evaluate_profile([dict(row,ram_bytes=1.5)],"native-sim-edge")
         with self.assertRaises(ValueError):evaluate_profile([dict(row,profile="other")],"native-sim-edge")
         with self.assertRaises(ValueError):evaluate_profile([],"native-sim-edge")
+    def test_profile_mean_is_stable_and_finite_at_float_limit(self):
+        limit=sys.float_info.max
+        row=dict(profile="native-sim-edge",**{key:limit for key in PROFILE_METRICS})
+        report=evaluate_profile([row,row,row],"native-sim-edge")
+        for key in PROFILE_METRICS:
+            with self.subTest(metric=key):
+                mean=report["metrics"][key]["mean"]
+                self.assertTrue(math.isfinite(mean))
+                self.assertEqual(mean,limit)
+        json.dumps(report,allow_nan=False)
     @staticmethod
     def profile_plan(**overrides):
         plan=dict(profile="synthetic-profile",firmware_sha256="a"*64,toolchain="synthetic-toolchain",
@@ -66,6 +83,49 @@ class Tests(unittest.TestCase):
         plan=self.profile_plan(hardware_assumptions=["synthetic"],
             staffing_assumptions=["synthetic"],limitations=["synthetic"])
         self.assertIsNone(validate_profile_plan(plan))
+    def test_trace_header_sets_and_row_widths_are_exact(self):
+        for kind,fields in TRACE_HEADERS.items():
+            with self.subTest(kind=kind):
+                snapshot=(",".join(reversed(fields))+"\n"+
+                          ",".join(["1"]*len(fields))+"\n").encode("utf-8")
+                self.assertEqual(len(list(_trace_rows(snapshot,kind))),1)
+        fields=TRACE_HEADERS["profile"]
+        valid_header=",".join(fields)
+        invalid={
+            "duplicate":valid_header+",boot_ms\n"+",".join(["1"]*(len(fields)+1))+"\n",
+            "missing":",".join(fields[:-1])+"\n"+",".join(["1"]*(len(fields)-1))+"\n",
+            "extra":valid_header+",unexpected\n"+",".join(["1"]*(len(fields)+1))+"\n",
+            "excess row":valid_header+"\n"+",".join(["1"]*(len(fields)+1))+"\n",
+            "short row":valid_header+"\n"+",".join(["1"]*(len(fields)-1))+"\n",
+        }
+        for name,text in invalid.items():
+            with self.subTest(shape=name),self.assertRaises(ValueError):
+                list(_trace_rows(text.encode("utf-8"),"profile"))
+    def test_evaluation_hashes_the_same_single_plan_and_trace_snapshots(self):
+        plan=self.profile_plan(configuration="edge-lab",board="native_sim/native/64",
+            clock="monotonic",instrument="simulator",procedure="scenario-1")
+        plan_snapshot=json.dumps(plan).encode("utf-8")
+        fields=TRACE_HEADERS["profile"]
+        trace_snapshot=(",".join(fields)+"\n"+plan["profile"]+",1,1,1,1,1,1,1\n").encode("utf-8")
+        with tempfile.TemporaryDirectory() as d:
+            work=Path(d);plan_path=work/"plan.json";trace_path=work/"trace.csv"
+            plan_path.write_bytes(plan_snapshot);trace_path.write_bytes(trace_snapshot)
+            with mock.patch("timing_evidence.read_bytes",
+                            side_effect=[plan_snapshot,trace_snapshot]) as reader:
+                result=evaluate_evidence("profile",plan_path,trace_path)
+            self.assertEqual(reader.call_args_list,[mock.call(plan_path),mock.call(trace_path)])
+        self.assertEqual(result["plan_sha256"],hashlib.sha256(plan_snapshot).hexdigest())
+        self.assertEqual(result["trace_sha256"],hashlib.sha256(trace_snapshot).hexdigest())
+    def test_measurement_plan_json_is_strict(self):
+        with tempfile.TemporaryDirectory() as d:
+            work=Path(d);plan=work/"plan.json";trace=work/"trace.csv"
+            trace.write_text(",".join(TRACE_HEADERS["profile"])+"\n",encoding="utf-8")
+            for raw in ('{"configuration":"first","configuration":"second"}',
+                        '{"configuration":NaN}'):
+                with self.subTest(raw=raw):
+                    plan.write_text(raw,encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        evaluate_evidence("profile",plan,trace)
     def test_profile_cli_records_raw_trace_and_configuration(self):
         root=Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as d:
@@ -182,6 +242,18 @@ class Tests(unittest.TestCase):
             evaluate_timestamps([dict(rows[0],scheduled_us=True),*rows[1:]],self.timestamp_plan())
         with self.assertRaisesRegex(ValueError,"negative external_us"):
             evaluate_timestamps([dict(rows[0],external_us=-1),*rows[1:]],self.timestamp_plan())
+    def test_timestamps_require_paired_acquisition_before_output_per_epoch(self):
+        for epoch in (0,1):
+            with self.subTest(epoch=epoch):
+                rows=self.timestamp_rows()
+                first=epoch*2
+                rows[first]["event"],rows[first+1]["event"]="output","acquisition"
+                with self.assertRaisesRegex(ValueError,"preceding paired acquisition"):
+                    evaluate_timestamps(rows,self.timestamp_plan())
+        rows=self.timestamp_rows()
+        rows.append(dict(rows[2],scheduled_us=500,external_us=503))
+        with self.assertRaisesRegex(ValueError,"unpaired acquisition/output"):
+            evaluate_timestamps(rows,self.timestamp_plan())
     def test_timestamp_cli_hashes_external_trace_and_fails_outside_allocation(self):
         root=Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as d:
@@ -312,4 +384,94 @@ class Tests(unittest.TestCase):
         self.assertEqual(approved_report["dependency_review"]["gate_status"],"REVIEW_RECORDS_COMPLETE")
         self.assertFalse(approved_report["dependency_review"]["approval_asserted"])
         self.assertFalse(approved_report["dependency_review"]["release_authorized"])
+
+    def test_dependency_change_cli_rejects_duplicate_and_nonfinite_json(self):
+        root=Path(__file__).resolve().parents[1]
+        record=json.dumps(self.dep("new"))
+        cases=(("["+record[:-1]+',"version":"2"}]',"duplicate JSON field"),
+               ("["+record[:-1]+',"extension_note":NaN}]',"nonfinite JSON number"))
+        with tempfile.TemporaryDirectory() as d:
+            work=Path(d);before=work/"before.json";after=work/"after.json";reviews=work/"reviews.json"
+            before.write_text("[]",encoding="utf-8");reviews.write_text("[]",encoding="utf-8")
+            for raw,message in cases:
+                with self.subTest(message=message):
+                    after.write_text(raw,encoding="utf-8")
+                    result=subprocess.run([sys.executable,str(root/"tools/change_impact.py"),
+                        "--base","HEAD","--dependency-before",str(before),"--dependency-after",str(after),
+                        "--dependency-reviews",str(reviews),"--dependency-inventory-status","APPROVED"],
+                        capture_output=True,text=True,check=False,timeout=30)
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertEqual(result.stdout,"")
+                    self.assertIn(message,result.stderr)
+
+    def test_dependency_change_cli_fails_closed_on_subprocess_limits(self):
+        for message in ("subprocess timed out: git","subprocess output exceeds limit: git"):
+            with self.subTest(message=message):
+                stdout=io.StringIO();stderr=io.StringIO()
+                with mock.patch.object(change_impact_tool,"checked_output",side_effect=ValueError(message)), \
+                        redirect_stdout(stdout),redirect_stderr(stderr):
+                    code=change_impact_main(["--base","HEAD"])
+                self.assertEqual(code,2)
+                self.assertEqual(stdout.getvalue(),"")
+                self.assertIn(message,stderr.getvalue())
+
+
+class SourceInventoryTests(unittest.TestCase):
+    @staticmethod
+    def make_root(work,catalog='{"components":[]}'):
+        root=work/"root";real=root/"docs/realization";real.mkdir(parents=True)
+        (real/"component-catalog.json").write_text(catalog,encoding="utf-8")
+        (real/"LOGICAL-BASELINE.json").write_text('{"baseline":"architecture-v1.0.0"}',encoding="utf-8")
+        return root
+
+    @staticmethod
+    def invoke(root,output):
+        stdout=io.StringIO();stderr=io.StringIO()
+        argv=["wp01_source_inventory.py","--out",str(output)]
+        with mock.patch.object(wp01_source_inventory,"ROOT",root), \
+                mock.patch.object(sys,"argv",argv),redirect_stdout(stdout),redirect_stderr(stderr):
+            code=wp01_source_inventory.main()
+        return code,stdout.getvalue(),stderr.getvalue()
+
+    def test_cli_rejects_duplicate_and_nonfinite_json_without_replacing_output(self):
+        cases=(('{"components":[],"components":[]}',"duplicate JSON field"),
+               ('{"components":[],"extension_note":Infinity}',"nonfinite JSON number"))
+        for catalog,message in cases:
+            with self.subTest(message=message),tempfile.TemporaryDirectory() as d:
+                work=Path(d);root=self.make_root(work,catalog);output=work/"inventory.json"
+                output.write_bytes(b"previous")
+                code,stdout,stderr=self.invoke(root,output)
+                self.assertEqual(code,2)
+                self.assertEqual(stdout,"")
+                self.assertIn(message,stderr)
+                self.assertEqual(output.read_bytes(),b"previous")
+
+    def test_atomic_output_failure_preserves_previous_inventory(self):
+        with tempfile.TemporaryDirectory() as d:
+            work=Path(d);root=self.make_root(work);output=work/"inventory.json"
+            output.write_bytes(b"previous")
+            tree=b"100644 blob "+b"b"*40+b"\ttools/example.py\0"
+            with mock.patch.object(wp01_source_inventory,"checked_output",
+                                   side_effect=["a"*40+"\n",tree]), \
+                    mock.patch("evidence_io.os.replace",side_effect=OSError("replace failed")):
+                code,stdout,stderr=self.invoke(root,output)
+            self.assertEqual(code,2)
+            self.assertEqual(stdout,"")
+            self.assertIn("replace failed",stderr)
+            self.assertEqual(output.read_bytes(),b"previous")
+            self.assertEqual(list(work.glob("inventory.json.*.tmp")),[])
+
+    def test_cli_fails_closed_on_subprocess_limits(self):
+        for message in ("subprocess timed out: git","subprocess output exceeds limit: git"):
+            with self.subTest(message=message),tempfile.TemporaryDirectory() as d:
+                work=Path(d);root=self.make_root(work);output=work/"inventory.json"
+                output.write_bytes(b"previous")
+                with mock.patch.object(wp01_source_inventory,"checked_output",side_effect=ValueError(message)):
+                    code,stdout,stderr=self.invoke(root,output)
+                self.assertEqual(code,2)
+                self.assertEqual(stdout,"")
+                self.assertIn(message,stderr)
+                self.assertEqual(output.read_bytes(),b"previous")
+
+
 if __name__=="__main__":unittest.main()

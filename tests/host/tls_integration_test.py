@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "host"))
 from zarc_host.broker import Gateway
 from zarc_host.lab_backend import LabBackend
 from zarc_host.security import Principal, Policy, server_context, client_context
+from process_readiness import start_controller
 
 OPENSSL = shutil.which("openssl")
 if OPENSSL is None:
@@ -53,14 +54,13 @@ with tempfile.TemporaryDirectory() as directory:
     operator=Principal("operator",frozenset({1}),frozenset({1}),50)
     policy=Policy({fingerprint(observer_cert):observer,fingerprint(operator_cert):operator})
     server=server_context(server_cert,server_key,ca)
-    controller=subprocess.Popen([sys.argv[1],"201"],stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE,text=True)
+    controller=start_controller([sys.argv[1],"201"])
     listener=socket.socket()
     stop=threading.Event()
     worker=None
     backend=None
     try:
-        port=int(controller.stdout.readline().strip())
+        port=controller.port
         backend=LabBackend(port)
         gateway=Gateway(policy,backend)
         listener.bind(("127.0.0.1",0));listener.listen(4)
@@ -81,33 +81,34 @@ with tempfile.TemporaryDirectory() as directory:
         write={"operation":"request","capability":1,"desired":2,"validity":1000}
         reader=client_context(observer_cert,observer_key,ca)
         writer=client_context(operator_cert,operator_key,ca)
-        assert exchange(reader,read)["value"]==1
-        assert exchange(reader,write)["status"]=="DENIED"
-        assert exchange(writer,write)["status"]=="ACCEPTED"
+        initial=exchange(reader,read)
+        if initial["value"]!=1:raise AssertionError(initial)
+        denied=exchange(reader,write)
+        if denied["status"]!="DENIED":raise AssertionError(denied)
+        accepted=exchange(writer,write)
+        if accepted["status"]!="ACCEPTED":raise AssertionError(accepted)
         deadline=time.monotonic()+2
         while True:
             result=exchange(reader,read)
             if result["value"]==2:
-                assert result["quality"]==1
+                if result["quality"]!=1:raise AssertionError(result)
                 break
-            assert time.monotonic()<deadline
+            if time.monotonic()>=deadline:raise AssertionError(result)
             time.sleep(.05)
         for ctx in (client_context(unknown_cert,unknown_key,ca),
                     ssl.create_default_context(ssl.Purpose.SERVER_AUTH,cafile=ca)):
             try:
-                assert exchange(ctx,read) is None
+                if exchange(ctx,read) is not None:raise AssertionError("guest identity accepted")
             except (ssl.SSLError,ConnectionError):
                 pass
-        assert exchange(reader,read)["value"]==2
+        final=exchange(reader,read)
+        if final["value"]!=2:raise AssertionError(final)
         print("TLS guest identity, denial and real desktop backend verified")
     finally:
         stop.set()
         if worker is not None:
             worker.join(4)
-            assert not worker.is_alive(), "gateway failed to stop"
+            if worker.is_alive():raise AssertionError("gateway failed to stop")
         listener.close()
         if backend is not None:backend.invalidate()
-        controller.terminate()
-        try:controller.communicate(timeout=3)
-        except subprocess.TimeoutExpired:
-            controller.kill();controller.communicate()
+        controller.close()

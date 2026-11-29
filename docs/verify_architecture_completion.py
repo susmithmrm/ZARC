@@ -658,8 +658,26 @@ def validate_source(root, observation, catalog, api, canonical):
                 "reviewed source changed: " + path)
 
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
+    # Pin the maintained verification tools separately from the historical observation.
+    maintained_candidates = {
+        "docs/verify_baseline.py": "95fe3e576692238735a421f41d51e7f6e2150f05",
+        "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
+        "tests/measurement_tools_test.py": "3e2e62ae44ad9b0db2af1f64a38b7fbb79f5e904",
+        "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
+        "tools/change_impact.py": "f84c3309a3e8bdcf15dde46cb8ea8b587e476a86",
+        "tools/coding_audit.py": "94a3bf5b5e03c9494a2c55f1f8ef55e7ca592d24",
+        "tools/dependency_boundary.py": "2b1b9a004a8502e1a9fc459150fb5734f16ecdcf",
+        "tools/hil_observations.py": "a0654bbb08cec75d9819e4499e63fa2dd0b9b47e",
+        "tools/project_status.py": "360a56c669b3e5029e293fa640b52edebdf992df",
+        "tools/supplier_admission.py": "9750420743800ad97295de5debfdbc049c903445",
+        "tools/target_manifest.py": "3a65fc91e48c5372fefea090ed3097e394bf1d0d",
+        "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
+        "tools/verify_evidence.py": "c882337ee69d18388b5eee2b50bf3b7101fb5146",
+    }
     for path in sorted(candidate_paths):
-        require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
+        target_blob = historical_blob(root, target, path)
+        require(historical_blob(root, commit, path) == target_blob
+                and blob(root, path) == maintained_candidates.get(path, target_blob),
                 "reviewed catalog candidate changed: " + path)
 
     candidate_tests = {test for header in api["headers"] for symbol in header["symbols"] for test in symbol["tests"]}

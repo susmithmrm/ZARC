@@ -1,15 +1,19 @@
 import csv
+from contextlib import redirect_stderr
+import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from project_status import (_configuration_status, _junit_status, build_report,
-                            build_support_matrix, markdown)
+                            build_support_matrix, main as status_main, markdown)
 
 
 class ProjectStatusTests(unittest.TestCase):
@@ -46,6 +50,15 @@ class ProjectStatusTests(unittest.TestCase):
         self.assertEqual(result["failures"][0]["test"], "suite.bad")
         self.assertEqual(result["failures"][0]["message"], "broken")
 
+    def test_junit_reads_bounded_shared_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "results.xml"
+            with mock.patch("project_status.read_bytes",
+                            return_value=b"<testsuites><testcase name='ok'/></testsuites>") as reader:
+                result = _junit_status(path)
+            reader.assert_called_once_with(path)
+        self.assertEqual((result["state"], result["passed"]), ("RECORDED", 1))
+
     def test_empty_or_missing_results_never_look_passed(self):
         self.assertEqual(_junit_status(None)["state"], "NOT_RUN")
         with tempfile.TemporaryDirectory() as d:
@@ -80,6 +93,47 @@ class ProjectStatusTests(unittest.TestCase):
             (directory / "bad.json").write_text(json.dumps({"maturity": "SUPPORTED"}), encoding="utf-8")
             with self.assertRaises(ValueError):
                 build_support_matrix(root)
+
+    def test_cli_rejects_strict_json_failures_without_replacing_matrix(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for relative in ("docs/architecture/12-Requirements-Verification.csv",
+                             "docs/REQUIREMENT-TRACE.csv"):
+                destination = root / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / relative, destination)
+            directory = root / "config/targets"
+            directory.mkdir(parents=True)
+            manifest = directory / "bad.json"
+            output = root / "matrix.json"
+            output.write_bytes(b"previous")
+            cases = (
+                ('{"maturity":"CANDIDATE","maturity":"CANDIDATE"}', "duplicate JSON field"),
+                ('{"maturity":"CANDIDATE","extension_note":NaN}', "nonfinite JSON number"),
+            )
+            for raw, message in cases:
+                with self.subTest(message=message):
+                    manifest.write_text(raw, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(ROOT / "tools/project_status.py"),
+                         "--root", str(root), "--support-matrix-out", str(output)],
+                        capture_output=True, text=True, check=False, timeout=30)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(output.read_bytes(), b"previous")
+
+    def test_atomic_output_failure_preserves_previous_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "status.json"
+            output.write_bytes(b"previous")
+            errors = io.StringIO()
+            with mock.patch("evidence_io.os.replace", side_effect=OSError("replace failed")), \
+                    redirect_stderr(errors):
+                code = status_main(["--root", str(ROOT), "--json-out", str(output)])
+            self.assertEqual(code, 2)
+            self.assertIn("replace failed", errors.getvalue())
+            self.assertEqual(output.read_bytes(), b"previous")
+            self.assertEqual(list(Path(d).glob("status.json.*.tmp")), [])
 
     def test_matrix_generation_and_check_are_reproducible_and_fail_closed(self):
         with tempfile.TemporaryDirectory() as d:

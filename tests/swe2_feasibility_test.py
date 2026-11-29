@@ -1,12 +1,19 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 import copy
+from contextlib import redirect_stderr
+import io
+import json
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from swe2_feasibility import evaluate
+from swe2_feasibility import evaluate, main as feasibility_main
 from wp01_graph import load_json
 
 
@@ -40,6 +47,48 @@ class FeasibilityTests(unittest.TestCase):
         self.evidence["profiles"][0]["queues"][0]["storage"] = None
         with self.assertRaises(ValueError):
             evaluate(self.manifest, self.evidence)
+
+    def test_cli_rejects_duplicate_and_nonfinite_json_without_replacing_output(self):
+        valid = json.dumps(self.evidence)
+        cases = (
+            (valid[:-1] + ',"status":"NATIVE_LINK_STORAGE_EVIDENCE_NOT_ADMITTED"}',
+             "duplicate JSON field"),
+            (valid.replace('"storage_bytes": 112', '"storage_bytes": Infinity', 1),
+             "nonfinite JSON number"),
+        )
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            evidence = work / "link.json"
+            output = work / "feasibility.json"
+            output.write_bytes(b"previous")
+            for raw, message in cases:
+                with self.subTest(message=message):
+                    evidence.write_text(raw, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(ROOT / "tools/swe2_feasibility.py"),
+                         "--link-report", str(evidence), "--out", str(output)],
+                        capture_output=True, text=True, check=False, timeout=30)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(output.read_bytes(), b"previous")
+
+    def test_atomic_output_failure_preserves_previous_analysis(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            evidence = work / "link.json"
+            evidence.write_text(json.dumps(self.evidence), encoding="utf-8")
+            output = work / "feasibility.json"
+            output.write_bytes(b"previous")
+            argv = ["swe2_feasibility.py", "--link-report", str(evidence), "--out", str(output)]
+            errors = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch("evidence_io.os.replace", side_effect=OSError("replace failed")), \
+                    redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+                feasibility_main()
+            self.assertEqual(failure.exception.code, 1)
+            self.assertIn("replace failed", errors.getvalue())
+            self.assertEqual(output.read_bytes(), b"previous")
+            self.assertEqual(list(work.glob("feasibility.json.*.tmp")), [])
 
 
 if __name__ == "__main__":

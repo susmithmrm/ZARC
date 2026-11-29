@@ -165,7 +165,7 @@ class ArchitectureCompletionTests(unittest.TestCase):
     def test_unknown_source_commit_is_rejected(self):
         model = copy.deepcopy(self.model)
         model["source_observation"]["commit"] = "0" * 40
-        with self.assertRaisesRegex(ValueError, "source commit missing"):
+        with self.assertRaisesRegex(ValueError, "source observation identity"):
             gate.validate(model)
 
     def test_changed_reviewed_blob_is_rejected(self):
@@ -217,9 +217,9 @@ class ArchitectureCompletionTests(unittest.TestCase):
             self.assertEqual(declarations["zarc_real"]["line"], 4)
 
     def test_signature_shape_ignores_parameter_names_not_types(self):
-        unnamed = gate.c_tokens("bool zarc_f(const char *, unsigned long);")[:-1]
-        named = gate.c_tokens("bool zarc_f(const char *text, unsigned long count)")
-        wrong_type = gate.c_tokens("bool zarc_f(const char *, unsigned int);")[:-1]
+        unnamed = gate.normalize_declaration("bool zarc_f(const char *, unsigned long)")
+        named = gate.normalize_declaration("bool zarc_f(const char *text, unsigned long count)")
+        wrong_type = gate.normalize_declaration("bool zarc_f(const char *, unsigned int)")
         self.assertEqual(gate.signature_shape(unnamed), gate.signature_shape(named))
         self.assertNotEqual(gate.signature_shape(unnamed), gate.signature_shape(wrong_type))
 

@@ -3,11 +3,11 @@
 """Companion architecture timing alternative sensitivity, not target admission."""
 import argparse
 import copy
-import json
 from pathlib import Path
 
+from evidence_io import atomic_write, dumps, load
 from timing_analysis import analyze
-from wp01_graph import canonical, load_json
+from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS_US = (0, 1000, 2000, 3000, 3500, 4000, 6400, 6500, 7000)
@@ -96,10 +96,10 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
     try:
-        m = load_json(ROOT / "config/targets/native-sim-companion.json")
-        result = evaluate(m, load_json(a.link_report))
-        a.out.write_bytes(canonical(result))
-        print(json.dumps({"status": result["status"],
+        m = load(ROOT / "config/targets/native-sim-companion.json")
+        result = evaluate(m, load(a.link_report))
+        atomic_write(a.out, canonical(result))
+        print(dumps({"status": result["status"],
                           "retained": result["retained_synchronous"],
                           "static_queue_backing_bytes": result["static_queue_backing_bytes"],
                           "static_queue_object_bytes": result["static_queue_object_bytes"],

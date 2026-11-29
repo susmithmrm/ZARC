@@ -4,15 +4,23 @@ Measurements are observations, not WCET proofs. No physical commands are issued.
 import argparse
 import csv
 import hashlib
-import json
+import io
 import math
 from pathlib import Path
+
+from evidence_io import dumps, loads, read_bytes
 
 def positive(x):
     return type(x) is int and x>0
 
 def integer(row,key):
-    value=int(row[key])
+    raw=row.get(key)
+    if type(raw) is int:
+        value=raw
+    elif isinstance(raw,str) and raw and raw.strip()==raw and raw.isascii() and raw.isdigit():
+        value=int(raw)
+    else:
+        raise ValueError("invalid integer "+key)
     if value<0:raise ValueError("negative "+key)
     return value
 
@@ -73,6 +81,13 @@ PROFILE_UNITS={"boot_ms":"ms","latency_us":"us","jitter_us":"us",
 
 PROFILE_PLAN_METADATA=("hardware_assumptions","staffing_assumptions","limitations")
 TIMESTAMP_EVENTS={"acquisition","output"}
+TRACE_HEADERS={
+    "cycles":("release_us","start_us","completion_us"),
+    "transport":("sent_us","received_us","tx_wire_bytes","rx_wire_bytes"),
+    "profile":("profile",)+PROFILE_METRICS,
+    "timestamps":("clock_epoch","event","scheduled_us","external_us",
+                  "timer_error_us","capture_sync_error_us"),
+}
 
 def validate_profile_plan(plan):
     """Require caller-supplied context without inferring or approving evidence."""
@@ -102,6 +117,8 @@ def evaluate_profile(rows,profile):
             raise ValueError(f"row {index}: profile identity mismatch")
         for key in PROFILE_METRICS:
             raw=row.get(key)
+            if type(raw) is bool:
+                raise ValueError(f"row {index}: invalid {key}")
             try:
                 value=float(raw)
             except (TypeError,ValueError):
@@ -116,9 +133,16 @@ def evaluate_profile(rows,profile):
         raise ValueError("profile trace has no measurements")
     summary={}
     for key,samples in values.items():
+        # Scale before summation so finite, nonnegative samples cannot overflow
+        # merely because their arithmetic mean is representable.
+        scale=max(samples)
+        mean=(0.0 if scale==0 else
+              scale*(math.fsum(value/scale for value in samples)/len(samples)))
+        if not math.isfinite(mean):
+            raise ValueError(f"nonfinite profile mean: {key}")
         summary[key]={"unit":PROFILE_UNITS[key],
                       "count":len(samples),"minimum":min(samples),"maximum":max(samples),
-                      "mean":sum(value/len(samples) for value in samples)}
+                      "mean":mean}
     return {"profile":profile,"samples":count,"metrics":summary,
             "verdict":"RECORDED",
             "scope":"observed measurements only; no universal threshold, WCET, product-support or approval claim",
@@ -217,7 +241,13 @@ def evaluate_timestamps(rows,plan):
         jitter_violations+=abs(jitter)>plan["allocated_jitter_us"]
         epochs.add(epoch)
         counts[(epoch,event)]=counts.get((epoch,event),0)+1
-        samples_by_epoch.setdefault(epoch,{"acquisition":0,"output":0})[event]+=1
+        epoch_samples=samples_by_epoch.setdefault(epoch,{"acquisition":0,"output":0})
+        if event=="acquisition":
+            if epoch_samples["acquisition"]!=epoch_samples["output"]:
+                raise ValueError(f"row {index}: acquisition/output events must be paired in clock epoch {epoch}")
+        elif epoch_samples["acquisition"]!=epoch_samples["output"]+1:
+            raise ValueError(f"row {index}: output requires a preceding paired acquisition in clock epoch {epoch}")
+        epoch_samples[event]+=1
         count+=1
         last_epoch=epoch
     if not count:
@@ -229,6 +259,8 @@ def evaluate_timestamps(rows,plan):
         for event in TIMESTAMP_EVENTS:
             if counts.get((epoch,event),0)<plan["minimum_samples_per_event_per_epoch"]:
                 raise ValueError(f"insufficient {event} samples in clock epoch {epoch}")
+        if counts[(epoch,"acquisition")]!=counts[(epoch,"output")]:
+            raise ValueError(f"unpaired acquisition/output events in clock epoch {epoch}")
     violations={"timer_accuracy":timer_violations,
                 "capture_synchronization":capture_violations,
                 "allocated_jitter":jitter_violations}
@@ -246,11 +278,70 @@ def evaluate_timestamps(rows,plan):
             "violations":violations,"approval_asserted":False,
             "scope":"caller-supplied external observations and allocations only; acquisition authenticity, target acceptance and independent approval are not asserted"}
 
-def digest(path):
-    h=hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
-    return h.hexdigest()
+def _trace_rows(snapshot,kind):
+    """Parse only the supplied bytes and reject ambiguous CSV shapes."""
+    if kind not in TRACE_HEADERS:
+        raise ValueError("unknown trace kind")
+    try:
+        text=snapshot.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("trace must be UTF-8") from None
+    reader=csv.reader(io.StringIO(text,newline=""),strict=True)
+    try:
+        header=next(reader)
+    except StopIteration:
+        raise ValueError("trace has no header") from None
+    except csv.Error as exc:
+        raise ValueError(f"invalid trace header: {exc}") from None
+    if len(header)!=len(set(header)):
+        raise ValueError("duplicate trace header")
+    expected=TRACE_HEADERS[kind]
+    missing=sorted(set(expected)-set(header))
+    extra=sorted(set(header)-set(expected))
+    if missing:
+        raise ValueError("missing trace columns: "+", ".join(missing))
+    if extra:
+        raise ValueError("unexpected trace columns: "+", ".join(extra))
+
+    def records():
+        try:
+            for row_number,values in enumerate(reader,2):
+                if len(values)!=len(header):
+                    raise ValueError(f"row {row_number}: expected {len(header)} fields, got {len(values)}")
+                yield dict(zip(header,values))
+        except csv.Error as exc:
+            raise ValueError(f"invalid trace row: {exc}") from None
+    return records()
+
+def evaluate_evidence(kind,plan_path,trace_path):
+    """Hash and evaluate the same bounded plan/trace byte snapshots."""
+    plan_snapshot=read_bytes(plan_path)
+    trace_snapshot=read_bytes(trace_path)
+    plan=loads(plan_snapshot.decode("utf-8"))
+    if not isinstance(plan,dict):
+        raise ValueError("measurement plan must be an object")
+    for key in ("configuration","board","clock","instrument","procedure"):
+        if not isinstance(plan.get(key),str) or not plan[key].strip():raise ValueError("missing "+key)
+    rows=_trace_rows(trace_snapshot,kind)
+    if kind=="cycles":
+        if plan.get("profile")=="G1-C-LAB" and (plan.get("duration_us",0)<86400000000 or plan.get("deadline_us")!=10000):
+            raise ValueError("G1-C-LAB requires 24 h and 10 ms deadline")
+        result=evaluate_cycles(rows,plan["period_us"],plan["deadline_us"],plan["duration_us"])
+    elif kind=="transport":
+        result=evaluate_transport(rows,*(plan[k] for k in ("latency_limit_us","window_us","bit_rate","bits_per_byte","utilization_permille","minimum_samples")))
+    elif kind=="profile":
+        validate_profile_plan(plan)
+        result=evaluate_profile(rows,plan["profile"])
+        for key in PROFILE_PLAN_METADATA:
+            result[key]=plan[key]
+    else:
+        result=evaluate_timestamps(rows,plan)
+    scope=(result["scope"] if kind in ("profile","timestamps") else
+           "observed measurements only; responsible reviewer must establish trace completeness and clock uncertainty")
+    result.update(configuration=plan["configuration"],
+                  plan_sha256=hashlib.sha256(plan_snapshot).hexdigest(),
+                  trace_sha256=hashlib.sha256(trace_snapshot).hexdigest(),scope=scope)
+    return result
 
 def main():
     p=argparse.ArgumentParser()
@@ -258,28 +349,8 @@ def main():
     p.add_argument("--plan",type=Path,required=True)
     p.add_argument("--trace",type=Path,required=True)
     a=p.parse_args()
-    plan=json.loads(a.plan.read_text(encoding="utf-8"))
-    for key in ("configuration","board","clock","instrument","procedure"):
-        if not isinstance(plan.get(key),str) or not plan[key].strip():raise ValueError("missing "+key)
-    with a.trace.open(newline="",encoding="utf-8") as f:
-        rows=csv.DictReader(f)
-        if a.kind=="cycles":
-            if plan.get("profile")=="G1-C-LAB" and (plan.get("duration_us",0)<86400000000 or plan.get("deadline_us")!=10000):
-                raise ValueError("G1-C-LAB requires 24 h and 10 ms deadline")
-            result=evaluate_cycles(rows,plan["period_us"],plan["deadline_us"],plan["duration_us"])
-        elif a.kind=="transport":
-            result=evaluate_transport(rows,*(plan[k] for k in ("latency_limit_us","window_us","bit_rate","bits_per_byte","utilization_permille","minimum_samples")))
-        elif a.kind=="profile":
-            validate_profile_plan(plan)
-            result=evaluate_profile(rows,plan["profile"])
-            for key in PROFILE_PLAN_METADATA:
-                result[key]=plan[key]
-        else:
-            result=evaluate_timestamps(rows,plan)
-    scope=(result["scope"] if a.kind in ("profile","timestamps") else
-           "observed measurements only; responsible reviewer must establish trace completeness and clock uncertainty")
-    result.update(configuration=plan["configuration"],plan_sha256=digest(a.plan),trace_sha256=digest(a.trace),scope=scope)
-    print(json.dumps(result,indent=2))
+    result=evaluate_evidence(a.kind,a.plan,a.trace)
+    print(dumps(result,indent=2))
     if a.kind=="profile":return 0
     if a.kind=="timestamps":return 0 if result["within_allocations"] else 1
     return 0 if result["verdict"]=="PASS" else 1

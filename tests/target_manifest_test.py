@@ -6,10 +6,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
 from target_manifest import (validate,generate,reconcile_kconfig,
-                             hardware_lifecycle_delta,
+                             hardware_lifecycle_delta,main,
                              validate_profile_budget_declarations)
 from timing_analysis import analyze
 
@@ -107,6 +108,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(report["changes"],[])
         self.assertEqual(report["hardware_acceptance"],"NOT_ASSERTED")
 
+    def test_hardware_lifecycle_review_reference_delta_requires_review(self):
+        before=self.lifecycle()
+        after=copy.deepcopy(before)
+        after["review_reference"]="synthetic:review-2"
+        report=hardware_lifecycle_delta(before,after)
+        self.assertEqual(report["verdict"],"REVIEW_REQUIRED")
+        self.assertEqual(report["changes"],[{
+            "field":"review_reference","change":"CHANGED",
+            "before":"synthetic:review-1","after":"synthetic:review-2"}])
+        self.assertEqual(report["hardware_acceptance"],"NOT_ASSERTED")
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);old=root/"before.json";new=root/"after.json"
+            old.write_text(json.dumps({"hardware_lifecycle":before}),encoding="utf-8")
+            new.write_text(json.dumps({"hardware_lifecycle":after}),encoding="utf-8")
+            result=subprocess.run([sys.executable,str(ROOT/"tools/target_manifest.py"),
+                                   "--compare-lifecycle",str(old),str(new)],
+                                  capture_output=True,text=True,check=False)
+        self.assertEqual(result.returncode,2,result.stderr)
+        self.assertEqual(json.loads(result.stdout),report)
+
     def test_empty_hardware_inventory_is_a_valid_boundary(self):
         record=self.lifecycle()
         record["errata"]=[]
@@ -203,6 +224,46 @@ class Tests(unittest.TestCase):
             p.write_text("CONFIG_CAN=y\nCONFIG_ZBUS=y\nCONFIG_PM_DEVICE_RUNTIME=y\nCONFIG_NVS=y\n")
             with self.assertRaises(ValueError):reconcile_kconfig(self.m,p)
 
+    def test_reconcile_kconfig_accepts_content_and_rejects_duplicates(self):
+        fixture=("# CONFIG_CAN is not set\nCONFIG_ZBUS=y\n"
+                 "CONFIG_PM_DEVICE_RUNTIME=y\nCONFIG_NVS=y\n")
+        for source in (fixture,fixture.encode("utf-8")):
+            with self.subTest(source_type=type(source).__name__):
+                self.assertIsNone(reconcile_kconfig(self.m,source))
+        duplicates=(fixture+"CONFIG_ZBUS=n\n",
+                    "# CONFIG_ZBUS is not set\n"+fixture,
+                    fixture.replace("CONFIG_ZBUS=y\n","CONFIG_ZBUS=y\nCONFIG_ZBUS=y\n"))
+        for text in duplicates:
+            for source in (text,text.encode("utf-8")):
+                with self.subTest(source_type=type(source).__name__,text=text),self.assertRaisesRegex(
+                        ValueError,"duplicate Kconfig setting: CONFIG_ZBUS"):
+                    reconcile_kconfig(self.m,source)
+
+    def test_schema_and_api_major_require_exact_integers(self):
+        for field in ("schema","api_major"):
+            for value in (True,False,1.0,"1",2):
+                bad=copy.deepcopy(self.m);bad[field]=value
+                with self.subTest(field=field,value=value),self.assertRaisesRegex(
+                        ValueError,"schema/API 1"):
+                    validate(bad)
+
+    def test_runtime_macros_are_independent_of_json_member_order(self):
+        for profile in ("edge","companion"):
+            original=json.loads((ROOT/f"config/targets/native-sim-{profile}.json").read_text())
+            reordered=copy.deepcopy(original)
+            key="benign_runtime" if profile=="edge" else "profile_runtime"
+            reordered[key]=dict(reversed(list(reordered[key].items())))
+            reordered=dict(reversed(list(reordered.items())))
+            with self.subTest(profile=profile):
+                self.assertEqual(generate(original),generate(reordered))
+                self.assertEqual(generate(original),generate(copy.deepcopy(original)))
+
+    def test_generate_rejects_nonfinite_extension_values(self):
+        for value in (float("nan"),float("inf"),float("-inf")):
+            bad=copy.deepcopy(self.m);bad["extension_note"]=value
+            with self.subTest(value=value),self.assertRaises(ValueError):
+                generate(bad)
+
     def test_optional_hardware_lifecycle_is_validated_at_manifest_admission(self):
         m=copy.deepcopy(self.m);m["hardware_lifecycle"]=self.lifecycle()
         self.assertEqual(validate(m),[1,2])
@@ -241,6 +302,51 @@ class Tests(unittest.TestCase):
             self.assertEqual(result.returncode,1)
             self.assertIn("Rejected: unknown profile",result.stdout)
             self.assertFalse(header.exists())
+    def test_manifest_cli_rejects_duplicate_and_nonfinite_json(self):
+        valid=json.dumps(self.m)
+        duplicate=valid.replace('"maturity": "CANDIDATE"',
+                                '"maturity": "SUPPORTED", "maturity": "CANDIDATE"',1)
+        cases=[("duplicate",duplicate,"duplicate JSON field: maturity")]
+        for token in ("NaN","Infinity","-Infinity","1e999"):
+            cases.append((token,valid[:-1]+',"extension_note":'+token+'}',
+                          "nonfinite JSON number: "+token))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);manifest=root/"candidate.json";header=root/"generated.h"
+            for label,text,message in cases:
+                manifest.write_text(text,encoding="utf-8")
+                result=subprocess.run([sys.executable,str(ROOT/"tools/target_manifest.py"),
+                                       str(manifest),"--header",str(header)],
+                                      capture_output=True,text=True,check=False)
+                with self.subTest(label=label):
+                    self.assertEqual(result.returncode,1)
+                    self.assertIn(message,result.stdout+result.stderr)
+                    self.assertFalse(header.exists())
+
+    def test_kconfig_duplicate_cli_is_rejected_without_header(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);manifest=root/"candidate.json";config=root/".config";header=root/"generated.h"
+            manifest.write_text(json.dumps(self.m),encoding="utf-8")
+            config.write_text("CONFIG_ZBUS=y\nCONFIG_ZBUS=n\nCONFIG_PM_DEVICE_RUNTIME=y\nCONFIG_NVS=y\n",
+                              encoding="utf-8")
+            result=subprocess.run([sys.executable,str(ROOT/"tools/target_manifest.py"),
+                                   str(manifest),"--kconfig",str(config),"--header",str(header)],
+                                  capture_output=True,text=True,check=False)
+            self.assertEqual(result.returncode,1)
+            self.assertIn("duplicate Kconfig setting: CONFIG_ZBUS",result.stdout)
+            self.assertFalse(header.exists())
+
+    def test_generated_header_write_is_atomic(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);manifest=root/"candidate.json";header=root/"generated"/"zarc_manifest.h"
+            manifest.write_text(json.dumps(self.m),encoding="utf-8")
+            header.parent.mkdir();header.write_bytes(b"previous complete header\n")
+            argv=["target_manifest.py",str(manifest),"--header",str(header)]
+            with mock.patch.object(sys,"argv",argv),mock.patch(
+                    "evidence_io.os.replace",side_effect=OSError("replace failed")),mock.patch("builtins.print"):
+                self.assertEqual(main(),1)
+            self.assertEqual(header.read_bytes(),b"previous complete header\n")
+            self.assertEqual(list(header.parent.glob(header.name+".*.tmp")),[])
+
     def test_invalid_profiles(self):
         for change in ("cycle","duplicate","unsupported","owner","profile","flash","uart"):
             m=copy.deepcopy(self.m)
@@ -303,6 +409,29 @@ class Tests(unittest.TestCase):
         external["memory_regions"].append(region("external","external_ram",8192,write=True))
         external["memory_regions"][2]["initialization"]="synthetic init fixture"
         self.assertEqual(validate(external),[1,2])
+    def test_physical_task_deadline_cannot_exceed_period(self):
+        m=copy.deepcopy(self.m)
+        del m["benign_runtime"]
+        m["board"]="candidate_board";m["soc"]="candidate_soc"
+        m["execution"].update(isa="arm",core="candidate",abi="candidate ABI",
+                              mode="single",byte_order="little",word_bits=32)
+        def region(name,kind,base,**kw):
+            return dict(name=name,kind=kind,base=base,size=4096,alignment=4096,
+                        read=True,write=kw.get("write",False),
+                        execute=kw.get("execute",False),cacheable=False,
+                        dma=False,owner="core")
+        m["memory_regions"]=[region("code","code",0,execute=True),
+                             region("ram","ram",4096,write=True)]
+        for task in m["tasks"]:
+            task["deadline_us"]=task["period_us"]
+        self.assertEqual(validate(m),[1,2])
+        for index in range(len(m["tasks"])):
+            bad=copy.deepcopy(m)
+            bad["tasks"][index]["deadline_us"]+=1
+            with self.subTest(task=bad["tasks"][index]["name"]),self.assertRaisesRegex(
+                    ValueError,"task deadline exceeds period"):
+                validate(bad)
+
     def test_runtime_allocation(self):
         header=generate(self.m)
         self.assertIn("#define ZARC_RUNTIME_PERIOD_MS 10u",header)

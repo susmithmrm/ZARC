@@ -144,51 +144,70 @@ if(BUILD_TESTING)
   add_test(NAME independent_service_extension COMMAND zarc_independent_extension_test)
   add_test(NAME domain_contract COMMAND zarc_contract_tests)
   add_test(NAME desktop_demo COMMAND zarc_controller_pc)
-  find_package(Python3 QUIET COMPONENTS Interpreter)
-  if(Python3_Interpreter_FOUND)
-    add_test(NAME host_mapping_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/mapping_test.py)
-    add_test(NAME release_engineering_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/release_engineering_test.py)
-    add_test(NAME measurement_tools_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/measurement_tools_test.py)
-    add_test(NAME evidence_gate_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence_gate_test.py)
-    add_test(NAME coding_audit_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/coding_audit_test.py)
-    add_test(NAME project_status_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/project_status_test.py)
-    add_test(NAME hil_oracle_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/hil_observation_test.py)
-    add_test(NAME host_tls_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/tls_integration_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
-    set_tests_properties(host_tls_integration PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
-    add_test(NAME target_manifest_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/target_manifest_test.py)
-    add_test(NAME dependency_boundary_contract COMMAND ${Python3_EXECUTABLE}
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/dependency_boundary_test.py)
-    add_test(NAME contribution_workflow_contract COMMAND ${Python3_EXECUTABLE}
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/contribution_workflow_test.py)
-    add_test(NAME localization_contract COMMAND ${Python3_EXECUTABLE}
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/localization_test.py)
-    add_test(NAME architecture_completion_contract COMMAND ${Python3_EXECUTABLE}
-      ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_completion_test.py)
-    add_test(NAME telemetry_bridge_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py)
-    add_test(NAME telemetry_controller_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
-    set_tests_properties(telemetry_controller_integration PROPERTIES TIMEOUT 20)
-    add_test(NAME session_renewal_process COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/session_renewal_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
-    set_tests_properties(session_renewal_process PROPERTIES TIMEOUT 30)
-    add_test(NAME observation_process COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/observation_process_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
-    set_tests_properties(observation_process PROPERTIES TIMEOUT 20)
-    add_test(NAME host_policy_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/policy_test.py)
-    add_test(NAME desktop_loopback COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/loopback_test.py $<TARGET_FILE:zarc_controller_lab_pc> $<TARGET_FILE:zarc_broker_pc>)
-    set_tests_properties(desktop_loopback PROPERTIES TIMEOUT 20)
-    if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
-      add_test(NAME compiler_flags_audit COMMAND ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/tools/coding_audit.py
-        --compile-commands ${CMAKE_BINARY_DIR}/compile_commands.json)
-      add_test(NAME dependency_boundary_gate COMMAND ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/tools/dependency_boundary.py
-        --compile-commands ${CMAKE_BINARY_DIR}/compile_commands.json
-        --root ${CMAKE_CURRENT_SOURCE_DIR})
-    endif()
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME host_mapping_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/mapping_test.py)
+  add_test(NAME release_engineering_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/release_engineering_test.py)
+  add_test(NAME evidence_io_hardening_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence_io_hardening_test.py)
+  add_test(NAME measurement_tools_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/measurement_tools_test.py)
+  add_test(NAME architecture_selection_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_selection_test.py)
+  add_test(NAME evidence_gate_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/evidence_gate_test.py)
+  add_test(NAME coding_audit_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/coding_audit_test.py)
+  add_test(NAME project_status_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/project_status_test.py)
+  add_test(NAME hil_oracle_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/hil_observation_test.py)
+  add_test(NAME host_tls_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/tls_integration_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
+  set_tests_properties(host_tls_integration PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+  add_test(NAME target_manifest_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/target_manifest_test.py)
+  add_test(NAME wp01_components_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wp01_components_test.py)
+  add_test(NAME wp01_graph_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wp01_graph_test.py)
+  add_test(NAME wp02_inventory_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/wp02_inventory_test.py)
+  add_test(NAME swe2_feasibility_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/swe2_feasibility_test.py)
+  add_test(NAME swe2_scope_review_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/swe2_scope_review_test.py)
+  add_test(NAME dependency_boundary_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/dependency_boundary_test.py)
+  add_test(NAME contribution_workflow_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/contribution_workflow_test.py)
+  add_test(NAME localization_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/localization_test.py)
+  add_test(NAME architecture_completion_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_completion_test.py)
+  set_tests_properties(architecture_completion_contract PROPERTIES TIMEOUT 600)
+  add_test(NAME baseline_validation_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/baseline_validation_test.py)
+  add_test(NAME realization_validation_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/realization_validation_test.py)
+  add_test(NAME swe2_build_graph_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/swe2_build_graph_test.py)
+  add_test(NAME swe2_link_inventory_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/swe2_link_inventory_test.py)
+  add_test(NAME swe2_native_evidence_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/swe2_native_evidence_test.py)
+  add_test(NAME native_evidence_hardening_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_evidence_hardening_test.py)
+  add_test(NAME telemetry_bridge_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py)
+  add_test(NAME telemetry_controller_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
+  set_tests_properties(telemetry_controller_integration PROPERTIES TIMEOUT 20)
+  add_test(NAME session_renewal_process COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/session_renewal_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
+  set_tests_properties(session_renewal_process PROPERTIES TIMEOUT 30)
+  add_test(NAME observation_process COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/observation_process_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
+  set_tests_properties(observation_process PROPERTIES TIMEOUT 20)
+  add_test(NAME host_policy_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/policy_test.py)
+  add_test(NAME desktop_loopback COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/loopback_test.py $<TARGET_FILE:zarc_controller_lab_pc> $<TARGET_FILE:zarc_broker_pc>)
+  set_tests_properties(desktop_loopback PROPERTIES TIMEOUT 20)
+  if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles")
+    add_test(NAME compiler_flags_audit COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/tools/coding_audit.py
+      --compile-commands ${CMAKE_BINARY_DIR}/compile_commands.json)
+    add_test(NAME dependency_boundary_gate COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/tools/dependency_boundary.py
+      --compile-commands ${CMAKE_BINARY_DIR}/compile_commands.json
+      --root ${CMAKE_CURRENT_SOURCE_DIR})
   endif()
   find_program(ZARC_NODE_EXECUTABLE node)
-  if(ZARC_NODE_EXECUTABLE)
-    add_test(NAME telemetry_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/telemetry_renderer_test.cjs)
-    add_test(NAME sedan_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/sedan_renderer_test.cjs)
-    add_test(NAME support_matrix_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/support_matrix_renderer_test.cjs)
+  if(NOT ZARC_NODE_EXECUTABLE)
+    message(FATAL_ERROR "Node.js is required for the renderer contract tests")
   endif()
+  add_test(NAME telemetry_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/telemetry_renderer_test.cjs)
+  add_test(NAME sedan_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/sedan_renderer_test.cjs)
+  add_test(NAME support_matrix_renderer_contract COMMAND ${ZARC_NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/renderers/support_matrix_renderer_test.cjs)
 endif()
 

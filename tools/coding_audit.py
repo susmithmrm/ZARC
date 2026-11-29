@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-import json
 from pathlib import Path
 import re
 import shlex
-import sys
+
+from evidence_io import atomic_write, dumps, loads, read_bytes
 
 
 GNU_REQUIRED = {"-Wall", "-Wextra", "-Wpedantic", "-Werror", "-std=c17"}
@@ -28,12 +28,41 @@ def _tokens(entry: dict) -> list[str]:
     command = entry.get("command")
     if not isinstance(command, str):
         return []
-    return shlex.split(command, posix=True)
+    try:
+        return shlex.split(command, posix=True)
+    except ValueError:
+        return []
 
 
 def _is_msvc(tokens: list[str]) -> bool:
     compiler = Path(tokens[0]).name.lower() if tokens else ""
     return compiler in {"cl", "cl.exe", "clang-cl", "clang-cl.exe"}
+
+
+def _policy_errors(source: str, tokens: list[str], msvc: bool) -> list[str]:
+    errors = []
+    if any(token.startswith("@") for token in tokens[1:]):
+        errors.append(f"{source}: compiler response files are not auditable")
+    standards = [token for token in tokens if token.startswith("-std=") or token.startswith("/std:")]
+    required_standard = "/std:c17" if msvc else "-std=c17"
+    if not standards or standards[-1] != required_standard:
+        errors.append(f"{source}: effective language standard must be {required_standard}")
+    if msvc:
+        levels = [token for token in tokens if re.fullmatch(r"/W[0-4]", token, re.IGNORECASE)]
+        if not levels or levels[-1].upper() != "/W4":
+            errors.append(f"{source}: effective warning level must be /W4")
+        error_flags = [token.upper() for token in tokens if token.upper() in {"/WX", "/WX-"}]
+        if not error_flags or error_flags[-1] != "/WX":
+            errors.append(f"{source}: effective warnings-as-errors policy must be /WX")
+    else:
+        if "-w" in tokens:
+            errors.append(f"{source}: -w disables the required warning policy")
+        error_flags = [token for token in tokens if token in {"-Werror", "-Wno-error"}]
+        if not error_flags or error_flags[-1] != "-Werror":
+            errors.append(f"{source}: effective warnings-as-errors policy must be -Werror")
+        if any(token.startswith("-Wno-error=") for token in tokens):
+            errors.append(f"{source}: selective -Wno-error exceptions violate the warning policy")
+    return errors
 
 
 def compile_command_errors(database: object) -> tuple[list[str], dict]:
@@ -63,6 +92,7 @@ def compile_command_errors(database: object) -> tuple[list[str], dict]:
         missing = sorted(required - present)
         if missing:
             errors.append(f"{source}: missing required {compiler_name} flags: {', '.join(missing)}")
+        errors.extend(_policy_errors(source, tokens, msvc))
 
     if c_entries == 0:
         errors.append("compile database contains no C source commands")
@@ -74,7 +104,7 @@ def compile_command_errors(database: object) -> tuple[list[str], dict]:
 def _finding_key(rule: object, uri: object, line: object) -> tuple[str, str, int] | None:
     if not isinstance(rule, str) or not rule.strip() or not isinstance(uri, str) or not uri:
         return None
-    if not isinstance(line, int) or line < 1:
+    if type(line) is not int or line < 1:
         return None
     normalized_uri = uri.replace("\\", "/")
     return rule, normalized_uri, line
@@ -157,7 +187,7 @@ def sarif_errors(sarif: object, deviations: object | None = None, today: date | 
 
 
 def _load(path: Path) -> object:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return loads(read_bytes(path).decode("utf-8"))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -203,9 +233,9 @@ def main(argv: list[str] | None = None) -> int:
 
     summary["result"] = "FAIL" if errors else "STRUCTURAL_CHECKS_PASS"
     summary["errors"] = errors
-    rendered = json.dumps(summary, indent=2, sort_keys=True)
+    rendered = dumps(summary, indent=2, sort_keys=True)
     if args.report:
-        args.report.write_text(rendered + "\n", encoding="utf-8")
+        atomic_write(args.report, rendered + "\n")
     print(rendered)
     return 1 if errors else 0
 

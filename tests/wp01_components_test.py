@@ -1,16 +1,22 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
 import copy
+from contextlib import redirect_stderr
 import hashlib
+import io
+import json
+import os
+import shutil
 import subprocess
 import tempfile
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from wp01_components import compose
+from wp01_components import compose, main as components_main
 from wp01_graph import canonical, load_json
 
 FIX = ROOT / "tests/fixtures/wp01"
@@ -44,15 +50,18 @@ class ComponentTests(unittest.TestCase):
         # fixtures. Independent supplier review and native placement stay open.
         compose([self.source, self.view], self.allocation)
         compose([self.replacement, self.view], self.allocation)
+        compiler = shutil.which(os.environ.get("CC", "cc"))
+        if compiler is None:
+            self.skipTest("WP01 separate-object fixture requires a GCC-compatible C17 compiler")
         with tempfile.TemporaryDirectory() as directory:
             tmp = Path(directory)
             def compile_object(path, output):
-                subprocess.run(["cc", "-std=c17", "-Wall", "-Wextra", "-Werror",
+                subprocess.run([compiler, "-std=c17", "-Wall", "-Wextra", "-Werror",
                                 "-pedantic", "-I", str(FIX), "-c", str(path),
                                 "-o", str(output)], check=True)
             def build_run(name, inputs):
-                exe = tmp / name
-                subprocess.run(["cc", *map(str, inputs), "-o", str(exe)], check=True)
+                exe = tmp / (name + (".exe" if sys.platform == "win32" else ""))
+                subprocess.run([compiler, *map(str, inputs), "-o", str(exe)], check=True)
                 subprocess.run([str(exe)], check=True)
             view, stand, combined = (tmp / (name + ".o") for name in
                                      ("view", "standalone", "combined"))
@@ -94,6 +103,47 @@ class ComponentTests(unittest.TestCase):
                 mutate(packages, allocation)
                 with self.assertRaises(ValueError):
                     compose(packages, allocation)
+
+    def test_cli_rejects_duplicate_and_nonfinite_json_without_replacing_output(self):
+        valid = json.dumps(self.allocation)
+        cases = (
+            (valid.replace('"schema": 1', '"schema": 1, "schema": 1', 1),
+             "duplicate JSON field"),
+            (valid.replace('"ram_bytes": 1024', '"ram_bytes": NaN', 1),
+             "nonfinite JSON number"),
+        )
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            allocation = work / "allocation.json"
+            output = work / "composition.json"
+            output.write_bytes(b"previous")
+            for raw, message in cases:
+                with self.subTest(message=message):
+                    allocation.write_text(raw, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(ROOT / "tools/wp01_components.py"),
+                         str(allocation), str(FIX / "source.json"),
+                         str(FIX / "view.json"), "--out", str(output)],
+                        capture_output=True, text=True, check=False, timeout=30)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(message, result.stderr)
+                    self.assertEqual(output.read_bytes(), b"previous")
+
+    def test_atomic_output_failure_preserves_previous_composition(self):
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / "composition.json"
+            output.write_bytes(b"previous")
+            argv = ["wp01_components.py", str(FIX / "composition.json"),
+                    str(FIX / "source.json"), str(FIX / "view.json"), "--out", str(output)]
+            errors = io.StringIO()
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch("evidence_io.os.replace", side_effect=OSError("replace failed")), \
+                    redirect_stderr(errors), self.assertRaises(SystemExit) as failure:
+                components_main()
+            self.assertEqual(failure.exception.code, 1)
+            self.assertIn("replace failed", errors.getvalue())
+            self.assertEqual(output.read_bytes(), b"previous")
+            self.assertEqual(list(Path(d).glob("composition.json.*.tmp")), [])
 
 
 if __name__ == "__main__":

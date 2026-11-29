@@ -1,3 +1,4 @@
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -47,6 +48,61 @@ class DependencyBoundaryTests(unittest.TestCase):
         (self.root / "src" / "core.c").write_text('#include "vendor/chip/registers.h"\n')
         errors, _ = dependency_errors([self.command("src/core.c", "-Iinclude")], self.root)
         self.assertTrue(any("private header include" in error for error in errors))
+
+    def test_line_spliced_private_include_fails(self):
+        (self.root / "src" / "core.c").write_text(
+            '#include \\\n "vendor/chip/registers.h"\n', encoding="utf-8")
+        errors, _ = dependency_errors([self.command("src/core.c", "-Iinclude")], self.root)
+        self.assertTrue(any("private header include" in error for error in errors))
+
+    def test_msvc_external_include_forms_fail(self):
+        for flags in (("/external:I", "platform/vendor/include"),
+                      ("/external:Iplatform/vendor/include",),
+                      ("/I", r"C:\repo\platform\include")):
+            with self.subTest(flags=flags):
+                entry = self.command("src/core.c", *flags)
+                entry["arguments"][0] = "cl.exe"
+                errors, _ = dependency_errors([entry], self.root)
+                self.assertTrue(any("private include path" in error for error in errors))
+
+    def test_response_files_and_ambiguous_windows_commands_fail_closed(self):
+        entries = [
+            self.command("src/core.c", "@flags.rsp"),
+            {"directory": str(self.root), "file": "src/core.c",
+             "command": "cc @flags.rsp -c src/core.c"},
+            {"directory": str(self.root), "file": "src/core.c",
+             "command": r'cl.exe /I"C:\repo\platform\include" /c src\core.c'},
+        ]
+        for entry in entries:
+            with self.subTest(entry=entry):
+                errors, _ = dependency_errors([entry], self.root)
+                self.assertTrue(errors)
+        self.assertTrue(any("response files" in error for error in
+                            dependency_errors([entries[0]], self.root)[0]))
+        self.assertTrue(any("ambiguous Windows" in error for error in
+                            dependency_errors([entries[2]], self.root)[0]))
+
+    def test_command_strings_are_parsed_without_losing_private_paths(self):
+        entry = {"directory": str(self.root), "file": "src/core.c",
+                 "command": 'cc -I "platform/vendor/include" -c src/core.c'}
+        errors, _ = dependency_errors([entry], self.root)
+        self.assertTrue(any("private include path" in error for error in errors))
+        entry["command"] = 'cc -I "include" -c src/core.c'
+        self.assertEqual(dependency_errors([entry], self.root)[0], [])
+
+    def test_cli_rejects_duplicate_and_nonfinite_json(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            database = Path(d) / "compile_commands.json"
+            for raw in ('[{"file":"src/a.c","file":"src/b.c"}]', "[NaN]"):
+                with self.subTest(raw=raw):
+                    database.write_text(raw, encoding="utf-8")
+                    result = subprocess.run([sys.executable,
+                        str(root / "tools/dependency_boundary.py"), "--compile-commands",
+                        str(database), "--root", str(self.root)], capture_output=True,
+                        text=True, check=False)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("JSON", result.stdout)
 
     def test_missing_generic_translation_unit_fails(self):
         errors, _ = dependency_errors(

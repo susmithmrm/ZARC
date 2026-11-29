@@ -4,10 +4,12 @@
 import argparse
 import csv
 import re
-import subprocess
+import tempfile
 from pathlib import Path, PurePosixPath
 
-from wp01_graph import canonical, digest, graph, load_json
+from evidence_io import (MAX_ARTIFACT_BYTES, atomic_write, checked_output,
+                         load as load_json, loads, read_bytes, read_bytes_confined)
+from wp01_graph import canonical, digest, graph
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("companion", "edge", "zonal", "integrated")
@@ -22,12 +24,21 @@ def require(ok, message):
 
 
 def safe_path(root, name):
-    require(isinstance(name, str) and name and "\\" not in name, "invalid evidence path")
-    rel = PurePosixPath(name)
-    require(not rel.is_absolute() and ".." not in rel.parts, "evidence path outside root")
-    path = root.joinpath(*rel.parts)
-    require(path.resolve().is_relative_to(root.resolve()), "evidence path escapes root")
-    return path
+    if isinstance(name, Path):
+        path = name
+    else:
+        require(isinstance(name, str) and name and "\\" not in name, "invalid evidence path")
+        rel = PurePosixPath(name)
+        require(not rel.is_absolute() and ".." not in rel.parts and rel.as_posix() == name,
+                "evidence path outside root")
+        path = root.joinpath(*rel.parts)
+    resolved = path.resolve()
+    require(resolved.is_relative_to(root.resolve()), "evidence path escapes root")
+    return resolved
+
+
+def confined_bytes(root, name):
+    return read_bytes_confined(root, safe_path(root, name))
 
 
 def indexed(rows):
@@ -37,36 +48,56 @@ def indexed(rows):
         require(name not in result, "duplicate evidence path: " + name)
         require(isinstance(row["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", row["sha256"]),
                 "invalid evidence digest")
-        require(type(row["bytes"]) is int and row["bytes"] >= 0, "invalid evidence size")
+        require(type(row["bytes"]) is int and 0 <= row["bytes"] <= MAX_ARTIFACT_BYTES,
+                "invalid evidence size")
         result[name] = row
     return result
+
+
+def verified_bytes(root, record):
+    raw = confined_bytes(root, record["path"])
+    require(len(raw) == record["bytes"] and digest(raw) == record["sha256"],
+            "artifact digest/size mismatch: " + record["path"])
+    return raw
 
 
 def inspect(root, record):
     path = safe_path(root, record["path"])
     if not path.is_file():
         return "NOT_ARCHIVED"
-    raw = path.read_bytes()
-    require(len(raw) == record["bytes"] and digest(raw) == record["sha256"],
-            "artifact digest/size mismatch: " + record["path"])
+    verified_bytes(root, record)
     return "HASH_MATCH"
+
+
+def verified_snapshot(root, record, directory, name="verified-artifact"):
+    require(isinstance(name, str) and name and Path(name).name == name,
+            "invalid snapshot name")
+    raw = verified_bytes(root, record)
+    target = Path(directory) / name
+    atomic_write(target, raw)
+    require(read_bytes(target) == raw, "verified snapshot copy mismatch")
+    return target
 
 
 def inspect_source(root, record):
     path = safe_path(root, record["path"])
     if not path.is_file():
         return "NOT_ARCHIVED"
-    working_blob = subprocess.check_output(
-        ["git", "-C", str(root), "hash-object", "--path=" + record["path"], str(path)],
-        text=True,
-    ).strip()
-    expected_blob = subprocess.check_output(
+    raw = confined_bytes(root, path)
+    with tempfile.TemporaryDirectory(prefix="zarc-source-") as temp:
+        snapshot = Path(temp) / "source"
+        atomic_write(snapshot, raw)
+        working_blob = checked_output(
+            ["git", "-C", str(root), "hash-object", "--path=" + record["path"], str(snapshot)],
+            text=True,
+        ).strip()
+    expected_blob = checked_output(
         ["git", "-C", str(root), "rev-parse", "HEAD:" + record["path"]],
         text=True,
     ).strip()
     require(working_blob == expected_blob,
             "working source differs from HEAD: " + record["path"])
-    committed = subprocess.check_output(
+    committed = checked_output(
         ["git", "-C", str(root), "cat-file", "blob", expected_blob],
     )
     require(len(committed) == record["bytes"] and digest(committed) == record["sha256"],
@@ -75,6 +106,8 @@ def inspect_source(root, record):
 
 
 def read_settings(raw):
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8")
     result = {}
     for line in raw.splitlines():
         if line.startswith("CONFIG_") and "=" in line:
@@ -93,9 +126,11 @@ def suite_inventory(raw):
     require(isinstance(raw, dict) and isinstance(raw.get("testsuites"), list),
             "missing Twister test suite inventory")
     rows = []
+    names = set()
     for suite in raw["testsuites"]:
         name = suite.get("name")
-        require(isinstance(name, str) and name, "missing suite identity")
+        require(isinstance(name, str) and name and name not in names, "missing or duplicate suite identity")
+        names.add(name)
         cases = suite.get("testcases", [])
         require(isinstance(cases, list), "invalid case list")
         rows.append({"name": name, "platform": suite.get("platform"),
@@ -109,9 +144,27 @@ def suite_inventory(raw):
     return rows
 
 
+def requirement_allocations(requirements, catalog):
+    requirement_ids = [row["ID"] for row in requirements]
+    require(all(isinstance(rid, str) and rid for rid in requirement_ids), "empty requirement ID")
+    require(len(requirement_ids) == len(set(requirement_ids)), "duplicate requirement ID")
+    mapped = {}
+    components = set()
+    for component in catalog["components"]:
+        cid = component["id"]
+        require(isinstance(cid, str) and cid and cid not in components, "invalid or duplicate component ID")
+        components.add(cid)
+        for rid in component["requirements"]:
+            require(isinstance(rid, str) and rid and rid not in mapped, "invalid or duplicate primary allocation")
+            mapped[rid] = cid
+    require(len(requirement_ids) == len(mapped) and set(mapped) == set(requirement_ids),
+            "missing or duplicate primary allocation")
+    return len(requirement_ids), len(mapped)
+
+
 def report(root, archive, expected_commit):
-    build = load_json(archive / "native-build-evidence.json")
-    companion = load_json(archive / "companion-build-inventory.json")
+    build = loads(read_bytes_confined(archive, "native-build-evidence.json"))
+    companion = loads(read_bytes_confined(archive, "companion-build-inventory.json"))
     require(build["commit"] == companion["commit"] == expected_commit, "wrong CI commit")
     require(build["tracked_source_clean"] is True, "dirty evidence checkout")
     require(companion["status"] == "BUILD_INVENTORY_ONLY_NOT_ADMITTED", "wrong inventory scope")
@@ -133,7 +186,10 @@ def report(root, archive, expected_commit):
     # provenance inventory. The ELF itself is not uploaded by the native job.
     companion_records = {}
     for row in companion["artifacts"]:
-        name = "twister-out/" + row["path"]
+        name = row["path"]
+        require(isinstance(name, str) and PurePosixPath(name).as_posix() == name
+                and not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts,
+                "invalid companion artifact path")
         require(PurePosixPath(name).name not in companion_records, "duplicate companion artifact kind")
         require(name in artifacts, "companion artifact not in build provenance")
         require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
@@ -146,7 +202,7 @@ def report(root, archive, expected_commit):
     twister_path = "twister-out/twister.json"
     require(twister_path in artifacts, "Twister result not recorded")
     twister_status = inspect(archive, artifacts[twister_path])
-    suites = suite_inventory(load_json(safe_path(archive, twister_path))) if twister_status == "HASH_MATCH" else []
+    suites = suite_inventory(loads(verified_bytes(archive, artifacts[twister_path]))) if twister_status == "HASH_MATCH" else []
     profiles = []
     for profile in PROFILES:
         manifest = load_json(root / f"config/targets/native-sim-{profile}.json")
@@ -154,8 +210,8 @@ def report(root, archive, expected_commit):
         for name, status in archive_status.items():
             if PurePosixPath(name).name != ".config" or status != "HASH_MATCH":
                 continue
-            cfg = safe_path(archive, name)
-            if read_settings(cfg.read_text(encoding="utf-8")).get(
+            cfg = verified_bytes(archive, artifacts[name])
+            if read_settings(cfg).get(
                     "CONFIG_ZARC_REFERENCE_PROFILE") == '"' + profile + '"':
                 matching.append(name)
         require(len(matching) <= 1, "ambiguous profile config: " + profile)
@@ -169,7 +225,7 @@ def report(root, archive, expected_commit):
                 kind: archive_status.get((folder / kind).as_posix(), "NOT_RECORDED")
                 for kind in BUILD_KINDS}
             try:
-                row["candidate_graph"] = graph(manifest, safe_path(archive, name))
+                row["candidate_graph"] = graph(manifest, verified_bytes(archive, artifacts[name]))
                 row["configuration"] = "SUPPLIED_RESOLVED_FEATURES_MATCH"
             except ValueError as error:
                 row["configuration"] = "CONFLICT_REVIEW_REQUIRED"
@@ -183,15 +239,10 @@ def report(root, archive, expected_commit):
             encoding="utf-8", newline="") as stream:
         requirements = list(csv.DictReader(stream))
     catalog = load_json(root / "docs/realization/component-catalog.json")
-    mapped = {}
-    for c in catalog["components"]:
-        for rid in c["requirements"]:
-            require(rid not in mapped, "duplicate primary allocation")
-            mapped[rid] = c["id"]
-    require(set(mapped) == {r["ID"] for r in requirements}, "missing primary allocation")
+    requirement_count, allocation_count = requirement_allocations(requirements, catalog)
     return {"status": "SWE2_EVIDENCE_REVIEW_NOT_ADMITTED",
             "evidence_commit": expected_commit, "source_files_hash_matched": required_sources,
-            "requirements": len(requirements), "primary_allocations": len(mapped),
+            "requirements": requirement_count, "primary_allocations": allocation_count,
             "native_build_artifact_counts": {s: list(archive_status.values()).count(s)
                                               for s in ("HASH_MATCH", "NOT_ARCHIVED")},
             "profiles": profiles, "twister_results_archive": twister_status,
@@ -214,7 +265,7 @@ def main():
     try:
         require(re.fullmatch(r"[0-9a-f]{40}", args.expected_commit) is not None, "invalid expected commit")
         result = report(ROOT, args.archive, args.expected_commit)
-        args.out.write_bytes(canonical(result))
+        atomic_write(args.out, canonical(result))
         print(canonical({k: v for k, v in result.items() if k not in
                         ("profiles", "companion_reported_elf_sections")}).decode("utf-8"), end="")
         for row in result["profiles"]:
