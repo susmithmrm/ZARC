@@ -174,7 +174,15 @@
       "audited_c_content_identical": true,
       "method": "All reviewed source-root files, catalog candidate paths, public headers, source units and candidate C tests were compared using Git-attribute-aware blob identity between inspected_head and target_commit."
     },
-    "limitation": "Path and blob identity establish the inspected revision, not behavioral coverage, accepted trace, physical deployment or independent approval."
+    "limitation": "Path and blob identity establish the inspected revision, not behavioral coverage, accepted trace, physical deployment or independent approval.",
+    "candidate_experiment_overlays": [
+      {
+        "path": "platform/zephyr/architecture-probe/src/main.c",
+        "baseline_blob": "4ae95d3c4555865391d42979935c5d08bafbda51",
+        "current_blob": "d5cd994f1a0e98ef88ba70538c4974969be1a6d2",
+        "purpose": "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
+      }
+    ]
   },
   "observed_api": {
     "markdown": "docs/detailed-design/OBSERVED-API-BASELINE.md",
