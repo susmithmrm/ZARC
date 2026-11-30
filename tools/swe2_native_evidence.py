@@ -174,6 +174,34 @@ def require_checkout_revision(root, expected_commit):
     require(actual == expected_commit, "source checkout commit differs from evidence")
 
 
+def companion_paths(rows, artifacts, expected_commit):
+    """Reconcile historical build-relative paths to the same-run checkout inventory."""
+    legacy_build_relative = expected_commit in (
+        EVIDENCE_COMMIT, "e24f43c666d60a28b0830115ea4d1f6dff6caaf9",
+    )
+    result = {}
+    for name, row in indexed(rows).items():
+        require(isinstance(name, str) and name and "\\" not in name
+                and PurePosixPath(name).as_posix() == name
+                and not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts,
+                "invalid companion artifact path")
+        kind = PurePosixPath(name).name
+        require(kind not in result, "duplicate companion artifact kind")
+        # These two collectors used --build twister-out as their path root.
+        # Only the exact known historical revisions permit this translation.
+        if legacy_build_relative and name not in artifacts:
+            name = "twister-out/" + name
+        require(name in artifacts, "companion artifact not in build provenance")
+        require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
+                "companion artifact provenance mismatch")
+        result[kind] = name
+    require(set(result) == set(BUILD_KINDS) | {"zephyr.elf"},
+            "incomplete companion provenance")
+    require(len({PurePosixPath(name).parent for name in result.values()}) == 1,
+            "companion artifacts from different builds")
+    return result
+
+
 def report(root, archive, expected_commit):
     require_checkout_revision(root, expected_commit)
     build = loads(read_bytes_confined(archive, "native-build-evidence.json"))
@@ -195,21 +223,7 @@ def report(root, archive, expected_commit):
     for path in required_sources:
         require(path in source and inspect_source(root, source[path]) == "HASH_MATCH",
                 "reviewed native source differs from evidence: " + path)
-    # Cross-check the separately collected companion records against the general
-    # provenance inventory. The ELF itself is not uploaded by the native job.
-    companion_records = {}
-    for row in companion["artifacts"]:
-        name = row["path"]
-        require(isinstance(name, str) and PurePosixPath(name).as_posix() == name
-                and not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts,
-                "invalid companion artifact path")
-        require(PurePosixPath(name).name not in companion_records, "duplicate companion artifact kind")
-        require(name in artifacts, "companion artifact not in build provenance")
-        require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
-                "companion artifact provenance mismatch")
-        companion_records[PurePosixPath(name).name] = name
-    require(set(companion_records) == set(BUILD_KINDS) | {"zephyr.elf"},
-            "incomplete companion provenance")
+    companion_records = companion_paths(companion["artifacts"], artifacts, expected_commit)
     archive_status = {name: inspect(archive, row) for name, row in artifacts.items()
                       if PurePosixPath(name).name in BUILD_KINDS}
     twister_path = "twister-out/twister.json"
