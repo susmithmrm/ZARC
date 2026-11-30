@@ -6,9 +6,9 @@ import copy
 import subprocess
 from pathlib import Path
 
-from evidence_io import atomic_write, dumps, load
+from evidence_io import atomic_write, dumps, load, loads
 from timing_analysis import analyze
-from swe2_native_evidence import require_checkout_revision
+from swe2_native_evidence import committed_source
 from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,8 +102,8 @@ def main():
     try:
         link_report = load(a.link_report)
         root = a.source_root.resolve()
-        require_checkout_revision(root, link_report["evidence_commit"])
-        m = load(root / "config/targets/native-sim-companion.json")
+        m = loads(committed_source(root, link_report["evidence_commit"],
+                                   "config/targets/native-sim-companion.json"))
         result = evaluate(m, link_report)
         atomic_write(a.out, canonical(result))
         print(dumps({"status": result["status"],

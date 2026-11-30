@@ -14,6 +14,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from swe2_feasibility import evaluate, main as feasibility_main
+from swe2_native_evidence import git_environment
 from wp01_graph import load_json
 
 
@@ -89,12 +90,43 @@ class FeasibilityTests(unittest.TestCase):
             self.assertIn("source checkout commit differs", result.stderr)
             self.assertEqual(output.read_bytes(), b"previous")
 
+    def test_cli_uses_committed_manifest_not_modified_worktree(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            env = git_environment()
+            git = ["git", "-C", str(root)]
+            subprocess.run(git + ["init", "--quiet"], env=env, check=True)
+            subprocess.run(git + ["config", "user.name", "ZARC test"], env=env, check=True)
+            subprocess.run(git + ["config", "user.email", "zarc-test@example.invalid"], env=env, check=True)
+            subprocess.run(git + ["config", "commit.gpgsign", "false"], env=env, check=True)
+            manifest = root / "config/targets/native-sim-companion.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps(self.manifest), encoding="utf-8")
+            subprocess.run(git + ["add", "config"], env=env, check=True)
+            subprocess.run(git + ["commit", "--quiet", "-m", "fixture"], env=env, check=True)
+            self.evidence["evidence_commit"] = subprocess.check_output(
+                git + ["rev-parse", "HEAD"], env=env, text=True).strip()
+            changed = copy.deepcopy(self.manifest)
+            next(t for t in changed["tasks"] if t["name"] == "controller_owner")["execution_us"] = 2000
+            manifest.write_text(json.dumps(changed), encoding="utf-8")
+            evidence = root / "link.json"
+            evidence.write_text(json.dumps(self.evidence), encoding="utf-8")
+            output = root / "feasibility.json"
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools/swe2_feasibility.py"),
+                 "--source-root", str(root), "--link-report", str(evidence), "--out", str(output)],
+                capture_output=True, text=True, timeout=30, check=False, env=env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(load_json(output), evaluate(self.manifest, self.evidence))
+            self.assertNotEqual(load_json(output), evaluate(changed, self.evidence))
+
     def test_atomic_output_failure_preserves_previous_analysis(self):
         with tempfile.TemporaryDirectory() as d:
             work = Path(d)
             evidence = work / "link.json"
             self.evidence["evidence_commit"] = subprocess.check_output(
-                ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True,
+                env=git_environment()).strip()
             evidence.write_text(json.dumps(self.evidence), encoding="utf-8")
             output = work / "feasibility.json"
             output.write_bytes(b"previous")

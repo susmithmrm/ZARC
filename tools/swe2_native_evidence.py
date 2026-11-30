@@ -3,6 +3,7 @@
 """SWE.2 native build evidence reconciliation. Read-only artifact analysis."""
 import argparse
 import csv
+import os
 import re
 import subprocess
 import tempfile
@@ -80,6 +81,36 @@ def verified_snapshot(root, record, directory, name="verified-artifact"):
     return target
 
 
+# Repository-local environment must not redirect an explicit source checkout.
+GIT_LOCATION_VARS = frozenset({
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE",
+    "GIT_PREFIX", "GIT_GRAFT_FILE", "GIT_REPLACE_REF_BASE",
+    "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM",
+    "GIT_IMPLICIT_WORK_TREE", "GIT_SHALLOW_FILE",
+})
+
+
+def git_environment():
+    return {key: value for key, value in os.environ.items()
+            if key.upper() not in GIT_LOCATION_VARS}
+
+
+def git_output(root, *arguments, text=False):
+    return checked_output(["git", "--no-replace-objects", "-C", str(root), *arguments],
+                          text=text, env=git_environment())
+
+
+def committed_source(root, expected_commit, relative):
+    """Read immutable committed bytes, not a mutable working-tree manifest."""
+    require_checkout_revision(root, expected_commit)
+    safe_path(root, relative)
+    require(":" not in relative, "invalid committed source path")
+    data = git_output(root, "cat-file", "blob", expected_commit + ":" + relative)
+    require_checkout_revision(root, expected_commit)
+    return data
+
+
 def inspect_source(root, record):
     path = safe_path(root, record["path"])
     if not path.is_file():
@@ -88,19 +119,13 @@ def inspect_source(root, record):
     with tempfile.TemporaryDirectory(prefix="zarc-source-") as temp:
         snapshot = Path(temp) / "source"
         atomic_write(snapshot, raw)
-        working_blob = checked_output(
-            ["git", "-C", str(root), "hash-object", "--path=" + record["path"], str(snapshot)],
-            text=True,
-        ).strip()
-    expected_blob = checked_output(
-        ["git", "-C", str(root), "rev-parse", "HEAD:" + record["path"]],
-        text=True,
-    ).strip()
+        working_blob = git_output(root, "hash-object", "--path=" + record["path"],
+                                  str(snapshot), text=True).strip()
+    expected_blob = git_output(root, "rev-parse", "HEAD:" + record["path"],
+                               text=True).strip()
     require(working_blob == expected_blob,
             "working source differs from HEAD: " + record["path"])
-    committed = checked_output(
-        ["git", "-C", str(root), "cat-file", "blob", expected_blob],
-    )
+    committed = git_output(root, "cat-file", "blob", expected_blob)
     require(len(committed) == record["bytes"] and digest(committed) == record["sha256"],
             "source digest/size mismatch: " + record["path"])
     return "HASH_MATCH"
@@ -168,9 +193,9 @@ def require_checkout_revision(root, expected_commit):
     require(isinstance(expected_commit, str) and
             re.fullmatch(r"[0-9a-f]{40}", expected_commit) is not None,
             "invalid expected commit")
-    actual = checked_output(
-        ["git", "-C", str(root), "rev-parse", "--verify", "HEAD^{commit}"],
-        text=True).strip()
+    top = git_output(root, "rev-parse", "--show-toplevel", text=True).strip()
+    require(Path(top).resolve() == Path(root).resolve(), "source checkout is not repository root")
+    actual = git_output(root, "rev-parse", "--verify", "HEAD^{commit}", text=True).strip()
     require(actual == expected_commit, "source checkout commit differs from evidence")
 
 

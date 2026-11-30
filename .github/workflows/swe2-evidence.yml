@@ -2,6 +2,7 @@ name: SWE2 native evidence reconciliation
 on:
   push:
     paths:
+      - 'tools/evidence_io.py'
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
@@ -15,6 +16,7 @@ on:
       - '.github/workflows/swe2-evidence.yml'
   pull_request:
     paths:
+      - 'tools/evidence_io.py'
       - 'tools/swe2_native_evidence.py'
       - 'tests/swe2_native_evidence_test.py'
       - 'tools/swe2_scope_review.py'
@@ -91,7 +93,8 @@ jobs:
         run: |
           # PR run metadata identifies the head; the checkout log and archived
           # reconciliation identify the actual synthetic merge revision.
-          git fetch --no-tags origin 7451942ecb1acea77321b9c547957e5da2a97547
+          git fetch --no-tags origin refs/heads/evidence/native-run-46233479319
+          test "$(git rev-parse FETCH_HEAD)" = 7451942ecb1acea77321b9c547957e5da2a97547
           git worktree add --detach "$RUNNER_TEMP/zarc-corrected-source" 7451942ecb1acea77321b9c547957e5da2a97547
           python tools/swe2_link_inventory.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --expected-commit 7451942ecb1acea77321b9c547957e5da2a97547 --archive corrected-native-evidence --out swe2-link-inventory.json
       - name: Analyze conditional architecture timing alternatives

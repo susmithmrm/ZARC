@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from swe2_build_graph import classify, match_archive, recorded_artifact
+from swe2_build_graph import classify, match_archive, recorded_artifact, resolved_inputs
 from swe2_native_evidence import indexed
 from wp01_graph import digest
 
@@ -62,6 +62,37 @@ class GraphTests(unittest.TestCase):
             (build / "build.ninja").write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "digest"):
                 recorded_artifact(root, build, "build.ninja", artifacts)
+
+    def test_resolved_configuration_inputs_bind_same_run_artifacts(self):
+        repository = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            build = root / "build"
+            manifest_name = "config/targets/native-sim-companion.json"
+            manifest = root / manifest_name
+            manifest.parent.mkdir(parents=True)
+            manifest.write_bytes((repository / manifest_name).read_bytes())
+            source = indexed([{"path": manifest_name, "bytes": len(manifest.read_bytes()),
+                               "sha256": digest(manifest.read_bytes())}])
+            data = {".config": b'CONFIG_ZARC_REFERENCE_PROFILE="companion"\nCONFIG_NVS=y\nCONFIG_PM_DEVICE_RUNTIME=y\nCONFIG_ZBUS=y\n',
+                    "zephyr.dts": b"/dts-v1/;\n", "zephyr.map": b"map fixture\n",
+                    "zephyr.elf": b"elf fixture"}
+            rows = []
+            for name, raw in data.items():
+                path = build / "zephyr" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+                rows.append({"path": path.relative_to(root).as_posix(), "bytes": len(raw), "sha256": digest(raw)})
+            result = resolved_inputs(root, build, "companion", source, indexed(rows))
+            self.assertEqual(result["status"], "CONFIGURED_BUILD_INPUTS_RECONCILED_NOT_ADMITTED")
+            self.assertEqual(set(result["native_artifacts"]), set(data))
+            self.assertEqual(result["candidate_projection"]["identity_stages"]["deployed"], "UNRESOLVED")
+            self.assertEqual(len(result["candidate_projection"]["services"]), 4)
+            with self.assertRaisesRegex(ValueError, "missing or unverifiable"):
+                resolved_inputs(root, build, "companion", source, indexed(rows[:-1]))
+            (build / "zephyr/zephyr.dts").write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                resolved_inputs(root, build, "companion", source, indexed(rows))
 
     def test_missing_output_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
