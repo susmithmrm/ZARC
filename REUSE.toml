@@ -258,6 +258,7 @@ path = [
   "site/assets/css/adoption.css",
   "site/assets/modern-sdv.svg",
   "site/index.html",
+  "site/prototype.html",
   "site/modern-architecture.html",
   "site/platform-adoption.html",
   "site/assets/css/reference.css",
