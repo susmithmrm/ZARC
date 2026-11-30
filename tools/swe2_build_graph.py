@@ -14,9 +14,9 @@ from pathlib import Path
 from evidence_io import (atomic_write, checked_output, dumps, load as load_json, loads,
                          read_bytes, read_bytes_confined)
 from swe2_native_evidence import (confined_bytes, indexed, inspect, read_settings, require,
-                                  safe_path, verified_snapshot)
+                                  safe_path, verified_bytes, verified_snapshot)
 from target_manifest import generate
-from wp01_graph import canonical, digest
+from wp01_graph import canonical, digest, graph as project_graph
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ("companion", "edge", "zonal", "integrated")
@@ -86,6 +86,33 @@ def recorded_artifact(root, build_dir, relative, artifacts):
     require(name in artifacts and inspect(root, artifacts[name]) == "HASH_MATCH",
             "build artifact missing or unverifiable: " + name)
     return name, artifacts[name]
+
+
+def resolved_inputs(root, build_dir, profile, source, artifacts):
+    """Tie declared service graph to actual same-run native configuration inputs."""
+    manifest_name = f"config/targets/native-sim-{profile}.json"
+    require(manifest_name in source, "manifest not in source provenance")
+    manifest = loads(verified_bytes(root, source[manifest_name]))
+    identities = {}
+    config = None
+    for kind in (".config", "zephyr.dts", "zephyr.map", "zephyr.elf"):
+        name, record = recorded_artifact(root, build_dir, "zephyr/" + kind, artifacts)
+        identities[kind] = {"path": name, "sha256": record["sha256"], "bytes": record["bytes"]}
+        if kind == ".config":
+            config = verified_bytes(root, record)
+    projection = project_graph(manifest, config)
+    require(projection["profile"] == profile, "manifest profile mismatch")
+    projection["identity_stages"]["configured"] = "SAME_RUN_KCONFIG_FEATURES_MATCH"
+    projection["identity_stages"]["built"] = "SAME_RUN_ARTIFACT_IDENTITIES_RECORDED"
+    projection["native"]["dts"] = "HASH_RECONCILED_NOT_BINDING_PROOF"
+    projection["native"]["build_identity"] = "SAME_RUN_HASH_RECONCILED"
+    return {"status": "CONFIGURED_BUILD_INPUTS_RECONCILED_NOT_ADMITTED",
+            "manifest_source": {"path": manifest_name, "sha256": source[manifest_name]["sha256"]},
+            "native_artifacts": identities, "candidate_projection": projection,
+            "unresolved": ["Native devicetree ownership and device binding semantics",
+                           "Final linked code/data reachability and disabled-feature exclusion",
+                           "Runtime component descriptors, deployment units and interface contracts",
+                           "Deployed/observed identity, workload and independent approval"]}
 
 
 def graph_for(root, build_dir, zephyr_root, profile, source, artifacts):
@@ -169,8 +196,10 @@ def capture(root, build_root, zephyr_root, expected_commit):
         require(profile_build.is_relative_to(build_root),
                 "profile build root outside selected build directory")
         recorded_artifact(root, profile_build, "build.ninja", artifacts)
-        result.append(graph_for(root, profile_build, zephyr_root,
-                                profile, source, artifacts))
+        inputs = resolved_inputs(root, profile_build, profile, source, artifacts)
+        item = graph_for(root, profile_build, zephyr_root, profile, source, artifacts)
+        item["resolved_configuration_inputs"] = inputs
+        result.append(item)
     return {"status": "RESOLVED_NATIVE_BUILD_RELATIONSHIPS_NOT_ADMITTED",
             "commit": expected_commit, "profiles": result,
             "limitations": ["Compilation and archive relationships are not a complete runtime component graph.",

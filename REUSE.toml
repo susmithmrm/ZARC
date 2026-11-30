@@ -355,3 +355,9 @@ path = ["docs/process/ASSESSMENT-SCOPE.md", "docs/process/ADMISSION-PLAN.md", "d
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["docs/process/COMPANION-INCREMENT.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
+SPDX-License-Identifier = "MIT"
