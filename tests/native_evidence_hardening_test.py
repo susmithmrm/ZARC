@@ -177,7 +177,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                     run.assert_called_once()
                     self.assertEqual(run.call_args.args[4:], ("-t", "compdb"))
 
-    def test_build_graph_capture_passes_each_profile_zephyr_folder(self):
+    def test_build_graph_capture_passes_each_profile_ninja_root(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve() / "repo"
             build_root = root / "build"
@@ -190,6 +190,10 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                 raw = ('CONFIG_ZARC_REFERENCE_PROFILE="' + profile + '"\n').encode("ascii")
                 write_bytes(config, raw)
                 artifacts.append(artifact_record(root, config, raw))
+                ninja = build_root / profile / "build.ninja"
+                graph_raw = b"rule cc\n  command = cc -c $in -o $out\n"
+                write_bytes(ninja, graph_raw)
+                artifacts.append(artifact_record(root, ninja, graph_raw))
             evidence = {
                 "commit": commit,
                 "tracked_source_clean": True,
@@ -209,12 +213,24 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             with mock.patch.object(build_graph, "graph_for", side_effect=fake_graph) as graph:
                 result = build_graph.capture(root, build_root, zephyr, commit)
 
-            expected = [build_root / profile / "zephyr" for profile in build_graph.PROFILES]
+            expected = [build_root / profile for profile in build_graph.PROFILES]
             self.assertEqual([call.args[1] for call in graph.call_args_list], expected)
             self.assertTrue(all(path.is_dir() for path in expected))
             self.assertEqual([row["build_dir"] for row in result["profiles"]],
-                             ["build/" + profile + "/zephyr"
+                             ["build/" + profile
                               for profile in build_graph.PROFILES])
+
+            # A real file without its matching provenance must not be used.
+            missing = dict(evidence, build_artifacts=[
+                row for row in artifacts
+                if row["path"] != "build/companion/build.ninja"
+            ])
+            write_bytes(root / "native-build-evidence.json",
+                        dumps(missing).encode("utf-8"))
+            with mock.patch.object(build_graph, "graph_for") as graph:
+                with self.assertRaisesRegex(ValueError, "missing or unverifiable"):
+                    build_graph.capture(root, build_root, zephyr, commit)
+                graph.assert_not_called()
 
     def test_report_reconciles_checkout_relative_companion_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
