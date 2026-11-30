@@ -146,7 +146,7 @@ ZTEST(zarc_architecture, test_delayed_provider_and_independent_feedback)
 	k_sem_reset(&probe_allow);
 	k_tid_t tid = start_provider(2u);
 	zassert_not_null(tid);
-	uint64_t deadline = (uint64_t)k_uptime_get() + K_SECONDS(1);
+	uint64_t deadline = (uint64_t)k_uptime_get() + 1000U;
 	zassert_equal(submit(&o, APPLY, true, deadline), 0);
 	/* The provider cannot complete until the test releases its gate.
 	 * Exercise three independent local releases, not a timing measurement.
@@ -197,7 +197,7 @@ ZTEST(zarc_architecture, test_deadline_does_not_release_owned_effect)
 	k_sem_reset(&probe_allow);
 	k_tid_t tid = start_provider(1u);
 	zassert_not_null(tid);
-	uint64_t deadline = (uint64_t)k_uptime_get() + K_MSEC(5);
+	uint64_t deadline = (uint64_t)k_uptime_get() + 5U;
 	zassert_equal(submit(&o, APPLY, true, deadline), 0);
 
 	/* Keep the provider gated until the accepted request's deadline passes.
@@ -209,7 +209,7 @@ ZTEST(zarc_architecture, test_deadline_does_not_release_owned_effect)
 	zassert_equal(o.token, 1u);
 	zassert_equal(owner_quiesce(&o), -EBUSY);
 	zassert_equal(submit(&o, SAMPLE, false,
-		(uint64_t)k_uptime_get() + K_SECONDS(1)), -EBUSY);
+		(uint64_t)k_uptime_get() + 1000U), -EBUSY);
 	zassert_false(o.feedback_valid);
 
 	k_sem_give(&probe_allow);
@@ -229,7 +229,7 @@ ZTEST(zarc_architecture, test_deadline_does_not_release_owned_effect)
 ZTEST(zarc_architecture, test_full_queue_and_exhausted_identity)
 {
 	struct owner o = {.epoch = 2u};
-	uint64_t deadline = (uint64_t)k_uptime_get() + K_SECONDS(1);
+	uint64_t deadline = (uint64_t)k_uptime_get() + 1000U;
 	struct request occupied = {SAMPLE, 2u, 99u, deadline, false};
 	k_msgq_purge(&probe_requests);
 	zassert_equal(k_msgq_put(&probe_requests, &occupied, K_NO_WAIT), 0);
