@@ -12,7 +12,7 @@ from swe2_native_evidence import indexed, inspect, inspect_source, read_settings
 from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIOR_BUILD = "e24f43c666d60a28b0830115ea4d1f6dff6caaf9"
+PRIOR_BUILD = "7451942ecb1acea77321b9c547957e5da2a97547"
 QUEUE_DEPTHS = {"commands": 2, "replies": 2, "lab_queue": 2, "zarc_observations": 4}
 # Exact, source-reviewed representative names; not a claim of full link coverage.
 FUNCTIONS = ("zarc_runtime_init", "zarc_runtime_step_batch", "zarc_runtime_dispatch",

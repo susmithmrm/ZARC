@@ -177,7 +177,7 @@ def require_checkout_revision(root, expected_commit):
 def companion_paths(rows, artifacts, expected_commit):
     """Reconcile historical build-relative paths to the same-run checkout inventory."""
     legacy_build_relative = expected_commit in (
-        EVIDENCE_COMMIT, "e24f43c666d60a28b0830115ea4d1f6dff6caaf9",
+        EVIDENCE_COMMIT, "7451942ecb1acea77321b9c547957e5da2a97547",
     )
     result = {}
     for name, row in indexed(rows).items():
