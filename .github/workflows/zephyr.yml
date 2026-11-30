@@ -77,7 +77,7 @@ jobs:
         run: python tools/swe2_build_graph.py --build twister-out --zephyr "$RUNNER_TEMP/zephyr-workspace/zephyr" --expected-commit "$GITHUB_SHA" --out swe2-build-graph.json
       - name: Archive raw test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zephyr-native-evidence
           include-hidden-files: true

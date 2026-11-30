@@ -38,7 +38,7 @@ jobs:
         run: python tools/wp02_inventory.py docs/detailed-design/companion-build-log-extract.json config/targets/native-sim-companion.json --out candidate-graphs/companion-inventory-review.json
       - name: Inventory all engineering paths for source review
         run: python tools/wp01_source_inventory.py --out candidate-graphs/source-review-inventory.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wp01-candidate-graphs
           path: candidate-graphs/

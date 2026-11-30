@@ -70,7 +70,7 @@ jobs:
         run: |
           set -o pipefail
           python tests/host/someip_integration_test.py build/desktop/zarc_controller_lab_pc build/someip/zarc_someip_service build/someip/zarc_someip_peer 2>&1 | tee someip-test.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: someip-runtime-evidence
