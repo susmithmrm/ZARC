@@ -2,6 +2,8 @@
 
 **Open, modular, observable and continuously evolvable real-time software for intelligent vehicles and embedded systems.**
 
+**Founder:** Drisya Chandrika Surendran · **Co-founder:** Susmith Manalil Radhakrishnan
+
 **Project author and maintainer:** Susmith Manalil Radhakrishnan · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Mission
