@@ -169,6 +169,21 @@ class CheckedOutputTests(unittest.TestCase):
 
 
 class AtomicWriteTests(unittest.TestCase):
+    def test_new_target_is_created_with_private_permissions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "nested" / "artifact"
+            self.assertFalse(artifact.exists())
+            atomic_write(artifact, b"")
+            self.assertEqual(artifact.read_bytes(), b"")
+            before = artifact.stat()
+            if os.name == "posix":
+                self.assertEqual(stat.S_IMODE(before.st_mode) & 0o077, 0)
+            atomic_write(artifact, "next")
+            self.assertEqual(artifact.read_bytes(), b"next")
+            self.assertEqual(stat.S_IMODE(artifact.stat().st_mode),
+                             stat.S_IMODE(before.st_mode))
+            self.assertEqual(list(artifact.parent.iterdir()), [artifact])
+
     def test_existing_mode_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "artifact"
@@ -199,7 +214,7 @@ class AtomicWriteTests(unittest.TestCase):
                 raise
             atomic_write(artifact, b"next")
             self.assertEqual(os.getxattr(artifact, name), value)
-            self.assertIn(name, os.listxattr(artifact))
+            self.assertIn(os.fsdecode(name), os.listxattr(artifact))
 
     def test_acl_metadata_round_trip_is_structural(self):
         security = b"synthetic DACL security descriptor"
