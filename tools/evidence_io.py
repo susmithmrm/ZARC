@@ -61,6 +61,9 @@ class _FileTime(ctypes.Structure):
 
 
 class _FileBasicInfo(ctypes.Structure):
+    # Windows FILE_BASIC_INFO uses the Microsoft ABI, including on hosts
+    # where ctypes would otherwise infer the layout from _pack_.
+    _layout_ = "ms"
     _pack_ = 8
     _fields_ = [("CreationTime", _FileTime), ("LastAccessTime", _FileTime),
                 ("LastWriteTime", _FileTime), ("ChangeTime", _FileTime),
@@ -205,6 +208,10 @@ def _metadata(path):
 
 
 def _restore_metadata(path, metadata):
+    # New destinations have no metadata to restore. Keep the restrictive
+    # permissions assigned by mkstemp rather than inventing ownership.
+    if not metadata:
+        return
     if "security" in metadata:
         import ctypes.wintypes as wt
         advapi = ctypes.WinDLL("advapi32", use_last_error=True)

@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from swe2_native_evidence import (indexed, inspect, inspect_source, read_settings,
-                                  requirement_allocations, safe_path, suite_inventory,
+from swe2_native_evidence import (EVIDENCE_COMMIT, companion_paths, indexed, inspect, inspect_source, read_settings,
+                                  require_checkout_revision, requirement_allocations, safe_path, suite_inventory,
                                   verified_snapshot)
 from wp01_graph import digest
 
@@ -98,6 +98,13 @@ class NativeEvidenceTests(unittest.TestCase):
             subprocess.run(git + ["add", ".gitattributes", "Kconfig"], check=True, env=env)
             subprocess.run(git + ["commit", "--quiet", "-m", "fixture"], check=True, env=env)
             record = {"path": "Kconfig", "bytes": len(canonical), "sha256": digest(canonical)}
+            revision = subprocess.check_output(git + ["rev-parse", "HEAD"], env=env,
+                                               text=True).strip()
+            require_checkout_revision(root, revision)
+            with self.assertRaisesRegex(ValueError, "source checkout commit differs"):
+                require_checkout_revision(root, "0" * 40)
+            with self.assertRaisesRegex(ValueError, "invalid expected commit"):
+                require_checkout_revision(root, "HEAD")
 
             source.write_bytes(canonical.replace(b"\n", b"\r\n"))
             self.assertEqual(inspect_source(root, record), "HASH_MATCH")
@@ -105,6 +112,21 @@ class NativeEvidenceTests(unittest.TestCase):
             source.write_bytes(canonical.replace(b"fixture", b"changed"))
             with self.assertRaisesRegex(ValueError, "working source differs"):
                 inspect_source(root, record)
+
+    def test_historical_companion_paths_are_bound_to_exact_revision_and_hash(self):
+        rows = [{"path": "suite/zephyr/" + kind, "bytes": 3, "sha256": digest(b"abc")}
+                for kind in (".config", "zephyr.dts", "zephyr.map", "zephyr.elf")]
+        artifacts = indexed([dict(row, path="twister-out/" + row["path"]) for row in rows])
+        self.assertEqual(companion_paths(rows, artifacts, EVIDENCE_COMMIT)[".config"],
+                         "twister-out/suite/zephyr/.config")
+        with self.assertRaisesRegex(ValueError, "not in build provenance"):
+            companion_paths(rows, artifacts, "0" * 40)
+        with self.assertRaisesRegex(ValueError, "provenance mismatch"):
+            companion_paths([dict(rows[0], sha256=digest(b"bad"))] + rows[1:],
+                            artifacts, EVIDENCE_COMMIT)
+        current = [dict(row, path="twister-out/" + row["path"]) for row in rows]
+        self.assertEqual(companion_paths(current, artifacts, "0" * 40)[".config"],
+                         "twister-out/suite/zephyr/.config")
 
     def test_native_execution_status_not_promoted(self):
         rows = suite_inventory({"testsuites": [

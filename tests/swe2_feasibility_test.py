@@ -72,10 +72,29 @@ class FeasibilityTests(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertEqual(output.read_bytes(), b"previous")
 
+    def test_cli_rejects_wrong_source_revision_without_replacing_output(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d)
+            evidence = work / "link.json"
+            self.evidence["evidence_commit"] = "0" * 40
+            evidence.write_text(json.dumps(self.evidence), encoding="utf-8")
+            output = work / "feasibility.json"
+            output.write_bytes(b"previous")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "tools/swe2_feasibility.py"),
+                 "--source-root", str(ROOT), "--link-report", str(evidence),
+                 "--out", str(output)],
+                capture_output=True, text=True, check=False, timeout=30)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("source checkout commit differs", result.stderr)
+            self.assertEqual(output.read_bytes(), b"previous")
+
     def test_atomic_output_failure_preserves_previous_analysis(self):
         with tempfile.TemporaryDirectory() as d:
             work = Path(d)
             evidence = work / "link.json"
+            self.evidence["evidence_commit"] = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
             evidence.write_text(json.dumps(self.evidence), encoding="utf-8")
             output = work / "feasibility.json"
             output.write_bytes(b"previous")

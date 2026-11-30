@@ -158,7 +158,18 @@ def capture(root, build_root, zephyr_root, expected_commit):
         config_name = configs[0][0].relative_to(root).as_posix()
         require(config_name in artifacts and inspect(root, artifacts[config_name]) == "HASH_MATCH",
                 "Kconfig provenance mismatch")
-        result.append(graph_for(root, configs[0][1].parent, zephyr_root,
+        # Twister places the generated Kconfig in <build>/zephyr/.config,
+        # while Ninja, the application archive and generated ZARC header
+        # belong to <build>. Do not mistake the Zephyr output subdirectory
+        # for the build root or infer a root from an unrelated graph.
+        config_path = configs[0][1]
+        require(config_path.parent.name == "zephyr",
+                "unexpected native Kconfig layout: " + config_name)
+        profile_build = config_path.parent.parent
+        require(profile_build.is_relative_to(build_root),
+                "profile build root outside selected build directory")
+        recorded_artifact(root, profile_build, "build.ninja", artifacts)
+        result.append(graph_for(root, profile_build, zephyr_root,
                                 profile, source, artifacts))
     return {"status": "RESOLVED_NATIVE_BUILD_RELATIONSHIPS_NOT_ADMITTED",
             "commit": expected_commit, "profiles": result,
