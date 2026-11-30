@@ -249,6 +249,13 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                         dumps({"components": [{"id": "C1", "requirements": ["R1"]}]}
                               ).encode("utf-8"))
 
+            manifest_paths = ["config/targets/native-sim-" + p + ".json"
+                              for p in native_evidence.PROFILES]
+            allocation_paths = ["docs/architecture/12-Requirements-Verification.csv",
+                                "docs/realization/component-catalog.json"]
+            committed = {name: (root / name).read_bytes()
+                         for name in manifest_paths + allocation_paths}
+
             folder = "twister-out/companion"
             config = (b'CONFIG_ZARC_REFERENCE_PROFILE="companion"\n'
                       b"CONFIG_NVS=y\nCONFIG_PM_DEVICE_RUNTIME=y\nCONFIG_ZBUS=y\n")
@@ -275,7 +282,8 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             build = {
                 "commit": commit,
                 "tracked_source_clean": True,
-                "source": [record(name, b"") for name in REQUIRED_REPORT_SOURCES],
+                "source": [record(name, committed.get(name, b""))
+                           for name in REQUIRED_REPORT_SOURCES],
                 "build_artifacts": artifacts,
             }
             companion = {
@@ -290,13 +298,26 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             write_bytes(archive / "companion-build-inventory.json",
                         dumps(companion).encode("utf-8"))
 
+            def inspect_fixture(checkout, source_record):
+                # Simulate the working files changing after source inspection.
+                name = source_record["path"]
+                if name in committed:
+                    write_bytes(checkout / name, b"changed working input\n")
+                return "HASH_MATCH"
+
+            for name in allocation_paths:
+                write_bytes(root / name, b"changed working allocation\n")
             with (
                 mock.patch.object(native_evidence, "inspect_source",
-                                  return_value="HASH_MATCH") as inspect_source,
+                                  side_effect=inspect_fixture) as inspect_source,
                 mock.patch.object(native_evidence, "require_checkout_revision") as revision,
+                mock.patch.object(native_evidence, "committed_source",
+                                  side_effect=lambda checkout, expected, name: committed[name]) as snapshot,
             ):
                 result = native_evidence.report(root, archive, commit)
 
+            self.assertEqual(snapshot.call_args_list,
+                             [mock.call(root, commit, name) for name in manifest_paths + allocation_paths])
             self.assertEqual(revision.call_args_list, [mock.call(root, commit)] * 2)
             self.assertEqual(inspect_source.call_count, len(REQUIRED_REPORT_SOURCES))
             self.assertEqual((result["requirements"], result["primary_allocations"]), (1, 1))
