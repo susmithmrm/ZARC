@@ -346,3 +346,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
+
+# Automotive SPICE internal process preparation (original project work).
+[[annotations]]
+path = ["docs/process/ASSESSMENT-SCOPE.md", "docs/process/ADMISSION-PLAN.md", "docs/process/PROBLEM-TRACKING.md", "docs/process/README.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
+SPDX-License-Identifier = "MIT"

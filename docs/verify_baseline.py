@@ -129,6 +129,23 @@ def validate_requirement_rows(rows):
     return identifiers
 
 
+def validate_live_trace_row(root, row):
+    """Live candidate references may evolve; acceptance remains OPEN."""
+    rid = row["Requirement"]
+    require(row["Status"] == "OPEN" and bool(row["Open_evidence"].strip()),
+            "trace acceptance state: " + rid)
+    for field in ("Candidate_code", "Candidate_tests"):
+        value = row[field]
+        if not value:
+            continue
+        paths = value.split(";")
+        require(all(paths) and len(paths) == len(set(paths)),
+                "empty or duplicate candidate path: " + rid)
+        for relative in paths:
+            require(":" not in relative, "candidate path must be relative: " + rid)
+            safe_path(root, relative)
+
+
 def validate_derived_registers(root, identifiers):
     allocation = read_csv(safe_path(root, "docs/architecture/realization/17-Development-Allocation.csv"),
                           ALLOCATION_FIELDS, "Requirement")
@@ -151,8 +168,7 @@ def validate_derived_registers(root, identifiers):
         requirement = canonical[row["Requirement"]]
         require(all(value.strip() for key, value in row.items() if key not in {"Candidate_code", "Candidate_tests"}),
                 "empty trace field: " + row["Requirement"])
-        require(row["Status"] == "OPEN" and not row["Candidate_code"] and not row["Candidate_tests"],
-                "trace acceptance state: " + row["Requirement"])
+        validate_live_trace_row(root, row)
         require((row["Design"], row["Verification"], row["Method"], row["Acceptance"]) == (
             requirement["Design_ref"], requirement["Verification_ID"], requirement["Method"], requirement["Acceptance"]
         ), "trace/canonical mismatch: " + row["Requirement"])
