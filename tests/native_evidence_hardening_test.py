@@ -53,7 +53,7 @@ def copy_manifest(root, profile):
 
 class NativeEvidenceHardeningTests(unittest.TestCase):
     def graph_fixture(self, temporary):
-        root = Path(temporary) / "repo"
+        root = Path(temporary).resolve() / "repo"
         build = root / "build"
         zephyr = root / "zephyr-source"
         zephyr.mkdir(parents=True)
@@ -112,7 +112,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                     self.fail("unexpected Ninja arguments: " + repr(command))
                 if command[:2] == ("ar", "t"):
                     archive_snapshot = Path(command[2])
-                    self.assertEqual(Path(directory), snapshots["ninja"].parent)
+                    self.assertEqual(Path(directory).resolve(), snapshots["ninja"].parent.resolve())
                     self.assertNotEqual(archive_snapshot, build / build_graph.APP_TARGET)
                     self.assertEqual(archive_snapshot.name, "libapp.a")
                     self.assertEqual(archive_snapshot.read_bytes(), raw[build_graph.APP_TARGET])
@@ -177,9 +177,9 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                     run.assert_called_once()
                     self.assertEqual(run.call_args.args[4:], ("-t", "compdb"))
 
-    def test_build_graph_capture_passes_each_profile_zephyr_folder(self):
+    def test_build_graph_capture_passes_each_profile_ninja_root(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "repo"
+            root = Path(temporary).resolve() / "repo"
             build_root = root / "build"
             zephyr = root / "zephyr-source"
             zephyr.mkdir(parents=True)
@@ -190,6 +190,10 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                 raw = ('CONFIG_ZARC_REFERENCE_PROFILE="' + profile + '"\n').encode("ascii")
                 write_bytes(config, raw)
                 artifacts.append(artifact_record(root, config, raw))
+                ninja = build_root / profile / "build.ninja"
+                graph_raw = b"rule cc\n  command = cc -c $in -o $out\n"
+                write_bytes(ninja, graph_raw)
+                artifacts.append(artifact_record(root, ninja, graph_raw))
             evidence = {
                 "commit": commit,
                 "tracked_source_clean": True,
@@ -209,16 +213,28 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             with mock.patch.object(build_graph, "graph_for", side_effect=fake_graph) as graph:
                 result = build_graph.capture(root, build_root, zephyr, commit)
 
-            expected = [build_root / profile / "zephyr" for profile in build_graph.PROFILES]
+            expected = [build_root / profile for profile in build_graph.PROFILES]
             self.assertEqual([call.args[1] for call in graph.call_args_list], expected)
             self.assertTrue(all(path.is_dir() for path in expected))
             self.assertEqual([row["build_dir"] for row in result["profiles"]],
-                             ["build/" + profile + "/zephyr"
+                             ["build/" + profile
                               for profile in build_graph.PROFILES])
+
+            # A real file without its matching provenance must not be used.
+            missing = dict(evidence, build_artifacts=[
+                row for row in artifacts
+                if row["path"] != "build/companion/build.ninja"
+            ])
+            write_bytes(root / "native-build-evidence.json",
+                        dumps(missing).encode("utf-8"))
+            with mock.patch.object(build_graph, "graph_for") as graph:
+                with self.assertRaisesRegex(ValueError, "missing or unverifiable"):
+                    build_graph.capture(root, build_root, zephyr, commit)
+                graph.assert_not_called()
 
     def test_report_reconciles_checkout_relative_companion_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "repo"
+            root = Path(temporary).resolve() / "repo"
             archive = root / "archive"
             commit = "a" * 40
             for profile in native_evidence.PROFILES:
@@ -270,10 +286,14 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             write_bytes(archive / "companion-build-inventory.json",
                         dumps(companion).encode("utf-8"))
 
-            with mock.patch.object(native_evidence, "inspect_source",
-                                   return_value="HASH_MATCH") as inspect_source:
+            with (
+                mock.patch.object(native_evidence, "inspect_source",
+                                  return_value="HASH_MATCH") as inspect_source,
+                mock.patch.object(native_evidence, "require_checkout_revision") as revision,
+            ):
                 result = native_evidence.report(root, archive, commit)
 
+            self.assertEqual(revision.call_args_list, [mock.call(root, commit)] * 2)
             self.assertEqual(inspect_source.call_count, len(REQUIRED_REPORT_SOURCES))
             self.assertEqual((result["requirements"], result["primary_allocations"]), (1, 1))
             self.assertEqual(result["twister_results_archive"], "HASH_MATCH")
@@ -303,7 +323,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             self.assertNotIn("twister-out/twister-out/", dumps(result))
 
     def probe_fixture(self, temporary):
-        root = Path(temporary) / "repo"
+        root = Path(temporary).resolve() / "repo"
         build = root / "build"
         folder = build / "companion/zephyr"
         raw = {

@@ -4,6 +4,7 @@
 import argparse
 import csv
 import re
+import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 
@@ -162,7 +163,47 @@ def requirement_allocations(requirements, catalog):
     return len(requirement_ids), len(mapped)
 
 
+def require_checkout_revision(root, expected_commit):
+    """Bind the source checkout to the archived run, not the current tool revision."""
+    require(isinstance(expected_commit, str) and
+            re.fullmatch(r"[0-9a-f]{40}", expected_commit) is not None,
+            "invalid expected commit")
+    actual = checked_output(
+        ["git", "-C", str(root), "rev-parse", "--verify", "HEAD^{commit}"],
+        text=True).strip()
+    require(actual == expected_commit, "source checkout commit differs from evidence")
+
+
+def companion_paths(rows, artifacts, expected_commit):
+    """Reconcile historical build-relative paths to the same-run checkout inventory."""
+    legacy_build_relative = expected_commit in (
+        EVIDENCE_COMMIT, "7451942ecb1acea77321b9c547957e5da2a97547",
+    )
+    result = {}
+    for name, row in indexed(rows).items():
+        require(isinstance(name, str) and name and "\\" not in name
+                and PurePosixPath(name).as_posix() == name
+                and not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts,
+                "invalid companion artifact path")
+        kind = PurePosixPath(name).name
+        require(kind not in result, "duplicate companion artifact kind")
+        # These two collectors used --build twister-out as their path root.
+        # Only the exact known historical revisions permit this translation.
+        if legacy_build_relative and name not in artifacts:
+            name = "twister-out/" + name
+        require(name in artifacts, "companion artifact not in build provenance")
+        require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
+                "companion artifact provenance mismatch")
+        result[kind] = name
+    require(set(result) == set(BUILD_KINDS) | {"zephyr.elf"},
+            "incomplete companion provenance")
+    require(len({PurePosixPath(name).parent for name in result.values()}) == 1,
+            "companion artifacts from different builds")
+    return result
+
+
 def report(root, archive, expected_commit):
+    require_checkout_revision(root, expected_commit)
     build = loads(read_bytes_confined(archive, "native-build-evidence.json"))
     companion = loads(read_bytes_confined(archive, "companion-build-inventory.json"))
     require(build["commit"] == companion["commit"] == expected_commit, "wrong CI commit")
@@ -182,21 +223,7 @@ def report(root, archive, expected_commit):
     for path in required_sources:
         require(path in source and inspect_source(root, source[path]) == "HASH_MATCH",
                 "reviewed native source differs from evidence: " + path)
-    # Cross-check the separately collected companion records against the general
-    # provenance inventory. The ELF itself is not uploaded by the native job.
-    companion_records = {}
-    for row in companion["artifacts"]:
-        name = row["path"]
-        require(isinstance(name, str) and PurePosixPath(name).as_posix() == name
-                and not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts,
-                "invalid companion artifact path")
-        require(PurePosixPath(name).name not in companion_records, "duplicate companion artifact kind")
-        require(name in artifacts, "companion artifact not in build provenance")
-        require(all(row[k] == artifacts[name][k] for k in ("sha256", "bytes")),
-                "companion artifact provenance mismatch")
-        companion_records[PurePosixPath(name).name] = name
-    require(set(companion_records) == set(BUILD_KINDS) | {"zephyr.elf"},
-            "incomplete companion provenance")
+    companion_records = companion_paths(companion["artifacts"], artifacts, expected_commit)
     archive_status = {name: inspect(archive, row) for name, row in artifacts.items()
                       if PurePosixPath(name).name in BUILD_KINDS}
     twister_path = "twister-out/twister.json"
@@ -240,6 +267,7 @@ def report(root, archive, expected_commit):
         requirements = list(csv.DictReader(stream))
     catalog = load_json(root / "docs/realization/component-catalog.json")
     requirement_count, allocation_count = requirement_allocations(requirements, catalog)
+    require_checkout_revision(root, expected_commit)
     return {"status": "SWE2_EVIDENCE_REVIEW_NOT_ADMITTED",
             "evidence_commit": expected_commit, "source_files_hash_matched": required_sources,
             "requirements": requirement_count, "primary_allocations": allocation_count,
@@ -261,16 +289,18 @@ def main():
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--expected-commit", default=EVIDENCE_COMMIT)
+    parser.add_argument("--source-root", type=Path, default=ROOT,
+                        help="checkout of the exact evidence commit (not the analyzer)")
     args = parser.parse_args()
     try:
         require(re.fullmatch(r"[0-9a-f]{40}", args.expected_commit) is not None, "invalid expected commit")
-        result = report(ROOT, args.archive, args.expected_commit)
+        result = report(args.source_root.resolve(), args.archive, args.expected_commit)
         atomic_write(args.out, canonical(result))
         print(canonical({k: v for k, v in result.items() if k not in
                         ("profiles", "companion_reported_elf_sections")}).decode("utf-8"), end="")
         for row in result["profiles"]:
             print(row["profile"], row["configuration"])
-    except (ValueError, KeyError, TypeError, OSError) as error:
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, "Rejected: " + str(error) + "\n")
 
 

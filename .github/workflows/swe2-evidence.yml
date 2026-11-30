@@ -66,8 +66,10 @@ jobs:
           run-id: 46232649785
           github-token: ${{ github.token }}
           path: prior-native-evidence
-      - name: Reconcile native artifact hashes and configuration
-        run: python tools/swe2_native_evidence.py --archive prior-native-evidence --out swe2-native-reconciliation.json
+      - name: Reconcile native artifact hashes against the original source checkout
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/zarc-prior-source" b80f37d85b74cbae691521907828b3bb35d6b80a
+          python tools/swe2_native_evidence.py --source-root "$RUNNER_TEMP/zarc-prior-source" --expected-commit b80f37d85b74cbae691521907828b3bb35d6b80a --archive prior-native-evidence --out swe2-native-reconciliation.json
       - name: Verify corrected native evidence run identity
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,9 +88,14 @@ jobs:
           github-token: ${{ github.token }}
           path: corrected-native-evidence
       - name: Inspect verified native ELF storage and selected link symbols
-        run: python tools/swe2_link_inventory.py --archive corrected-native-evidence --out swe2-link-inventory.json
+        run: |
+          # PR run metadata identifies the head; the checkout log and archived
+          # reconciliation identify the actual synthetic merge revision.
+          git fetch --no-tags origin 7451942ecb1acea77321b9c547957e5da2a97547
+          git worktree add --detach "$RUNNER_TEMP/zarc-corrected-source" 7451942ecb1acea77321b9c547957e5da2a97547
+          python tools/swe2_link_inventory.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --expected-commit 7451942ecb1acea77321b9c547957e5da2a97547 --archive corrected-native-evidence --out swe2-link-inventory.json
       - name: Analyze conditional architecture timing alternatives
-        run: python tools/swe2_feasibility.py --link-report swe2-link-inventory.json --out swe2-feasibility-review.json
+        run: python tools/swe2_feasibility.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --link-report swe2-link-inventory.json --out swe2-feasibility-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: swe2-native-reconciliation

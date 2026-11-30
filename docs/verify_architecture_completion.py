@@ -661,7 +661,7 @@ def validate_source(root, observation, catalog, api, canonical):
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
     # Pin the maintained verification tools separately from the historical observation.
     maintained_candidates = {
-        "docs/verify_baseline.py": "95fe3e576692238735a421f41d51e7f6e2150f05",
+        "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "3e2e62ae44ad9b0db2af1f64a38b7fbb79f5e904",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",

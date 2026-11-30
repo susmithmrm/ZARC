@@ -54,7 +54,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/index.html >/dev/null
           chrome=$(command -v google-chrome || command -v chromium)
-          for page in index modern-architecture platform-adoption; do
+          for page in index modern-architecture platform-adoption prototype; do
             page_url="http://127.0.0.1:8000/$page.html"
             curl -fsS "$page_url" >/dev/null
             for viewport in desktop mobile; do

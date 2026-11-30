@@ -531,6 +531,70 @@ def validate_renderers(root):
             raise PublicationError(f"renderer fixture failed for {script}: {exc}") from exc
 
 
+class _PrototypeTableRows(HTMLParser):
+    """Read plain-text table cells without depending on HTML entity spelling."""
+
+    def __init__(self, path):
+        super().__init__(convert_charrefs=True)
+        self.rows = []
+        self.row = None
+        self.cell = None
+        self.feed(_read_text(path))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = []
+        elif tag in ("td", "th") and self.row is not None:
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None:
+            self.row.append("".join(self.cell).strip())
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(tuple(self.row))
+            self.row = None
+
+
+def validate_prototype_tables(root):
+    """Keep the read-only sponsor index synchronized with its canonical inputs."""
+    page = _repository_path(root, "site/prototype.html", label="prototype page")
+    rows = _PrototypeTableRows(page).rows
+    requirement_path = _repository_path(
+        root, "docs/architecture/12-Requirements-Verification.csv",
+        label="prototype requirements")
+    bom_path = _repository_path(
+        root, "docs/architecture/24-Reference-Prototype-BOM.csv",
+        label="prototype bill of materials")
+    with requirement_path.open(encoding="utf-8", newline="") as stream:
+        expected_requirements = [
+            (f"{r['ID']} · {r['Gate']}", r["Requirement"],
+             f"{r['Method']} — {r['Acceptance']}")
+            for r in csv.DictReader(stream, strict=True)
+        ]
+    with bom_path.open(encoding="utf-8", newline="") as stream:
+        expected_bom = [
+            (f"{r['ID']} · {r['Item']}",
+             f"{r['Quantity']} × €{r['Estimated_unit_EUR']} = €{r['Estimated_total_EUR']}",
+             r["Use"], r["Procurement_check"])
+            for r in csv.DictReader(stream, strict=True)
+        ]
+    actual_requirements = [r for r in rows if r and r[0].startswith("ZARC-")]
+    actual_bom = [r for r in rows if r and re.match(r"^B\d{2} · ", r[0])]
+    for label, actual, expected in (
+        ("requirements", actual_requirements, expected_requirements),
+        ("BOM", actual_bom, expected_bom),
+    ):
+        _require(len(actual) == len(expected) and sorted(actual) == sorted(expected),
+                 f"prototype {label}: published rows differ from canonical source")
+    return {"requirements": len(actual_requirements), "bom": len(actual_bom)}
+
+
 def validate(root=ROOT, renderers=False):
     """Validate publication artifacts and return deterministic counts."""
     root = Path(root).resolve()
@@ -540,6 +604,7 @@ def validate(root=ROOT, renderers=False):
     _require(len(missions) == 1, "strategy: expected exactly one mission statement")
     requirements = requirement_count(root)
     pages = validate_pages(root, missions[0], requirements)
+    validate_prototype_tables(root)
     validate_svg(root)
     validate_css(root)
     validate_licenses(root)
