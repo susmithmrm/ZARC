@@ -1,3 +1,5 @@
+ZARC — Founder: Drisya Chandrika Surendran
+Co-founder: Susmith Manalil Radhakrishnan
 ZARC — project author and maintainer: Susmith Manalil Radhakrishnan
 Copyright (c) 2026 Susmith Manalil Radhakrishnan
 First-party software, documentation and original illustrations: MIT; see LICENSE.

@@ -1,4 +1,11 @@
-# ZARC authorship and maintenance
+# ZARC founders, authorship and maintenance
+
+## Founders
+
+- **Founder:** Drisya Chandrika Surendran
+- **Co-founder:** Susmith Manalil Radhakrishnan
+
+## Authorship and maintenance
 
 Project author and maintainer: **Susmith Manalil Radhakrishnan** ([@susmithmrm](https://github.com/susmithmrm)).
 
