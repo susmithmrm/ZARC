@@ -35,6 +35,8 @@ During the design phase, keep documentation aligned with Z12 without changing im
 
 ## Governance
 
+Project founder: Drisya Chandrika Surendran. Co-founder: Susmith Manalil Radhakrishnan. See [founders and authorship](AUTHORS.md). These titles do not alter the maintainer's engineering and merge responsibilities.
+
 The maintainer documents the decision, accountable owner, review scope and applicable independence; disclose conflicts of interest and seek independent review when required. Record delegated maintenance and succession responsibilities before a supported release. Confidential customer material belongs to its authorized product workspace, not public issues. Use Z10 and ADOPT-039 for governance and support review.
 
 ## Attribution and licensing
