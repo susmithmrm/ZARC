@@ -91,12 +91,18 @@ jobs:
           path: corrected-native-evidence
       - name: Inspect verified native ELF storage and selected link symbols
         run: |
-          # PR run metadata identifies the head; the checkout log and archived
-          # reconciliation identify the actual synthetic merge revision.
-          git fetch --no-tags origin refs/heads/evidence/native-run-46233479319
-          test "$(git rev-parse FETCH_HEAD)" = 7451942ecb1acea77321b9c547957e5da2a97547
-          git worktree add --detach "$RUNNER_TEMP/zarc-corrected-source" 7451942ecb1acea77321b9c547957e5da2a97547
-          python tools/swe2_link_inventory.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --expected-commit 7451942ecb1acea77321b9c547957e5da2a97547 --archive corrected-native-evidence --out swe2-link-inventory.json
+          # Prefer the pinned commit itself. The named evidence ref is a
+          # verified fallback for servers that do not advertise raw SHA fetches.
+          expected=7451942ecb1acea77321b9c547957e5da2a97547
+          if git fetch --no-tags origin "$expected"; then
+            test "$(git rev-parse FETCH_HEAD)" = "$expected"
+          else
+            echo "::warning::Pinned SHA fetch unavailable; verifying the retained evidence ref."
+            git fetch --no-tags origin refs/heads/evidence/native-run-46233479319
+            test "$(git rev-parse FETCH_HEAD)" = "$expected"
+          fi
+          git worktree add --detach "$RUNNER_TEMP/zarc-corrected-source" "$expected"
+          python tools/swe2_link_inventory.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --expected-commit "$expected" --archive corrected-native-evidence --out swe2-link-inventory.json
       - name: Analyze conditional architecture timing alternatives
         run: python tools/swe2_feasibility.py --source-root "$RUNNER_TEMP/zarc-corrected-source" --link-report swe2-link-inventory.json --out swe2-feasibility-review.json
       - uses: actions/upload-artifact@v4
