@@ -3,6 +3,7 @@
 """SWE.2 native build evidence reconciliation. Read-only artifact analysis."""
 import argparse
 import csv
+import io
 import os
 import re
 import subprocess
@@ -10,7 +11,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 from evidence_io import (MAX_ARTIFACT_BYTES, atomic_write, checked_output,
-                         load as load_json, loads, read_bytes, read_bytes_confined)
+                         loads, read_bytes, read_bytes_confined)
 from wp01_graph import canonical, digest, graph
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,6 +110,14 @@ def committed_source(root, expected_commit, relative):
     data = git_output(root, "cat-file", "blob", expected_commit + ":" + relative)
     require_checkout_revision(root, expected_commit)
     return data
+
+
+def verified_committed_source(root, expected_commit, record):
+    """Consume the same committed bytes that the build provenance describes."""
+    raw = committed_source(root, expected_commit, record["path"])
+    require(len(raw) == record["bytes"] and digest(raw) == record["sha256"],
+            "committed source digest/size mismatch: " + record["path"])
+    return raw
 
 
 def inspect_source(root, record):
@@ -257,7 +266,8 @@ def report(root, archive, expected_commit):
     suites = suite_inventory(loads(verified_bytes(archive, artifacts[twister_path]))) if twister_status == "HASH_MATCH" else []
     profiles = []
     for profile in PROFILES:
-        manifest = load_json(root / f"config/targets/native-sim-{profile}.json")
+        manifest_path = f"config/targets/native-sim-{profile}.json"
+        manifest = loads(verified_committed_source(root, expected_commit, source[manifest_path]))
         matching = []
         for name, status in archive_status.items():
             if PurePosixPath(name).name != ".config" or status != "HASH_MATCH":
@@ -287,10 +297,13 @@ def report(root, archive, expected_commit):
                 kind: {"path": name, "archive": inspect(archive, artifacts[name])}
                 for kind, name in sorted(companion_records.items())}
         profiles.append(row)
-    with (root / "docs/architecture/12-Requirements-Verification.csv").open(
-            encoding="utf-8", newline="") as stream:
-        requirements = list(csv.DictReader(stream))
-    catalog = load_json(root / "docs/realization/component-catalog.json")
+    # Allocation inputs belong to the same exact evidence revision, not the
+    # analyzer or mutable checkout. Do not silently substitute newer records.
+    raw_requirements = committed_source(root, expected_commit,
+                                        "docs/architecture/12-Requirements-Verification.csv")
+    requirements = list(csv.DictReader(io.StringIO(raw_requirements.decode("utf-8"), newline="")))
+    catalog = loads(committed_source(root, expected_commit,
+                                     "docs/realization/component-catalog.json"))
     requirement_count, allocation_count = requirement_allocations(requirements, catalog)
     require_checkout_revision(root, expected_commit)
     return {"status": "SWE2_EVIDENCE_REVIEW_NOT_ADMITTED",

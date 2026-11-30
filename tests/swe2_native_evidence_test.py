@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from swe2_native_evidence import (EVIDENCE_COMMIT, committed_source, companion_paths, git_environment, indexed, inspect, inspect_source, read_settings,
                                   require_checkout_revision, requirement_allocations, safe_path, suite_inventory,
-                                  verified_snapshot)
+                                  verified_committed_source, verified_snapshot)
 from wp01_graph import digest
 
 
@@ -114,6 +114,9 @@ class NativeEvidenceTests(unittest.TestCase):
                 self.assertEqual(inspect_source(root, record), "HASH_MATCH")
             source.write_bytes(canonical.replace(b"fixture", b"uncommitted"))
             self.assertEqual(committed_source(root, revision, "Kconfig"), canonical)
+            self.assertEqual(verified_committed_source(root, revision, record), canonical)
+            with self.assertRaisesRegex(ValueError, "committed source digest/size mismatch"):
+                verified_committed_source(root, revision, dict(record, sha256=digest(b"wrong")))
             with self.assertRaisesRegex(ValueError, "source checkout is not repository root"):
                 (root / "nested").mkdir()
                 require_checkout_revision(root / "nested", revision)
