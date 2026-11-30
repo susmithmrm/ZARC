@@ -360,6 +360,9 @@ class Tests(unittest.TestCase):
             with self.subTest(change=change),self.assertRaises(ValueError):validate(m)
     def test_resource_runtime_owner_must_be_supported(self):
         m=copy.deepcopy(self.m)
+        # Exercise the generic candidate schema, not the fixed two-service
+        # edge runtime fixture (which rejects any additional service).
+        del m["benign_runtime"]
         optional={"id":3,"name":"optional_fixture","required":False,
                   "supported":False,"dependencies":[]}
         m["services"].append(optional)
