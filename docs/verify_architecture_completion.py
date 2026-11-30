@@ -671,7 +671,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "tools/hil_observations.py": "a0654bbb08cec75d9819e4499e63fa2dd0b9b47e",
         "tools/project_status.py": "360a56c669b3e5029e293fa640b52edebdf992df",
         "tools/supplier_admission.py": "9750420743800ad97295de5debfdbc049c903445",
-        "tools/target_manifest.py": "3a65fc91e48c5372fefea090ed3097e394bf1d0d",
+        "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
         "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
         "tools/verify_evidence.py": "c882337ee69d18388b5eee2b50bf3b7101fb5146",
     }
