@@ -36,6 +36,21 @@ class BaselineValidationTests(unittest.TestCase):
         self.assertEqual(self.manifest["decision"], "FROZEN_FOR_INTERNAL_DEVELOPMENT")
         self.assertEqual(self.manifest["external_admission"], "OPEN")
 
+    def test_live_candidate_links_do_not_promote_acceptance(self):
+        row = {"Requirement": "ZARC-SYS-001", "Status": "OPEN",
+               "Open_evidence": "Physical evidence pending",
+               "Candidate_code": "src/controller.c",
+               "Candidate_tests": "tests/autonomy_tests.c"}
+        gate.validate_live_trace_row(ROOT, row)
+        for changes in ({"Status": "PASS"}, {"Open_evidence": ""},
+                        {"Candidate_code": "../outside"},
+                        {"Candidate_code": "src/controller.c;src/controller.c"},
+                        {"Candidate_tests": "tests/not-a-real-file.c"},
+                        {"Candidate_tests": "tests/autonomy_tests.c;"},
+                        {"Candidate_code": "C:/outside.c"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                gate.validate_live_trace_row(ROOT, dict(row, **changes))
+
     def test_unknown_objective_is_rejected(self):
         rows = copy.deepcopy(self.rows)
         rows[0]["Parent"] = "OBJ-UNKNOWN"

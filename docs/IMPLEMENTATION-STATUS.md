@@ -2,6 +2,8 @@
 
 Use this guide to find the requirements, design, and evidence records for the checkout you are reviewing.
 
+For proposed Automotive SPICE 4.1 readiness scope, trace review and open-gate disposition, see [process preparation](process/README.md). This is not a capability assessment.
+
 | Question | Authoritative record |
 |---|---|
 | What must ZARC do and how is it verified? | [Z12 requirements and acceptance criteria](architecture/12-Requirements-Verification.csv) and [requirements change control](architecture/BASELINE.md) |

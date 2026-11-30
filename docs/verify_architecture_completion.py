@@ -8,6 +8,8 @@ import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
+from verify_baseline import validate_live_trace_row
+
 ROOT = Path(__file__).resolve().parents[1]
 DETAIL = ROOT / "docs/detailed-design"
 REAL = ROOT / "docs/realization"
@@ -591,8 +593,7 @@ def validate_registers(root):
         require(row["Status"] == "BASELINED" and row["Evidence"] == "NOT RUN", "canonical acceptance: " + rid)
         require(all(row[field].strip() for field in canonical_fields), "empty canonical field: " + rid)
         traced = trace[rid]
-        require(traced["Status"] == "OPEN" and not traced["Candidate_code"] and not traced["Candidate_tests"],
-                "trace acceptance: " + rid)
+        validate_live_trace_row(root, traced)
         require(traced["Design"] == row["Design_ref"] and traced["Verification"] == row["Verification_ID"] and
                 traced["Method"] == row["Method"] and traced["Acceptance"] == row["Acceptance"],
                 "trace/canonical mismatch: " + rid)
@@ -660,7 +661,7 @@ def validate_source(root, observation, catalog, api, canonical):
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
     # Pin the maintained verification tools separately from the historical observation.
     maintained_candidates = {
-        "docs/verify_baseline.py": "95fe3e576692238735a421f41d51e7f6e2150f05",
+        "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "3e2e62ae44ad9b0db2af1f64a38b7fbb79f5e904",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
@@ -1063,6 +1064,8 @@ def validate_completion_model(model, root, catalog, interfaces, canonical):
             "documented package coverage")
     documented_reference_patterns = validate_reference_patterns("\n".join(package_texts))
 
+    # The completion model describes the frozen inspection record, not later
+    # candidate references in the live derived trace. No acceptance promotion.
     require(model["acceptance"] == {
         "requirements": 267, "canonical_status": "BASELINED", "canonical_evidence": "NOT RUN",
         "trace_status": "OPEN", "candidate_code_populated": False, "candidate_tests_populated": False,
