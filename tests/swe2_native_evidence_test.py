@@ -10,7 +10,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from swe2_native_evidence import (indexed, inspect, inspect_source, read_settings,
-                                  requirement_allocations, safe_path, suite_inventory,
+                                  require_checkout_revision, requirement_allocations, safe_path, suite_inventory,
                                   verified_snapshot)
 from wp01_graph import digest
 
@@ -98,6 +98,13 @@ class NativeEvidenceTests(unittest.TestCase):
             subprocess.run(git + ["add", ".gitattributes", "Kconfig"], check=True, env=env)
             subprocess.run(git + ["commit", "--quiet", "-m", "fixture"], check=True, env=env)
             record = {"path": "Kconfig", "bytes": len(canonical), "sha256": digest(canonical)}
+            revision = subprocess.check_output(git + ["rev-parse", "HEAD"], env=env,
+                                               text=True).strip()
+            require_checkout_revision(root, revision)
+            with self.assertRaisesRegex(ValueError, "source checkout commit differs"):
+                require_checkout_revision(root, "0" * 40)
+            with self.assertRaisesRegex(ValueError, "invalid expected commit"):
+                require_checkout_revision(root, "HEAD")
 
             source.write_bytes(canonical.replace(b"\n", b"\r\n"))
             self.assertEqual(inspect_source(root, record), "HASH_MATCH")

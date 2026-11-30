@@ -12,7 +12,7 @@ from swe2_native_evidence import indexed, inspect, inspect_source, read_settings
 from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIOR_BUILD = "7451942ecb1acea77321b9c547957e5da2a97547"
+PRIOR_BUILD = "e24f43c666d60a28b0830115ea4d1f6dff6caaf9"
 QUEUE_DEPTHS = {"commands": 2, "replies": 2, "lab_queue": 2, "zarc_observations": 4}
 # Exact, source-reviewed representative names; not a claim of full link coverage.
 FUNCTIONS = ("zarc_runtime_init", "zarc_runtime_step_batch", "zarc_runtime_dispatch",
@@ -83,7 +83,7 @@ def analyze(root, archive, expected_commit):
     artifacts = indexed(provenance["build_artifacts"])
     sources = indexed(provenance["source"])
     # Reconcile all portable/runtime/config sources from the reviewed prior
-    # build against current source bytes. The source comparison is scoped.
+    # build against its exact checkout source bytes. The comparison is scoped.
     relevant = [name for name in sources if name.startswith(
         ("src/", "include/", "platform/zephyr/", "config/targets/"))]
     require(bool(relevant), "missing source scope")
@@ -130,10 +130,12 @@ def main():
     p.add_argument("--archive", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--expected-commit", default=PRIOR_BUILD)
+    p.add_argument("--source-root", type=Path, default=ROOT,
+                   help="checkout of the exact evidence commit")
     a = p.parse_args()
     try:
         require(re.fullmatch(r"[0-9a-f]{40}", a.expected_commit) is not None, "invalid commit")
-        result = analyze(ROOT, a.archive, a.expected_commit)
+        result = analyze(a.source_root.resolve(), a.archive, a.expected_commit)
         atomic_write(a.out, canonical(result))
         print(dumps({"status": result["status"], "commit": result["evidence_commit"],
                      "source_hash_count": result["source_hash_count"],
