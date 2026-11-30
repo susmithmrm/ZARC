@@ -60,7 +60,7 @@ jobs:
               "b80f37d85b74cbae691521907828b3bb35d6b80a", "success", "Native Zephyr CI (implementation)"]
           PY
       - name: Download raw evidence from exact successful main run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: zephyr-native-evidence
           run-id: 46232649785
@@ -81,7 +81,7 @@ jobs:
               "e24f43c666d60a28b0830115ea4d1f6dff6caaf9", "success", "Native Zephyr CI (implementation)"]
           PY
       - name: Download corrected raw native evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: zephyr-native-evidence
           run-id: 46233479319
