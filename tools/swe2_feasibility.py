@@ -3,10 +3,12 @@
 """Companion architecture timing alternative sensitivity, not target admission."""
 import argparse
 import copy
+import subprocess
 from pathlib import Path
 
 from evidence_io import atomic_write, dumps, load
 from timing_analysis import analyze
+from swe2_native_evidence import require_checkout_revision
 from wp01_graph import canonical
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,17 +96,22 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--link-report", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--source-root", type=Path, default=ROOT,
+                   help="checkout of the exact link evidence commit")
     a = p.parse_args()
     try:
-        m = load(ROOT / "config/targets/native-sim-companion.json")
-        result = evaluate(m, load(a.link_report))
+        link_report = load(a.link_report)
+        root = a.source_root.resolve()
+        require_checkout_revision(root, link_report["evidence_commit"])
+        m = load(root / "config/targets/native-sim-companion.json")
+        result = evaluate(m, link_report)
         atomic_write(a.out, canonical(result))
         print(dumps({"status": result["status"],
                           "retained": result["retained_synchronous"],
                           "static_queue_backing_bytes": result["static_queue_backing_bytes"],
                           "static_queue_object_bytes": result["static_queue_object_bytes"],
                           "scenarios": result["candidate_nonblocking"]["scenarios"]}, sort_keys=True))
-    except (ValueError, KeyError, TypeError, OSError) as error:
+    except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
         p.exit(1, "Rejected: " + str(error) + "\n")
 
 

@@ -286,10 +286,14 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             write_bytes(archive / "companion-build-inventory.json",
                         dumps(companion).encode("utf-8"))
 
-            with mock.patch.object(native_evidence, "inspect_source",
-                                   return_value="HASH_MATCH") as inspect_source:
+            with (
+                mock.patch.object(native_evidence, "inspect_source",
+                                  return_value="HASH_MATCH") as inspect_source,
+                mock.patch.object(native_evidence, "require_checkout_revision") as revision,
+            ):
                 result = native_evidence.report(root, archive, commit)
 
+            self.assertEqual(revision.call_args_list, [mock.call(root, commit)] * 2)
             self.assertEqual(inspect_source.call_count, len(REQUIRED_REPORT_SOURCES))
             self.assertEqual((result["requirements"], result["primary_allocations"]), (1, 1))
             self.assertEqual(result["twister_results_archive"], "HASH_MATCH")
