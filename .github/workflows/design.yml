@@ -41,14 +41,14 @@ jobs:
             timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-prototype-$viewport" --virtual-time-budget=3500 --screenshot="$PWD/prototype-render-check/prototype-$viewport.png" "$page_url"
             test -s "prototype-render-check/prototype-$viewport.png"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zarc-prototype-preview
           path: prototype-render-check/
           if-no-files-found: warn
       - name: Archive architecture candidate selection
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: companion-selection-candidate
           path: companion-selection-candidate.json

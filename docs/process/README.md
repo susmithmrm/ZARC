@@ -43,3 +43,7 @@ The frozen tag contains the original empty candidate fields. The baseline and ar
 4. Obtain accountable disposition in the existing trace/evidence process; report any unresolved physical, supplier, review or selection obligation. Run trace-only and design gates, then exact CI. No acceptance changes under this increment.
 
 Next: review all remaining rows in bounded batches by WP01–WP06; prioritize companion applicable requirements but preserve portfolio scope. Issue #10 records progress, coverage and unresolved allocations. Evidence review is required before any acceptance decision.
+
+## Subsequent engineering increments
+
+See [companion engineering increment](COMPANION-INCREMENT.md) for additional candidate mappings, evidence integrity changes and the pending real-time implementation slice. The 22-row count above describes the initial increment, not the current total.

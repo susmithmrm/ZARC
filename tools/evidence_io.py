@@ -346,7 +346,7 @@ def _release_job(process):
 
 
 def checked_output(command, *, cwd=None, timeout=SUBPROCESS_TIMEOUT,
-                   max_output=MAX_SUBPROCESS_OUTPUT, text=False, input_data=None):
+                   max_output=MAX_SUBPROCESS_OUTPUT, text=False, input_data=None, env=None):
     if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("invalid subprocess timeout")
     if type(max_output) is not int or max_output < 0:
@@ -381,7 +381,7 @@ def checked_output(command, *, cwd=None, timeout=SUBPROCESS_TIMEOUT,
         else:
             input_stream = None
         try:
-            process = subprocess.Popen(command, cwd=cwd, stdin=input_stream,
+            process = subprocess.Popen(command, cwd=cwd, stdin=input_stream, env=env,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        start_new_session=os.name == "posix",
                                        creationflags=0x4 if os.name == "nt" else 0)

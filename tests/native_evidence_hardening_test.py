@@ -210,8 +210,10 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                 return {"profile": profile,
                         "build_dir": build_arg.relative_to(root).as_posix()}
 
-            with mock.patch.object(build_graph, "graph_for", side_effect=fake_graph) as graph:
+            with mock.patch.object(build_graph, "graph_for", side_effect=fake_graph) as graph, \
+                    mock.patch.object(build_graph, "resolved_inputs", return_value={"fixture": True}) as inputs:
                 result = build_graph.capture(root, build_root, zephyr, commit)
+            self.assertEqual(inputs.call_count, len(build_graph.PROFILES))
 
             expected = [build_root / profile for profile in build_graph.PROFILES]
             self.assertEqual([call.args[1] for call in graph.call_args_list], expected)
@@ -227,10 +229,12 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             ])
             write_bytes(root / "native-build-evidence.json",
                         dumps(missing).encode("utf-8"))
-            with mock.patch.object(build_graph, "graph_for") as graph:
+            with mock.patch.object(build_graph, "graph_for") as graph, \
+                    mock.patch.object(build_graph, "resolved_inputs") as inputs:
                 with self.assertRaisesRegex(ValueError, "missing or unverifiable"):
                     build_graph.capture(root, build_root, zephyr, commit)
                 graph.assert_not_called()
+                inputs.assert_not_called()
 
     def test_report_reconciles_checkout_relative_companion_paths(self):
         with tempfile.TemporaryDirectory() as temporary:

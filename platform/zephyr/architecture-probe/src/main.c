@@ -240,8 +240,17 @@ ZTEST(zarc_architecture, test_full_queue_and_exhausted_identity)
 	o.token = UINT64_MAX;
 	zassert_equal(submit(&o, SAMPLE, false, deadline), -EOVERFLOW);
 	zassert_false(o.outstanding);
-	zassert_equal(submit(&o, SAMPLE, false, (uint64_t)k_uptime_get()), -ETIME);
+	/* Exhaustion takes precedence if both rejection conditions hold. */
+	zassert_equal(submit(&o, SAMPLE, false, (uint64_t)k_uptime_get()), -EOVERFLOW);
 	zassert_false(o.outstanding);
+	zassert_equal(o.token, UINT64_MAX);
+
+	/* Isolate expiry with a fresh identity; no request may be queued. */
+	struct owner fresh = {.epoch = 4u};
+	zassert_equal(submit(&fresh, SAMPLE, false, (uint64_t)k_uptime_get()), -ETIME);
+	zassert_false(fresh.outstanding);
+	zassert_equal(fresh.token, 0u);
+	zassert_equal(k_msgq_num_used_get(&probe_requests), 0u);
 }
 
 ZTEST_SUITE(zarc_architecture, NULL, NULL, NULL, NULL, NULL);

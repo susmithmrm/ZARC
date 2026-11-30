@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from swe2_native_evidence import (EVIDENCE_COMMIT, companion_paths, indexed, inspect, inspect_source, read_settings,
+from swe2_native_evidence import (EVIDENCE_COMMIT, committed_source, companion_paths, git_environment, indexed, inspect, inspect_source, read_settings,
                                   require_checkout_revision, requirement_allocations, safe_path, suite_inventory,
                                   verified_snapshot)
 from wp01_graph import digest
@@ -80,7 +80,7 @@ class NativeEvidenceTests(unittest.TestCase):
     def test_source_identity_accepts_checkout_newlines_but_rejects_content_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            env = os.environ.copy()
+            env = git_environment()
             env.update({
                 "GIT_CONFIG_COUNT": "1",
                 "GIT_CONFIG_KEY_0": "safe.directory",
@@ -105,6 +105,18 @@ class NativeEvidenceTests(unittest.TestCase):
                 require_checkout_revision(root, "0" * 40)
             with self.assertRaisesRegex(ValueError, "invalid expected commit"):
                 require_checkout_revision(root, "HEAD")
+
+            with mock.patch.dict(os.environ, {"GIT_DIR": str(root / "missing"),
+                                               "GIT_WORK_TREE": str(root / "wrong"),
+                                               "GIT_INDEX_FILE": str(root / "wrong-index"),
+                                               "GIT_OBJECT_DIRECTORY": str(root / "wrong-objects")}):
+                require_checkout_revision(root, revision)
+                self.assertEqual(inspect_source(root, record), "HASH_MATCH")
+            source.write_bytes(canonical.replace(b"fixture", b"uncommitted"))
+            self.assertEqual(committed_source(root, revision, "Kconfig"), canonical)
+            with self.assertRaisesRegex(ValueError, "source checkout is not repository root"):
+                (root / "nested").mkdir()
+                require_checkout_revision(root / "nested", revision)
 
             source.write_bytes(canonical.replace(b"\n", b"\r\n"))
             self.assertEqual(inspect_source(root, record), "HASH_MATCH")
