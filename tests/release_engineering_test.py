@@ -55,10 +55,10 @@ class Tests(unittest.TestCase):
 
     def test_build_probe_rejects_escaping_config_symlink(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
-            root=Path(d);build=root/"build/companion";build.mkdir(parents=True)
+            root=Path(d).resolve();build=root/"build/companion";build.mkdir(parents=True)
             config=build/".config"
             config.write_text('CONFIG_ZARC_REFERENCE_PROFILE="companion"\n',encoding="utf-8")
-            target=Path(outside)/".config"
+            target=Path(outside).resolve()/".config"
             original=Path.resolve
             def resolve(path,*args,**kwargs):
                 return target if path==config else original(path,*args,**kwargs)
@@ -185,12 +185,12 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             patch_uart(fixture.replace("rx_buf = data->rx_buf;","rx_buf = other;"))
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as outside:
-            root=Path(d);path=root/"drivers/serial/uart_emul.c"
+            root=Path(d).resolve();path=root/"drivers/serial/uart_emul.c"
             path.parent.mkdir(parents=True);path.write_text(fixture,encoding="utf-8")
             source_newline="\r\n" if b"\r\n" in path.read_bytes() else "\n"
             self.assertEqual(patch_uart_main([str(root)]),0)
             self.assertEqual(path.read_bytes(),changed.replace("\n",source_newline).encode("utf-8"))
-            target=Path(outside)/"uart_emul.c";original=Path.resolve
+            target=Path(outside).resolve()/"uart_emul.c";original=Path.resolve
             def resolve(candidate,*args,**kwargs):
                 return target if candidate==path else original(candidate,*args,**kwargs)
             with mock.patch.object(Path,"resolve",resolve),mock.patch("sys.stderr"):

@@ -53,7 +53,7 @@ def copy_manifest(root, profile):
 
 class NativeEvidenceHardeningTests(unittest.TestCase):
     def graph_fixture(self, temporary):
-        root = Path(temporary) / "repo"
+        root = Path(temporary).resolve() / "repo"
         build = root / "build"
         zephyr = root / "zephyr-source"
         zephyr.mkdir(parents=True)
@@ -112,7 +112,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
                     self.fail("unexpected Ninja arguments: " + repr(command))
                 if command[:2] == ("ar", "t"):
                     archive_snapshot = Path(command[2])
-                    self.assertEqual(Path(directory), snapshots["ninja"].parent)
+                    self.assertEqual(Path(directory).resolve(), snapshots["ninja"].parent.resolve())
                     self.assertNotEqual(archive_snapshot, build / build_graph.APP_TARGET)
                     self.assertEqual(archive_snapshot.name, "libapp.a")
                     self.assertEqual(archive_snapshot.read_bytes(), raw[build_graph.APP_TARGET])
@@ -179,7 +179,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
 
     def test_build_graph_capture_passes_each_profile_zephyr_folder(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "repo"
+            root = Path(temporary).resolve() / "repo"
             build_root = root / "build"
             zephyr = root / "zephyr-source"
             zephyr.mkdir(parents=True)
@@ -218,7 +218,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
 
     def test_report_reconciles_checkout_relative_companion_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "repo"
+            root = Path(temporary).resolve() / "repo"
             archive = root / "archive"
             commit = "a" * 40
             for profile in native_evidence.PROFILES:
@@ -303,7 +303,7 @@ class NativeEvidenceHardeningTests(unittest.TestCase):
             self.assertNotIn("twister-out/twister-out/", dumps(result))
 
     def probe_fixture(self, temporary):
-        root = Path(temporary) / "repo"
+        root = Path(temporary).resolve() / "repo"
         build = root / "build"
         folder = build / "companion/zephyr"
         raw = {

@@ -26,7 +26,7 @@ from hil_observations import evaluate
 class ConfinedReadTests(unittest.TestCase):
     def test_final_symlink_is_rejected_even_when_target_is_inside_root(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             target = root / "target.bin"
             link = root / "artifact.bin"
             target.write_bytes(b"must not be read through a final symlink")
@@ -54,9 +54,9 @@ class ConfinedReadTests(unittest.TestCase):
     def test_check_open_replacement_cannot_escape_without_nofollow(self):
         with tempfile.TemporaryDirectory() as directory, \
                 tempfile.TemporaryDirectory() as outside_directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             artifact = root / "artifact.bin"
-            outside = Path(outside_directory) / "artifact.bin"
+            outside = Path(outside_directory).resolve() / "artifact.bin"
             artifact.write_bytes(b"inside")
             outside.write_bytes(b"outside secret")
             original_open = os.open
@@ -265,7 +265,7 @@ class BuildEvidenceSourceTests(unittest.TestCase):
     def repository(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        root = Path(temporary.name)
+        root = Path(temporary.name).resolve()
         env = os.environ.copy()
         env.update({
             "GIT_CONFIG_COUNT": "1",
@@ -360,7 +360,7 @@ class BuildEvidenceSourceTests(unittest.TestCase):
 class BoundaryAndHILTests(unittest.TestCase):
     def test_clang_forwarded_private_include_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             (root / "src").mkdir()
             (root / "src" / "core.c").write_text("int core(void) { return 0; }\n",
                                                  encoding="ascii")
