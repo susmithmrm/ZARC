@@ -259,6 +259,7 @@ path = [
   "site/assets/modern-sdv.svg",
   "site/index.html",
   "site/prototype.html",
+  "tests/prototype_publication_test.py",
   "site/modern-architecture.html",
   "site/platform-adoption.html",
   "site/assets/css/reference.css",

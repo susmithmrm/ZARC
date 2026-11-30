@@ -24,6 +24,29 @@ jobs:
           python tests/project_status_test.py
           python docs/verify_documentation.py
           python docs/verify_publication.py --renderers
+          python tests/prototype_publication_test.py
+      - name: Capture prototype desktop and mobile preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p prototype-render-check
+          python -m http.server --bind 127.0.0.1 --directory site 8000 > prototype-render-check/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          page_url="http://127.0.0.1:8000/prototype.html"
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$page_url" >/dev/null
+          chrome=$(command -v google-chrome || command -v chromium)
+          for viewport in desktop mobile; do
+            if [ "$viewport" = desktop ]; then size=1440,1000; else size=390,844; fi
+            timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-prototype-$viewport" --virtual-time-budget=3500 --screenshot="$PWD/prototype-render-check/prototype-$viewport.png" "$page_url"
+            test -s "prototype-render-check/prototype-$viewport.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zarc-prototype-preview
+          path: prototype-render-check/
+          if-no-files-found: warn
       - name: Archive architecture candidate selection
         uses: actions/upload-artifact@v4
         with:
