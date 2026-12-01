@@ -166,6 +166,8 @@ if(BUILD_TESTING)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/dependency_boundary_test.py)
   add_test(NAME contribution_workflow_contract COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/contribution_workflow_test.py)
+  add_test(NAME security_response_drill_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/security_response_drill_test.py)
   add_test(NAME localization_contract COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/localization_test.py)
   add_test(NAME architecture_completion_contract COMMAND ${Python3_EXECUTABLE}
