@@ -290,6 +290,43 @@ class Tests(unittest.TestCase):
         self.assertEqual(impact(rows,["new.c"])["review_scope"],["A","B"])
         self.assertEqual(impact(rows,[])["compatibility"],"REVIEW_REQUIRED")
 
+    def test_change_impact_uses_both_committed_trace_revisions(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            git=lambda *args: change_impact_tool.git_output(root,*args,text=True).strip()
+            git("init","-q")
+            (root/"docs/architecture").mkdir(parents=True)
+            (root/"src").mkdir()
+            baseline=root/change_impact_tool.BASELINE_PATH
+            trace=root/change_impact_tool.TRACE_PATH
+            source=root/"src/a.c"
+            baseline.write_text("ID\nA\nB\nC\n",encoding="utf-8")
+            def write_trace(a,b):
+                trace.write_text("Requirement,Candidate_code,Candidate_tests\n"
+                                 f"A,{a},\nB,{b},\nC,,\n",encoding="utf-8")
+            def commit(message):
+                git("add","--all")
+                git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid",
+                    "-c","commit.gpgsign=false","commit","-qm",message)
+                return git("rev-parse","HEAD")
+            write_trace("src/a.c","")
+            source.write_text("first\n",encoding="utf-8")
+            base=commit("base fixture")
+            write_trace("","src/a.c")
+            source.write_text("second\n",encoding="utf-8")
+            head=commit("head fixture")
+            baseline.write_text("invalid working baseline\n",encoding="utf-8")
+            trace.write_text("invalid working trace\n",encoding="utf-8")
+            out=io.StringIO();err=io.StringIO()
+            with mock.patch.object(change_impact_tool,"ROOT",root),redirect_stdout(out),redirect_stderr(err):
+                code=change_impact_main(["--base",base,"--head",head])
+            self.assertEqual(code,0,err.getvalue())
+            result=json.loads(out.getvalue())
+            self.assertEqual(result["direct"],["A","B"])
+            self.assertEqual(result["review_scope"],["A","B","C"])
+            self.assertEqual(result["trace_revisions"],{"base":base,"head":head})
+            self.assertEqual(result["compatibility"],"REVIEW_REQUIRED")
+
     @staticmethod
     def dep(name,version="1",source="https://example.invalid/repo",revision="a"*40,license="MIT"):
         return dict(name=name,version=version,source=source,revision=revision,license=license)
@@ -408,7 +445,7 @@ class Tests(unittest.TestCase):
         for message in ("subprocess timed out: git","subprocess output exceeds limit: git"):
             with self.subTest(message=message):
                 stdout=io.StringIO();stderr=io.StringIO()
-                with mock.patch.object(change_impact_tool,"checked_output",side_effect=ValueError(message)), \
+                with mock.patch.object(change_impact_tool,"git_output",side_effect=ValueError(message)), \
                         redirect_stdout(stdout),redirect_stderr(stderr):
                     code=change_impact_main(["--base","HEAD"])
                 self.assertEqual(code,2)

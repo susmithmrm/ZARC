@@ -16,7 +16,7 @@ ARCH = ROOT / "docs/architecture"
 REAL = ROOT / "docs/realization"
 # Maintained checker changes require exact re-review; frozen observations stay unchanged.
 MAINTAINED_SOURCE_BLOBS = {
-    "tools/target_manifest.py": "3a65fc91e48c5372fefea090ed3097e394bf1d0d",
+    "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
 }
 
 

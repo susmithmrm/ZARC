@@ -300,6 +300,7 @@ def validate(m):
             raise ValueError("cyclic dependencies")
         for k in ready:
             ordered.append(k);del pending[k]
+    supported_names={s["name"] for s in services if s["supported"]}
     resources=m.get("resources")
     if not isinstance(resources,list) or not resources:
         raise ValueError("missing resource inventory")
@@ -314,6 +315,8 @@ def validate(m):
             raise ValueError("incomplete phase ownership")
         if owners["run"] not in names:
             raise ValueError("unknown runtime owner")
+        if owners["run"] not in supported_names:
+            raise ValueError("unsupported runtime owner")
     features=m.get("features")
     if not isinstance(features,dict) or any(type(v) is not bool for v in features.values()):
         raise ValueError("missing feature resolution")
