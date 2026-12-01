@@ -940,6 +940,9 @@ The following scenarios are present in tracked test/build sources. They were sou
 
 Native simulator success is not physical flash, NVS, bootloader, power-loss, energy, model, safety, or qualification evidence.
 
+
+For PL-018, [candidate accelerator comparison](../../tools/accelerator_comparison.py) validates declared versioned fixed-int32 provider capabilities, operation coverage, exact input/result identities, output units and tolerance, alignment and supplied memory/timeout observations. It distinguishes missing, unsupported and failed cases, and compares common-operation outputs using integer differences. [Synthetic regression tests](../../tests/accelerator_comparison_test.py) cover exact boundaries and invalid or incomplete results. This is off-target evidence preparation; actual provider execution, precision selection, approved tolerances, resource measurement, independent comparison and physical conformance remain OPEN. No accelerator, model execution or control authority is introduced.
+
 ## 15. Open deltas and A01–A07 impact
 
 ### 15.1 Open design/implementation deltas

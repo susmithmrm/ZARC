@@ -24,6 +24,7 @@ jobs:
           python tests/wp01_components_test.py
           python tests/wp02_inventory_test.py
           python tests/resource_headroom_test.py
+          python tests/accelerator_comparison_test.py
           python tests/cosimulation_evidence_test.py
           python tests/verification_categories_test.py
           python tests/structural_coverage_test.py
