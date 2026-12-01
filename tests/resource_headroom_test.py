@@ -10,7 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from resource_headroom import evaluate, evaluate_files
+from resource_headroom import (evaluate, evaluate_files, evaluate_advisory_budget,
+                               replay_advisory_jobs, evaluate_distribution_fixture)
 
 ARTIFACTS = (b"fixture image", b"fixture map", b"fixture watermarks")
 
@@ -87,6 +88,79 @@ class ResourceHeadroomTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "artifact identity mismatch"):
                 evaluate_files(*paths)
 
+
+
+    def advisory_plan(self):
+        return {"schema":1,"status":"CANDIDATE_NOT_ADMITTED","target":"fixture",
+                "owner":"fixture-owner","authority":"ADVISORY_ONLY","fallback":"UNAVAILABLE_NO_EFFECT",
+                "queue_slots":1,"active_slots":1,"max_job_ticks":10,
+                "limits":{"ram_bytes":100,"storage_bytes":100,"execution_ticks":100,"energy_units":100},
+                "local_reserved":{"ram_bytes":40,"storage_bytes":40,"execution_ticks":40,"energy_units":40},
+                "advisory_fixed":{"ram_bytes":20,"storage_bytes":20,"execution_ticks":20,"energy_units":20},
+                "per_job":{"ram_bytes":20,"storage_bytes":20,"execution_ticks":5,"energy_units":20}}
+
+    def test_advisory_budget_exact_boundary_and_scope(self):
+        plan = self.advisory_plan()
+        result = evaluate_advisory_budget(plan)
+        self.assertTrue(result["within_declared_allocations"])
+        self.assertEqual(result["remaining"]["ram_bytes"], 0)
+        self.assertFalse(result["authority_granted"])
+        self.assertFalse(result["measurement_asserted"])
+        plan["per_job"]["ram_bytes"] += 1
+        self.assertFalse(evaluate_advisory_budget(plan)["within_declared_allocations"])
+        with self.assertRaises(ValueError):
+            replay_advisory_jobs(plan, [])
+        plan = self.advisory_plan()
+        plan["authority"] = "CONTROL"
+        with self.assertRaises(ValueError):
+            evaluate_advisory_budget(plan)
+
+    def test_advisory_replay_capacity_timeout_loss_and_reset(self):
+        def event(kind, tick, token=None, deadline=None, epoch=1):
+            return dict(kind=kind, tick=tick, token=token, deadline=deadline, epoch=epoch)
+        events = [event("SUBMIT",0,1,5), event("AVAILABLE",1),
+                  event("SUBMIT",1,2,6), event("SUBMIT",1,3,7),
+                  event("SUBMIT",1,4,8), event("START",2,3),
+                  event("COMPLETE",2,2), event("START",2,3),
+                  event("TICK",7), event("COMPLETE",7,3),
+                  event("SUBMIT",7,5,12), event("UNAVAILABLE",8),
+                  event("AVAILABLE",9), event("SUBMIT",9,6,14),
+                  event("RESET",10,epoch=2), event("SUBMIT",10,1,15,epoch=2)]
+        report = replay_advisory_jobs(self.advisory_plan(), events)
+        self.assertEqual([x["outcome"] for x in report["outcomes"]],
+                         ["PROVIDER_UNAVAILABLE","CANDIDATE_RUNNING","CANDIDATE_QUEUED",
+                          "CAPACITY","START_REJECTED","DECLARED_ADVISORY_COMPLETION",
+                          "CANDIDATE_RUNNING","TIMEOUT","COMPLETION_REJECTED",
+                          "CANDIDATE_RUNNING","PROVIDER_UNAVAILABLE","CANDIDATE_RUNNING",
+                          "RESET_UNAVAILABLE","PROVIDER_UNAVAILABLE"])
+        self.assertEqual(report["peak_outstanding"],2)
+        self.assertEqual(report["pending"],[])
+        self.assertFalse(report["provider_execution_asserted"])
+        self.assertFalse(report["authority_granted"])
+        for bad in (events + [event("TICK",11,epoch=1)],
+                    events + [event("SUBMIT",11,1,15,epoch=2)],
+                    events + [event("TICK",9,epoch=2)],
+                    [event("SUBMIT",0,1,11)]):
+            with self.assertRaises(ValueError):
+                replay_advisory_jobs(self.advisory_plan(),bad)
+
+    def test_distribution_monitor_exact_threshold_retention_and_gap(self):
+        policy={"window_size":4,"reference_permille":500,"deviation_permille":250,
+                "max_window_ticks":3,"max_summaries":2}
+        values=[0,1,0,1, 0,0,0,1, 1,1,1,1]
+        rows=[{"sequence":i+1,"tick":i,"category":v} for i,v in enumerate(values)]
+        report=evaluate_distribution_fixture(policy,rows)
+        self.assertEqual([r["status"] for r in report["summaries"]],["DEVIATION","DEVIATION"])
+        self.assertEqual([r["high_count"] for r in report["summaries"]],[1,4])
+        self.assertFalse(report["model_change_authorized"])
+        self.assertFalse(report["actual_detection_latency_measured"])
+        self.assertEqual(evaluate_distribution_fixture(policy,rows[:4])["summaries"][0]["status"],"WITHIN")
+        late=[dict(r,tick=r["tick"]*2) for r in rows[:4]]
+        self.assertEqual(evaluate_distribution_fixture(policy,late)["summaries"][0]["status"],"WINDOW_LATE")
+        gap=rows[:2]+rows[3:7]
+        self.assertEqual(evaluate_distribution_fixture(policy,gap)["discarded_incomplete_windows"],1)
+        with self.assertRaises(ValueError):
+            evaluate_distribution_fixture(policy,[rows[0],rows[0]])
 
 if __name__ == "__main__":
     unittest.main()
