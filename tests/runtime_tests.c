@@ -6,7 +6,7 @@ int main(void){
  const zarc_runtime_config cfg={.endpoint={1,30},.period=10,.deadline=8,.health_limit=25,
   .max_validity=50,.config_digest=1,.build_digest=2,.remote_enabled=true};
  zarc_controller_effect effect;
- zarc_observation observation;
+ zarc_observation observation;zarc_fault fault;
  CHECK(zarc_runtime_init(&r,&cfg,77,0));
  CHECK(zarc_runtime_local(&r,ZARC_ON,true,0,20,true,&effect)==ZARC_CONN_UNAVAILABLE);
  CHECK(zarc_runtime_step(&r,0,true,1,0,ZARC_OFF)&&r.healthy);
@@ -35,7 +35,7 @@ int main(void){
  CHECK(zarc_runtime_health_read(&r,1,&health)&&!health.ready&&(health.failures&ZARC_HEALTH_LOGICAL));
  CHECK(zarc_runtime_local(&r,ZARC_OFF,true,60,20,true,&effect)==ZARC_CONN_UNAVAILABLE);
  CHECK(!effect.token);
- CHECK(r.diagnostics.count>=2);
+ CHECK(r.diagnostics.count>=1&&zarc_diag_read(&r.diagnostics,0,&fault)&&fault.occurrences>=2);
  CHECK(zarc_runtime_stop(&r,61,70)&&!r.running);
  CHECK(!zarc_runtime_step(&r,70,true,5,70,ZARC_OFF));
  puts("Continuous reference runtime contracts passed");return 0;
