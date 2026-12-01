@@ -733,7 +733,10 @@ def validate_source(root, observation, catalog, api, canonical):
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
     # Pin the maintained verification tools separately from the historical observation.
     maintained_candidates = {
-        # Current governance and canonical repository navigation were reviewed as\n        # editorial maintenance (PR #47/#48). The historical source/target blobs\n        # above must still match; these exact live identities are checked separately.\n        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
+        # Current governance and canonical repository navigation were reviewed as
+        # editorial maintenance (PR #47/#48). The historical source/target blobs
+        # above must still match; these exact live identities are checked separately.
+        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
