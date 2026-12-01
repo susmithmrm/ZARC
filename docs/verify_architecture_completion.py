@@ -799,7 +799,9 @@ def validate_source(root, observation, catalog, api, canonical):
         # Current governance and canonical repository navigation were reviewed as
         # editorial maintenance (PR #47/#48). The historical source/target blobs
         # above must still match; these exact live identities are checked separately.
-        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
+        # PR #77 adds only the canonical project-name paragraph to the
+        # previously pinned governance text. Preserve the historical checks.
+        "AGENTS.md": "4f422635a0c03dd149cd554b5540ac2e755ee4a8",
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
