@@ -468,6 +468,23 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):validate(bad)
             bad=copy.deepcopy(m);bad["services"].pop()
             with self.assertRaises(ValueError):validate(bad)
+    def test_timing_rejects_empty_or_unproven_allocations(self):
+        assumptions=dict(uniprocessor=True,fully_preemptive=True,no_self_suspension=True)
+        tasks=copy.deepcopy(self.m["tasks"])
+        for field in assumptions:
+            for value in (1,"true",None,False):
+                with self.subTest(field=field,value=value),self.assertRaisesRegex(
+                        ValueError,"unsupported timing assumptions"):
+                    analyze(tasks,**{**assumptions,field:value})
+        for malformed in ([],(),None,{},iter(tasks),[None],
+                          [{**tasks[0],"name":""}],[{**tasks[0],"name":" owner "}],
+                          [{**tasks[0],"name":[]}],[{**tasks[0],"priority":[]}],
+                          [{k:v for k,v in tasks[0].items() if k!="execution_us"}]):
+            with self.subTest(malformed=malformed),self.assertRaises(ValueError):
+                analyze(malformed,**assumptions)
+        result=analyze(tuple(tasks),**assumptions)
+        self.assertEqual(set(result),{task["name"] for task in tasks})
+
     def test_timing(self):
         assumptions=dict(uniprocessor=True,fully_preemptive=True,no_self_suspension=True)
         tasks=copy.deepcopy(self.m["tasks"])
