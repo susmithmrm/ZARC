@@ -398,6 +398,20 @@ SUP-015 compares declared scope against a legally accessible AUTOSAR Classic rel
 
 SUP-003 requires an independently rebuildable admitted historical release and an exercised supported transition; neither exists merely because source is published. PL-025 requires an owner and replacement/activation/recovery policy for every releasable firmware, bootloader, provider, configuration, calibration and model artifact, including data-only and vendor-service replacement. No dynamic loading is presumed.
 
+### 14.1 Staged migration planning (ADOPT-044)
+
+`OBSERVED_IMPLEMENTATION` candidate: [supplier admission tool](../../tools/supplier_admission.py) validates a declared offline migration plan, and [release engineering tests](../../tests/release_engineering_test.py) check missing inputs, immutable deployment identities, stage order, peer contract consistency, stop conditions and exact fallback reference. The record distinguishes declared authorized DBC/LDF/ARXML inputs from missing inputs; a declared reference or digest is not proof of lawful access or content. The candidate and reference identify the same benign application and declared peer contract. All stages remain planned.
+
+| Stage | Required independent evidence |
+|---|---|
+| Inventory and import review | Actual lawful input scope, pinned format and tool versions, mapping and unsupported-field decisions |
+| Isolated build | Exact reference/candidate identity, common core, separate configuration and application inputs |
+| Equivalence | Independent benign peer and local behavior, workload, limits, negative outcomes and measured effort |
+| Fallback exercise | Approved stop conditions, original immutable deployment identity and restored local/peer behavior |
+| Accountable review | Actual integrator, raw artifacts, limits, acceptance and open defects |
+
+Stop on missing evidence, behavior mismatch, peer regression, unavailable fallback or scope change. This is planning-only validation; it does not perform import, deployment, fallback, physical integration or approval. No actual provider or peer is selected by this change; independent integration and all allocated ADOPT-044 evidence remain OPEN.
+
 ## 15. Equivalent-scope lifecycle economics and adoption validation
 
 ### 15.1 Comparison protocol

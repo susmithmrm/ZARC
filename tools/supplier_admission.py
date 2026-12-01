@@ -91,10 +91,95 @@ def validate(record):
                     errors.append("dependency missing "+key)
     return errors
 
+
+MIGRATION_STAGES = ("inventory", "import_review", "isolated_build", "equivalence",
+                    "fallback_exercise", "accountable_review")
+MIGRATION_INPUTS = ("DBC", "LDF", "ARXML")
+MIGRATION_STOP = frozenset({"missing_evidence", "behavior_mismatch", "peer_regression",
+                            "unavailable_fallback", "scope_change"})
+
+def validate_migration_plan(plan):
+    """ADOPT-044: validate an offline, non-admitted benign migration plan.
+
+    References are declarations, not verified evidence. No import, deployment,
+    actuator access, rollback execution or approval is performed.
+    """
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def exact(value, fields, label):
+        require(isinstance(value, dict) and set(value) == set(fields),
+                "invalid " + label + " fields")
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+    def revision(value):
+        return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) is not None
+    exact(plan, ("schema", "status", "scope", "original", "candidate", "inputs",
+                 "stages", "stop_conditions", "fallback"), "migration plan")
+    require(type(plan["schema"]) is int and plan["schema"] == 1, "invalid schema")
+    require(plan["status"] == "CANDIDATE_NOT_ADMITTED", "migration cannot assert admission")
+    require(text(plan["scope"]), "missing benign scope")
+    for key in ("original", "candidate"):
+        row = plan[key]
+        exact(row, ("revision", "configuration", "application", "peer_contract"), key)
+        require(revision(row["revision"]) and all(text(row[k]) for k in
+                ("configuration", "application", "peer_contract")), "invalid deployment identity")
+    original, candidate = plan["original"], plan["candidate"]
+    require(original != candidate, "distinct candidate deployment required")
+    require(original["application"] == candidate["application"] and
+            original["peer_contract"] == candidate["peer_contract"],
+            "migration must retain declared application and peer contract")
+    inputs = plan["inputs"]
+    require(isinstance(inputs, list) and len(inputs) == len(MIGRATION_INPUTS), "input inventory")
+    seen, missing = set(), []
+    for row in inputs:
+        exact(row, ("format", "state", "reference", "sha256", "disposition"), "input")
+        fmt = row["format"]
+        require(isinstance(fmt, str) and fmt in MIGRATION_INPUTS and fmt not in seen,
+                "unexpected or duplicate input format")
+        seen.add(fmt)
+        require(text(row["disposition"]), "missing input disposition")
+        if row["state"] == "DECLARED_AUTHORIZED":
+            require(text(row["reference"]) and isinstance(row["sha256"], str) and
+                    re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is not None,
+                    "declared authorized input requires reference and digest")
+        else:
+            require(row["state"] == "OPEN" and row["reference"] is None and
+                    row["sha256"] is None, "unavailable input must remain OPEN")
+            missing.append(fmt)
+    stages = plan["stages"]
+    require(isinstance(stages, list) and len(stages) == len(MIGRATION_STAGES), "stage inventory")
+    for name, row in zip(MIGRATION_STAGES, stages):
+        exact(row, ("name", "state", "expected", "evidence_required"), "stage")
+        require(row["name"] == name and row["state"] == "PLANNED" and
+                text(row["expected"]) and text(row["evidence_required"]),
+                "stage must be ordered, planned and evidence-scoped")
+    stops = plan["stop_conditions"]
+    require(isinstance(stops, list) and all(isinstance(s, str) for s in stops) and
+            len(stops) == len(MIGRATION_STOP) and set(stops) == MIGRATION_STOP,
+            "incomplete stop conditions")
+    fallback = plan["fallback"]
+    exact(fallback, ("revision", "configuration", "procedure_ref", "verification_required"), "fallback")
+    require(fallback["revision"] == original["revision"] and
+            fallback["configuration"] == original["configuration"] and
+            text(fallback["procedure_ref"]) and text(fallback["verification_required"]),
+            "fallback must identify the original deployment and required verification")
+    return {"status": "MIGRATION_PLAN_VALIDATED_NOT_ACCEPTED",
+            "requirement": "ZARC-ADOPT-044", "missing_inputs": sorted(missing),
+            "approval_asserted": False, "execution_asserted": False,
+            "remaining_evidence": ["lawful input and tool review", "independent integrator",
+                                   "equivalent behavior and unchanged peer evidence",
+                                   "measured effort and exercised fallback"]}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)
+    p.add_argument("--migration-plan", action="store_true", help="validate offline ADOPT-044 planning record")
     a=p.parse_args()
+    if a.migration_plan:
+        import json
+        print(json.dumps(validate_migration_plan(load(a.submission)), sort_keys=True))
+        return 0
     errors=validate(load(a.submission))
     if errors:
         print("\n".join(errors))

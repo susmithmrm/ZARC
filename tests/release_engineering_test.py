@@ -12,7 +12,8 @@ from architecture_build_probe import capture
 from evidence_io import (atomic_write, checked_output, dumps, loads, read_bytes,
                          sha256_file)
 from patch_uart_emulator import main as patch_uart_main, patch as patch_uart
-from supplier_admission import validate,validate_api_lifecycle,upgrade_is_compatible
+from supplier_admission import (validate, validate_api_lifecycle, upgrade_is_compatible,
+                                validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP)
 
 class Tests(unittest.TestCase):
     def test_hash_and_scope(self):
@@ -259,6 +260,50 @@ class Tests(unittest.TestCase):
             "change_policy","license","api_contract","resource_budget","limitations","evidence_reference")}
         record.update(revision="a"*40,status="CANDIDATE",dependencies=[])
         self.assertTrue(any("API lifecycle policy" in issue for issue in validate(record)))
+
+
+    def migration_fixture(self):
+        original={"revision":"a"*40,"configuration":"reference","application":"benign fixture",
+                  "peer_contract":"fixture-v1"}
+        candidate=dict(original,revision="b"*40,configuration="candidate")
+        return {"schema":1,"status":"CANDIDATE_NOT_ADMITTED","scope":"offline benign fixture",
+                "original":original,"candidate":candidate,
+                "inputs":[{"format":fmt,"state":"OPEN","reference":None,"sha256":None,
+                           "disposition":"independent input unavailable"}
+                          for fmt in ("DBC","LDF","ARXML")],
+                "stages":[{"name":name,"state":"PLANNED","expected":"defined fixture result",
+                           "evidence_required":"independent review and raw results"}
+                          for name in MIGRATION_STAGES],
+                "stop_conditions":sorted(MIGRATION_STOP),
+                "fallback":{"revision":original["revision"],"configuration":original["configuration"],
+                            "procedure_ref":"planned fallback","verification_required":"peer and local behavior"}}
+
+    def test_migration_plan_tracks_missing_inputs_without_acceptance(self):
+        plan=self.migration_fixture()
+        report=validate_migration_plan(plan)
+        self.assertEqual(report["missing_inputs"],["ARXML","DBC","LDF"])
+        self.assertFalse(report["approval_asserted"])
+        self.assertFalse(report["execution_asserted"])
+        plan["inputs"][0].update(state="DECLARED_AUTHORIZED",reference="synthetic fixture",
+                                sha256="c"*64)
+        self.assertEqual(validate_migration_plan(plan)["missing_inputs"],["ARXML","LDF"])
+
+    def test_migration_plan_rejects_unsupported_claims_and_missing_fallback(self):
+        for mutate in (
+            lambda p: p.update(status="ACCEPTED"),
+            lambda p: p["candidate"].update(peer_contract="different"),
+            lambda p: p["inputs"][0].update(state="DECLARED_AUTHORIZED"),
+            lambda p: p["inputs"][0].update(format="LDF"),
+            lambda p: p["stages"][0].update(state="PASSED"),
+            lambda p: p["stages"].reverse(),
+            lambda p: p["stop_conditions"].pop(),
+            lambda p: p["fallback"].update(revision="b"*40),
+            lambda p: p["fallback"].update(verification_required=""),
+        ):
+            plan=self.migration_fixture()
+            mutate(plan)
+            with self.subTest(plan=plan),self.assertRaises(ValueError):
+                validate_migration_plan(plan)
 
 if __name__=="__main__":
     unittest.main()

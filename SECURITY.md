@@ -8,7 +8,7 @@ Please report security concerns affecting the current default branch and publish
 
 Submit a confidential report using [GitHub private vulnerability reporting](https://github.com/zarc-labs/ZARC/security/advisories/new). Do not disclose sensitive details or credentials in public issues, discussions, or pull requests.
 
-The accountable repository maintainer is [@susmithmrm](https://github.com/susmithmrm). The maintainer must confirm that private vulnerability reporting is enabled and reachable in the repository settings before relying on it as the active intake channel. This policy does not promise a response time or establish an external service level.
+The accountable repository maintainer is Drisya Chandrika Surendran ([@NewtonRedRing](https://github.com/NewtonRedRing)). The maintainer must confirm that private vulnerability reporting is enabled and reachable in the repository settings before relying on it as the active intake channel. This policy does not promise a response time or establish an external service level.
 
 Please include the affected component, version, potential impact, and relevant sanitized diagnostic information. Never include live secrets or personal data.
 
