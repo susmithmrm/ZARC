@@ -60,6 +60,8 @@ class ArchitectureCompletionTests(unittest.TestCase):
         self.assertEqual(result["reviewed_candidate_c_tests"], 19)
         self.assertEqual(result["reachable_candidate_tests"], 19)
         self.assertEqual(result["api_verification_gaps"], ["zarc_cache_invalidate"])
+        self.assertEqual(result["successor_cache_invalidation_test"], "tests/connect_tests.c")
+        self.assertEqual(result["current_unmapped_api_test_references"], [])
         self.assertEqual(result["open_deltas"], 15)
         self.assertEqual(result["review_findings"], 14)
         self.assertEqual(result["admission"], "NOT_ADMITTED")
@@ -204,6 +206,27 @@ class ArchitectureCompletionTests(unittest.TestCase):
             return "0" * 40 if name == path else original(root, name)
         with mock.patch.object(gate, "blob", side_effect=changed):
             with self.assertRaisesRegex(ValueError, "D05 candidate source identity changed"):
+                gate.validate(self.model)
+
+    def test_successor_cache_invalidation_test_pin(self):
+        path = gate.CACHE_INVALIDATION_TEST_PATH
+        historical = gate.git_bytes(ROOT, "cat-file", "blob", gate.SOURCE_COMMIT + ":" + path)
+        current = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        marker = b" zarc_link stress;uint64_t tick=0,prior=0;"
+        self.assertEqual(historical.count(marker), 1)
+        prefix, suffix = historical.split(marker)
+        self.assertTrue(current.startswith(prefix))
+        self.assertTrue(current.endswith(marker + suffix))
+        inserted = current[len(prefix):-(len(marker) + len(suffix))]
+        self.assertIn(b"zarc_cache_invalidate(&cache);", inserted)
+        self.assertIn(b"zarc_cache_invalidate(NULL);", inserted)
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.CACHE_INVALIDATION_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.CACHE_INVALIDATION_CURRENT_BLOB)
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "cache invalidation candidate test identity changed|reviewed catalog candidate changed"):
                 gate.validate(self.model)
 
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
