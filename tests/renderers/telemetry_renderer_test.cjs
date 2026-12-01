@@ -40,6 +40,10 @@ assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,proven
 assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,channels:channels.slice(0,49)}),false);
 const record={schema:2,provenance:"external_bench_observation",channels:[{id:"BENCH-021",unit:"state",value:1,quality:"VALID",captured_at_ms:now,source:"fixture"}]};
 assert.equal(context.zarcTelemetry.validateObservation(record,now).length,1);
+assert.equal(context.zarcTelemetry.inspectObservation(record,now+2000).reported[0].displayQuality,"STALE");
+assert.equal(context.zarcTelemetry.inspectObservation(record,now-1).reported[0].displayQuality,"FUTURE");
+assert.equal(context.zarcTelemetry.inspectObservation({...record,channels:[{...record.channels[0],quality:"FAULT"}]},now).reported[0].displayQuality,"FAULT");
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:.5}]},now),null);
 assert.equal(context.zarcTelemetry.validateObservation(record,now+2000).length,0);
 assert.equal(context.zarcTelemetry.validateObservation(record,now-1).length,0);
 assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:2}]},now),null);

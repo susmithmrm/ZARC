@@ -295,6 +295,7 @@ def external_observation_snapshot(signal_file):
             _, _, _, _, _, unit, low, high = specs[ident]
             if (c["unit"] != unit or type(c["value"]) not in (int, float) or
                     not low <= c["value"] <= high or
+                    (unit in ("state", "count") and int(c["value"]) != c["value"]) or
                     c["quality"] not in ("VALID", "STALE", "FAULT", "UNKNOWN") or
                     type(c["captured_at_ms"]) is not int or not 0 <= c["captured_at_ms"] <= 2**53-1 or
                     not isinstance(c["source"], str) or not c["source"].strip() or len(c["source"]) > 120):

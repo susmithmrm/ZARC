@@ -305,6 +305,46 @@ class TelemetryBridgeTests(unittest.TestCase):
         self.assertEqual(backend.invalidations, 1)
         self.assertEqual(source.snapshot(), before)
 
+    def test_external_only_http_is_read_only_and_origin_scoped(self):
+        record = {"schema": 2, "provenance": "external_bench_observation",
+                  "channels": [{"id": "BENCH-021", "unit": "state", "value": 1,
+                                "quality": "VALID", "captured_at_ms": 1000,
+                                "source": "test fixture"}]}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            origin = "http://127.0.0.1:8000"
+            server = ThreadingHTTPServer(("127.0.0.1", 0),
+                                         make_handler(None, {origin}, path))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(Request(url + "/observations", headers={"Origin": origin}),
+                             timeout=2) as response:
+                    self.assertEqual(json.loads(response.read()), record)
+                    self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
+                for route, method, request_origin, code in (
+                    ("/snapshot", "GET", origin, 503),
+                    ("/observations", "GET", "https://untrusted.example", 403),
+                    ("/observations", "POST", origin, 501),
+                    ("/control", "GET", origin, 404),
+                ):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(Request(url + route, method=method,
+                                        headers={"Origin": request_origin}), timeout=2)
+                    self.assertEqual(error.exception.code, code)
+                    error.exception.close()
+                path.unlink()
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(url + "/observations", timeout=2)
+                self.assertEqual(error.exception.code, 503)
+                error.exception.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
+
     def test_http_is_read_only_and_origin_scoped(self):
         source = TelemetrySource(Backend({"status": "UNAVAILABLE"}))
         server = ThreadingHTTPServer(("127.0.0.1", 0),
