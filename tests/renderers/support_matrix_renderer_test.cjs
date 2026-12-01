@@ -18,7 +18,7 @@ assert.equal(body.children[0].children[0].textContent,"sim-edge");
 assert.equal(body.children[0].children[4].textContent,"CANDIDATE");
 assert.equal(body.children[0].children[5].textContent,"ZARC project");
 assert.equal(body.children[0].children[8].children[0].href,
- "https://github.com/susmithmrm/ZARC/blob/main/config/targets/native-sim-edge.json");
+ "https://github.com/zarc-labs/ZARC/blob/main/config/targets/native-sim-edge.json");
 assert.equal(context.zarcSupportMatrix.render({schema:1,production_supported:["sim-edge"],records:[record]}),false);
 assert.match(status.textContent,/failed validation/);
 console.log("Generated target support matrix renderer passed");

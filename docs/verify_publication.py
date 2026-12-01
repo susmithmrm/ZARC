@@ -15,8 +15,8 @@ from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
-AUTHOR = "Susmith Manalil Radhakrishnan"
-COPYRIGHT = f"2026 {AUTHOR}"
+AUTHOR = "Drisya Chandrika Surendran"
+COPYRIGHT = "2026 Susmith Manalil Radhakrishnan"
 MATRIX_SCOPE = "candidate simulator records only; no production target is supported"
 MATRIX_KEYS = {"schema", "source", "scope", "production_supported", "records"}
 RECORD_KEYS = {
@@ -29,7 +29,7 @@ MANIFEST_FIELDS = (
     "maintainer", "profile", "maturity", "features", "limitations",
 )
 FEATURE_KEYS = {"uart", "can", "ipc", "watchdog", "flash", "mcuboot", "pm", "smp", "zbus"}
-GITHUB_REPOSITORY = "/susmithmrm/ZARC/"
+GITHUB_REPOSITORY = "/zarc-labs/ZARC/"
 EXEMPT_LICENSES = {"LICENSE", "LICENSES/MIT.txt", "site/LICENSE", "site/vendor/three/LICENSE"}
 SPDX_LICENSE = re.compile(
     r"\bSPDX-License-Identifier:\s*"

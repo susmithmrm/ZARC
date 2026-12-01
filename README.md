@@ -2,9 +2,9 @@
 
 **Open, modular, observable and continuously evolvable real-time software for intelligent vehicles and embedded systems.**
 
-**Founder:** Drisya Chandrika Surendran · **Co-founder:** Susmith Manalil Radhakrishnan
+**Founder:** Drisya Chandrika Surendran
 
-**Project author and maintainer:** Susmith Manalil Radhakrishnan · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+**Project owner and maintainer:** Drisya Chandrika Surendran · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Mission
 
@@ -27,7 +27,7 @@ ZARC aims to become the preferred open-source real-time platform for automotive 
 - Local deterministic authority independent of host, cloud and advisory AI; management is bounded.
 - Open interfaces, multi-vendor portability, measurable lifecycle economics, one requirements baseline.
 
-**Requirements baseline:** [ZARC Requirements 1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0), frozen for internal development. [Z12](docs/architecture/12-Requirements-Verification.csv) defines the required outcomes. See [baseline and change control](docs/architecture/BASELINE.md) and the [implementation and evidence guide](docs/IMPLEMENTATION-STATUS.md) for design status, configuration admission, and open verification work. No product qualification or partner endorsement is claimed.
+**Requirements baseline:** [ZARC Requirements 1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0), frozen for internal development. [Z12](docs/architecture/12-Requirements-Verification.csv) defines the required outcomes. See [baseline and change control](docs/architecture/BASELINE.md) and the [implementation and evidence guide](docs/IMPLEMENTATION-STATUS.md) for design status, configuration admission, and open verification work. No product qualification or partner endorsement is claimed.
 
 ## Design commitments
 
@@ -35,7 +35,7 @@ The minimum platform includes a resolved native composition, versioned contracts
 
 ## Explore and integrate
 
-[Project site](https://susmithmrm.github.io/ZARC/) · [Vehicle architecture](https://susmithmrm.github.io/ZARC/modern-architecture.html) · [Partner guide](https://susmithmrm.github.io/ZARC/platform-adoption.html) · [Architecture index](docs/architecture/00-README.md) · [Diagrams](docs/architecture/diagrams/README.md)
+[Project site](https://zarc-labs.github.io/ZARC/) · [Vehicle architecture](https://zarc-labs.github.io/ZARC/modern-architecture.html) · [Partner guide](https://zarc-labs.github.io/ZARC/platform-adoption.html) · [Architecture index](docs/architecture/00-README.md) · [Diagrams](docs/architecture/diagrams/README.md)
 
 ## Repository layout
 

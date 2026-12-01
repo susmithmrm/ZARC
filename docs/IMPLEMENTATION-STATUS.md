@@ -14,7 +14,7 @@ For proposed Automotive SPICE 4.1 readiness scope, trace review and open-gate di
 
 Run `python tools/project_status.py` from the repository root for current trace counts and candidate target status. The report reads the tracked trace and target manifests. Supply `--junit PATH` to report a particular test run alongside that status. Detailed source and test behavior must be assessed before assigning implementation coverage. Source presence, simulator results, CI results, and design review do not establish requirement acceptance.
 
-Keep local build output and generated reports under `build/`. Use exact-commit CI artifacts for shared build logs and test runs. When referencing a result from an earlier release or review, cite its commit or tag and preserve its original verdict. The published [requirements snapshot](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0) and [logical architecture snapshot](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0) preserve their original records.
+Keep local build output and generated reports under `build/`. Use exact-commit CI artifacts for shared build logs and test runs. When referencing a result from an earlier release or review, cite its commit or tag and preserve its original verdict. The published [requirements snapshot](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) and [logical architecture snapshot](https://github.com/zarc-labs/ZARC/releases/tag/architecture-v1.0.0) preserve their original records.
 
 | Workstream | Planned result |
 |---|---|

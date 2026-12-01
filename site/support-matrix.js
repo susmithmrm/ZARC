@@ -19,7 +19,7 @@
     row.status,row.maintainer,enabled,row.limitations.join("; ")||"None listed"];
    for(const value of cells){const td=document.createElement("td");td.textContent=value;tr.append(td);}
    const recordCell=document.createElement("td"),link=document.createElement("a");
-   link.href="https://github.com/susmithmrm/ZARC/blob/main/"+row.manifest;
+   link.href="https://github.com/zarc-labs/ZARC/blob/main/"+row.manifest;
    link.textContent="Candidate manifest";recordCell.append(link);tr.append(recordCell);
    body.append(tr);
   }

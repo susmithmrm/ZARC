@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-**Status:** detailed architecture complete for review; configuration admission, implementation acceptance and independent agreement remain OPEN. **Inspection:** 29 November 2026, source commit `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`. **Authority:** [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0), [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0), [Z12](../architecture/12-Requirements-Verification.csv), [baseline policy](../architecture/BASELINE.md) and [AGENTS.md](../../AGENTS.md).
+**Status:** detailed architecture complete for review; configuration admission, implementation acceptance and independent agreement remain OPEN. **Inspection:** 29 November 2026, source commit `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`. **Authority:** [requirements-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0), [architecture-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/architecture-v1.0.0), [Z12](../architecture/12-Requirements-Verification.csv), [baseline policy](../architecture/BASELINE.md) and [AGENTS.md](../../AGENTS.md).
 
 This record and its package documents are candidate SWE.2 supporting detailed-design analyses, with proposed SWE.3 unit/lifecycle semantics where explicitly labeled. They are not admitted SWE.3 work products. They do not replace Z12, move a released tag, close any of the 267 requirement records, admit a target, establish an approved ABI, or claim physical, safety, cybersecurity, regulatory, supplier or Automotive SPICE conformity.
 

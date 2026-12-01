@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-This is subordinate evidence review, not a replacement for frozen [companion admission](../realization/COMPANION-ADMISSION.md) or approved execution detailed design. Actual source: [native CI job 141240057899](https://github.com/susmithmrm/ZARC/actions/runs/46228902595/job/141240057899), successful run at architecture-v1.0.0 commit 0a43c27152f935461a81a45b8d492e35f2b7057c. The [CI log extract](companion-build-log-extract.json) contains the actual printed inventory summary; the raw archive has not been independently examined.
+This is subordinate evidence review, not a replacement for frozen [companion admission](../realization/COMPANION-ADMISSION.md) or approved execution detailed design. Actual source: [native CI job 141240057899](https://github.com/zarc-labs/ZARC/actions/runs/46228902595/job/141240057899), successful run at architecture-v1.0.0 commit 0a43c27152f935461a81a45b8d492e35f2b7057c. The [CI log extract](companion-build-log-extract.json) contains the actual printed inventory summary; the raw archive has not been independently examined.
 
 | Context | Reported setting / symbol | Disposition |
 |---|---:|---|

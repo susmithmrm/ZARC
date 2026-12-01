@@ -39,7 +39,7 @@ The maintainer documents the decision, accountable owner, review scope and appli
 
 ## Attribution and licensing
 
-First-party contributions use MIT and preserve existing copyright notices. Project author and maintainer: Susmith Manalil Radhakrishnan. Do not reattribute external works; retain their terms and provenance. Update [REUSE.toml](REUSE.toml) when introducing files not covered by existing annotations and [third-party notices](THIRD_PARTY_NOTICES.md) for newly bundled dependencies. Public distributions must include the full applicable license texts.
+First-party contributions use MIT and preserve existing copyright notices. Current project owner and maintainer: Drisya Chandrika Surendran. Do not reattribute external works; retain their terms and provenance. Update [REUSE.toml](REUSE.toml) when introducing files not covered by existing annotations and [third-party notices](THIRD_PARTY_NOTICES.md) for newly bundled dependencies. Public distributions must include the full applicable license texts.
 
 ## Requirements change control
 

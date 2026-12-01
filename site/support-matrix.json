@@ -23,7 +23,7 @@
         "Selected simulator zbus and device runtime PM; observer and wake timing evidence remains open",
         "Selected simulator NVS allocation for boot identity and diagnostic storage; rollback and power-loss evidence remain open"
       ],
-      "maintainer": "Susmith Manalil Radhakrishnan",
+      "maintainer": "Drisya Chandrika Surendran",
       "manifest": "config/targets/native-sim-companion.json",
       "manifest_valid": true,
       "maturity": "CANDIDATE",
@@ -56,7 +56,7 @@
         "Selected simulator zbus and device runtime PM; observer and wake timing evidence remains open",
         "Selected simulator NVS allocation for boot identity and diagnostic storage; rollback and power-loss evidence remain open"
       ],
-      "maintainer": "Susmith Manalil Radhakrishnan",
+      "maintainer": "Drisya Chandrika Surendran",
       "manifest": "config/targets/native-sim-edge.json",
       "manifest_valid": true,
       "maturity": "CANDIDATE",
@@ -91,7 +91,7 @@
         "Selected simulator zbus and device runtime PM; observer and wake timing evidence remains open",
         "Selected simulator NVS allocation for boot identity and diagnostic storage; rollback and power-loss evidence remain open"
       ],
-      "maintainer": "Susmith Manalil Radhakrishnan",
+      "maintainer": "Drisya Chandrika Surendran",
       "manifest": "config/targets/native-sim-integrated.json",
       "manifest_valid": true,
       "maturity": "CANDIDATE",
@@ -126,7 +126,7 @@
         "Selected simulator zbus and device runtime PM; observer and wake timing evidence remains open",
         "Selected simulator NVS allocation for boot identity and diagnostic storage; rollback and power-loss evidence remain open"
       ],
-      "maintainer": "Susmith Manalil Radhakrishnan",
+      "maintainer": "Drisya Chandrika Surendran",
       "manifest": "config/targets/native-sim-zonal.json",
       "manifest_valid": true,
       "maturity": "CANDIDATE",

@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-Baseline: [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0). Work package SWA-001, internal architecture review, not independent agreement or release admission. Apply [AGENTS.md](../../AGENTS.md). Z12 remains sole normative register. This review records current design gaps and corrections, not old implementation acceptance.
+Baseline: [requirements-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0). Work package SWA-001, internal architecture review, not independent agreement or release admission. Apply [AGENTS.md](../../AGENTS.md). Z12 remains sole normative register. This review records current design gaps and corrections, not old implementation acceptance.
 
 ## Frozen document review
 
