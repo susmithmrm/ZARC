@@ -176,6 +176,19 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reviewed source changed"):
                 gate.validate(self.model)
 
+    def test_target_maintainer_metadata_remains_exactly_pinned(self):
+        for path, (baseline_blob, current_blob) in gate.TARGET_MAINTAINER_METADATA.items():
+            with self.subTest(path=path):
+                self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), baseline_blob)
+                self.assertEqual(gate.historical_blob(ROOT, gate.TARGET_COMMIT, path), baseline_blob)
+                self.assertEqual(gate.blob(ROOT, path), current_blob)
+                original = gate.blob
+                def changed(root, name):
+                    return "0" * 40 if name == path else original(root, name)
+                with mock.patch.object(gate, "blob", side_effect=changed):
+                    with self.assertRaisesRegex(ValueError, "target maintainer metadata content changed"):
+                        gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)

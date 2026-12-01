@@ -11,9 +11,11 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 import html
+import hashlib
 from pathlib import Path, PureWindowsPath
 import re
 import sys
+import subprocess
 from urllib.parse import unquote, urlsplit
 
 
@@ -654,6 +656,82 @@ def validate(root: Path | str = ROOT) -> ValidationCounts:
     return ValidationCounts(len(documents), tables, links, diagrams)
 
 
+
+# Historical URLs in exact frozen/provenance records are intentional, not
+# current navigation. No other tracked file should introduce the old location.
+_HISTORICAL_REPOSITORY_REFERENCES = frozenset({
+    "docs/realization/LOGICAL-BASELINE.md",
+    "docs/detailed-design/companion-build-log-extract.json",
+})
+_OLD_REPOSITORY = re.compile(r"github\.com/" + "susmithmrm" + r"/ZARC(?:/|\b)", re.I)
+_CONFLICT_MARKER = re.compile(r"^(?:<{7} |>{7} |\|{7} )")
+_BACKUP_SUFFIXES = (".bak", ".orig", ".rej", ".swp", ".swo", ".pyc", ".pyo", "~")
+_BACKUP_NAMES = {".ds_store", "thumbs.db", "__pycache__"}
+
+def scan_repository_hygiene(root: Path | str, tracked: list[str]) -> dict:
+    """Scan all tracked paths and UTF-8 lines; report duplicates without deleting them.
+
+    Historical provenance and supported compatibility are not classified as waste.
+    This is a structural maintenance check, not a dead-code or acceptance verdict.
+    """
+    root = _repository_root(root)
+    groups: dict[str, list[str]] = {}
+    seen: set[str] = set()
+    text_files = line_count = historical_links = 0
+    nontext: list[str] = []
+    for relative in sorted(tracked):
+        folded = relative.casefold()
+        if folded in seen:
+            _fail(root / relative, root, None, "duplicate case-insensitive tracked path")
+        seen.add(folded)
+        path = _contained_path(root / relative, root)
+        if not path.is_file():
+            _fail(path, root, None, "tracked file missing")
+        if any(part.casefold() in _BACKUP_NAMES for part in Path(relative).parts) or folded.endswith(_BACKUP_SUFFIXES):
+            _fail(path, root, None, "tracked backup or generated cache artifact")
+        data = path.read_bytes()
+        groups.setdefault(hashlib.sha256(data).hexdigest(), []).append(relative)
+        try:
+            if b"\x00" in data:
+                nontext.append(relative)
+                continue
+            content = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            nontext.append(relative)
+            continue
+        text_files += 1
+        for number, line in enumerate(content.splitlines(), 1):
+            line_count += 1
+            if _CONFLICT_MARKER.match(line):
+                _fail(path, root, number, "unresolved merge conflict marker")
+            if _OLD_REPOSITORY.search(line):
+                if relative not in _HISTORICAL_REPOSITORY_REFERENCES:
+                    _fail(path, root, number, "obsolete repository URL outside historical record")
+                historical_links += 1
+    return {
+        "tracked_files": len(tracked),
+        "text_files": text_files,
+        "lines": line_count,
+        "historical_links": historical_links,
+        "nontext_files": nontext,
+        "duplicate_groups": sorted(paths for paths in groups.values() if len(paths) > 1),
+    }
+
+
+def repository_hygiene(root: Path | str = ROOT) -> dict:
+    root = _repository_root(root)
+    try:
+        raw = subprocess.check_output(
+            ["git", "-C", str(root), "ls-files", "-z"], stderr=subprocess.PIPE,
+        )
+        tracked = [path for path in raw.decode("utf-8").split("\0") if path]
+    except (OSError, UnicodeError, subprocess.CalledProcessError) as error:
+        raise DocumentationError(f"cannot enumerate tracked repository files: {error}") from error
+    if not tracked:
+        raise DocumentationError("tracked repository file inventory is empty")
+    return scan_repository_hygiene(root, tracked)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT,
@@ -661,11 +739,20 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         counts = validate(arguments.root)
+        hygiene = repository_hygiene(arguments.root) if arguments.root.resolve() == ROOT else None
     except DocumentationError as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
     print(f"PASS: {counts.documents} documents, {counts.tables} tables, "
           f"{counts.links} links, {counts.diagrams} synchronized diagrams")
+    if hygiene is not None:
+        print(f"Repository hygiene: {hygiene['tracked_files']} tracked files, "
+              f"{hygiene['text_files']} text files, {hygiene['lines']} lines, "
+              f"{hygiene['historical_links']} retained historical URL references")
+        for group in hygiene["duplicate_groups"]:
+            print("Identical file group (review disposition): " + ", ".join(group))
+        for path in hygiene["nontext_files"]:
+            print("Non-text file (inventory only): " + path)
     return 0
 
 

@@ -30,6 +30,16 @@ SDK_ADDITION_PATHS = {
     "platform/zephyr/sdk-template/prj.conf",
     "platform/zephyr/sdk-template/testcase.yaml",
 }
+# Exact, metadata-only changes to four historical target manifests. The old
+# source and carry-forward identities remain immutable; all other source bytes
+# are still checked against the reviewed snapshots.
+TARGET_MAINTAINER_METADATA = {
+    "config/targets/native-sim-companion.json": ("a1e3527268494461d27460670a7d6f611da1f42f", "bf4d67911101818a67a9bd586fc32fec9cfbc1b0"),
+    "config/targets/native-sim-edge.json": ("f99d7bae3b3eb54dd7411f07bd076fe1693a7974", "f28a017d50b4b32e1ce727dca7870ea33655a87e"),
+    "config/targets/native-sim-integrated.json": ("ec2c7368ba5fb73cf72534345386b59467c2c810", "de43038481df0894d05d1e537e5d79c1f3c5c110"),
+    "config/targets/native-sim-zonal.json": ("214e638b6e0c1871c5733aa4cd4a5b7aea0413eb", "59c54587a82d7da2d1b26ba44de8ef81a528980d"),
+}
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -711,21 +721,27 @@ def validate_source(root, observation, catalog, api, canonical):
             require(blob(root, path) == overlay["current_blob"],
                     "candidate experiment overlay content changed")
             continue
+        if path in TARGET_MAINTAINER_METADATA:
+            baseline_blob, current_blob = TARGET_MAINTAINER_METADATA[path]
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == baseline_blob, "target maintainer metadata baseline changed: " + path)
+            require(blob(root, path) == current_blob, "target maintainer metadata content changed: " + path)
+            continue
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed source changed: " + path)
 
     candidate_paths = {path for component in catalog["components"] for path in component["candidate_paths"]}
     # Pin the maintained verification tools separately from the historical observation.
     maintained_candidates = {
-        # Current governance and canonical repository navigation were reviewed as\n        # editorial maintenance (PR #47/#48). The historical source/target blobs\n        # above must still match; these exact live identities are checked separately.\n        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
+        # Current governance and canonical repository navigation were reviewed as
+        # editorial maintenance (PR #47/#48). The historical source/target blobs
+        # above must still match; these exact live identities are checked separately.
+        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
-        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
-        "config/targets/native-sim-companion.json": "bf4d67911101818a67a9bd586fc32fec9cfbc1b0",
-        "config/targets/native-sim-edge.json": "f28a017d50b4b32e1ce727dca7870ea33655a87e",
-        "config/targets/native-sim-integrated.json": "de43038481df0894d05d1e537e5d79c1f3c5c110",
-        "config/targets/native-sim-zonal.json": "59c54587a82d7da2d1b26ba44de8ef81a528980d",
+        "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
+        **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
