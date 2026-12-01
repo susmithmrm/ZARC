@@ -663,9 +663,9 @@ def validate_source(root, observation, catalog, api, canonical):
     maintained_candidates = {
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
-        "tests/measurement_tools_test.py": "3e2e62ae44ad9b0db2af1f64a38b7fbb79f5e904",
+        "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
-        "tools/change_impact.py": "f84c3309a3e8bdcf15dde46cb8ea8b587e476a86",
+        "tools/change_impact.py": "c3eca663122e4d535f8340e073b85e07e61e5f9a",
         "tools/coding_audit.py": "94a3bf5b5e03c9494a2c55f1f8ef55e7ca592d24",
         "tools/dependency_boundary.py": "2b1b9a004a8502e1a9fc459150fb5734f16ecdcf",
         "tools/hil_observations.py": "a0654bbb08cec75d9819e4499e63fa2dd0b9b47e",
@@ -673,7 +673,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "tools/supplier_admission.py": "9750420743800ad97295de5debfdbc049c903445",
         "tools/target_manifest.py": "3a65fc91e48c5372fefea090ed3097e394bf1d0d",
         "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
-        "tools/verify_evidence.py": "c882337ee69d18388b5eee2b50bf3b7101fb5146",
+        "tools/verify_evidence.py": "675f93c613986c8e3f0a71f5c2ddccb898bd395e",
     }
     for path in sorted(candidate_paths):
         target_blob = historical_blob(root, target, path)

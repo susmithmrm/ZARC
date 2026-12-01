@@ -14,7 +14,11 @@ TRACE_FIELDS = ("Requirement", "Design", "Verification", "Method", "Acceptance",
                 "Candidate_tests", "Status", "Open_evidence")
 
 def read_csv(path, limit=MAX_ARTIFACT_BYTES):
-    snapshot = read_bytes(path, limit)
+    return read_csv_snapshot(read_bytes(path, limit), path)
+
+
+def read_csv_snapshot(snapshot, path):
+    """Parse one immutable CSV snapshot with the same strict file checks."""
     try:
         text = snapshot.decode("utf-8")
     except UnicodeDecodeError as error:
