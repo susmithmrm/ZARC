@@ -13,7 +13,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from target_manifest import reconcile_kconfig
-from wp01_graph import canonical, graph, load_json, verify_projection
+from wp01_graph import canonical, graph, load_json, verify_projection, validate_zone_topology
 
 
 def manifest(profile="companion"):
@@ -147,6 +147,65 @@ class GraphTests(unittest.TestCase):
                     self.assertIn(message, result.stderr)
                     self.assertFalse(output.exists())
 
+
+
+    def topology_fixture(self):
+        return {
+            "schema": 1, "status": "CANDIDATE_NOT_ADMITTED", "board": "native_sim/native/64",
+            "controllers": [{"id": "zone_a", "sleep_states": ["RUN", "IDLE"]},
+                            {"id": "zone_b", "sleep_states": ["RUN"]}],
+            "domains": [{"id": "power_a", "owner": "zone_a", "requires": [],
+                         "feedback_policy": "VALID_REQUIRED", "unavailable_policy": "UNAVAILABLE_NO_EFFECT"},
+                        {"id": "power_b", "owner": "zone_b", "requires": ["power_a"],
+                         "feedback_policy": "VALID_REQUIRED", "unavailable_policy": "UNAVAILABLE_NO_EFFECT"}],
+            "endpoints": [{"id": "indicator", "owner": "zone_a", "domain": "power_a",
+                           "resource": "virtual_a", "kind": "OBSERVATION"},
+                          {"id": "wake", "owner": "zone_a", "domain": "power_a",
+                           "resource": "virtual_wake", "kind": "WAKE_OBSERVATION"},
+                          {"id": "sample", "owner": "zone_b", "domain": "power_b",
+                           "resource": "virtual_b", "kind": "OBSERVATION"}],
+            "mandatory_endpoints": ["indicator", "sample"],
+            "routes": [{"endpoint": "sample", "source": "zone_b", "consumer": "zone_a",
+                        "policy": "READ_ONLY"}],
+            "wake_sources": [{"endpoint": "wake", "owner": "zone_a", "states": ["IDLE"],
+                              "quality_policy": "VALID_REQUIRED_UNKNOWN_UNAVAILABLE"}],
+        }
+
+    def test_topology_orders_power_dependencies_without_admission(self):
+        fixture = self.topology_fixture()
+        report = validate_zone_topology(fixture)
+        self.assertEqual(report["power_start_order"], ["power_a", "power_b"])
+        self.assertEqual(report["endpoints"], 3)
+        self.assertEqual(report["wake_sources"], 1)
+        self.assertFalse(report["approval_asserted"])
+        self.assertFalse(report["physical_validation_asserted"])
+        self.assertEqual(report["topology_sha256"], hashlib.sha256(canonical(fixture)).hexdigest())
+
+    def test_topology_rejects_contradictory_allocations(self):
+        for mutate in (
+            lambda p: p.update(status="ADMITTED"),
+            lambda p: p["controllers"].append(copy.deepcopy(p["controllers"][0])),
+            lambda p: p["endpoints"][2].update(resource="virtual_a"),
+            lambda p: p["endpoints"][2].update(owner="zone_a"),
+            lambda p: p["mandatory_endpoints"].append("missing"),
+            lambda p: p["routes"][0].update(source="zone_a"),
+            lambda p: p["routes"][0].update(policy="CONTROL"),
+            lambda p: p["routes"].append(copy.deepcopy(p["routes"][0])),
+            lambda p: p["domains"][0]["requires"].append("power_b"),
+            lambda p: p["domains"][0]["requires"].append("missing"),
+            lambda p: p["domains"][0].update(feedback_policy="ASSUME_VALID"),
+            lambda p: p["domains"][0].update(unavailable_policy="ASSUME_ON"),
+            lambda p: p["wake_sources"].clear(),
+            lambda p: p["wake_sources"][0].update(owner="zone_b"),
+            lambda p: p["wake_sources"][0].update(states=["RUN"]),
+            lambda p: p["wake_sources"][0].update(quality_policy="ASSUME_VALID"),
+            lambda p: p["controllers"][1]["sleep_states"].append("IDLE"),
+            lambda p: p["controllers"][0]["sleep_states"].append("SUSPENDED"),
+        ):
+            fixture = self.topology_fixture()
+            mutate(fixture)
+            with self.subTest(fixture=fixture), self.assertRaises(ValueError):
+                validate_zone_topology(fixture)
 
 if __name__ == "__main__":
     unittest.main()
