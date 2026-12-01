@@ -13,7 +13,10 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from target_manifest import reconcile_kconfig
-from wp01_graph import canonical, graph, load_json, verify_projection, validate_zone_topology
+from wp01_graph import (canonical, graph, load_json, verify_projection, validate_zone_topology,
+                        evaluate_owner_observations, validate_processor_fixture, evaluate_traffic_boundary,
+                        validate_signal_mapping, decode_signal_fixture, cyclic_observation_quality,
+                        replay_redundant_observations)
 
 
 def manifest(profile="companion"):
@@ -206,6 +209,135 @@ class GraphTests(unittest.TestCase):
             mutate(fixture)
             with self.subTest(fixture=fixture), self.assertRaises(ValueError):
                 validate_zone_topology(fixture)
+
+
+    def test_owner_observations_degrade_on_loss_partition_or_restart(self):
+        plan = {"status":"CANDIDATE_NOT_ADMITTED","members":["a","b"],
+                "boot_epochs":{"a":1,"b":2},"generation":3,"max_age":5,
+                "fallback":"NON_ACTUATING_UNKNOWN"}
+        rows = [dict(member=m,boot_epoch=plan["boot_epochs"][m],generation=3,tick=10,
+                     quality="VALID",synchronized=True,observed_owner="a") for m in plan["members"]]
+        result = evaluate_owner_observations(plan, rows, 15)
+        self.assertEqual(result["observed_owner"],"a")
+        self.assertFalse(result["authority_granted"])
+        for bad in (rows[:1], [rows[0],dict(rows[1],observed_owner="b")],
+                    [rows[0],dict(rows[1],boot_epoch=3)], [rows[0],dict(rows[1],generation=4)],
+                    [rows[0],dict(rows[1],synchronized=False)], [rows[0],dict(rows[1],quality="STALE")],
+                    [rows[0],dict(rows[1],tick=16)]):
+            report=evaluate_owner_observations(plan,bad,15)
+            self.assertEqual(report["status"],"NON_ACTUATING_UNKNOWN")
+            self.assertIsNone(report["observed_owner"])
+        self.assertIsNone(evaluate_owner_observations(plan,rows,16)["observed_owner"])
+        with self.assertRaises(ValueError):
+            evaluate_owner_observations(plan,[rows[0],rows[0]],15)
+
+    def test_processor_fixture_checks_dependencies_ownership_and_observations(self):
+        fixture={"status":"CANDIDATE_NOT_ADMITTED",
+                 "domains":[{"id":"a","image":"a"*64},{"id":"b","image":"b"*64}],
+                 "regions":[{"id":"ram_a","owner":"a","start":0,"size":16,
+                             "kind":"PRIVATE","initializer":"a"},
+                            {"id":"dma_b","owner":"b","start":16,"size":16,
+                             "kind":"DMA","initializer":"b"}],
+                 "dependencies":[{"dependent":"b","prerequisite":"a","required_image":"a"*64}],
+                 "observed":[{"id":"a","image":"a"*64,"boot_epoch":1,"initialized":True},
+                             {"id":"b","image":"b"*64,"boot_epoch":2,"initialized":True}]}
+        result=validate_processor_fixture(fixture)
+        self.assertEqual(result["startup_order"],["a","b"])
+        self.assertTrue(result["declared_set_matches_observations"])
+        self.assertFalse(result["actual_initialization_asserted"])
+        for mutate in (lambda p:p["regions"][1].update(start=15),
+                       lambda p:p["regions"][1].update(initializer="a"),
+                       lambda p:p["dependencies"][0].update(required_image="c"*64),
+                       lambda p:p["dependencies"].append({"dependent":"a","prerequisite":"b",
+                                                          "required_image":"b"*64})):
+            bad=copy.deepcopy(fixture)
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                validate_processor_fixture(bad)
+        fixture["observed"][1].update(image=None,initialized=False,boot_epoch=3)
+        self.assertEqual(validate_processor_fixture(fixture)["unresolved"],["b"])
+
+    def test_traffic_boundary_excludes_raw_perception_and_reserves_local_capacity(self):
+        fixture={"status":"CANDIDATE_NOT_ADMITTED","capacity_bytes":100,
+                 "local_reserved_bytes":80,"window_ticks":10,
+                 "streams":[{"id":"raw","kind":"RAW_PERCEPTION","destination":"EXTERNAL",
+                             "bytes_per_message":1000,"messages_per_window":100},
+                            {"id":"summary","kind":"SUPERVISION","destination":"CONSTRAINED_CONTROLLER",
+                             "bytes_per_message":5,"messages_per_window":4}]}
+        result=evaluate_traffic_boundary(fixture)
+        self.assertTrue(result["within_declared_budget"])
+        self.assertEqual(result["remaining_bytes"],0)
+        self.assertFalse(result["interference_measured"])
+        fixture["streams"][1]["messages_per_window"]=5
+        self.assertFalse(evaluate_traffic_boundary(fixture)["within_declared_budget"])
+        fixture["streams"][0]["destination"]="CONSTRAINED_CONTROLLER"
+        with self.assertRaises(ValueError):
+            evaluate_traffic_boundary(fixture)
+
+
+    def signal_fixture(self):
+        return {"status":"CANDIDATE_NOT_ADMITTED","id":"synthetic_signal","revision":1,
+                "authority":"READ_ONLY","drop_policy":"DROP_NEW","frame_id":17,"length":2,
+                "byte_order":"little","bit_offset":0,"width":8,"signed":True,
+                "scale_num":1,"scale_den":2,"offset":1,"invalid_raw":[128],
+                "multiplexer":{"bit_offset":8,"width":2,"value":1}}
+
+    def test_signal_decode_exact_rational_and_reject_mismatch(self):
+        m=self.signal_fixture()
+        self.assertEqual(decode_signal_fixture(m,17,b"\xfd\x01",1)["value"],[-1,2])
+        self.assertEqual(decode_signal_fixture(m,17,b"\x7f\x01",1)["value"],[129,2])
+        self.assertEqual(decode_signal_fixture(m,17,b"\x80\x01",1)["status"],"UNAVAILABLE")
+        self.assertEqual(decode_signal_fixture(m,17,b"\xfd\x02",1)["status"],"UNAVAILABLE")
+        for frame,data,revision in ((18,b"\xfd\x01",1),(17,b"\xfd",1),(17,b"\xfd\x01",2)):
+            self.assertEqual(decode_signal_fixture(m,frame,data,revision)["status"],"MISMATCH")
+        m["byte_order"]="big"
+        self.assertEqual(decode_signal_fixture(m,17,b"\x01\xfd",1)["value"],[-1,2])
+        for bad in (dict(m,authority="CONTROL"),dict(m,width=17),dict(m,scale_den=0),
+                    dict(m,multiplexer={"bit_offset":7,"width":2,"value":1})):
+            with self.assertRaises(ValueError):
+                validate_signal_mapping(bad)
+
+    def test_cyclic_quality_age_uncertainty_and_missed_periods(self):
+        p={"period":5,"max_age":10,"uncertainty":2,"max_uncertainty":2}
+        self.assertEqual(cyclic_observation_quality(p,10,11,18)["quality"],"VALID")
+        self.assertEqual(cyclic_observation_quality(p,10,11,19)["quality"],"STALE")
+        self.assertEqual(cyclic_observation_quality(p,10,11,21)["missed_periods"],2)
+        self.assertEqual(cyclic_observation_quality(p,10,11,9)["quality"],"UNKNOWN")
+        self.assertEqual(cyclic_observation_quality(dict(p,uncertainty=3),10,11,12)["quality"],"UNKNOWN")
+
+    def test_redundant_replay_path_loss_restart_duplicate_conflict_and_capacity(self):
+        m=self.signal_fixture()
+        p={"paths":["a","b"],"capacity":1,"source_epoch":1,
+           "timing":{"period":5,"max_age":10,"uncertainty":0,"max_uncertainty":0}}
+        def event(kind,tick,**kwargs):
+            row=dict(kind=kind,tick=tick,path=None,path_epoch=None,source_epoch=None,
+                     sequence=None,sample_tick=None,frame_id=None,revision=None,payload=None)
+            row.update(kwargs)
+            return row
+        def frame(tick,path,seq,epoch=1,source=1,payload=b"\x04\x01",sample=1,revision=1):
+            return event("FRAME",tick,path=path,path_epoch=epoch,source_epoch=source,
+                         sequence=seq,sample_tick=sample,frame_id=17,revision=revision,payload=payload)
+        events=[event("UP",0,path="a",path_epoch=1),event("UP",0,path="b",path_epoch=1),
+                frame(1,"a",1),frame(1,"b",1),frame(2,"a",2),event("DRAIN",2),
+                event("DOWN",3,path="a",path_epoch=1),frame(3,"a",3),frame(3,"b",3),
+                frame(3,"b",3,payload=b"\x06\x01"),event("DRAIN",3),
+                event("UP",4,path="a",path_epoch=2),frame(4,"a",4,epoch=1),
+                frame(4,"a",4,epoch=2,revision=2),frame(4,"a",4,epoch=2),
+                event("DOWN",5,path="a",path_epoch=2),event("DOWN",5,path="b",path_epoch=1),
+                event("DRAIN",5),event("UP",6,path="b",path_epoch=2),
+                event("RESET_SOURCE",6,source_epoch=2),frame(6,"b",5,epoch=2),
+                frame(6,"b",1,epoch=2,source=2,sample=6),event("DRAIN",17)]
+        result=replay_redundant_observations(m,p,events)
+        self.assertEqual([r["status"] for r in result["outcomes"]],
+                         ["PATH_UP","PATH_UP","QUEUED","DUPLICATE","CAPACITY_DROP_NEW",
+                          "OBSERVATION_DELIVERED","PATH_DOWN","PATH_UNAVAILABLE","QUEUED",
+                          "CONFLICT","UNAVAILABLE","PATH_UP","PATH_UNAVAILABLE","MISMATCH",
+                          "QUEUED","PATH_DOWN","PATH_DOWN","UNAVAILABLE","PATH_UP","SOURCE_RESET",
+                          "STALE_IDENTITY","QUEUED","UNAVAILABLE"])
+        self.assertEqual(result["outcomes"][5]["value"],[3,1])
+        self.assertFalse(result["authority_granted"])
+        self.assertFalse(result["actual_network_asserted"])
+        self.assertEqual(result["pending_count"],0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,7 +16,9 @@ from supplier_admission import (validate, validate_api_lifecycle, upgrade_is_com
                                 validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP,
                                 validate_roadmap_review, validate_advisory_artifact,
                                 evaluate_advisory_fixture, validate_advisory_change,
-                                evaluate_rollout_fixture, evaluate_model_recovery_fixture)
+                                evaluate_rollout_fixture, evaluate_model_recovery_fixture,
+                                evaluate_storage_shutdown_fixture, validate_factory_unit_fixture,
+                                replay_export_fixture)
 
 class Tests(unittest.TestCase):
     def test_hash_and_scope(self):
@@ -511,6 +513,84 @@ class Tests(unittest.TestCase):
         plan["fallback_policy"]="ANY_OLDER_REVISION"
         with self.assertRaises(ValueError):
             evaluate_model_recovery_fixture(plan)
+
+
+    def test_storage_shutdown_budget_missing_notice_and_unknown_recovery(self):
+        plan={"status":"CANDIDATE_NOT_ADMITTED","min_hold_ticks":10,"reserved_ticks":2,
+              "max_write_ticks":5,"max_bytes":64,"fallback":"RETAIN_LAST_VERIFIED_OR_UNKNOWN"}
+        obs={"notification_tick":100,"now":103,"requested_bytes":64,
+             "declared_write_ticks":5,"last_verified_digest":"a"*64}
+        report=evaluate_storage_shutdown_fixture(plan,obs)
+        self.assertEqual(report["status"],"BOUNDED_WORK_CANDIDATE_FOR_REVIEW")
+        self.assertEqual(report["remaining_declared_ticks"],5)
+        self.assertFalse(report["write_authorized"])
+        for bad in (dict(obs,now=104),dict(obs,notification_tick=None),
+                    dict(obs,notification_tick=104),dict(obs,requested_bytes=65),
+                    dict(obs,declared_write_ticks=6)):
+            self.assertEqual(evaluate_storage_shutdown_fixture(plan,bad)["status"],"RECOVERY_ONLY")
+        self.assertEqual(evaluate_storage_shutdown_fixture(plan,dict(obs,last_verified_digest=None))[
+            "fallback_state"],"UNKNOWN")
+        with self.assertRaises(ValueError):
+            evaluate_storage_shutdown_fixture(dict(plan,reserved_ticks=6),obs)
+
+    def test_factory_record_requires_exact_identity_unique_serial_and_all_tests(self):
+        plan={"status":"CANDIDATE_NOT_ADMITTED","product":"fixture","firmware":"a"*64,
+              "configuration":"b"*64,"mandatory_tests":{"boot":1,"sample":2},"retention_ticks":10}
+        row={"serial":"fixture_01","product":"fixture","firmware":"a"*64,"configuration":"b"*64,
+             "created_tick":10,"results":[{"test":"boot","revision":1,"verdict":"PASS",
+                                            "evidence_digest":"c"*64},
+                                           {"test":"sample","revision":2,"verdict":"PASS",
+                                            "evidence_digest":"d"*64}]}
+        report=validate_factory_unit_fixture(plan,row,[])
+        self.assertTrue(report["declared_tests_complete"])
+        self.assertFalse(report["approval_asserted"])
+        self.assertEqual(report["retention_until_tick"],20)
+        self.assertEqual(validate_factory_unit_fixture(plan,dict(row,results=row["results"][:1]),[])[
+            "incomplete_or_failed"],["sample"])
+        bad=dict(row,results=[row["results"][0],dict(row["results"][1],verdict="FAIL")])
+        self.assertFalse(validate_factory_unit_fixture(plan,bad,[])["declared_tests_complete"])
+        for record,prior in ((row,["fixture_01"]),(dict(row,firmware="c"*64),[]),
+                             (dict(row,results=[dict(row["results"][0],revision=2)]),[])):
+            with self.assertRaises(ValueError):
+                validate_factory_unit_fixture(plan,record,prior)
+
+    def test_export_fixture_scope_pressure_delayed_restart_expiry_and_delete(self):
+        policy={"status":"CANDIDATE_NOT_ADMITTED","owner":"fixture_owner","purpose":"fixture_review",
+                "reader":"fixture_reader","controllers":["a"],"fields":["fixture_sample"],
+                "capacity":1,"max_age":3,"retention_ticks":10}
+        def report(seq,epoch=1,tick=1,**kwargs):
+            row=dict(controller="a",field="fixture_sample",epoch=epoch,sequence=seq,
+                     sample_tick=tick,quality="VALID",value=10,installed=None,configuration="a"*64)
+            row.update(kwargs)
+            return row
+        def offer(tick,row):
+            return dict(kind="OFFER",tick=tick,reader=None,purpose=None,report=row)
+        def op(kind,tick,reader="fixture_reader",purpose="fixture_review"):
+            return dict(kind=kind,tick=tick,reader=reader,purpose=purpose,report=None)
+        events=[offer(1,report(1,field="not_allowed")),offer(1,report(1)),
+                offer(2,report(2)),op("READ",2,reader="other"),op("READ",5),
+                offer(5,report(1)),offer(5,report(3,tick=5)),
+                offer(6,report(1,epoch=2,tick=6)),op("READ",6),
+                offer(6,report(2,epoch=2,tick=6)),op("TICK",16,None,None),
+                op("READ",16),offer(16,report(3,epoch=2,tick=16)),op("DELETE",16),op("READ",16)]
+        result=replay_export_fixture(policy,events)
+        self.assertEqual([x["status"] for x in result["outcomes"]],
+                         ["OUT_OF_SCOPE","RETAINED","CAPACITY_DROP_NEW","OUT_OF_SCOPE",
+                          "SYNTHETIC_EXPORT","DELAYED_OR_DUPLICATE","RETAINED","RETAINED",
+                          "SYNTHETIC_EXPORT","RETAINED","EXPIRY_CHECKED","UNAVAILABLE",
+                          "RETAINED","DELETED_FIXTURE_BUFFER","UNAVAILABLE"])
+        first=result["outcomes"][4]["report"]
+        self.assertEqual(first["quality"],"STALE")
+        self.assertIsNone(first["value"])
+        self.assertIsNone(first["installed"])
+        self.assertEqual(result["outcomes"][8]["report"]["epoch"],2)
+        self.assertEqual(result["expired_count"],1)
+        self.assertFalse(result["privacy_approval_asserted"])
+        self.assertFalse(result["installed_state_inferred"])
+        with self.assertRaises(ValueError):
+            replay_export_fixture(dict(policy,fields=["private_data"]),[])
+        with self.assertRaises(ValueError):
+            replay_export_fixture(policy,[offer(1,report(1,quality="UNKNOWN"))])
 
 if __name__=="__main__":
     unittest.main()
