@@ -3,7 +3,6 @@
 """Validate a synthetic vulnerability-response drill without external side effects."""
 import argparse
 from pathlib import Path
-import sys
 
 from evidence_io import atomic_write, dumps, loads, read_bytes_confined
 
