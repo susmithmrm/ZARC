@@ -101,17 +101,65 @@ static int exercise_pack(void)
 }
 #endif
 
+
+static int exercise_coherent_group(void)
+{
+    sdk_group group = {0};
+    sdk_group_snapshot out = {0};
+    const sdk_observation one = {.quality = ZARC_SAMPLE_VALID, .value = 11};
+    const sdk_observation two = {.quality = ZARC_SAMPLE_VALID, .value = -22};
+    const sdk_observation stale = {.quality = ZARC_SAMPLE_STALE, .value = 99};
+    CHECK(!sdk_group_read(&group, &out));
+    CHECK(!sdk_group_offer(&group, 1, 1, 0, one));
+    CHECK(!sdk_group_begin(&group, 0));
+    CHECK(sdk_group_begin(&group, 1));
+    CHECK(!sdk_group_offer(&group, 1, 0, 0, one));
+    CHECK(!sdk_group_offer(&group, 1, 1, SDK_GROUP_MEMBERS, one));
+    CHECK(sdk_group_offer(&group, 1, 1, 0, one));
+    CHECK(!sdk_group_read(&group, &out));
+    /* Interleaved producers: a later generation discards the incomplete old one. */
+    CHECK(sdk_group_offer(&group, 1, 2, 1, two));
+    CHECK(!sdk_group_offer(&group, 1, 1, 1, two));
+    CHECK(!sdk_group_read(&group, &out));
+    CHECK(sdk_group_offer(&group, 1, 2, 0, one));
+    CHECK(sdk_group_read(&group, &out));
+    CHECK(out.epoch == 1 && out.generation == 2 && out.values[0] == 11 && out.values[1] == -22);
+    CHECK(!sdk_group_offer(&group, 1, 2, 0, two));
+    CHECK(!sdk_group_read(&group, &out));
+    CHECK(out.epoch == 0 && out.generation == 0 && out.values[0] == 0 && out.values[1] == 0);
+    CHECK(sdk_group_offer(&group, 1, 3, 0, one));
+    CHECK(sdk_group_offer(&group, 1, 3, 1, stale));
+    CHECK(!sdk_group_read(&group, &out));
+    CHECK(sdk_group_offer(&group, 1, 4, 0, one));
+    CHECK(sdk_group_offer(&group, 1, 4, 1, two));
+    CHECK(sdk_group_read(&group, &out) && out.generation == 4);
+    CHECK(!sdk_group_begin(&group, 1));
+    CHECK(sdk_group_begin(&group, 2));
+    CHECK(!sdk_group_offer(&group, 1, 5, 0, one));
+    CHECK(!sdk_group_read(&group, &out));
+    CHECK(sdk_group_offer(&group, 2, UINT64_MAX, 0, one));
+    CHECK(sdk_group_offer(&group, 2, UINT64_MAX, 1, two));
+    CHECK(sdk_group_read(&group, &out) && out.generation == UINT64_MAX);
+    CHECK(!sdk_group_offer(&group, 2, 1, 0, one));
+    return 0;
+}
+
 #ifdef __ZEPHYR__
 #include <zephyr/ztest.h>
 ZTEST(zarc_sdk_template, test_lifecycle_and_read_only_provider)
 {
     zassert_equal(exercise(), 0, "SDK template fixture");
 }
+ZTEST(zarc_sdk_template, test_coherent_group)
+{
+    zassert_equal(exercise_coherent_group(), 0, "coherent group fixture");
+}
 ZTEST_SUITE(zarc_sdk_template, NULL, NULL, NULL, NULL, NULL);
 #else
 int main(void)
 {
     int result = exercise();
+    if (result == 0) result = exercise_coherent_group();
 #ifdef ZARC_SDK_DOMAIN_PACK
     if (result == 0) result = exercise_pack();
 #endif

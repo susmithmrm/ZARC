@@ -86,3 +86,48 @@ bool sdk_service_read(const zarc_composition *composition, uint32_t id,
     out->quality = ZARC_SAMPLE_VALID;
     return true;
 }
+
+bool sdk_group_begin(sdk_group *group, uint64_t epoch)
+{
+    if (!group || !epoch || epoch <= group->epoch) return false;
+    *group = (sdk_group){.epoch = epoch};
+    return true;
+}
+
+bool sdk_group_offer(sdk_group *group, uint64_t epoch, uint64_t generation,
+                     unsigned member, sdk_observation observation)
+{
+    if (!group || !group->epoch || epoch != group->epoch || !generation ||
+        generation < group->generation || member >= SDK_GROUP_MEMBERS) return false;
+    if (observation.quality != ZARC_SAMPLE_UNKNOWN &&
+        observation.quality != ZARC_SAMPLE_VALID &&
+        observation.quality != ZARC_SAMPLE_STALE &&
+        observation.quality != ZARC_SAMPLE_FAULT) return false;
+    if (generation > group->generation) {
+        *group = (sdk_group){.epoch = epoch, .generation = generation};
+    }
+    const unsigned bit = 1u << member;
+    if (group->seen & bit) {
+        group->conflicted = true;
+        return false;
+    }
+    group->seen |= bit;
+    if (observation.quality == ZARC_SAMPLE_VALID) {
+        group->valid |= bit;
+        group->values[member] = observation.value;
+    }
+    return true;
+}
+
+bool sdk_group_read(const sdk_group *group, sdk_group_snapshot *out)
+{
+    if (!out) return false;
+    *out = (sdk_group_snapshot){0};
+    const unsigned all = (1u << SDK_GROUP_MEMBERS) - 1u;
+    if (!group || !group->epoch || !group->generation || group->conflicted ||
+        group->seen != all || group->valid != all) return false;
+    out->epoch = group->epoch;
+    out->generation = group->generation;
+    for (unsigned i = 0; i < SDK_GROUP_MEMBERS; ++i) out->values[i] = group->values[i];
+    return true;
+}

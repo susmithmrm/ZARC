@@ -40,3 +40,9 @@ The desktop SDK test independently compiles and executes three synthetic pack va
 | Thermal supervision | 3 | Synthetic temperature-like values (-40/120) | Same core/provider; no thermal control, units, safety threshold or actuator |
 
 Each variant checks selected service identity, two observations, provider unavailability and lifecycle stop. The host test also rejects unknown pack selection. All numbers are fixture inputs, not approved operational bounds. Native SDK lifecycle testing is unchanged. Actual domain behavior, selected native providers, allocation and independent build review remain OPEN.
+
+## CON-028 — coherent observation group candidate
+
+The isolated service sample also exposes a separate fixed two-member observation group. It has a single serialized owner, caller-supplied epoch and generation identities, and no physical authority. Membership indices are synthetic; the owner rejects old epochs/generations and invalid indices. A new generation discards prior partial/complete data; a duplicate invalidates the current generation. Only both valid observations of the same generation are readable. A stale, fault or unknown member never yields a valid group. Reads clear output on failure. Explicitly increasing the epoch clears all retained state; generation and epoch never implicitly wrap.
+
+Host and native SDK selftests exercise interleaved arrivals, missing members, stale generations, duplicate invalidation, unavailable quality, reset and maximum generation. Interleaving is serialized test scheduling, not proof of actual concurrent producer synchronization. Product member ownership, producer/consumer concurrency, native handoff, timing/freshness and admission remain OPEN.
