@@ -49,6 +49,30 @@ const components=[
 ["cloud","Fleet / cloud",[-2.75,1.95,-.2],"host","Managed OTA campaigns and telemetry via telematics, not a direct actuator command path.","Production fleet deployment open."]
 ].map(([id,name,pos,kind,description,maturity])=>({id,name,pos,kind,description,maturity}));
 const byId=Object.fromEntries(components.map(c=>[c.id,c]));
+// Z18 placement emphasis, not an allocation or deployed-identity assertion.
+const profiles={
+ edge:{ids:["edge","frontEdge","rearEdge","doorl","doorr","seat","wiper","lightf","lightr","usf","usr"],note:"Standalone edge · local function and optional host. Highlight only; not a deployed topology."},
+ companion:{ids:["host","ioc","gateway","drive","brake","steer","battery","thermal","dcdc","cockpit"],note:"Domain / companion · independent MCU beside host and legacy coexistence; actual allocation open."},
+ zone:{ids:["host","switch","gateway","fl","fr","rl","rr","edge","frontEdge","rearEdge","doorl","doorr","lightf","lightr","usf","usr","hvac"],note:"Centralized zonal · four conceptual zones; physical portfolio acceptance requires four admitted controllers."},
+ island:{ids:["host","rt","adas","cockpit","switch","ioc"],note:"Heterogeneous real-time island · selected IPC and independent ownership; SoC isolation evidence open."},
+ bench:{ids:["host","ioc","fl","fr","rl","rr","lightf","lightr","doorl","doorr","usf","usr","hvac","wiper","seat","imu"],note:"Planned bench · companion, front/rear zone groupings and benign I/O; no road-vehicle wiring or actual node identities."}
+};
+let profile="all",reportedObservations={};
+// UI associations only. Do not infer sensor ownership or physical allocation.
+const related={ioc:[1,2,3,47,49,50],host:[46,47,48,49,50],rt:[48],gateway:[46],doorl:[21,23,27,29,43,45],doorr:[22,24,28,30,44,45],lightf:[6,34,35,39,40],lightr:[36,37,39,40],hvac:[4,5,32,41],wiper:[7,33,42],usf:[8,9,12,13],usr:[10,11,14,15],seat:[31,38],steer:[20],frontEdge:[8,9,12,13,16,17],rearEdge:[10,11,14,15,18,19],access:[21,22,23,24,25,26,45]};
+function isEmphasized(id){return profile==="all"||profiles[profile]?.ids.includes(id);}
+function updateRelated(){
+ const panel=$("sedan-related");if(!panel)return;
+ const title=document.createElement("h4");title.textContent="Conceptually related signals · not physical binding";
+ panel.replaceChildren(title);
+ const ids=related[selected]||[];
+ if(!ids.length){const p=document.createElement("p");p.textContent="No bench signal association defined for this reference component.";panel.append(p);}
+ for(const n of ids){
+  const id="BENCH-"+String(n).padStart(3,"0"),row=reportedObservations[id],b=document.createElement("button");
+  b.type="button";b.textContent=id+" · "+(row?.name||"Unavailable")+" · "+(row?.value===undefined?"—":row.value+" "+row.unit)+" · "+(row?.displayQuality||row?.quality||"MISSING");
+  b.addEventListener("click",()=>{const trend=$("twin-trend");if(trend){trend.value=id;trend.dispatchEvent(new Event("change"));}});panel.append(b);
+ }
+}
 const links=[
 ["host","switch","Ethernet"],["switch","fl","Ethernet"],["switch","fr","Ethernet"],["switch","rl","Ethernet"],["switch","rr","Ethernet"],["switch","gateway","Ethernet"],["host","adas","Ethernet"],["host","gnss","Ethernet"],["host","ioc","UART"],["host","rt","IPC"],["host","cockpit","Services"],["host","fl","Services"],["host","rr","Services"],
 ["gateway","drive","CAN"],["gateway","brake","CAN"],["gateway","steer","CAN"],["gateway","battery","CAN"],["gateway","charge","CAN"],["gateway","suspension","CAN"],["gateway","thermal","CAN"],["gateway","dcdc","CAN"],["gateway","restraint","CAN"],["rl","rearEdge","LIN"],["fr","frontEdge","LIN"],["edge","seat","LIN"],["fl","mirror","LIN"],["frontEdge","wiper","LIN"],["rearEdge","access","LIN"],["rl","tpms","Sensor"],["fr","hvac","LIN"],["fl","doorl","LIN"],["rr","edge","LIN"],["edge","doorr","LIN"],["fl","lightf","LIN"],["rr","lightr","LIN"],
@@ -210,10 +234,10 @@ function render(){
   if(i===2&&!visible.has("Ethernet")||i!==2&&!visible.has("CAN"))continue;
   svg.append(stroke([[-2.1,.29,z+i*.022],[-1.4,.29,z+i*.022],[.1,.29,z+i*.022],[1.45,.29,z+i*.022],[2.05,.40,z+i*.022]],color,2));
  }
- for(const [a,b,kind] of links){if(!visible.has(kind))continue;if(componentFilter!=="all"&&byId[a].kind!==componentFilter&&byId[b].kind!==componentFilter)continue;const p=lift(byId[a].pos,"electronics"),q=lift(byId[b].pos,"electronics"),active=a===selected||b===selected;
+ for(const [a,b,kind] of links){if(!visible.has(kind))continue;if(!isEmphasized(a)||!isEmphasized(b))continue;if(componentFilter!=="all"&&byId[a].kind!==componentFilter&&byId[b].kind!==componentFilter)continue;const p=lift(byId[a].pos,"electronics"),q=lift(byId[b].pos,"electronics"),active=a===selected||b===selected;
  const route=kind==="Ethernet"?[p,[p[0],.25,p[2]],[q[0],.25,p[2]],[q[0],.25,q[2]],q]:[p,q];
  if(active){const halo=stroke(route,colors[kind],5);halo.setAttribute("filter","url(#sedan-glow)");halo.setAttribute("opacity",".55");svg.append(halo);} const linkDown=(kind==="CAN"&&observations["BENCH-046"]?.value===0)||(kind==="UART"&&observations["BENCH-047"]?.value===0);const line=stroke(route,linkDown?"#fb7185":colors[kind],active?3:1.4,linkDown?"3 7":pulse||kind==="Services"||kind==="Cloud"?"6 5":null);if(pulse&&!linkDown)line.setAttribute("class","schematic-pulse");svg.append(line);}
- for(const c of components.slice().filter(c=>componentFilter==="all"||c.kind===componentFilter||c.id===selected).sort((a,b)=>project(a.pos)[2]-project(b.pos)[2])){
+ for(const c of components.slice().filter(c=>componentFilter==="all"||c.kind===componentFilter||c.id===selected).filter(c=>isEmphasized(c.id)||c.id===selected).sort((a,b)=>project(a.pos)[2]-project(b.pos)[2])){
  const [x,y]=project(lift(c.pos,"electronics")),active=c.id===selected,large=c.kind==="zarc"||c.id==="host";const color=kindColor[c.kind];
  const g=el("g",{cursor:"pointer","data-component":c.id});g.append(el("title",{},c.name));
  g.append(el("circle",{cx:x,cy:y,r:active?12:large?8:5,fill:color,"fill-opacity":.15,stroke:color,"stroke-width":active?2.5:1.3}));
@@ -230,7 +254,7 @@ function render(){
  for(const [id,x,z] of [["BENCH-034",2.3,-.68],["BENCH-035",2.3,.68],["BENCH-036",-2.3,-.68],["BENCH-037",-2.3,.68]])if(v(id)===1)glowLine([[x,.59,z-.12],[x,.59,z+.12]],x>0?"#c5fcff":"#ff6464");
  for(const [id,x,z] of [["BENCH-021",.5,-1],["BENCH-022",.5,1],["BENCH-023",-.45,-1],["BENCH-024",-.45,1]])if(v(id)===1){
   const p=[[x,.76,z],[x-.58,.76,z*1.48],[x-.58,.28,z*1.48],[x,.28,z]];
-  svg.append(polygon(p,{fill:"#22d3ee","fill-opacity":.18,stroke:"#67e8f9","stroke-width":2}));
+  svg.append(polygon(p,{fill:"#22d3ee","fill-opacity":.18,stroke:"#67e8f9","stroke-width":2,"data-signal":id}));
  }
  if(Number.isFinite(v("BENCH-033"))){const a=v("BENCH-033")*Math.PI/180;glowLine([[.87,1.02,0],[.87-.42*Math.sin(a),1.02,.42*Math.cos(a)]],"#a4f9ff");}
  for(const [id,x,z] of [["BENCH-012",2.35,-.65],["BENCH-013",2.35,.65],["BENCH-014",-2.35,-.65],["BENCH-015",-2.35,.65]])if(Number.isFinite(v(id))){
@@ -251,7 +275,7 @@ function render(){
  svg.append(el("text",{x:18,y:24,fill:"#a8c9d2","font-size":12,"font-family":"Arial,sans-serif"},"CONCEPT SEDAN  /  FRONT → +X  /  NOT A WIRING DIAGRAM"));
 }
 function select(id){selected=id;const c=byId[id],detail=$("sedan-detail");detail.replaceChildren();for(const [tag,content] of [["h3",c.name],["p",c.description],["small",c.maturity]]){const e=document.createElement(tag);e.textContent=content;detail.append(e);}
- for(const b of $("sedan-components").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===id));render();}
+ for(const b of $("sedan-components").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===id));updateRelated();render();}
 for(const c of components){const b=document.createElement("button");b.type="button";b.textContent=c.name;b.dataset.id=c.id;b.style.borderLeft="3px solid "+kindColor[c.kind];b.addEventListener("click",()=>select(c.id));$("sedan-components").append(b);}
 for(const [kind,color] of Object.entries(colors)){const label=document.createElement("label"),input=document.createElement("input"),name=document.createElement("span");input.type="checkbox";input.checked=true;input.style.accentColor=color;name.textContent=({Services:"SOME/IP / SDV services",CAN:"CAN / CAN FD",Sensor:"Sensor links",Cloud:"Fleet link"})[kind]||kind;name.style.color=color;label.append(input,name);$("sedan-layers").append(label);input.addEventListener("change",()=>{if(input.checked)visible.add(kind);else visible.delete(kind);render();});}
 function view(a,b,z=1,f=[0,.45,0]){yaw=a;pitch=b;zoom=z;focus=f;panX=panY=0;$("sedan-zoom").value=Math.round(z*100);render();}
@@ -264,10 +288,12 @@ for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explod
 const perspectiveButton=$("sedan-perspective");if(perspectiveButton)perspectiveButton.onclick=()=>{perspective=!perspective;perspectiveButton.setAttribute("aria-pressed",String(perspective));render();};
 const panButton=$("sedan-pan");if(panButton)panButton.onclick=()=>{panMode=!panMode;panButton.setAttribute("aria-pressed",String(panMode));};
 const search=$("sedan-search");if(search)search.oninput=()=>{const q=search.value.toLowerCase();for(const b of $("sedan-components").querySelectorAll("button"))b.hidden=!byId[b.dataset.id].name.toLowerCase().includes(q);};
+const profileControl=$("sedan-profile");if(profileControl)profileControl.onchange=e=>{profile=e.target.value in profiles?e.target.value:"all";svg.setAttribute("data-profile",profile);const note=$("sedan-profile-note");if(note)note.textContent=profiles[profile]?.note||"Reference placement overview · illustrative, not an admitted topology.";if(!isEmphasized(selected))select(profiles[profile].ids[0]);else render();};
 const filter=$("sedan-filter");if(filter)filter.onchange=e=>{componentFilter=e.target.value;render();};
 const motion=$("sedan-network-motion");if(motion)motion.onchange=e=>{pulse=e.target.checked;render();};
 const full=$("sedan-fullscreen");if(full)full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await svg.closest(".sedan-explorer").requestFullscreen();}catch(_error){full.textContent="Full screen unavailable";}};
-globalThis.zarcSedan={observe:(mode,channels)=>{observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));render();}};
+let lastObservationKey="";globalThis.zarcSedan={observe:(mode,channels,reported=channels)=>{const key=JSON.stringify([mode,channels.map(c=>[c.id,c.value]),reported.map(c=>[c.id,c.value,c.displayQuality||c.quality,c.source])]);if(key===lastObservationKey)return;lastObservationKey=key;observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));reportedObservations=Object.fromEntries(reported.map(c=>[c.id,c]));updateRelated();render();}};
+svg.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-","="].includes(e.key))return;e.preventDefault();if(e.key==="ArrowLeft")yaw-=.15;else if(e.key==="ArrowRight")yaw+=.15;else if(e.key==="ArrowUp")pitch=Math.min(1.56,pitch+.12);else if(e.key==="ArrowDown")pitch=Math.max(.08,pitch-.12);else zoom=Math.max(.75,Math.min(1.8,zoom+(e.key==="-"?-.10:.10)));$("sedan-zoom").value=Math.round(zoom*100);render();});
 svg.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.8,zoom-e.deltaY*.001));$("sedan-zoom").value=Math.round(zoom*100);render();},{passive:false});
 svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);if(panMode){const rect=svg.getBoundingClientRect();const scale=960/Math.max(1,rect.width);panX=Math.max(-480,Math.min(480,panX+dx*scale));panY=Math.max(-270,Math.min(270,panY+dy*scale));}else{yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));}drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
 })();

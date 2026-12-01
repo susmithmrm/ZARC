@@ -165,7 +165,7 @@
   if(twinStatus.textContent!==label)twinStatus.textContent=label;
   const rows=new Map(reported.map(c=>[c.id,c]));lastRows=benchSpecs.map(([id,name,_value,unit])=>rows.get(id)||{id,name,unit,quality:"MISSING"});renderRows();
   if(appendTrend)plot(channels);
-  if(globalThis.zarcSedan)globalThis.zarcSedan.observe(mode.value,channels);
+  if(globalThis.zarcSedan)globalThis.zarcSedan.observe(mode.value,channels,lastRows);
  }
  async function twinUpdate(){
   if(!mode)return;

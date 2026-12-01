@@ -52,6 +52,44 @@ jobs:
             }, 500);
           });
           </script>"""
+              if name == "modern-architecture":
+                  check += """<script>
+          window.addEventListener("load", () => {
+            setTimeout(() => {
+              const root = document.documentElement;
+              const $ = id => document.getElementById(id);
+              const require = (condition, message) => { if (!condition) throw Error(message); };
+              const change = (id, value) => { $(id).value = value; $(id).dispatchEvent(new Event("change")); };
+              try {
+                require($("sedan-components").querySelectorAll("button").length === 44, "component inventory");
+                require($("twin-signals").children.length === 50, "signal inventory");
+                require($("sedan-engine").textContent.includes("WebGL") || $("sedan-model").querySelectorAll("polygon").length > 300, "renderer or fallback");
+                $("sedan-wire").click();
+                require($("sedan-wire").getAttribute("aria-pressed") === "true", "wireframe");
+                $("sedan-explode").click();
+                require($("sedan-explode").getAttribute("aria-pressed") === "true", "exploded view");
+                change("sedan-profile", "edge");
+                require($("sedan-model").dataset.profile === "edge", "placement");
+                change("sedan-profile", "all");
+                change("twin-manual-signal", "BENCH-021");
+                $("twin-manual-value").value = "1";
+                $("twin-apply").click();
+                require($("sedan-model").querySelector('[data-signal="BENCH-021"]'), "manual door overlay");
+                change("twin-mode", "external");
+                require($("twin-status").textContent.includes("DISCONNECTED"), "external opt-in");
+                require(!$("sedan-model").querySelector('[data-signal="BENCH-021"]'), "no simulated overlay in external mode");
+                require($("twin-apply").disabled, "external manual input disabled");
+                require($("twin-signals").querySelectorAll('[data-quality="MISSING"]').length === 50, "missing signals");
+                change("twin-mode", "simulation");
+                require(!$("twin-apply").disabled, "simulation input restored");
+                root.setAttribute("data-studio-check", "pass");
+              } catch (error) {
+                root.setAttribute("data-studio-check", "fail");
+                root.setAttribute("data-studio-error", String(error));
+              }
+            }, 750);
+          });
+          </script>"""
               source.with_name(name + "-layout-check.html").write_text(
                   source.read_text(encoding="utf-8").replace("</body>", check + "</body>"), encoding="utf-8")
           PY
@@ -66,6 +104,9 @@ jobs:
               test -s "prototype-render-check/$page-$viewport.png"
               timeout 60s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --window-size="$size" --user-data-dir="$RUNNER_TEMP/chrome-$page-$viewport-layout" --virtual-time-budget=3500 --dump-dom "http://127.0.0.1:8000/$page-layout-check.html" > "prototype-render-check/$page-$viewport-layout.html"
               grep -q '<html[^>]*data-layout-check="pass"' "prototype-render-check/$page-$viewport-layout.html"
+              if [ "$page" = modern-architecture ]; then
+                grep -q '<html[^>]*data-studio-check="pass"' "prototype-render-check/$page-$viewport-layout.html"
+              fi
             done
           done
           rm -f site/*-layout-check.html
