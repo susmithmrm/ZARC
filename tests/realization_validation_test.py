@@ -365,6 +365,29 @@ class RealizationValidationTest(unittest.TestCase):
         finally:
             path.write_bytes(original)
 
+    def test_rf06_runtime_successor_retains_exact_e17_anchor_and_identity(self):
+        item = next(item for item in self.companion["evidence"]
+                    if item["path"] == "src/runtime.c")
+        self.assertEqual(item["git_blob_sha"], "a305138e05e2ffffbca7fcc6f2d08edbd77827de")
+        path = self.root / item["path"]
+        original = path.read_bytes()
+        anchor = item["anchor"].encode("utf-8")
+        self.assertIn(anchor, original)
+        try:
+            path.write_bytes(original + b"\n/* unreviewed runtime edit */\n")
+            with self.assertRaisesRegex(realization.ValidationError, "reviewed source changed"):
+                realization.validate(self.root)
+            path.write_bytes(original.replace(anchor, b"missing anchor"))
+            digest = subprocess.check_output(
+                ["git", "hash-object", "--path=" + item["path"], str(path)],
+                cwd=self.root, text=True,
+            ).strip()
+            with mock.patch.dict(realization.MAINTAINED_SOURCE_BLOBS, {item["path"]: digest}), \
+                    self.assertRaisesRegex(realization.ValidationError, "anchor missing"):
+                realization.validate(self.root)
+        finally:
+            path.write_bytes(original)
+
     def test_main_prints_pass_only_after_validation(self):
         stdout, stderr = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):

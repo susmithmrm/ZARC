@@ -17,6 +17,8 @@ REAL = ROOT / "docs/realization"
 # Maintained checker changes require exact re-review; frozen observations stay unchanged.
 MAINTAINED_SOURCE_BLOBS = {
     "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
+    # RF06 changes startup only, not the E17 periodic-completion anchor.
+    "src/runtime.c": "e40f8d7d5e29d1acb8aa9940816676a8d7391266",
 }
 
 
@@ -550,6 +552,9 @@ def validate(root=ROOT):
             ["git", "hash-object", "--path=" + item["path"], str(path)],
             cwd=root, check=True, capture_output=True, text=True,
         ).stdout.strip()
+        if item["path"] == "src/runtime.c":
+            _require(item["git_blob_sha"] == "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
+                     "RF06 historical E17 identity changed")
         expected = MAINTAINED_SOURCE_BLOBS.get(item["path"], item["git_blob_sha"])
         _require(digest == expected,
                  "reviewed source changed: " + item["path"])
