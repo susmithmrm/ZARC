@@ -132,14 +132,17 @@
  let twinGeneration=0,twinBusy=false,twinTick=0,replayFrames=[],replayIndex=0,playing=false,fileGeneration=0,externalEnabled=false,externalAbort=null,lastRows=[];
  const scenario=$("twin-scenario"),manualSignal=$("twin-manual-signal"),manualValue=$("twin-manual-value"),apply=$("twin-apply"),play=$("twin-play"),seek=$("twin-seek"),trend=$("twin-trend"),chart=$("twin-chart");
  const manual=new Map(),history=[];
- const connect=$("twin-connect"),signalSearch=$("twin-search");
+ const connect=$("twin-connect"),signalSearch=$("twin-search"),recordButton=$("twin-record"),exportButton=$("twin-export");
+ let recording=false,recordedFrames=[],recordedKey="",recordedBytes=0;
+ function syncRecording(){if(recordButton){recordButton.disabled=mode?.value!=="external"||!externalEnabled;recordButton.textContent=recording?"Stop recording ("+recordedFrames.length+"/120)":"Record external observations";recordButton.setAttribute("aria-pressed",String(recording));}if(exportButton)exportButton.disabled=!recordedFrames.length;}
+ function captureRecord(record){if(!recording)return;const key=JSON.stringify(record);if(key===recordedKey)return;const size=new TextEncoder().encode(key).byteLength;if(recordedBytes+size+recordedFrames.length>1000000){recording=false;syncRecording();return;}recordedKey=key;recordedFrames.push(record);recordedBytes+=size;if(recordedFrames.length>=120)recording=false;syncRecording();}
  function syncControls(){
   const sim=mode?.value==="simulation",replay=mode?.value==="replay",external=mode?.value==="external";
   for(const control of [scenario,manualSignal,manualValue,apply])if(control)control.disabled=!sim;
   for(const control of [file,play,seek])if(control)control.disabled=!replay;
-  if(connect){connect.disabled=!external;connect.textContent=externalEnabled?"Disconnect external feed":"Connect external feed";connect.setAttribute("aria-pressed",String(externalEnabled));}
+  if(connect){connect.disabled=!external;connect.textContent=externalEnabled?"Disconnect external feed":"Connect external feed";connect.setAttribute("aria-pressed",String(externalEnabled));}syncRecording();
  }
- function stopExternal(){externalEnabled=false;twinGeneration++;externalAbort?.abort();externalAbort=null;syncControls();}
+ function stopExternal(){externalEnabled=false;recording=false;twinGeneration++;externalAbort?.abort();externalAbort=null;syncControls();}
  function renderRows(){
   if(!signals)return;
   const query=(signalSearch?.value||"").trim().toLowerCase();signals.replaceChildren();
@@ -209,8 +212,9 @@
    const reader=response.body?.getReader();if(!reader)throw new Error("missing body");
    const decoder=new TextDecoder("utf-8",{fatal:true});let size=0,body="";
    try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>65536)throw new Error("oversized");body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}finally{await reader.cancel().catch(()=>{});}
-   const inspected=inspectObservation(JSON.parse(body),Date.now());
+   const record=JSON.parse(body),inspected=inspectObservation(record,Date.now());
    if(generation!==twinGeneration||!externalEnabled)return;
+   if(inspected)captureRecord({schema:2,provenance:"external_bench_observation",channels:record.channels});
    showTwin(inspected?.valid.length?"EXTERNAL FEED · "+inspected.valid.length+"/50 fresh producer-declared observations; mapping unverified":"STALE / INVALID · no eligible observations",inspected?.valid||[],inspected?.reported||[]);
   }catch(_error){if(generation===twinGeneration)showTwin("DISCONNECTED · external observations unavailable",[]);}
   finally{clearTimeout(deadline);if(externalAbort===controller)externalAbort=null;twinBusy=false;}
@@ -220,6 +224,8 @@
   endpoint.addEventListener("change",()=>{stopExternal();history.length=0;if(mode.value==="external")showTwin("DISCONNECTED · endpoint changed",[]);});
   if(connect)connect.addEventListener("click",()=>{if(mode.value!=="external")return;if(externalEnabled){stopExternal();showTwin("DISCONNECTED · stopped by operator",[],[],false);}else{externalEnabled=true;history.length=0;syncControls();twinUpdate();}});
   if(signalSearch)signalSearch.addEventListener("input",renderRows);
+  if(recordButton)recordButton.addEventListener("click",()=>{if(mode.value!=="external"||!externalEnabled)return;if(!recording){recordedFrames=[];recordedKey="";recordedBytes=0;}recording=!recording;syncRecording();});
+  if(exportButton)exportButton.addEventListener("click",()=>{if(!recordedFrames.length)return;const payload={schema:3,provenance:"recorded_bench_observations",frames:recordedFrames};const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="zarc-bench-recording.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
   file.addEventListener("change",async()=>{const selected=file.files?.[0],generation=++fileGeneration;let parsed=null;try{if(selected&&selected.size<=1048576)parsed=JSON.parse(await selected.text());}catch(_error){}if(generation!==fileGeneration)return;replayFrames=validateReplay(parsed)||[];replayIndex=0;playing=false;history.length=0;if(play){play.textContent="Play replay";play.setAttribute("aria-pressed","false");}if(seek){seek.max=String(Math.max(0,replayFrames.length-1));seek.value="0";}if(mode.value==="replay")twinUpdate();});
   if(manualSignal&&manualValue&&apply&&scenario&&trend&&play&&seek){
    for(const [id,name] of benchSpecs)for(const select of [manualSignal,trend]){const option=document.createElement("option");option.value=id;option.textContent=name;select.append(option);}

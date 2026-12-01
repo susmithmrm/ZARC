@@ -110,6 +110,8 @@ jobs:
             done
           done
           rm -f site/*-layout-check.html
+          # Exercise the actual browser and local read-only bridge using a synthetic fixture.
+          timeout 75s node tests/renderers/telemetry_renderer_test.cjs --browser "$chrome"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
