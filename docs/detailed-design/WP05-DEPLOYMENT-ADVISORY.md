@@ -849,6 +849,8 @@ Isolation may use a separate native worker, memory domain, process, host, or acc
 | Safety/assurance | Product safety goals, FTTI, independence, safe state and residual risk belong to accountable approval holder. | No ASIL/SIL, ISO 26262/21434/24089/21448/8800, UN R155/R156, or qualification claim. |
 | External approval | C26 coordinates supplier, regulatory, independent review and evidence allocation. | All external acceptance remains OPEN. |
 
+For ADOPT-027/030, [candidate market applicability audit](../../tools/market_applicability.py) reconciles supplied product/configuration/revision and public baseline snapshots, explicit jurisdiction and sector scopes, topic coverage, edition and canonical requirement references, responsibility allocation, applicability proposals, and declared evidence digests. Selected vehicle-update allocations retain ADOPT-027 trace and report missing intended/configured/built/deployed/observed references. Proposed exclusions, missing topics and missing review references remain visible. [Synthetic regression tests](../../tests/market_applicability_test.py) check these boundaries. Topic labels are ZARC review prompts, not legal requirements or a complete regulatory checklist; the tool validates declarations only and never verifies legal applicability, actual configuration identity, reviewer qualifications, standards conformity or type approval. Qualified product and market review remains OPEN.
+
 Safety and cybersecurity analyses are distinct. Cost, schedule, AI, or performance trade-offs cannot waive an allocated requirement.
 
 ## 14. Verification mapping and evidence gaps
@@ -939,6 +941,9 @@ The following scenarios are present in tracked test/build sources. They were sou
 | Independence/assurance | Required reviewer competence/independence, exact configuration and raw evidence hashes, external supplier/regulatory acceptance and residual-risk disposition. |
 
 Native simulator success is not physical flash, NVS, bootloader, power-loss, energy, model, safety, or qualification evidence.
+
+
+For PL-018, [candidate accelerator comparison](../../tools/accelerator_comparison.py) validates declared versioned fixed-int32 provider capabilities, operation coverage, exact input/result identities, output units and tolerance, alignment and supplied memory/timeout observations. It distinguishes missing, unsupported and failed cases, and compares common-operation outputs using integer differences. [Synthetic regression tests](../../tests/accelerator_comparison_test.py) cover exact boundaries and invalid or incomplete results. This is off-target evidence preparation; actual provider execution, precision selection, approved tolerances, resource measurement, independent comparison and physical conformance remain OPEN. No accelerator, model execution or control authority is introduced.
 
 ## 15. Open deltas and A01–A07 impact
 
