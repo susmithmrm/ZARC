@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan
+import sys
 import unittest
+from pathlib import Path
 
-from tools.trace_orphan_report import build_report
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from trace_orphan_report import build_report
 
 
 def fixture():
