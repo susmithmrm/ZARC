@@ -144,6 +144,17 @@ class ResourceHeadroomTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay_advisory_jobs(self.advisory_plan(),bad)
 
+    def test_new_submission_does_not_bypass_queued_job(self):
+        def event(kind, tick, token=None, deadline=None):
+            return dict(kind=kind, tick=tick, token=token, deadline=deadline, epoch=1)
+        events = [event("AVAILABLE",0), event("SUBMIT",0,1,10),
+                  event("SUBMIT",0,2,10), event("COMPLETE",1,1),
+                  event("SUBMIT",1,3,10), event("START",1,2)]
+        report = replay_advisory_jobs(self.advisory_plan(), events)
+        self.assertEqual([x["outcome"] for x in report["outcomes"]],
+                         ["CANDIDATE_RUNNING","CANDIDATE_QUEUED",
+                          "DECLARED_ADVISORY_COMPLETION","CAPACITY","CANDIDATE_RUNNING"])
+
     def test_distribution_monitor_exact_threshold_retention_and_gap(self):
         policy={"window_size":4,"reference_permille":500,"deviation_permille":250,
                 "max_window_ticks":3,"max_summaries":2}

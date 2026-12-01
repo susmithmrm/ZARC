@@ -191,7 +191,7 @@ def replay_advisory_jobs(plan, events):
             running = sum(j["state"] == "RUNNING" for j in jobs.values())
             if not available:
                 outcome(now, token, "PROVIDER_UNAVAILABLE")
-            elif running < plan["active_slots"]:
+            elif running < plan["active_slots"] and queued == 0:
                 jobs[token] = {"state": "RUNNING", "deadline": deadline}
                 outcome(now, token, "CANDIDATE_RUNNING")
             elif queued < plan["queue_slots"]:
