@@ -126,6 +126,88 @@ def audit(plan, execution, coverage, build, execution_sha256):
             ]}
 
 
+def audit_tool_validation(plan, observations):
+    """ADOPT-033: reconcile declared tool-use validation, never assign qualification."""
+    exact(plan, ("schema", "status", "commit", "configuration", "tools"), "tool plan")
+    require(type(plan["schema"]) is int and plan["schema"] == 1 and
+            plan["status"] == "CANDIDATE_NOT_ACCEPTED", "invalid tool plan")
+    require(isinstance(plan["commit"], str) and re.fullmatch(r"[0-9a-f]{40}", plan["commit"])
+            and text(plan["configuration"]), "invalid tool plan identity")
+    require(isinstance(plan["tools"], list) and 0 < len(plan["tools"]) <= 256,
+            "invalid tool inventory")
+    expected = {}
+    tools = {}
+    findings = []
+    for tool in plan["tools"]:
+        exact(tool, ("id", "version", "artifact_sha256", "intended_use", "impact_rationale",
+                     "detection_rationale", "owner_role", "assessment_ref", "cases"), "tool")
+        tid = tool["id"]
+        require(text(tid) and tid not in tools, "duplicate or invalid tool identity")
+        require(all(text(tool[k]) for k in ("version", "intended_use", "impact_rationale",
+                    "detection_rationale", "owner_role")), "incomplete intended-use record")
+        require(isinstance(tool["artifact_sha256"], str)
+                and re.fullmatch(r"[0-9a-f]{64}", tool["artifact_sha256"]),
+                "invalid tool artifact identity")
+        require(tool["assessment_ref"] is None or text(tool["assessment_ref"]),
+                "invalid assessment reference")
+        if tool["assessment_ref"] is None:
+            findings.append(tid + ": assessment unavailable")
+        require(isinstance(tool["cases"], list) and 0 < len(tool["cases"]) <= 128,
+                "invalid tool validation case inventory")
+        kinds = set()
+        for case in tool["cases"]:
+            exact(case, ("id", "kind", "procedure_ref", "expected"), "validation case")
+            require(text(case["id"]) and (tid, case["id"]) not in expected,
+                    "duplicate or invalid validation case")
+            require(case["kind"] in ("POSITIVE", "NEGATIVE", "BOUNDARY"),
+                    "invalid validation case kind")
+            require(text(case["procedure_ref"]) and text(case["expected"]),
+                    "incomplete validation case")
+            kinds.add(case["kind"])
+            expected[(tid, case["id"])] = case
+        require(kinds == {"POSITIVE", "NEGATIVE", "BOUNDARY"},
+                "missing validation case category")
+        tools[tid] = tool
+    require(isinstance(observations, list) and len(observations) <= len(expected),
+            "invalid validation observations")
+    actual = {}
+    for row in observations:
+        exact(row, ("tool", "case", "version", "artifact_sha256", "commit", "configuration",
+                    "status", "actual", "evidence_sha256"), "tool observation")
+        require(text(row["tool"]) and text(row["case"]), "invalid observation identity")
+        key = (row["tool"], row["case"])
+        require(key in expected and key not in actual, "unexpected or duplicate observation")
+        tool = tools[key[0]]
+        require(row["version"] == tool["version"] and
+                row["artifact_sha256"] == tool["artifact_sha256"] and
+                row["commit"] == plan["commit"] and row["configuration"] == plan["configuration"],
+                "tool observation identity mismatch")
+        require(row["status"] in ("RECORDED", "UNAVAILABLE"), "unsupported observation status")
+        if row["status"] == "RECORDED":
+            require(text(row["actual"]) and isinstance(row["evidence_sha256"], str) and
+                    re.fullmatch(r"[0-9a-f]{64}", row["evidence_sha256"]),
+                    "missing supplied observation evidence")
+        else:
+            require(row["actual"] is None and row["evidence_sha256"] is None,
+                    "unavailable observation asserts evidence")
+        actual[key] = row
+    records = []
+    for key, case in sorted(expected.items()):
+        row = actual.get(key)
+        comparable = row is not None and row["status"] == "RECORDED"
+        match = row["actual"] == case["expected"] if comparable else None
+        if match is not True:
+            findings.append(":".join(key) + (": mismatch" if comparable else ": missing observation"))
+        records.append({"tool": key[0], "case": case, "observation": row,
+                        "declared_result_matches": match})
+    return {"schema": 1, "status": "TOOL_VALIDATION_CANDIDATE_NOT_ACCEPTED",
+            "commit": plan["commit"], "configuration": plan["configuration"],
+            "tools": [tools[k] for k in sorted(tools)], "records": records,
+            "open_findings": findings, "approval_asserted": False,
+            "qualification_asserted": False, "evidence_authenticity_verified": False,
+            "independent_review_asserted": False}
+
+
 def audit_files(plan, execution, coverage, build):
     raw_plan = read_bytes(plan)
     raw_execution = read_bytes(execution)

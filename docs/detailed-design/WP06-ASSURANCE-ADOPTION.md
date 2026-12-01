@@ -611,6 +611,8 @@ This is candidate SWE.2 supporting detailed design for engineering/evidence resp
 
 For each release/program, maintain process ID, scope/rationale, owner, inputs, outputs, evidence location, review, dependencies and disposition. Work-product controls cover version, status, quality criteria, access, review and retention. Planned objectives, resources, risks, decisions and deviations remain MAN.3/MAN.5 records. Tool confidence, independence and process work products remain ADOPT-024–026/032–034 obligations. No capability rating, assessment or certification follows from this mapping.
 
+For ADOPT-033, [candidate tool-validation audit](../../tools/structural_coverage.py) `audit_tool_validation` reconciles declared tool identity/version/digest, intended use, potential impact and detection rationales, owner, assessment reference and positive/negative/boundary cases. It checks supplied observations against planned expected results and exact configuration/tool identity; absent results, mismatches and unavailable assessments remain findings. [Synthetic regression tests](../../tests/structural_coverage_test.py) cover matching, missing, mismatched and malformed records. It assigns no tool-confidence class, verifies no evidence authenticity, and grants no qualification or approval. Actual safety assessment, selected tool validation evidence and independent review remain OPEN.
+
 ### 20.4 Additional supporting interface handoffs
 
 Primary I12/I16/I18 contracts are defined in this package. The remaining supporting allocations connect engineering evidence to runtime-owned semantics without transferring runtime authority.
