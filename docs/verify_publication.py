@@ -147,11 +147,24 @@ class Page(HTMLParser):
         self.hrefs = []
         self.authors = []
         self.license_links = []
+        self.head_titles = []
+        self.head_descriptions = []
+        self.in_head = False
+        self.title_parts = None
         self.feed(_read_text(self.path))
         self.close()
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
+        if tag == "head":
+            self.in_head = True
+        elif tag == "body":
+            self.in_head = False
+        elif self.in_head and tag == "title":
+            _require(self.title_parts is None, f"{self.path}: nested HTML page title")
+            self.title_parts = []
+        elif self.in_head and tag == "meta" and attrs.get("name") == "description":
+            self.head_descriptions.append(attrs.get("content"))
         if "id" in attrs:
             identifier = attrs["id"]
             _require(identifier and identifier not in self.ids,
@@ -172,7 +185,33 @@ class Page(HTMLParser):
         if tag == "link" and "license" in attrs.get("rel", "").lower().split():
             self.license_links.append(attrs.get("href"))
 
+    def handle_data(self, data):
+        if self.title_parts is not None:
+            self.title_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "title" and self.in_head and self.title_parts is not None:
+            self.head_titles.append("".join(self.title_parts))
+            self.title_parts = None
+        elif tag == "head":
+            _require(self.title_parts is None, f"{self.path}: unclosed HTML page title")
+            self.in_head = False
+
     handle_startendtag = handle_starttag
+
+
+def validate_page_branding(path, page, body):
+    """Require the canonical branding in document metadata, not SVG labels."""
+    project_name = "Zephyr Automotive Real-Time Control"
+    titles = page.head_titles
+    _require(len(titles) == 1 and project_name in titles[0] and "ZARC" in titles[0],
+             f"{path}: canonical ZARC project name missing from title")
+    descriptions = page.head_descriptions
+    _require(len(descriptions) == 1 and isinstance(descriptions[0], str)
+             and f"ZARC ({project_name})" in descriptions[0],
+             f"{path}: canonical ZARC project name missing from description")
+    _require(body.count(f"<small>{project_name}</small>") == 2,
+             f"{path}: canonical ZARC header/footer branding differs")
 
 
 def _github_path(target):
@@ -282,15 +321,7 @@ def validate_pages(root, mission, count):
     site_notice = _repository_path(root, "site/NOTICE.txt", label="site notice")
     for path, page in pages.items():
         body = _read_text(path)
-        project_name = "Zephyr Automotive Real-Time Control"
-        titles = re.findall(r"<title>(.*?)</title>", body, flags=re.DOTALL)
-        _require(len(titles) == 1 and project_name in titles[0] and "ZARC" in titles[0],
-                 f"{path}: canonical ZARC project name missing from title")
-        descriptions = re.findall(r'<meta name="description" content="([^"]+)"', body)
-        _require(len(descriptions) == 1 and f"ZARC ({project_name})" in descriptions[0],
-                 f"{path}: canonical ZARC project name missing from description")
-        _require(body.count(f"<small>{project_name}</small>") == 2,
-                 f"{path}: canonical ZARC header/footer branding differs")
+        validate_page_branding(path, page, body)
         _require(page.authors == [AUTHOR], f"{path}: parsed author metadata differs")
         _require(mission in body, f"{path}: mission statement missing")
         _require(f"{count}-requirement Z12 specification" in body,

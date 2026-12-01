@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs"))
-from verify_publication import PublicationError, validate_prototype_tables
+from verify_publication import Page, PublicationError, validate_page_branding, validate_prototype_tables
 from verify_documentation import DocumentationError, scan_repository_hygiene
 
 
@@ -63,6 +63,43 @@ class PrototypePublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "prototype BOM"):
             validate_prototype_tables(self.root)
 
+
+
+class PublicationBrandingTests(unittest.TestCase):
+    def validate(self, title, description=None, extra_head="", body=""):
+        name = "Zephyr Automotive Real-Time Control"
+        if description is None:
+            description = f'<meta name="description" content="ZARC ({name}): fixture">'
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "index.html"
+            html = (f"<html><head>{title}{description}{extra_head}</head><body>"
+                    f"<small>{name}</small>{body}<small>{name}</small></body></html>")
+            path.write_text(html, encoding="utf-8")
+            validate_page_branding(path, Page(path), html)
+
+    def test_svg_title_does_not_count_as_page_title(self):
+        self.validate("<title>ZARC — Zephyr Automotive Real-Time Control</title>",
+                      body="<svg><title>Accessible diagram</title></svg>")
+
+    def test_svg_cannot_replace_missing_page_title(self):
+        with self.assertRaisesRegex(PublicationError, "missing from title"):
+            self.validate("", body="<svg><title>ZARC — Zephyr Automotive Real-Time Control</title></svg>")
+
+    def test_duplicate_or_wrong_page_title_is_rejected(self):
+        for title in ("<title>Wrong name</title>",
+                      "<title>ZARC — Zephyr Automotive Real-Time Control</title><title>Other</title>"):
+            with self.subTest(title=title), self.assertRaisesRegex(PublicationError, "missing from title"):
+                self.validate(title)
+
+    def test_body_description_cannot_replace_head_metadata(self):
+        with self.assertRaisesRegex(PublicationError, "missing from description"):
+            self.validate("<title>ZARC — Zephyr Automotive Real-Time Control</title>",
+                          description="", body='<meta name="description" content="ZARC (Zephyr Automotive Real-Time Control)">')
+
+    def test_duplicate_head_description_is_rejected(self):
+        with self.assertRaisesRegex(PublicationError, "missing from description"):
+            self.validate("<title>ZARC — Zephyr Automotive Real-Time Control</title>",
+                          extra_head='<meta name="description" content="Duplicate">')
 
 
 class RepositoryHygieneTests(unittest.TestCase):
