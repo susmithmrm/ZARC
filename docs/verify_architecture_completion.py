@@ -718,6 +718,11 @@ def validate_source(root, observation, catalog, api, canonical):
     # Pin the maintained verification tools separately from the historical observation.
     maintained_candidates = {
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
+        "AGENTS.md": "bb359154eff25850470a0fed762a84ca24bf0a14",
+        "config/targets/native-sim-companion.json": "bf4d67911101818a67a9bd586fc32fec9cfbc1b0",
+        "config/targets/native-sim-edge.json": "f28a017d50b4b32e1ce727dca7870ea33655a87e",
+        "config/targets/native-sim-integrated.json": "de43038481df0894d05d1e537e5d79c1f3c5c110",
+        "config/targets/native-sim-zonal.json": "59c54587a82d7da2d1b26ba44de8ef81a528980d",
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",

@@ -9,7 +9,7 @@
     {
       "id": "E01",
       "path": "config/targets/native-sim-companion.json",
-      "git_blob_sha": "a1e3527268494461d27460670a7d6f611da1f42f",
+      "git_blob_sha": "bf4d67911101818a67a9bd586fc32fec9cfbc1b0",
       "anchor": "\"profile\": \"companion\"",
       "observation": "Manifest declares one endpoint and core, health, power and broker services; candidate only."
     },
