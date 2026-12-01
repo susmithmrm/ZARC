@@ -176,6 +176,31 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reviewed source changed"):
                 gate.validate(self.model)
 
+    def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
+        result = gate.validate(self.model)
+        self.assertEqual(result["reviewed_source_files"], 112)
+        overlay = self.model["source_observation"]["candidate_experiment_overlays"]
+        self.assertEqual(len(overlay), 1)
+        self.assertEqual(overlay[0]["path"], gate.PROBE_OVERLAY_PATH)
+        self.assertNotIn(gate.PROBE_OVERLAY_PATH,
+                         {path for component in self.components.values() for path in component["candidate_paths"]})
+
+    def test_candidate_experiment_overlay_rejects_path_hash_and_purpose_drift(self):
+        mutations = (
+            (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(
+                path="platform/zephyr/runtime/src/main.c"), "candidate experiment overlay path"),
+            (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(
+                current_blob="0" * 40), "candidate experiment overlay content changed"),
+            (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(
+                purpose="product runtime"), "candidate experiment overlay purpose"),
+        )
+        for mutate, message in mutations:
+            with self.subTest(message=message):
+                model = copy.deepcopy(self.model)
+                mutate(model)
+                with self.assertRaisesRegex(ValueError, message):
+                    gate.validate(model)
+
     def test_historical_text_line_endings_are_canonicalized(self):
         commit = self.model["source_observation"]["commit"]
         path = "apps/controller_pc.c"

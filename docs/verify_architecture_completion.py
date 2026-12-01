@@ -17,6 +17,8 @@ ARCH = ROOT / "docs/architecture"
 INSPECTION_DATE = "2026-11-29"
 SOURCE_COMMIT = "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd"
 TARGET_COMMIT = "c626d6872cf9edd943d9773187aef43c2e960ac3"
+PROBE_OVERLAY_PATH = "platform/zephyr/architecture-probe/src/main.c"
+PROBE_OVERLAY_PURPOSE = "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -627,7 +629,8 @@ def tree_paths(root, commit, paths):
 
 def validate_source(root, observation, catalog, api, canonical):
     expect_keys(observation, {"commit", "inspection_date", "tracked_roots", "method",
-                              "carry_forward_verified", "limitation"}, context="source observation")
+                              "carry_forward_verified", "limitation", "candidate_experiment_overlays"},
+                context="source observation")
     commit = observation["commit"]
     require(commit == SOURCE_COMMIT and observation["inspection_date"] == INSPECTION_DATE,
             "source observation identity")
@@ -654,7 +657,31 @@ def validate_source(root, observation, catalog, api, canonical):
     raw_current = git_bytes(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *roots)
     current = {item.decode("utf-8") for item in raw_current.split(b"\0") if item}
     require(current == expected, "reviewed source tree membership changed")
+    overlays = observation["candidate_experiment_overlays"]
+    require(isinstance(overlays, list), "candidate experiment overlays must be a list")
+    overlay_by_path = {}
+    for overlay in overlays:
+        expect_keys(overlay, {"path", "baseline_blob", "current_blob", "purpose"},
+                    context="candidate experiment overlay")
+        path = overlay["path"]
+        require(path == PROBE_OVERLAY_PATH and path not in overlay_by_path,
+                "candidate experiment overlay path")
+        require(path in expected, "candidate experiment overlay is not in the reviewed source tree")
+        require(overlay["purpose"] == PROBE_OVERLAY_PURPOSE, "candidate experiment overlay purpose")
+        require(re.fullmatch(r"[0-9a-f]{40}", overlay["baseline_blob"]) is not None and
+                re.fullmatch(r"[0-9a-f]{40}", overlay["current_blob"]) is not None,
+                "candidate experiment overlay blob identity")
+        overlay_by_path[path] = overlay
+    require(set(overlay_by_path) == {PROBE_OVERLAY_PATH}, "candidate experiment overlay set")
+
     for path in sorted(expected):
+        if path == PROBE_OVERLAY_PATH:
+            overlay = overlay_by_path[path]
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == overlay["baseline_blob"], "candidate experiment overlay baseline changed")
+            require(blob(root, path) == overlay["current_blob"],
+                    "candidate experiment overlay content changed")
+            continue
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed source changed: " + path)
 
@@ -684,6 +711,10 @@ def validate_source(root, observation, catalog, api, canonical):
 
     candidate_tests = {test for header in api["headers"] for symbol in header["symbols"] for test in symbol["tests"]}
     candidate_tests.update(test for unit in api["units"] for test in unit["tests"])
+    require(PROBE_OVERLAY_PATH not in candidate_paths and PROBE_OVERLAY_PATH not in candidate_tests,
+            "candidate experiment overlay overlaps product candidate allocation")
+    runtime_cmake = safe_path(root, "platform/zephyr/runtime/CMakeLists.txt").read_text(encoding="utf-8")
+    require("architecture-probe" not in runtime_cmake, "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed candidate C test changed: " + path)
