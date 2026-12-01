@@ -282,6 +282,15 @@ def validate_pages(root, mission, count):
     site_notice = _repository_path(root, "site/NOTICE.txt", label="site notice")
     for path, page in pages.items():
         body = _read_text(path)
+        project_name = "Zephyr Automotive Real-Time Control"
+        titles = re.findall(r"<title>(.*?)</title>", body, flags=re.DOTALL)
+        _require(len(titles) == 1 and project_name in titles[0] and "ZARC" in titles[0],
+                 f"{path}: canonical ZARC project name missing from title")
+        descriptions = re.findall(r'<meta name="description" content="([^"]+)"', body)
+        _require(len(descriptions) == 1 and f"ZARC ({project_name})" in descriptions[0],
+                 f"{path}: canonical ZARC project name missing from description")
+        _require(body.count(f"<small>{project_name}</small>") == 2,
+                 f"{path}: canonical ZARC header/footer branding differs")
         _require(page.authors == [AUTHOR], f"{path}: parsed author metadata differs")
         _require(mission in body, f"{path}: mission statement missing")
         _require(f"{count}-requirement Z12 specification" in body,
