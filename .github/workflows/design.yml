@@ -17,6 +17,7 @@ jobs:
           python docs/verify_realization.py
           python tests/baseline_validation_test.py
           python tests/realization_validation_test.py
+          python tests/trace_orphan_report_test.py
           python docs/verify_architecture_completion.py
           python tests/architecture_completion_test.py
           python tests/architecture_selection_test.py
