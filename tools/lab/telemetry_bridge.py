@@ -325,6 +325,10 @@ def make_handler(source, allowed_origins, signal_file=None):
             self.end_headers()
 
         def do_GET(self):
+            origin = self.headers.get("Origin")
+            if origin and origin not in allowed_origins:
+                self.send_error(403)
+                return
             if self.path == "/observations":
                 record = external_observation_snapshot(signal_file)
                 if record is None:
@@ -335,6 +339,9 @@ def make_handler(source, allowed_origins, signal_file=None):
                 body = json.dumps(simulated_channel_catalogue(), separators=(",", ":"),
                                   allow_nan=False).encode()
             elif self.path == "/snapshot":
+                if source is None:
+                    self.send_error(503)
+                    return
                 body = json.dumps(source.snapshot(), separators=(",", ":"),
                                   allow_nan=False).encode()
             else:
@@ -358,9 +365,11 @@ def make_handler(source, allowed_origins, signal_file=None):
 
 
 def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None, signal_file=None):
-    source = TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000)
+    source = (TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000)
+              if controller_port is not None else None)
     origins = set(allowed_origins or ("https://zarc-labs.github.io",))
-    source.start()
+    if source is not None:
+        source.start()
     server = ThreadingHTTPServer(("127.0.0.1", http_port), make_handler(source, origins, signal_file))
     try:
         print(f"Read-only ZARC telemetry at http://127.0.0.1:{server.server_port}/snapshot", flush=True)
@@ -370,12 +379,13 @@ def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None, si
     finally:
         server.shutdown()
         server.server_close()
-        source.stop()
+        if source is not None:
+            source.stop()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--controller-port", type=int, required=True,
+    parser.add_argument("--controller-port", type=int,
                         help="port printed by zarc_controller_lab_pc")
     parser.add_argument("--http-port", type=int, default=8765)
     parser.add_argument("--poll-ms", type=int, default=200)
@@ -383,7 +393,10 @@ def main():
                         help="additional exact page origin allowed to read snapshots")
     parser.add_argument("--signal-file", type=Path, help="explicit local read-only external bench snapshot JSON")
     args = parser.parse_args()
-    if not 1 <= args.controller_port <= 65535 or not 0 <= args.http_port <= 65535:
+    if args.controller_port is None and args.signal_file is None:
+        parser.error("select --controller-port or --signal-file")
+    if ((args.controller_port is not None and not 1 <= args.controller_port <= 65535)
+            or not 0 <= args.http_port <= 65535):
         parser.error("ports must be in 1..65535 (HTTP also accepts 0 for an ephemeral port)")
     if not 20 <= args.poll_ms <= 5000:
         parser.error("--poll-ms must be between 20 and 5000")

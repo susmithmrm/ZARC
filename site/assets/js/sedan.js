@@ -54,7 +54,7 @@ const links=[
 ["gateway","drive","CAN"],["gateway","brake","CAN"],["gateway","steer","CAN"],["gateway","battery","CAN"],["gateway","charge","CAN"],["gateway","suspension","CAN"],["gateway","thermal","CAN"],["gateway","dcdc","CAN"],["gateway","restraint","CAN"],["rl","rearEdge","LIN"],["fr","frontEdge","LIN"],["edge","seat","LIN"],["fl","mirror","LIN"],["frontEdge","wiper","LIN"],["rearEdge","access","LIN"],["rl","tpms","Sensor"],["fr","hvac","LIN"],["fl","doorl","LIN"],["rr","edge","LIN"],["edge","doorr","LIN"],["fl","lightf","LIN"],["rr","lightr","LIN"],
 ["adas","fc","Sensor"],["adas","rc","Sensor"],["adas","lc","Sensor"],["adas","sc","Sensor"],["adas","radar","Sensor"],["adas","lidar","Sensor"],["adas","imu","Sensor"],["fr","usf","Sensor"],["rl","usr","Sensor"],["gnss","cloud","Cloud"]];
 const visible=new Set(Object.keys(colors));let yaw=-.62,pitch=.34,opacity=.18,zoom=1,focus=[0,.45,0],showInterior=true,cutaway=true,showLabels=true,selected="host",drag=null;
-let wireframe=false,exploded=false,observations={},observationMode="simulation";
+let wireframe=false,exploded=false,observations={},observationMode="simulation",componentFilter="all",pulse=false;
 const kindColor={zarc:"#7bf6d7",host:"#65d9ff",sensor:"#d5ecf4",legacy:"#f2b971",device:"#a8b9cc"};
 function el(tag,attrs={},text){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text!==undefined)node.textContent=text;return node;}
 function project(point){const [x,y,z]=point.map((v,i)=>v-focus[i]);const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);const u=x*c-z*s,d=x*s+z*c;return [480+u*143*zoom,280-(y*a-d*b)*143*zoom,d*a+y*b];}
@@ -161,10 +161,10 @@ function render(){
   if(i===2&&!visible.has("Ethernet")||i!==2&&!visible.has("CAN"))continue;
   svg.append(stroke([[-2.1,.29,z+i*.022],[-1.4,.29,z+i*.022],[.1,.29,z+i*.022],[1.45,.29,z+i*.022],[2.05,.40,z+i*.022]],color,2));
  }
- for(const [a,b,kind] of links){if(!visible.has(kind))continue;const p=lift(byId[a].pos,"electronics"),q=lift(byId[b].pos,"electronics"),active=a===selected||b===selected;
+ for(const [a,b,kind] of links){if(!visible.has(kind))continue;if(componentFilter!=="all"&&byId[a].kind!==componentFilter&&byId[b].kind!==componentFilter)continue;const p=lift(byId[a].pos,"electronics"),q=lift(byId[b].pos,"electronics"),active=a===selected||b===selected;
  const route=kind==="Ethernet"?[p,[p[0],.25,p[2]],[q[0],.25,p[2]],[q[0],.25,q[2]],q]:[p,q];
- if(active){const halo=stroke(route,colors[kind],5);halo.setAttribute("filter","url(#sedan-glow)");halo.setAttribute("opacity",".55");svg.append(halo);} svg.append(stroke(route,colors[kind],active?3:1.4,kind==="Services"||kind==="Cloud"?"6 5":null));}
- for(const c of components.slice().sort((a,b)=>project(a.pos)[2]-project(b.pos)[2])){
+ if(active){const halo=stroke(route,colors[kind],5);halo.setAttribute("filter","url(#sedan-glow)");halo.setAttribute("opacity",".55");svg.append(halo);} const linkDown=(kind==="CAN"&&observations["BENCH-046"]?.value===0)||(kind==="UART"&&observations["BENCH-047"]?.value===0);const line=stroke(route,linkDown?"#fb7185":colors[kind],active?3:1.4,linkDown?"3 7":pulse||kind==="Services"||kind==="Cloud"?"6 5":null);if(pulse&&!linkDown)line.setAttribute("class","schematic-pulse");svg.append(line);}
+ for(const c of components.slice().filter(c=>componentFilter==="all"||c.kind===componentFilter||c.id===selected).sort((a,b)=>project(a.pos)[2]-project(b.pos)[2])){
  const [x,y]=project(lift(c.pos,"electronics")),active=c.id===selected,large=c.kind==="zarc"||c.id==="host";const color=kindColor[c.kind];
  const g=el("g",{cursor:"pointer","data-component":c.id});g.append(el("title",{},c.name));
  g.append(el("circle",{cx:x,cy:y,r:active?12:large?8:5,fill:color,"fill-opacity":.15,stroke:color,"stroke-width":active?2.5:1.3}));
@@ -187,6 +187,17 @@ function render(){
  for(const [id,x,z] of [["BENCH-012",2.35,-.65],["BENCH-013",2.35,.65],["BENCH-014",-2.35,-.65],["BENCH-015",-2.35,.65]])if(Number.isFinite(v(id))){
   const p=project([x+Math.sign(x)*Math.min(1.2,v(id)/2500),.35,z]);svg.append(el("circle",{cx:p[0],cy:p[1],r:8,stroke:"#7bf6d7","stroke-width":2,fill:"none"}));
  }
+ if(v("BENCH-025")===1)glowLine([[-2.35,.72,-.68],[-2.1,1.15,-.68],[-2.1,1.15,.68],[-2.35,.72,.68]],"#67e8f9");
+ if(v("BENCH-026")===1)glowLine([[2.35,.65,-.68],[2.05,1.10,-.68],[2.05,1.10,.68],[2.35,.65,.68]],"#67e8f9");
+ for(const [id,x,z] of [["BENCH-027",.30,-.91],["BENCH-028",.30,.91],["BENCH-029",-.75,-.91],["BENCH-030",-.75,.91]])if(Number.isFinite(v(id))){
+  const y=.78+.42*v(id)/100;svg.append(polygon([[x,.78,z],[x+.42,.78,z],[x+.42,y,z],[x,y,z]],{fill:"#38bdf8","fill-opacity":.28,stroke:"#67e8f9","stroke-width":1}));
+ }
+ for(const [id,x,z] of [["BENCH-016",1.53,-1.15],["BENCH-017",1.53,1.15],["BENCH-018",-1.53,-1.15],["BENCH-019",-1.53,1.15]])if(Number.isFinite(v(id))){
+  const [px,py]=project([x,.37,z]);svg.append(el("text",{x:px,y:py+20,fill:"#f1ffff","font-size":10,"text-anchor":"middle"},v(id)+" pulses"));
+ }
+ if(Number.isFinite(v("BENCH-020"))){const a=Math.max(-Math.PI,Math.min(Math.PI,v("BENCH-020")*Math.PI/180));glowLine([[.58,.97,-.43],[.58,.97+.16*Math.cos(a),-.43+.16*Math.sin(a)]],"#facc15");}
+ if(Number.isFinite(v("BENCH-032"))){const [x,y]=project([1.54,.58,.44]);svg.append(el("text",{x,y,fill:"#67e8f9","font-size":12},v("BENCH-032")+" rpm (fan)"));}
+ if(v("BENCH-049")===0||v("BENCH-050")>0)svg.append(el("text",{x:18,y:486,fill:"#fb7185","font-size":13},"BENCH HEALTH / DIAGNOSTIC WARNING"));
  svg.append(el("text",{x:18,y:510,fill:"#7bf6d7","font-size":12,"font-family":"Arial,sans-serif"},observationMode.toUpperCase()+" · "+Object.keys(observations).length+" mapped values"));
  svg.append(el("text",{x:18,y:24,fill:"#a8c9d2","font-size":12,"font-family":"Arial,sans-serif"},"CONCEPT SEDAN  /  FRONT → +X  /  NOT A WIRING DIAGRAM"));
 }
@@ -201,7 +212,10 @@ $("sedan-reset").onclick=()=>{wireframe=exploded=false;for(const id of ["sedan-w
 $("sedan-opacity").oninput=e=>{opacity=Number(e.target.value)/100;render();};$("sedan-zoom").oninput=e=>{zoom=Number(e.target.value)/100;render();};
 $("sedan-interior").onchange=e=>{showInterior=e.target.checked;render();};$("sedan-cutaway").onchange=e=>{cutaway=e.target.checked;render();};$("sedan-labels").onchange=e=>{showLabels=e.target.checked;render();};
 for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explode",()=>exploded=!exploded]]){const b=$(id);if(b)b.onclick=()=>{b.setAttribute("aria-pressed",String(toggle()));render();};}
+const filter=$("sedan-filter");if(filter)filter.onchange=e=>{componentFilter=e.target.value;render();};
+const motion=$("sedan-network-motion");if(motion)motion.onchange=e=>{pulse=e.target.checked;render();};
 const full=$("sedan-fullscreen");if(full)full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await svg.closest(".sedan-explorer").requestFullscreen();}catch(_error){full.textContent="Full screen unavailable";}};
 globalThis.zarcSedan={observe:(mode,channels)=>{observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));render();}};
+svg.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.8,zoom-e.deltaY*.001));$("sedan-zoom").value=Math.round(zoom*100);render();},{passive:false});
 svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
 })();

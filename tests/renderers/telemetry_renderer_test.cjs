@@ -45,4 +45,8 @@ assert.equal(context.zarcTelemetry.validateObservation(record,now-1).length,0);
 assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:2}]},now),null);
 assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[...record.channels,...record.channels]},now),null);
 assert.equal(context.zarcTelemetry.validateObservation(record,now+2000,true).length,1);
+assert.equal(context.zarcTelemetry.validateReplay(record).length,1);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,record]}).length,2);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:Array(121).fill(record)}),null);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,{}]}),null);
 console.log("Sedan telemetry provenance and freshness contract passed");
