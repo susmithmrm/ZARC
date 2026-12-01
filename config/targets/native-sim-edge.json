@@ -7,7 +7,7 @@
   "revision": "design-2035",
   "zephyr": "v4.2.0",
   "toolchain": "host GCC candidate",
-  "maintainer": "Drisya Chandrika Surendran",
+  "maintainer": "Susmith Manalil Radhakrishnan",
   "profile": "edge",
   "maturity": "CANDIDATE",
   "services": [
