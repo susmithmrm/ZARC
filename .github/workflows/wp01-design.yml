@@ -23,15 +23,19 @@ jobs:
           python tests/wp01_graph_test.py
           python tests/wp01_components_test.py
           python tests/wp02_inventory_test.py
+          python tests/market_applicability_test.py
           python tests/resource_headroom_test.py
           python tests/accelerator_comparison_test.py
           python tests/cosimulation_evidence_test.py
           python tests/verification_categories_test.py
+          python tests/semantic_mapping_evidence_test.py
           python tests/structural_coverage_test.py
           python tests/lifecycle_comparison_test.py
+          python tests/partner_package_evidence_test.py
           python tests/runtime_audits_test.py
           python tests/sdk_template_test.py
           python tests/m03_closure_plan_test.py
+          python tests/assurance_work_product_test.py
       - name: Generate and verify candidate graph projections
         run: |
           mkdir -p candidate-graphs
