@@ -41,6 +41,8 @@ path = [
   "tests/security_response_drill_test.py",
   "tests/fixtures/security/synthetic-advisory.json",
   "tests/m03_gap_inventory_test.py",
+  "tools/cosimulation_evidence.py",
+  "tests/cosimulation_evidence_test.py",
   "tools/resource_headroom.py",
   "tests/resource_headroom_test.py",
   "tools/verification_categories.py",

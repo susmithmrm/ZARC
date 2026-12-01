@@ -9,7 +9,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from lifecycle_comparison import audit, audit_files, COSTS, digest
+from lifecycle_comparison import (audit, audit_files, COSTS, digest, audit_pilot,
+                                  audit_adoption_inventory, ADOPTION_DIMENSIONS)
 
 
 def quantity(value):
@@ -101,6 +102,74 @@ class LifecycleComparisonTests(unittest.TestCase):
             report = audit_files(*paths)
             self.assertEqual(report["input_sha256"]["protocol"], digest(paths[0].read_bytes()))
             self.assertEqual(report["status"], "CANDIDATE_COMPARISON_NOT_ACCEPTED")
+
+
+class PilotEvidenceTests(unittest.TestCase):
+    def pilot_fixture(self):
+        scope = fixture()[0]["scope"]
+        plan = dict(schema=1, status="CANDIDATE_NOT_ACCEPTED", pilot_id="fixture",
+                    intended_use="benign indicator", requirements=["ZARC-ADOPT-081"],
+                    responsibility_ref="fixture", partner_agreement_ref="declared fixture",
+                    ip_policy_ref="fixture", sharing_policy_ref="fixture",
+                    benchmark_conditions="fixture", protocol_ref="fixture",
+                    baseline_access_ref="fixture", scope=scope)
+        row = dict(participant_id="fixture", environment_ref="fixture", staff_count=1,
+                   configuration="fixture", revision="a"*40, scope=copy.deepcopy(scope),
+                   evidence_ref="fixture", independence_ref="fixture", status="RECORDED",
+                   first_build_seconds=1800, porting_minutes=70, baseline_porting_minutes=100,
+                   manual_steps=3, findings=[])
+        return plan, [row]
+
+    def test_pilot_targets_and_missing_evidence(self):
+        plan, rows = self.pilot_fixture()
+        report = audit_pilot(plan, rows)
+        self.assertTrue(report["participants"][0]["first_build_target_met"])
+        self.assertEqual(report["participants"][0]["porting_savings_basis_points_floor"], 3000)
+        self.assertFalse(report["approval_asserted"])
+        rows[0].update(first_build_seconds=1801, porting_minutes=110)
+        report = audit_pilot(plan, rows)
+        self.assertFalse(report["participants"][0]["first_build_target_met"])
+        self.assertEqual(report["participants"][0]["porting_savings_basis_points_floor"], -1000)
+        plan["partner_agreement_ref"] = None
+        plan["baseline_access_ref"] = None
+        report = audit_pilot(plan, rows)
+        self.assertIn("MISSING_PARTNER_AGREEMENT_REF", report["open_findings"])
+        self.assertIsNone(report["participants"][0]["porting_savings_basis_points_floor"])
+        self.assertIn("NO_PARTICIPANT_OBSERVATIONS", audit_pilot(plan, [])["open_findings"])
+
+    def test_pilot_rejects_invalid_records(self):
+        for mutate in (
+            lambda p,r: p.update(status="ACCEPTED"),
+            lambda p,r: r.append(copy.deepcopy(r[0])),
+            lambda p,r: r[0].update(staff_count=True),
+            lambda p,r: r[0].update(status="FAILED", findings=["failed"]),
+            lambda p,r: p.update(requirements=[]),
+        ):
+            plan, rows = self.pilot_fixture()
+            mutate(plan, rows)
+            with self.assertRaises(ValueError):
+                audit_pilot(plan, rows)
+        plan, rows = self.pilot_fixture()
+        rows[0]["scope"]["volume"] += 1
+        self.assertIsNone(audit_pilot(plan, rows)["participants"][0]["first_build_target_met"])
+
+    def test_adoption_inventory_exposes_every_missing_group(self):
+        report = audit_adoption_inventory([])
+        self.assertEqual(len(report["records"]), 10)
+        self.assertEqual(report["missing_evaluations"], 10)
+        self.assertFalse(report["leadership_asserted"])
+        row = dict(group="OEM", topology="DISTRIBUTED", status="DECLARED_EVALUATION",
+                   evaluation_ref="synthetic", review_ref=None,
+                   dimensions=dict.fromkeys(ADOPTION_DIMENSIONS), limitations="fixture only")
+        report = audit_adoption_inventory([row])
+        self.assertEqual(report["missing_evaluations"], 9)
+        self.assertFalse(report["independence_verified"])
+        self.assertFalse(report["endorsement_asserted"])
+        with self.assertRaises(ValueError):
+            audit_adoption_inventory([row, row])
+        row["status"] = "ACCEPTED"
+        with self.assertRaises(ValueError):
+            audit_adoption_inventory([row])
 
 
 if __name__ == "__main__":
