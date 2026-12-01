@@ -443,3 +443,7 @@ The historical snapshot-cache behavior recorded above is preserved as an observa
 ### RF06 successor startup source and test identity
 
 The historical API inventory remains unchanged. The current [runtime implementation](../../src/runtime.c) checks aggregate composition startup, rejects required failure and invokes the existing quiesce/stop cleanup contract. The [runtime extension regression](../../tests/runtime_extension_tests.c) checks required versus optional startup behavior and retry. Exact successor source and test identities are checked separately from historical blobs. Public declarations and definition line numbers remain unchanged. This is a candidate correction, not proof of actual callback timing or general rollback across all lifecycle failures.
+
+### RF02 successor authorization consistency
+
+The historical dispatch observation remains unchanged. The current [dispatch implementation](../../src/runtime_wire.c) consistently checks request-status scope for retained and unknown results; the [wire regression](../../tests/runtime_wire_tests.c) verifies the candidate policy. Exact original, intermediate version-constant correction and current source identities are checked separately, with the original and successor test blobs pinned. This is not a trusted transport or product acceptance claim.

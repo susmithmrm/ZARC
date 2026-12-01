@@ -426,7 +426,7 @@
     {
       "id": "RF02", "severity": "HIGH", "status": "OPEN",
       "finding": "Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement.",
-      "required_disposition": "Reconcile header, authorization policy and implementation under review.",
+      "required_disposition": "Candidate successor applies the existing scope callback to retained and unknown request-status results and rejects a zero request identity. Direct regression covers scoped outcomes. Independent authorization-policy review, trusted transport provenance and admission remain OPEN.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
       "sources": ["src/runtime_wire.c", "include/zarc/runtime_wire.h", "tests/runtime_wire_tests.c"],
       "components": ["C12", "C17"], "interfaces": ["I01", "I10", "I14"],
