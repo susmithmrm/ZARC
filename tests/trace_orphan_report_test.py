@@ -111,7 +111,7 @@ class TraceOrphanReportTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             rendered = output.read_text(encoding="utf-8")
-            self.assertTrue(rendered.endswith("\\n"))
+            self.assertTrue(rendered.endswith("\n"))
             report = json.loads(rendered)
             self.assertEqual(report["scope"], "ADVISORY_ONLY_NOT_ACCEPTANCE_EVIDENCE")
             self.assertEqual(report["counts"]["requirements"], 2)
