@@ -38,4 +38,11 @@ for(const row of table.children[1].children){
 }
 assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,provenance:"simulated_controller"}),false);
 assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,channels:channels.slice(0,49)}),false);
+const record={schema:2,provenance:"external_bench_observation",channels:[{id:"BENCH-021",unit:"state",value:1,quality:"VALID",captured_at_ms:now,source:"fixture"}]};
+assert.equal(context.zarcTelemetry.validateObservation(record,now).length,1);
+assert.equal(context.zarcTelemetry.validateObservation(record,now+2000).length,0);
+assert.equal(context.zarcTelemetry.validateObservation(record,now-1).length,0);
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:2}]},now),null);
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[...record.channels,...record.channels]},now),null);
+assert.equal(context.zarcTelemetry.validateObservation(record,now+2000,true).length,1);
 console.log("Sedan telemetry provenance and freshness contract passed");

@@ -54,6 +54,7 @@ const links=[
 ["gateway","drive","CAN"],["gateway","brake","CAN"],["gateway","steer","CAN"],["gateway","battery","CAN"],["gateway","charge","CAN"],["gateway","suspension","CAN"],["gateway","thermal","CAN"],["gateway","dcdc","CAN"],["gateway","restraint","CAN"],["rl","rearEdge","LIN"],["fr","frontEdge","LIN"],["edge","seat","LIN"],["fl","mirror","LIN"],["frontEdge","wiper","LIN"],["rearEdge","access","LIN"],["rl","tpms","Sensor"],["fr","hvac","LIN"],["fl","doorl","LIN"],["rr","edge","LIN"],["edge","doorr","LIN"],["fl","lightf","LIN"],["rr","lightr","LIN"],
 ["adas","fc","Sensor"],["adas","rc","Sensor"],["adas","lc","Sensor"],["adas","sc","Sensor"],["adas","radar","Sensor"],["adas","lidar","Sensor"],["adas","imu","Sensor"],["fr","usf","Sensor"],["rl","usr","Sensor"],["gnss","cloud","Cloud"]];
 const visible=new Set(Object.keys(colors));let yaw=-.62,pitch=.34,opacity=.18,zoom=1,focus=[0,.45,0],showInterior=true,cutaway=true,showLabels=true,selected="host",drag=null;
+let wireframe=false,exploded=false,observations={},observationMode="simulation";
 const kindColor={zarc:"#7bf6d7",host:"#65d9ff",sensor:"#d5ecf4",legacy:"#f2b971",device:"#a8b9cc"};
 function el(tag,attrs={},text){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text!==undefined)node.textContent=text;return node;}
 function project(point){const [x,y,z]=point.map((v,i)=>v-focus[i]);const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);const u=x*c-z*s,d=x*s+z*c;return [480+u*143*zoom,280-(y*a-d*b)*143*zoom,d*a+y*b];}
@@ -144,35 +145,49 @@ function render(){
  glow.append(el("feGaussianBlur",{stdDeviation:2.6}));defs.append(glow);svg.append(defs);
  for(let x=-3;x<=3;x++)svg.append(stroke([[x,0,-1.7],[x,0,1.7]],"#264452",.7));
  for(let z=-1.5;z<=1.5;z+=.5)svg.append(stroke([[-3,0,z],[3,0,z]],"#264452",.7));
- const drawFaces=faces.filter(f=>showInterior||f.kind!=="interior").sort((a,b)=>faceDepth(a.p)-faceDepth(b.p));
+ const lift=(p,k)=>exploded?[p[0],p[1]+({body:.52,glass:.85,frame:.52,electronics:.30}[k]||0),p[2]]:p;
+ const drawFaces=faces.filter(f=>showInterior||f.kind!=="interior").map(f=>({...f,p:f.p.map(p=>lift(p,f.kind))})).sort((a,b)=>faceDepth(a.p)-faceDepth(b.p));
  for(const f of drawFaces){
   const skin=f.kind==="body"||f.kind==="glass";
   const side=f.p.reduce((sum,p)=>sum+p[2],0)/f.p.length;
   // Cut the near-side skin away, leaving the recognizable structural rails.
   if(skin&&cutaway&&Math.abs(side)>.38&&side*Math.cos(yaw)>0)continue;
-  svg.append(polygon(f.p,{fill:shade(f),"fill-opacity":skin?opacity*(f.kind==="glass"?.67:1):f.alpha,stroke:f.edge,"stroke-opacity":skin?.52:.53,"stroke-width":skin?.9:.45}));
+  svg.append(polygon(f.p,{fill:wireframe?"#08232c":shade(f),"fill-opacity":wireframe?.045:skin?opacity*(f.kind==="glass"?.67:1):f.alpha,stroke:wireframe?"#55e7ff":f.edge,"stroke-opacity":wireframe?.78:skin?.52:.53,"stroke-width":skin?.9:.45}));
  }
- for(const d of details)if(showInterior||d.kind!=="interior")svg.append(stroke(d.p,d.color,d.width));
+ for(const d of details)if(showInterior||d.kind!=="interior")svg.append(stroke(d.p.map(p=>lift(p,d.kind)),wireframe?"#65ddfa":d.color,d.width));
  // Bundled schematic cable paths along the floor rails, not electrical wiring specifications.
  if(visible.has("Ethernet")||visible.has("CAN"))for(const z of [-.67,.67])for(let i=0;i<3;i++){
   const color=i===2?colors.Ethernet:"#b87050";
   if(i===2&&!visible.has("Ethernet")||i!==2&&!visible.has("CAN"))continue;
   svg.append(stroke([[-2.1,.29,z+i*.022],[-1.4,.29,z+i*.022],[.1,.29,z+i*.022],[1.45,.29,z+i*.022],[2.05,.40,z+i*.022]],color,2));
  }
- for(const [a,b,kind] of links){if(!visible.has(kind))continue;const p=byId[a].pos,q=byId[b].pos,active=a===selected||b===selected;
+ for(const [a,b,kind] of links){if(!visible.has(kind))continue;const p=lift(byId[a].pos,"electronics"),q=lift(byId[b].pos,"electronics"),active=a===selected||b===selected;
  const route=kind==="Ethernet"?[p,[p[0],.25,p[2]],[q[0],.25,p[2]],[q[0],.25,q[2]],q]:[p,q];
  if(active){const halo=stroke(route,colors[kind],5);halo.setAttribute("filter","url(#sedan-glow)");halo.setAttribute("opacity",".55");svg.append(halo);} svg.append(stroke(route,colors[kind],active?3:1.4,kind==="Services"||kind==="Cloud"?"6 5":null));}
  for(const c of components.slice().sort((a,b)=>project(a.pos)[2]-project(b.pos)[2])){
- const [x,y]=project(c.pos),active=c.id===selected,large=c.kind==="zarc"||c.id==="host";const color=kindColor[c.kind];
+ const [x,y]=project(lift(c.pos,"electronics")),active=c.id===selected,large=c.kind==="zarc"||c.id==="host";const color=kindColor[c.kind];
  const g=el("g",{cursor:"pointer","data-component":c.id});g.append(el("title",{},c.name));
  g.append(el("circle",{cx:x,cy:y,r:active?12:large?8:5,fill:color,"fill-opacity":.15,stroke:color,"stroke-width":active?2.5:1.3}));
  g.append(el("rect",{x:x-(large?6:3),y:y-(large?5:3),width:large?12:6,height:large?10:6,rx:2,fill:color}));
  if(showLabels&&c.kind==="zarc"&&!active){const short={ioc:"IOC",rt:"RT island",fl:"FL zone",fr:"FR zone",rl:"RL zone",rr:"RR zone",edge:"Edge",frontEdge:"Front edge",rearEdge:"Rear edge"}[c.id];g.append(el("text",{x:x+10,y:y-10,fill:color,stroke:"#081c29","stroke-width":3,"paint-order":"stroke","font-size":11,"font-weight":700,"font-family":"Arial,sans-serif"},short));}
  g.addEventListener("click",()=>{if(!drag?.moved)select(c.id);});svg.append(g);
  }
- const chosen=byId[selected],[x,y]=project(chosen.pos),labelX=Math.max(12,Math.min(720,x+24)),labelY=Math.max(22,Math.min(490,y-42));
+ const chosen=byId[selected],[x,y]=project(lift(chosen.pos,"electronics")),labelX=Math.max(12,Math.min(720,x+24)),labelY=Math.max(22,Math.min(490,y-42));
  svg.append(el("path",{d:"M"+x+" "+y+" L"+labelX+" "+(labelY+15),stroke:kindColor[chosen.kind],"stroke-width":1.5,fill:"none"}));
  const group=el("g",{"pointer-events":"none"});group.append(el("rect",{x:labelX,y:labelY,width:228,height:32,rx:5,fill:"#102b39",stroke:kindColor[chosen.kind]}));group.append(el("text",{x:labelX+9,y:labelY+20,fill:"#f1ffff","font-size":13,"font-weight":700,"font-family":"Arial,sans-serif"},chosen.name));svg.append(group);
+ // Overlays show observations, never inferred control commands.
+ const v=id=>observations[id]?.value;
+ const glowLine=(points,color)=>{const line=stroke(points,color,5);line.setAttribute("filter","url(#sedan-glow)");svg.append(line);svg.append(stroke(points,color,2.4));};
+ for(const [id,x,z] of [["BENCH-034",2.3,-.68],["BENCH-035",2.3,.68],["BENCH-036",-2.3,-.68],["BENCH-037",-2.3,.68]])if(v(id)===1)glowLine([[x,.59,z-.12],[x,.59,z+.12]],x>0?"#c5fcff":"#ff6464");
+ for(const [id,x,z] of [["BENCH-021",.5,-1],["BENCH-022",.5,1],["BENCH-023",-.45,-1],["BENCH-024",-.45,1]])if(v(id)===1){
+  const p=[[x,.76,z],[x-.58,.76,z*1.48],[x-.58,.28,z*1.48],[x,.28,z]];
+  svg.append(polygon(p,{fill:"#22d3ee","fill-opacity":.18,stroke:"#67e8f9","stroke-width":2}));
+ }
+ if(Number.isFinite(v("BENCH-033"))){const a=v("BENCH-033")*Math.PI/180;glowLine([[.87,1.02,0],[.87-.42*Math.sin(a),1.02,.42*Math.cos(a)]],"#a4f9ff");}
+ for(const [id,x,z] of [["BENCH-012",2.35,-.65],["BENCH-013",2.35,.65],["BENCH-014",-2.35,-.65],["BENCH-015",-2.35,.65]])if(Number.isFinite(v(id))){
+  const p=project([x+Math.sign(x)*Math.min(1.2,v(id)/2500),.35,z]);svg.append(el("circle",{cx:p[0],cy:p[1],r:8,stroke:"#7bf6d7","stroke-width":2,fill:"none"}));
+ }
+ svg.append(el("text",{x:18,y:510,fill:"#7bf6d7","font-size":12,"font-family":"Arial,sans-serif"},observationMode.toUpperCase()+" · "+Object.keys(observations).length+" mapped values"));
  svg.append(el("text",{x:18,y:24,fill:"#a8c9d2","font-size":12,"font-family":"Arial,sans-serif"},"CONCEPT SEDAN  /  FRONT → +X  /  NOT A WIRING DIAGRAM"));
 }
 function select(id){selected=id;const c=byId[id],detail=$("sedan-detail");detail.replaceChildren();for(const [tag,content] of [["h3",c.name],["p",c.description],["small",c.maturity]]){const e=document.createElement(tag);e.textContent=content;detail.append(e);}
@@ -182,8 +197,11 @@ for(const [kind,color] of Object.entries(colors)){const label=document.createEle
 function view(a,b,z=1,f=[0,.45,0]){yaw=a;pitch=b;zoom=z;focus=f;$("sedan-zoom").value=Math.round(z*100);render();}
 $("sedan-left").onclick=()=>{yaw-=.22;render();};$("sedan-right").onclick=()=>{yaw+=.22;render();};
 $("sedan-top").onclick=()=>view(0,1.56);$("sedan-side").onclick=()=>view(0,.12,1.12);$("sedan-cabin").onclick=()=>view(-.35,.23,1.65,[.04,.70,0]);
-$("sedan-reset").onclick=()=>{opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
+$("sedan-reset").onclick=()=>{wireframe=exploded=false;for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
 $("sedan-opacity").oninput=e=>{opacity=Number(e.target.value)/100;render();};$("sedan-zoom").oninput=e=>{zoom=Number(e.target.value)/100;render();};
 $("sedan-interior").onchange=e=>{showInterior=e.target.checked;render();};$("sedan-cutaway").onchange=e=>{cutaway=e.target.checked;render();};$("sedan-labels").onchange=e=>{showLabels=e.target.checked;render();};
+for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explode",()=>exploded=!exploded]]){const b=$(id);if(b)b.onclick=()=>{b.setAttribute("aria-pressed",String(toggle()));render();};}
+const full=$("sedan-fullscreen");if(full)full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await svg.closest(".sedan-explorer").requestFullscreen();}catch(_error){full.textContent="Full screen unavailable";}};
+globalThis.zarcSedan={observe:(mode,channels)=>{observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));render();}};
 svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
 })();

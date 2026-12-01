@@ -7,6 +7,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
+from pathlib import Path
 import threading
 import time
 
@@ -264,7 +265,44 @@ class TelemetrySource:
             self._stop.wait(self.poll_seconds)
 
 
-def make_handler(source, allowed_origins):
+def external_observation_snapshot(signal_file):
+    """Read an explicitly selected local producer snapshot, never a command."""
+    if signal_file is None:
+        return None
+    specs = {row[0]: row for row in SIMULATED_CHANNEL_SPECS}
+    try:
+        with Path(signal_file).open("rb") as stream:
+            raw = stream.read(65537)
+        if len(raw) > 65536:
+            return None
+        record = json.loads(raw)
+        if (not isinstance(record, dict) or record.get("schema") != 2 or
+                record.get("provenance") != "external_bench_observation" or
+                not isinstance(record.get("channels"), list) or len(record["channels"]) > 50):
+            return None
+        seen = set()
+        channels = []
+        for c in record["channels"]:
+            if not isinstance(c, dict) or set(c) != {"id", "unit", "value", "quality", "captured_at_ms", "source"}:
+                return None
+            ident = c["id"]
+            if not isinstance(ident, str) or ident not in specs or ident in seen:
+                return None
+            seen.add(ident)
+            _, _, _, _, _, unit, low, high = specs[ident]
+            if (c["unit"] != unit or type(c["value"]) not in (int, float) or
+                    not low <= c["value"] <= high or
+                    c["quality"] not in ("VALID", "STALE", "FAULT", "UNKNOWN") or
+                    type(c["captured_at_ms"]) is not int or not 0 <= c["captured_at_ms"] <= 2**53-1 or
+                    not isinstance(c["source"], str) or not c["source"].strip() or len(c["source"]) > 120):
+                return None
+            channels.append(c)
+        return {"schema": 2, "provenance": "external_bench_observation", "channels": channels}
+    except (OSError, ValueError, UnicodeError, TypeError):
+        return None
+
+
+def make_handler(source, allowed_origins, signal_file=None):
     class Handler(BaseHTTPRequestHandler):
         def _cors(self):
             origin = self.headers.get("Origin")
@@ -284,7 +322,13 @@ def make_handler(source, allowed_origins):
             self.end_headers()
 
         def do_GET(self):
-            if self.path == "/channels":
+            if self.path == "/observations":
+                record = external_observation_snapshot(signal_file)
+                if record is None:
+                    self.send_error(503)
+                    return
+                body = json.dumps(record, separators=(",", ":"), allow_nan=False).encode()
+            elif self.path == "/channels":
                 body = json.dumps(simulated_channel_catalogue(), separators=(",", ":"),
                                   allow_nan=False).encode()
             elif self.path == "/snapshot":
@@ -310,11 +354,11 @@ def make_handler(source, allowed_origins):
     return Handler
 
 
-def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None):
+def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None, signal_file=None):
     source = TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000)
     origins = set(allowed_origins or ("https://zarc-labs.github.io",))
     source.start()
-    server = ThreadingHTTPServer(("127.0.0.1", http_port), make_handler(source, origins))
+    server = ThreadingHTTPServer(("127.0.0.1", http_port), make_handler(source, origins, signal_file))
     try:
         print(f"Read-only ZARC telemetry at http://127.0.0.1:{server.server_port}/snapshot", flush=True)
         server.serve_forever()
@@ -334,12 +378,13 @@ def main():
     parser.add_argument("--poll-ms", type=int, default=200)
     parser.add_argument("--allow-origin", action="append", default=[],
                         help="additional exact page origin allowed to read snapshots")
+    parser.add_argument("--signal-file", type=Path, help="explicit local read-only external bench snapshot JSON")
     args = parser.parse_args()
     if not 1 <= args.controller_port <= 65535 or not 0 <= args.http_port <= 65535:
         parser.error("ports must be in 1..65535 (HTTP also accepts 0 for an ephemeral port)")
     if not 20 <= args.poll_ms <= 5000:
         parser.error("--poll-ms must be between 20 and 5000")
-    serve(args.controller_port, args.http_port, args.poll_ms, args.allow_origin)
+    serve(args.controller_port, args.http_port, args.poll_ms, args.allow_origin, args.signal_file)
 
 
 if __name__ == "__main__":
