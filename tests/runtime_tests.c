@@ -4,7 +4,7 @@
 int main(void){
  zarc_runtime r={0};
  const zarc_runtime_config cfg={.endpoint={1,30},.period=10,.deadline=8,.health_limit=25,
-  .max_validity=50,.config_digest=1,.build_digest=2};
+  .max_validity=50,.config_digest=1,.build_digest=2,.remote_enabled=true};
  zarc_controller_effect effect;
  zarc_observation observation;
  CHECK(zarc_runtime_init(&r,&cfg,77,0));
@@ -26,7 +26,17 @@ int main(void){
  CHECK(zarc_runtime_health_read(&r,1,&health)&&health.ready&&!health.failures&&!health.effect_owned);
  CHECK(zarc_runtime_step(&r,59,true,4,59,ZARC_ON));
  CHECK(zarc_runtime_metrics_read(&r,&metrics)&&metrics.skipped==1&&metrics.missed==1);
- CHECK(zarc_runtime_stop(&r,60,70)&&!r.running);
+ CHECK(zarc_runtime_remote_ready(&r));
+ /* Observer stream corruption is a contained logical failure: stale
+  * readiness is revoked and neither local nor remote admission survives. */
+ r.observations.valid=false;
+ CHECK(!zarc_runtime_refresh(&r,60));
+ CHECK(!r.healthy&&!r.endpoint_healthy[0]&&!zarc_runtime_remote_ready(&r));
+ CHECK(zarc_runtime_health_read(&r,1,&health)&&!health.ready&&(health.failures&ZARC_HEALTH_LOGICAL));
+ CHECK(zarc_runtime_local(&r,ZARC_OFF,true,60,20,true,&effect)==ZARC_CONN_UNAVAILABLE);
+ CHECK(!effect.token);
+ CHECK(r.diagnostics.count>=2);
+ CHECK(zarc_runtime_stop(&r,61,70)&&!r.running);
  CHECK(!zarc_runtime_step(&r,70,true,5,70,ZARC_OFF));
  puts("Continuous reference runtime contracts passed");return 0;
 }
