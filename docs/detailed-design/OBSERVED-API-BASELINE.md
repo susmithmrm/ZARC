@@ -439,3 +439,7 @@ The historical inspected-source record above is unchanged. The current [connect 
 ### RF08 successor source correction
 
 The historical snapshot-cache behavior recorded above is preserved as an observation of the inspected source. The current [connect implementation](../../src/connect.c) rejects same-identity generation/sequence regression and same-generation value disagreement even when validity has been cleared. The current source and regression are pinned independently of the historical identities. No public signature or definition line changes; external identity provenance and acceptance remain open.
+
+### RF06 successor startup source and test identity
+
+The historical API inventory remains unchanged. The current [runtime implementation](../../src/runtime.c) checks aggregate composition startup, rejects required failure and invokes the existing quiesce/stop cleanup contract. The [runtime extension regression](../../tests/runtime_extension_tests.c) checks required versus optional startup behavior and retry. Exact successor source and test identities are checked separately from historical blobs. Public declarations and definition line numbers remain unchanged. This is a candidate correction, not proof of actual callback timing or general rollback across all lifecycle failures.

@@ -462,7 +462,7 @@
     {
       "id": "RF06", "severity": "HIGH", "status": "OPEN",
       "finding": "Runtime ignores aggregate composition-start failure and can run without a failed required extension; the existing test encodes that behavior.",
-      "required_disposition": "Correct readiness policy and regression expectation after admission.",
+      "required_disposition": "Candidate successor rejects aggregate required startup failure and releases acquired services using the existing reverse lifecycle contract. Optional failure remains degraded with independent local operation. Regression covers init/start failure, release and restart. Allocated deadlines, callback conformance, product admission and independent review remain OPEN.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
       "sources": ["src/runtime.c", "src/composition.c", "tests/runtime_extension_tests.c"],
       "components": ["C01", "C05"], "interfaces": ["I04", "I05", "I11", "I17"],
