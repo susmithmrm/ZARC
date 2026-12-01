@@ -17,6 +17,7 @@ REAL = ROOT / "docs/realization"
 # Maintained checker changes require exact re-review; frozen observations stay unchanged.
 MAINTAINED_SOURCE_BLOBS = {
     "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
+    "config/targets/native-sim-companion.json": "bf4d67911101818a67a9bd586fc32fec9cfbc1b0",
 }
 
 
