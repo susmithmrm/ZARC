@@ -154,16 +154,6 @@ function box(x,y,z,l,h,w,fill,kind="interior",edge="#687b87"){
  const indices=[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]];
  indices.forEach((f,i)=>face(f.map(j=>p[j]),fill,kind,edge,i===1?1:.88));
 }
-function shell(sections,kind,fill){
- const rings=sections.map(([x,w,lo,hi])=>[[x,lo,-w*.80],[x,lo,w*.80],[x,lo+.14,w*.98],[x,hi-.13,w],[x,hi,w*.78],[x,hi,-w*.78],[x,hi-.13,-w],[x,lo+.14,-w*.98]]);
- for(let i=0;i<rings.length-1;i++)for(let j=0;j<8;j++)face([rings[i][j],rings[i][(j+1)%8],rings[i+1][(j+1)%8],rings[i+1][j]],fill,kind,"#a8c6d2");
- face(rings[0],fill,kind);face(rings[rings.length-1],fill,kind);
-}
-function cylinder(center,r,width,fill,kind="interior",segments=24){
- const [x,y,z]=center,near=ring(x,y,r,z+width/2),far=ring(x,y,r,z-width/2);
- face(near.slice(0,segments),fill,kind,"#70818b");face(far.slice(0,segments),fill,kind,"#70818b");
- for(let i=0;i<segments;i++)face([near[i],near[i+1],far[i+1],far[i]],fill,kind,"#263943",.95);
-}
 function detail(p,color,width=1.5,kind="interior"){details.push({p,color,width,kind});}
 smoothShell(MODEL.body,"body","#526c83",68,24);
 smoothShell(MODEL.cabin,"glass","#203b50",42,24);
@@ -277,8 +267,9 @@ function setupGpu(){
  vec3 V=normalize(viewDir),N=normalize(nrm);if(dot(N,V)<0.0)N=-N;
  vec3 L=normalize(vec3(.35,.86,.37)),H=normalize(L+V),R=reflect(-V,N);
  float diffuse=max(0.0,dot(N,L)),fresnel=pow(1.0-max(0.0,dot(N,V)),4.0);
- float roof=smoothstep(.35,.92,R.y),stripe=exp(-pow((R.y-.42)*12.0,2.0))*(.45+.55*abs(R.x));
- float side=exp(-pow((R.z+.52)*8.0,2.0))*(.35+.65*max(0.0,R.y));
+ float dy=(R.y-.42)*12.0,dz=(R.z+.52)*8.0;
+ float roof=smoothstep(.35,.92,R.y),stripe=exp(-dy*dy)*(.45+.55*abs(R.x));
+ float side=exp(-dz*dz)*(.35+.65*max(0.0,R.y));
  vec3 env=mix(vec3(.12,.19,.28),vec3(.75,.85,.96),roof)+stripe*vec3(.80,.90,1.0)+side*vec3(.45,.65,.82);
  if(lighting>.5)env=mix(env,env*vec3(1.18,.88,.64),.8);
  if(lighting>1.5)env=mix(env,vec3(.12,.62,.86)*(roof+stripe+.22),.7);
@@ -341,7 +332,7 @@ function render(){
  const defs=el("defs"),glow=el("filter",{id:"sedan-glow",x:"-50%",y:"-50%",width:"200%",height:"200%"});
  glow.append(el("feGaussianBlur",{stdDeviation:2.6}));defs.append(glow);svg.append(defs);
  const lift=(p,k)=>exploded?[p[0],p[1]+({body:.52,glass:.85,roof:.85,trim:.52,frame:.52,electronics:.30}[k]||0),p[2]]:p;
- const drawFaces=faces.filter(f=>showroom?isSkin(f)||f.kind==="wheel":showInterior||f.kind!=="interior").map(f=>({...f,p:f.p.map(p=>lift(p,f.kind))})).sort((a,b)=>faceDepth(a.p)-faceDepth(b.p));
+ const drawFaces=faces.filter(f=>showroom?isSkin(f)||f.kind==="wheel"||f.kind==="interior":showInterior||f.kind!=="interior").map(f=>{const p=exploded?f.p.map(p=>lift(p,f.kind)):f.p;return {...f,p,depth:faceDepth(p)};}).sort((a,b)=>a.depth-b.depth);
  const gpuActive=drawGpu(drawFaces);gpuStatus(gpuActive);
  if(!gpuActive){
   for(let x=-3;x<=3;x++)svg.append(stroke([[x,0,-1.7],[x,0,1.7]],"#264452",.7));
@@ -430,7 +421,8 @@ function exportMesh(){
  for(const f of faces){
   if(f.kind!==last){lines.push("g "+f.kind);last=f.kind;}
   for(const p of f.p)lines.push("v "+p.map(v=>v.toFixed(6)).join(" "));
-  for(let i=1;i<f.p.length-1;i++)lines.push("f "+[index,index+i,index+i+1].join(" "));
+  const normal=faceNormal(f.p);for(let n=0;n<f.p.length;n++)lines.push("vn "+(f.normals?.[n]||normal).map(v=>v.toFixed(6)).join(" "));
+  for(let i=1;i<f.p.length-1;i++)lines.push("f "+[index,index+i,index+i+1].map(n=>n+"//"+n).join(" "));
   index+=f.p.length;
  }
  return lines.join("\n")+"\n";

@@ -64,6 +64,15 @@ jobs:
                 require($("sedan-components").querySelectorAll("button").length === 44, "component inventory");
                 require($("twin-signals").children.length === 50, "signal inventory");
                 require($("sedan-engine").textContent.includes("WebGL") || $("sedan-model").querySelectorAll("polygon").length > 300, "renderer or fallback");
+                $("sedan-showroom").click();
+                require($("sedan-showroom").getAttribute("aria-pressed") === "true", "studio exterior");
+                require(!$("sedan-model").querySelector("[data-component]"), "showroom suppresses architecture overlays");
+                change("sedan-paint", "#b6bbc3");
+                change("sedan-lighting", "1");
+                const mesh = globalThis.zarcSedan.exportMesh();
+                require(mesh.includes("not manufacturing CAD") && mesh.includes("vn ") && mesh.length < 2500000, "bounded concept mesh export");
+                $("sedan-showroom").click();
+                require($("sedan-model").querySelector("[data-component]"), "engineering overlays restored");
                 $("sedan-wire").click();
                 require($("sedan-wire").getAttribute("aria-pressed") === "true", "wireframe");
                 $("sedan-explode").click();

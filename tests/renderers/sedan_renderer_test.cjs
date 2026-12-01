@@ -52,6 +52,15 @@ assert.equal(gpuElements["sedan-gpu"].hidden,true);
 assert.ok(gpuElements["sedan-model"].children.filter(e=>e.tagName==="polygon").length>300);
 const meshContext={document:gpuDocument};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","..","site","assets","js","sedan.js"),"utf8"),meshContext);
-const obj=meshContext.zarcSedan.exportMesh(),vertices=obj.split("\n").filter(l=>l.startsWith("v ")),triangles=obj.split("\n").filter(l=>l.startsWith("f "));
-assert.ok(vertices.length>10000&&triangles.length>8000);assert.ok(vertices.every(l=>l.slice(2).split(" ").every(v=>Number.isFinite(Number(v)))));assert.ok(triangles.every(l=>l.slice(2).split(" ").every(v=>Number(v)>=1&&Number(v)<=vertices.length)));assert.match(obj,/not manufacturing CAD/);
+const obj=meshContext.zarcSedan.exportMesh(),lines=obj.split("\n"),vertices=lines.filter(l=>l.startsWith("v ")).map(l=>l.slice(2).split(" ").map(Number)),normals=lines.filter(l=>l.startsWith("vn ")).map(l=>l.slice(3).split(" ").map(Number)),triangles=lines.filter(l=>l.startsWith("f ")).map(l=>l.slice(2).split(" ").map(v=>v.split("//").map(Number)));
+assert.ok(vertices.length>10000&&triangles.length>8000&&normals.length===vertices.length);
+assert.ok(vertices.every(p=>p.length===3&&p.every(Number.isFinite)));
+assert.ok(normals.every(p=>p.length===3&&p.every(Number.isFinite)&&Math.abs(Math.hypot(...p)-1)<.00001));
+for(const triangle of triangles){
+ assert.ok(triangle.length===3&&triangle.every(pair=>pair.length===2&&pair[0]===pair[1]&&pair[0]>=1&&pair[0]<=vertices.length));
+ const [a,b,c]=triangle.map(pair=>vertices[pair[0]-1]),u=b.map((v,i)=>v-a[i]),v=c.map((n,i)=>n-a[i]);
+ assert.ok(Math.hypot(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])>1e-10);
+}
+assert.match(obj,/not manufacturing CAD/);
+console.log("Original concept mesh: "+vertices.length+" vertices, "+triangles.length+" nondegenerate triangles, unit normals");
 console.log("Sedan smooth mesh, GPU submission, export and fallback contracts passed");
