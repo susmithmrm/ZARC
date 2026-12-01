@@ -182,6 +182,48 @@
         "current_blob": "73d78175e8837d24a3167f586f33917aa8bf4dab",
         "purpose": "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
       }
+    ],
+    "candidate_experiment_additions": [
+      {
+        "path": "apps/sdk-template/README.md",
+        "current_blob": "61175d93529d4709401f992f7ff4d9e8fa13efba",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "apps/sdk-template/selftest.c",
+        "current_blob": "4686db273026705cb0736df46267c7f3df6be2e8",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "apps/sdk-template/service.c",
+        "current_blob": "16f0d007d580a895a25a9f82985779bb2e4586d7",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "apps/sdk-template/service.h",
+        "current_blob": "6defd9b60aab8401eb5c2c7c1168e5500dedbd07",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "apps/sdk-template/virtual_provider.c",
+        "current_blob": "b791ac3f2df0b0f52de187c654f9c956b4041465",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "platform/zephyr/sdk-template/CMakeLists.txt",
+        "current_blob": "6b5dc0b79b32c536ce92c05945e61a530541af3b",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "platform/zephyr/sdk-template/prj.conf",
+        "current_blob": "155133c66cca84e41a8edb183ccc21c1ca237a67",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      },
+      {
+        "path": "platform/zephyr/sdk-template/testcase.yaml",
+        "current_blob": "d832053822ea8282379c3bba9fafb2cbbea8ec2a",
+        "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+      }
     ]
   },
   "observed_api": {

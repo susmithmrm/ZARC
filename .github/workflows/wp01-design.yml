@@ -28,6 +28,7 @@ jobs:
           python tests/structural_coverage_test.py
           python tests/lifecycle_comparison_test.py
           python tests/runtime_audits_test.py
+          python tests/sdk_template_test.py
           python tests/m03_closure_plan_test.py
       - name: Generate and verify candidate graph projections
         run: |

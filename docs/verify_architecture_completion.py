@@ -19,6 +19,17 @@ SOURCE_COMMIT = "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd"
 TARGET_COMMIT = "c626d6872cf9edd943d9773187aef43c2e960ac3"
 PROBE_OVERLAY_PATH = "platform/zephyr/architecture-probe/src/main.c"
 PROBE_OVERLAY_PURPOSE = "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
+SDK_ADDITION_PURPOSE = "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
+SDK_ADDITION_PATHS = {
+    "apps/sdk-template/README.md",
+    "apps/sdk-template/selftest.c",
+    "apps/sdk-template/service.c",
+    "apps/sdk-template/service.h",
+    "apps/sdk-template/virtual_provider.c",
+    "platform/zephyr/sdk-template/CMakeLists.txt",
+    "platform/zephyr/sdk-template/prj.conf",
+    "platform/zephyr/sdk-template/testcase.yaml",
+}
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -629,7 +640,8 @@ def tree_paths(root, commit, paths):
 
 def validate_source(root, observation, catalog, api, canonical):
     expect_keys(observation, {"commit", "inspection_date", "tracked_roots", "method",
-                              "carry_forward_verified", "limitation", "candidate_experiment_overlays"},
+                              "carry_forward_verified", "limitation", "candidate_experiment_overlays",
+                              "candidate_experiment_additions"},
                 context="source observation")
     commit = observation["commit"]
     require(commit == SOURCE_COMMIT and observation["inspection_date"] == INSPECTION_DATE,
@@ -656,7 +668,24 @@ def validate_source(root, observation, catalog, api, canonical):
     require(expected == target_paths, "carry-forward source membership differs")
     raw_current = git_bytes(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *roots)
     current = {item.decode("utf-8") for item in raw_current.split(b"\0") if item}
-    require(current == expected, "reviewed source tree membership changed")
+    additions = observation["candidate_experiment_additions"]
+    require(isinstance(additions, list), "candidate experiment additions must be a list")
+    addition_by_path = {}
+    for item in additions:
+        expect_keys(item, {"path", "current_blob", "purpose"}, context="candidate experiment addition")
+        path = item["path"]
+        require(isinstance(path, str) and path in SDK_ADDITION_PATHS and path not in addition_by_path,
+                "candidate experiment addition path")
+        require(path not in expected and path not in target_paths, "addition overlaps reviewed source")
+        require(item["purpose"] == SDK_ADDITION_PURPOSE, "candidate experiment addition purpose")
+        require(isinstance(item["current_blob"], str)
+                and re.fullmatch(r"[0-9a-f]{40}", item["current_blob"]) is not None,
+                "candidate experiment addition blob identity")
+        addition_by_path[path] = item
+    require(set(addition_by_path) == SDK_ADDITION_PATHS, "candidate experiment addition set")
+    require(current == expected | SDK_ADDITION_PATHS, "reviewed source tree membership changed")
+    for path, item in sorted(addition_by_path.items()):
+        require(blob(root, path) == item["current_blob"], "candidate experiment addition content changed: " + path)
     overlays = observation["candidate_experiment_overlays"]
     require(isinstance(overlays, list), "candidate experiment overlays must be a list")
     overlay_by_path = {}
@@ -713,8 +742,11 @@ def validate_source(root, observation, catalog, api, canonical):
     candidate_tests.update(test for unit in api["units"] for test in unit["tests"])
     require(PROBE_OVERLAY_PATH not in candidate_paths and PROBE_OVERLAY_PATH not in candidate_tests,
             "candidate experiment overlay overlaps product candidate allocation")
+    require(not SDK_ADDITION_PATHS & (candidate_paths | candidate_tests),
+            "candidate experiment additions overlap historical product candidate allocation")
     runtime_cmake = safe_path(root, "platform/zephyr/runtime/CMakeLists.txt").read_text(encoding="utf-8")
-    require("architecture-probe" not in runtime_cmake, "candidate experiment linked into retained runtime")
+    require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
+            "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed candidate C test changed: " + path)
