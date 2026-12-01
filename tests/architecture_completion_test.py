@@ -229,6 +229,23 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cache invalidation candidate test identity changed|reviewed catalog candidate changed"):
                 gate.validate(self.model)
 
+    def test_rf08_exact_source_correction_is_pinned(self):
+        path = gate.RF08_SOURCE_PATH
+        historical = gate.git_bytes(ROOT, "cat-file", "blob", gate.SOURCE_COMMIT + ":" + path)
+        current = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        old = b"if(c->valid&&c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence))return false;"
+        new = b"if(c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence||(generation==c->generation&&value!=c->value)))return false;"
+        self.assertEqual(historical.count(old), 1)
+        self.assertEqual(current, historical.replace(old, new))
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.RF08_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.RF08_CURRENT_BLOB)
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "RF08 candidate source identity changed"):
+                gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)

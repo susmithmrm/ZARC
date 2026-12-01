@@ -55,6 +55,18 @@ int main(void){
  zarc_cache_invalidate(&cache);
  zarc_cache_invalidate(NULL);
  CHECK(!cache.valid&&cache.boot==11&&cache.session==4&&cache.generation==8&&cache.sequence==21&&cache.value==42);
+ /* Same-identity reconciliation must preserve the retained watermark. */
+ CHECK(!zarc_cache_snapshot(&cache,11,4,7,22,42));
+ CHECK(!zarc_cache_snapshot(&cache,11,4,9,20,42));
+ CHECK(!zarc_cache_snapshot(&cache,11,4,8,22,43));
+ CHECK(!cache.valid&&cache.boot==11&&cache.session==4&&cache.generation==8&&cache.sequence==21&&cache.value==42);
+ CHECK(zarc_cache_snapshot(&cache,11,4,8,21,42)&&cache.valid);
+ CHECK(!zarc_cache_snapshot(&cache,11,4,8,22,43)&&cache.valid&&cache.value==42);
+ CHECK(zarc_cache_snapshot(&cache,11,4,9,24,43)&&cache.valid);
+ CHECK(zarc_cache_event(&cache,11,4,10,25,44));
+ CHECK(!zarc_cache_event(&cache,11,4,11,27,45)&&!cache.valid);
+ CHECK(!zarc_cache_snapshot(&cache,11,4,9,26,43)&&!cache.valid);
+ CHECK(zarc_cache_snapshot(&cache,11,4,11,27,45)&&cache.valid);
  CHECK(zarc_cache_snapshot(&cache,12,5,0,0,7)&&cache.valid&&cache.boot==12&&cache.value==7);
  zarc_link stress;uint64_t tick=0,prior=0;
  CHECK(zarc_link_init(&stress,10,10,tick));

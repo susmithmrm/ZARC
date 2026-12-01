@@ -103,7 +103,7 @@ zarc_stream_status zarc_stream_feed(zarc_stream *s,const uint8_t *p,size_t n,siz
 }
 bool zarc_cache_snapshot(zarc_snapshot_cache *c,uint64_t boot,uint64_t session,uint64_t generation,uint64_t sequence,uint32_t value){
  if(!c||!boot||!session)return false;
- if(c->valid&&c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence))return false;
+ if(c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence||(generation==c->generation&&value!=c->value)))return false;
  *c=(zarc_snapshot_cache){.boot=boot,.session=session,.generation=generation,.sequence=sequence,.value=value,.valid=true};return true;
 }
 bool zarc_cache_event(zarc_snapshot_cache *c,uint64_t boot,uint64_t session,uint64_t generation,uint64_t sequence,uint32_t value){
