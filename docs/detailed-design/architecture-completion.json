@@ -221,7 +221,7 @@
       },
       {
         "path": "platform/zephyr/sdk-template/testcase.yaml",
-        "current_blob": "ac2332764d4bba1741c9d7f27308417ff297162b",
+        "current_blob": "d832053822ea8282379c3bba9fafb2cbbea8ec2a",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       }
     ]
