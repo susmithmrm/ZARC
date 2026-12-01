@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "case_id": "SYNTH-ADOPT-031-001",
+  "synthetic": true,
+  "scenario": "Fictional parser advisory in a test-only component; no production defect or credential is represented.",
+  "reporting_channel": "GitHub private vulnerability reporting",
+  "affected_releases": [
+    "fixture-release-1"
+  ],
+  "stages": [
+    {
+      "name": "intake",
+      "decision": "Record the synthetic report privately and acknowledge receipt."
+    },
+    {
+      "name": "scope",
+      "decision": "Limit the impact set to fixture-release-1 and the fictional parser."
+    },
+    {
+      "name": "triage",
+      "decision": "Classify as a synthetic parsing defect; retain an unresolved review item."
+    },
+    {
+      "name": "notification",
+      "decision": "Hold public disclosure until a reviewed remediation decision."
+    },
+    {
+      "name": "remediation",
+      "decision": "Prepare a candidate fix and regression evidence; no code change is made by this fixture."
+    },
+    {
+      "name": "closure",
+      "decision": "Retain the decision record and reopen if new affected versions are identified."
+    }
+  ],
+  "external_notifications_sent": false
+}
