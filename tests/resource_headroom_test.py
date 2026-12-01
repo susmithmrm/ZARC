@@ -11,7 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from resource_headroom import (evaluate, evaluate_files, evaluate_advisory_budget,
-                               replay_advisory_jobs, evaluate_distribution_fixture)
+                               replay_advisory_jobs, evaluate_distribution_fixture,
+                               evaluate_pinned_advisory_results, main)
 
 ARTIFACTS = (b"fixture image", b"fixture map", b"fixture watermarks")
 
@@ -172,6 +173,118 @@ class ResourceHeadroomTests(unittest.TestCase):
         self.assertEqual(evaluate_distribution_fixture(policy,gap)["discarded_incomplete_windows"],1)
         with self.assertRaises(ValueError):
             evaluate_distribution_fixture(policy,[rows[0],rows[0]])
+
+
+    def evaluation_fixture(self):
+        plan = {"schema":1,"status":"CANDIDATE_NOT_ADMITTED",
+                "provenance_ref":"synthetic provenance","rights_ref":"synthetic declaration",
+                "workload":"fixture","target":"simulator fixture","timebase":"fixture ticks",
+                "energy_unit":"fixture units","output_unit":"fixed fixture units",
+                "repetitions":2,"max_error":2,"max_variant_difference":1,
+                "variants":[{"role":r,"artifact_sha256":d*64,"provider":"fixture",
+                             "runtime":"v1","precision":"int32"}
+                            for r,d in (("REFERENCE","a"),("QUANTIZED","b"),("ACCELERATED","c"))]}
+        samples = [{"id":"dev","group":"development","input_sha256":"d"*64,
+                    "split":"DEVELOPMENT","condition":"NOMINAL","truth":10}]
+        for i,condition in enumerate(("NOMINAL","DEGRADED","OUTSIDE","UNKNOWN")):
+            samples.append({"id":"s"+str(i),"group":"g"+str(i),"input_sha256":str(i)*64,
+                            "split":"HELD_OUT","condition":condition,
+                            "truth":10 if i < 2 else None})
+        rows = []
+        for sample in samples[1:]:
+            for variant in plan["variants"]:
+                for repeat in (1,2):
+                    usable = sample["truth"] is not None
+                    rows.append({"sample":sample["id"],"variant":variant["role"],"repeat":repeat,
+                                 "artifact_sha256":variant["artifact_sha256"],
+                                 "state":"ADVICE" if usable else "FALLBACK",
+                                 "output":(10 if variant["role"] == "REFERENCE" else 11) if usable else None,
+                                 "latency_ticks":repeat,"peak_ram_bytes":20,"energy_units":3})
+        return plan, {"schema":1,"samples":samples}, {"schema":1,"observations":rows}
+
+    def evaluate_fixture_results(self, plan, data, results):
+        dataset_raw = json.dumps(data, sort_keys=True).encode("utf-8")
+        results_raw = json.dumps(results, sort_keys=True).encode("utf-8")
+        plan = dict(plan, dataset_sha256=hashlib.sha256(dataset_raw).hexdigest(),
+                    results_sha256=hashlib.sha256(results_raw).hexdigest())
+        return evaluate_pinned_advisory_results(plan, dataset_raw, results_raw)
+
+    def test_pinned_evaluation_metrics_and_exact_tolerance(self):
+        result = self.evaluate_fixture_results(*self.evaluation_fixture())
+        self.assertTrue(result["within_declared_numerical_criteria"])
+        self.assertTrue(result["complete_declared_measurement_inventory"])
+        self.assertEqual(result["held_out_samples"],4)
+        self.assertEqual(len(result["summaries"]),12)
+        row = next(r for r in result["summaries"] if r["variant"]=="QUANTIZED" and r["condition"]=="NOMINAL")
+        self.assertEqual(row["absolute_error"]["mean"],[1,1])
+        self.assertEqual(row["reference_difference"]["max"],1)
+        self.assertEqual(row["latency_ticks"]["mean"],[3,2])
+        self.assertEqual(row["latency_ticks"]["sample_variance"],[1,2])
+        for name in ("data_rights_verified","model_execution_asserted","measurement_authenticity_asserted",
+                     "independent_reproduction_asserted","approval_asserted","authority_granted"):
+            self.assertFalse(result[name])
+
+    def test_pinned_evaluation_refuses_leakage_mismatch_and_incomplete_inventory(self):
+        for mutate in (
+            lambda p,d,r: d["samples"][1].update(group="development"),
+            lambda p,d,r: d["samples"][1].update(input_sha256="d"*64),
+            lambda p,d,r: d["samples"][4].update(condition="OUTSIDE"),
+            lambda p,d,r: r["observations"].pop(),
+            lambda p,d,r: r["observations"].__setitem__(1,dict(r["observations"][0])),
+            lambda p,d,r: r["observations"][0].update(artifact_sha256="f"*64),
+            lambda p,d,r: r["observations"][0].update(repeat=True),
+            lambda p,d,r: r["observations"][0].update(state="FALLBACK"),
+            lambda p,d,r: p.update(rights_ref=""),
+        ):
+            p,d,r = self.evaluation_fixture()
+            mutate(p,d,r)
+            with self.assertRaises(ValueError):
+                self.evaluate_fixture_results(p,d,r)
+        p,d,r = self.evaluation_fixture()
+        raw = json.dumps(d).encode()
+        results = json.dumps(r).encode()
+        p.update(dataset_sha256="0"*64,results_sha256=hashlib.sha256(results).hexdigest())
+        with self.assertRaisesRegex(ValueError,"digest"):
+            evaluate_pinned_advisory_results(p,raw,results)
+
+    def test_pinned_evaluation_reports_failed_outcomes_and_missing_metrics(self):
+        p,d,r = self.evaluation_fixture()
+        next(x for x in r["observations"] if x["sample"]=="s0" and x["variant"]=="QUANTIZED")["output"] = 13
+        next(x for x in r["observations"] if x["sample"]=="s1" and x["variant"]=="REFERENCE").update(
+            state="UNAVAILABLE",output=None)
+        next(x for x in r["observations"] if x["sample"]=="s2").update(state="ADVICE",output=0)
+        r["observations"][0]["energy_units"] = None
+        report = self.evaluate_fixture_results(p,d,r)
+        self.assertFalse(report["within_declared_numerical_criteria"])
+        self.assertFalse(report["complete_declared_measurement_inventory"])
+        for reason in ("ABSOLUTE_ERROR","VARIANT_DIFFERENCE","IN_DOMAIN_UNAVAILABLE",
+                       "REFERENCE_UNAVAILABLE","OUT_OF_DOMAIN_ADVICE"):
+            self.assertTrue(any(x.endswith(reason) for x in report["failed_declared_criteria"]))
+        self.assertFalse(report["approval_asserted"])
+
+    def test_pinned_evaluation_cli_reports_nonpassing_supplied_results(self):
+        import contextlib
+        import io
+        p,d,r = self.evaluation_fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory)
+            paths=[base/name for name in ("plan.json","dataset.json","results.json")]
+            for index, value in ((1,d),(2,r)):
+                paths[index].write_text(json.dumps(value),encoding="utf-8")
+            p.update(dataset_sha256=hashlib.sha256(paths[1].read_bytes()).hexdigest(),
+                     results_sha256=hashlib.sha256(paths[2].read_bytes()).hexdigest())
+            paths[0].write_text(json.dumps(p),encoding="utf-8")
+            args=["--evaluation-plan",str(paths[0]),"--dataset",str(paths[1]),
+                  "--evaluation-results",str(paths[2])]
+            with contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main(args),0)
+            self.assertFalse(json.loads(output.getvalue())["approval_asserted"])
+            r["observations"][0]["latency_ticks"]=None
+            paths[2].write_text(json.dumps(r),encoding="utf-8")
+            p["results_sha256"]=hashlib.sha256(paths[2].read_bytes()).hexdigest()
+            paths[0].write_text(json.dumps(p),encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(args),1)
 
 if __name__ == "__main__":
     unittest.main()

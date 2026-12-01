@@ -265,6 +265,174 @@ def evaluate_distribution_fixture(policy, samples):
             "model_change_authorized": False, "approval_asserted": False,
             "actual_detection_latency_measured": False}
 
+
+def evaluate_pinned_advisory_results(plan, dataset_raw, results_raw):
+    """Compare supplied benign evaluation results; never execute a model.
+
+    ADOPT-063/064/065/070 preparation. Digest equality is content identity,
+    not proof of rights, measurement authenticity, independence or approval.
+    """
+    from fractions import Fraction
+
+    def identity(value):
+        return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", value) is not None
+
+    def sha(value):
+        return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+    def number(value):
+        return type(value) is int and -(1 << 31) <= value < (1 << 31)
+
+    def ratio(value):
+        return [value.numerator, value.denominator]
+
+    def statistics(values):
+        if not values:
+            return None
+        n = len(values)
+        total = sum(values)
+        # Exact unbiased sample variance of supplied numbers, not uncertainty.
+        variance = Fraction(n * sum(v * v for v in values) - total * total, n * (n - 1)) if n > 1 else None
+        return {"count": n, "min": min(values), "max": max(values),
+                "mean": ratio(Fraction(total, n)),
+                "sample_variance": None if variance is None else ratio(variance)}
+
+    fields(plan, {"schema", "status", "dataset_sha256", "results_sha256",
+                  "provenance_ref", "rights_ref", "workload", "target", "timebase",
+                  "energy_unit", "output_unit", "repetitions", "max_error",
+                  "max_variant_difference", "variants"}, "evaluation plan")
+    require(type(plan["schema"]) is int and plan["schema"] == 1 and
+            plan["status"] == "CANDIDATE_NOT_ADMITTED", "invalid evaluation scope")
+    require(all(isinstance(plan[k], str) and 0 < len(plan[k].strip()) <= 1024
+                for k in ("provenance_ref", "rights_ref", "workload", "target", "timebase",
+                          "energy_unit", "output_unit")), "incomplete declared evaluation provenance")
+    require(uint(plan["repetitions"], 2, 8) and uint(plan["max_error"], 0, (1 << 32) - 1)
+            and uint(plan["max_variant_difference"], 0, (1 << 32) - 1),
+            "invalid declared evaluation tolerance or repetitions")
+    require(isinstance(dataset_raw, bytes) and 0 < len(dataset_raw) <= 1024 * 1024 and
+            isinstance(results_raw, bytes) and 0 < len(results_raw) <= 4 * 1024 * 1024 and
+            sha(plan["dataset_sha256"]) and sha(plan["results_sha256"]) and
+            digest(dataset_raw) == plan["dataset_sha256"] and digest(results_raw) == plan["results_sha256"],
+            "evaluation input digest or size mismatch")
+    variants = {}
+    require(isinstance(plan["variants"], list) and 2 <= len(plan["variants"]) <= 3,
+            "invalid comparison inventory")
+    for row in plan["variants"]:
+        fields(row, {"role", "artifact_sha256", "provider", "runtime", "precision"}, "variant")
+        role = row["role"]
+        require(role in ("REFERENCE", "QUANTIZED", "ACCELERATED") and role not in variants and
+                sha(row["artifact_sha256"]) and all(identity(row[k]) for k in ("provider", "runtime", "precision")),
+                "invalid variant identity")
+        variants[role] = row
+    require("REFERENCE" in variants, "missing reference variant")
+    dataset = loads(dataset_raw.decode("utf-8"))
+    fields(dataset, {"schema", "samples"}, "dataset inventory")
+    require(type(dataset["schema"]) is int and dataset["schema"] == 1 and
+            isinstance(dataset["samples"], list) and 2 <= len(dataset["samples"]) <= 512,
+            "invalid dataset inventory")
+    samples, group_splits, digest_splits = {}, {}, {}
+    held = {}
+    for row in dataset["samples"]:
+        fields(row, {"id", "group", "input_sha256", "split", "condition", "truth"}, "sample")
+        sid, split, condition = row["id"], row["split"], row["condition"]
+        require(identity(sid) and sid not in samples and identity(row["group"]) and
+                sha(row["input_sha256"]) and split in ("DEVELOPMENT", "HELD_OUT") and
+                condition in ("NOMINAL", "DEGRADED", "OUTSIDE", "UNKNOWN"),
+                "invalid sample identity or scope")
+        require((condition in ("NOMINAL", "DEGRADED") and number(row["truth"])) or
+                (condition in ("OUTSIDE", "UNKNOWN") and row["truth"] is None),
+                "invalid reference truth")
+        for index, key in ((group_splits, row["group"]), (digest_splits, row["input_sha256"])):
+            require(index.setdefault(key, split) == split, "development/held-out leakage")
+        samples[sid] = row
+        if split == "HELD_OUT":
+            held[sid] = row
+    require(len(held) < len(samples) and
+            {r["condition"] for r in held.values()} == {"NOMINAL", "DEGRADED", "OUTSIDE", "UNKNOWN"},
+            "missing held-out operating conditions or development inventory")
+    results = loads(results_raw.decode("utf-8"))
+    fields(results, {"schema", "observations"}, "result inventory")
+    expected = {(sid, role, repeat) for sid in held for role in variants
+                for repeat in range(1, plan["repetitions"] + 1)}
+    require(type(results["schema"]) is int and results["schema"] == 1 and
+            isinstance(results["observations"], list) and len(results["observations"]) == len(expected),
+            "incomplete evaluation results")
+    observations = {}
+    for row in results["observations"]:
+        fields(row, {"sample", "variant", "repeat", "artifact_sha256", "state", "output",
+                     "latency_ticks", "peak_ram_bytes", "energy_units"}, "result")
+        require(identity(row["sample"]) and identity(row["variant"]) and
+                uint(row["repeat"], 1, plan["repetitions"]), "invalid result identity")
+        key = (row["sample"], row["variant"], row["repeat"])
+        require(key in expected and key not in observations and
+                row["artifact_sha256"] == variants[key[1]]["artifact_sha256"],
+                "unexpected, duplicate or mismatched result")
+        state = row["state"]
+        require(state in ("ADVICE", "FALLBACK", "UNAVAILABLE") and
+                ((state == "ADVICE" and number(row["output"])) or
+                 (state != "ADVICE" and row["output"] is None)), "invalid advisory outcome")
+        require(all(row[k] is None or uint(row[k]) for k in
+                    ("latency_ticks", "peak_ram_bytes", "energy_units")), "invalid supplied measurement")
+        observations[key] = row
+    failures = []
+    summaries = []
+    for role in sorted(variants):
+        for condition in ("NOMINAL", "DEGRADED", "OUTSIDE", "UNKNOWN"):
+            selected = [k for k in sorted(expected) if k[1] == role and held[k[0]]["condition"] == condition]
+            errors, differences = [], []
+            missing_metrics = 0
+            fallback_count = 0
+            for key in selected:
+                row = observations[key]
+                sample = held[key[0]]
+                label = ":".join((key[0], role, str(key[2])))
+                if row["state"] != "ADVICE":
+                    fallback_count += 1
+                if condition in ("OUTSIDE", "UNKNOWN"):
+                    if row["state"] == "ADVICE":
+                        failures.append(label + ": OUT_OF_DOMAIN_ADVICE")
+                else:
+                    # For this declared benign workload both in-domain conditions
+                    # require advice; a fallback is visible as a failed criterion.
+                    if row["state"] != "ADVICE":
+                        failures.append(label + ": IN_DOMAIN_UNAVAILABLE")
+                    else:
+                        error = abs(row["output"] - sample["truth"])
+                        errors.append(error)
+                        if error > plan["max_error"]:
+                            failures.append(label + ": ABSOLUTE_ERROR")
+                        reference = observations[(key[0], "REFERENCE", key[2])]
+                        if role != "REFERENCE":
+                            if reference["state"] != "ADVICE":
+                                failures.append(label + ": REFERENCE_UNAVAILABLE")
+                            else:
+                                difference = abs(row["output"] - reference["output"])
+                                differences.append(difference)
+                                if difference > plan["max_variant_difference"]:
+                                    failures.append(label + ": VARIANT_DIFFERENCE")
+                if any(row[k] is None for k in ("latency_ticks", "peak_ram_bytes", "energy_units")):
+                    missing_metrics += 1
+            summaries.append({"variant": role, "condition": condition, "observations": len(selected),
+                              "fallback_count": fallback_count, "missing_measurement_rows": missing_metrics,
+                              "absolute_error": statistics(errors), "reference_difference": statistics(differences),
+                              **{k: statistics([observations[key][k] for key in selected
+                                                if observations[key][k] is not None])
+                                 for k in ("latency_ticks", "peak_ram_bytes", "energy_units")}})
+    return {"schema": 1, "status": "SUPPLIED_EVALUATION_CHECKED_NOT_ACCEPTED",
+            "dataset_sha256": plan["dataset_sha256"], "results_sha256": plan["results_sha256"],
+            "development_samples": len(samples) - len(held), "held_out_samples": len(held),
+            "repetitions": plan["repetitions"], "variants": [variants[k] for k in sorted(variants)],
+            "workload": plan["workload"], "target": plan["target"], "timebase": plan["timebase"],
+            "energy_unit": plan["energy_unit"], "output_unit": plan["output_unit"],
+            "provenance_ref": plan["provenance_ref"], "rights_ref": plan["rights_ref"],
+            "summaries": summaries, "failed_declared_criteria": sorted(failures),
+            "within_declared_numerical_criteria": not failures,
+            "complete_declared_measurement_inventory": all(not r["missing_measurement_rows"] for r in summaries),
+            "data_rights_verified": False, "model_execution_asserted": False,
+            "measurement_authenticity_asserted": False, "independent_reproduction_asserted": False,
+            "approval_asserted": False, "authority_granted": False}
+
+
 def evaluate_files(plan_path, firmware_path, map_path, high_water_path):
     raw = read_bytes(plan_path)
     result = evaluate(loads(raw.decode("utf-8")), read_bytes(firmware_path),
@@ -275,17 +443,35 @@ def evaluate_files(plan_path, firmware_path, map_path, high_water_path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", type=Path, required=True)
-    parser.add_argument("--firmware", type=Path, required=True)
-    parser.add_argument("--linker-map", type=Path, required=True)
-    parser.add_argument("--high-water", type=Path, required=True)
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--firmware", type=Path)
+    parser.add_argument("--linker-map", type=Path)
+    parser.add_argument("--high-water", type=Path)
+    parser.add_argument("--evaluation-plan", type=Path)
+    parser.add_argument("--dataset", type=Path)
+    parser.add_argument("--evaluation-results", type=Path)
     args = parser.parse_args(argv)
+    headroom_args = (args.plan, args.firmware, args.linker_map, args.high_water)
+    evaluation_args = (args.evaluation_plan, args.dataset, args.evaluation_results)
+    if not ((all(headroom_args) and not any(evaluation_args)) or
+            (all(evaluation_args) and not any(headroom_args))):
+        parser.error("supply exactly one complete headroom or advisory evaluation input set")
     try:
-        result = evaluate_files(args.plan, args.firmware, args.linker_map, args.high_water)
+        if args.evaluation_plan:
+            raw = read_bytes(args.evaluation_plan)
+            result = evaluate_pinned_advisory_results(loads(raw.decode("utf-8")),
+                                                      read_bytes(args.dataset),
+                                                      read_bytes(args.evaluation_results))
+            result["plan_sha256"] = digest(raw)
+        else:
+            result = evaluate_files(args.plan, args.firmware, args.linker_map, args.high_water)
     except (OSError, ValueError, TypeError) as error:
         print("Rejected:", error, file=sys.stderr)
         return 2
     print(dumps(result, indent=2, sort_keys=True))
+    if args.evaluation_plan:
+        return 0 if (result["within_declared_numerical_criteria"] and
+                     result["complete_declared_measurement_inventory"]) else 1
     return 0 if result["within_declared_allocations"] else 1
 
 
