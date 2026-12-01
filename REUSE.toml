@@ -386,3 +386,8 @@ path = ["docs/process/COMPANION-INCREMENT.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
+[[annotations]]
+path = ["SECURITY.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Drisya Chandrika Surendran"
+SPDX-License-Identifier = "MIT"
