@@ -2,6 +2,7 @@ import json
 import sys
 import threading
 import time
+import tempfile
 import unittest
 from copy import deepcopy
 from http.server import ThreadingHTTPServer
@@ -14,7 +15,8 @@ sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tools" / "lab"))
 sys.path.insert(0, str(ROOT / "tests" / "host"))
 from telemetry_bridge import (TelemetrySource, make_handler,
-                              simulated_channel_catalogue, validate_simulated_channels)
+                              simulated_channel_catalogue, validate_simulated_channels,
+                              external_observation_snapshot)
 from process_readiness import start_controller
 from zarc_host.lab_backend import LabBackend
 
@@ -53,6 +55,31 @@ class BlockingBackend:
 
 
 class TelemetryBridgeTests(unittest.TestCase):
+    def test_external_snapshot_contract_and_rejections(self):
+        record = {"schema": 2, "provenance": "external_bench_observation",
+                  "channels": [{"id": "BENCH-021", "unit": "state", "value": 1,
+                                "quality": "VALID", "captured_at_ms": 1000,
+                                "source": "test fixture"}]}
+        self.assertIsNone(external_observation_snapshot(None))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(external_observation_snapshot(path), record)
+            for updates in ({"value": 2}, {"unit": "rpm"}, {"id": "unknown"},
+                            {"value": True}, {"captured_at_ms": -1},
+                            {"quality": "INVALID"}, {"source": ""}):
+                bad = deepcopy(record)
+                bad["channels"][0].update(updates)
+                path.write_text(json.dumps(bad), encoding="utf-8")
+                self.assertIsNone(external_observation_snapshot(path))
+            bad = deepcopy(record)
+            bad["channels"] *= 2
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            self.assertIsNone(external_observation_snapshot(path))
+            path.write_bytes(b" " * 65537)
+            self.assertIsNone(external_observation_snapshot(path))
+
+
     def test_simulated_catalogue_is_deterministic_typed_and_separate(self):
         first = simulated_channel_catalogue()
         second = simulated_channel_catalogue()

@@ -118,7 +118,7 @@
   if(!record||record.schema!==2||record.provenance!=="external_bench_observation"||!Array.isArray(record.channels)||record.channels.length>50)return null;
   const seen=new Set(),valid=[];
   for(const c of record.channels){
-   const s=c&&benchById.get(c.id);
+   const s=c&&typeof c==="object"&&!Array.isArray(c)&&Object.keys(c).length===6&&benchById.get(c.id);
    if(!s||seen.has(c.id)||c.unit!==s[3]||!Number.isFinite(c.value)||c.value<s[4]||c.value>s[5]||!["VALID","STALE","FAULT","UNKNOWN"].includes(c.quality)||!Number.isSafeInteger(c.captured_at_ms)||c.captured_at_ms<0||typeof c.source!=="string"||!c.source.trim()||c.source.length>120)return null;
    seen.add(c.id);
    if(c.quality==="VALID"&&(replay||(c.captured_at_ms<=now&&now-c.captured_at_ms<=staleAfterMs)))valid.push({...c,name:s[1]});

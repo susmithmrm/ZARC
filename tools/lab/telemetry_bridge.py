@@ -271,7 +271,10 @@ def external_observation_snapshot(signal_file):
         return None
     specs = {row[0]: row for row in SIMULATED_CHANNEL_SPECS}
     try:
-        with Path(signal_file).open("rb") as stream:
+        path = Path(signal_file)
+        if not path.is_file():
+            return None
+        with path.open("rb") as stream:
             raw = stream.read(65537)
         if len(raw) > 65536:
             return None
