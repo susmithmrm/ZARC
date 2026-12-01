@@ -44,7 +44,12 @@ TARGET_MAINTAINER_METADATA = {
 # of the historical source or observed API record. Wire ABI is unchanged.
 D05_SOURCE_PATH = "src/runtime_wire.c"
 D05_BASELINE_BLOB = "19533e1f75bea4df6c918c1af6d4d3493be6c7d0"
-D05_CURRENT_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
+D05_INTERMEDIATE_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
+# D05 and RF02 are the two exact successor changes to this source.
+D05_CURRENT_BLOB = "2bc87f6ddf14e190e6443f2f6ff104e2b9703efb"
+RF02_TEST_PATH = "tests/runtime_wire_tests.c"
+RF02_TEST_BASELINE_BLOB = "be038752801cc66a1233efdbc52357ee2ab9e1a5"
+RF02_TEST_CURRENT_BLOB = "788918ec83812a6f390cd4370a9f36ce638596d7"
 
 # Current direct cache test is reviewed separately; historical test identity
 # and the historical API observation remain immutable.
@@ -786,6 +791,7 @@ def validate_source(root, observation, catalog, api, canonical):
         RF08_SOURCE_PATH: RF08_CURRENT_BLOB,
         RF06_SOURCE_PATH: RF06_CURRENT_BLOB,
         RF06_TEST_PATH: RF06_TEST_CURRENT_BLOB,
+        RF02_TEST_PATH: RF02_TEST_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -817,6 +823,11 @@ def validate_source(root, observation, catalog, api, canonical):
     require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
             "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
+        if path == RF02_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RF02_TEST_BASELINE_BLOB, "RF02 historical test identity changed")
+            require(blob(root, path) == RF02_TEST_CURRENT_BLOB, "RF02 candidate test identity changed")
+            continue
         if path == RF06_TEST_PATH:
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
                     == RF06_TEST_BASELINE_BLOB, "RF06 historical test identity changed")
