@@ -363,6 +363,8 @@ path = [
   "tests/renderers/telemetry_renderer_test.cjs",
   "tests/update_journal_tests.c",
   "tools/build_evidence.py",
+  "tools/assurance_work_product.py",
+  "tests/assurance_work_product_test.py",
   "tools/change_impact.py",
   "tools/coding_audit.py",
   "tools/dependency_boundary.py",
