@@ -8,13 +8,16 @@ class Element{
  addEventListener(k,fn){this.events[k]=fn;}
  querySelectorAll(tag){return this.children.filter(x=>x.tagName===tag);}
 }
-const ids=["sedan-model","sedan-components","sedan-detail","sedan-layers","sedan-left","sedan-right","sedan-top","sedan-side","sedan-cabin","sedan-reset","sedan-opacity","sedan-zoom","sedan-interior","sedan-cutaway","sedan-labels","sedan-wire","sedan-explode","sedan-fullscreen","sedan-perspective","sedan-pan","sedan-filter","sedan-network-motion","sedan-profile","sedan-profile-note","sedan-solid"];
+const ids=["sedan-model","sedan-components","sedan-detail","sedan-layers","sedan-left","sedan-right","sedan-top","sedan-side","sedan-cabin","sedan-reset","sedan-opacity","sedan-zoom","sedan-interior","sedan-cutaway","sedan-labels","sedan-wire","sedan-explode","sedan-fullscreen","sedan-perspective","sedan-pan","sedan-filter","sedan-network-motion","sedan-profile","sedan-profile-note","sedan-solid","sedan-showroom","sedan-paint","sedan-lighting","sedan-mesh-stats"];
 const elements=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
 const document={getElementById:id=>elements[id],createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","..","site","assets","js","sedan.js"),"utf8"),{document});
 assert.equal(elements["sedan-components"].children.length,44);
 assert.equal(elements["sedan-layers"].children.length,8);
 const model=elements["sedan-model"];
+elements["sedan-showroom"].onclick();assert.equal(model.attributes["data-showroom"],"true");
+elements["sedan-paint"].onchange({target:{value:"#b6bbc3"}});elements["sedan-lighting"].onchange({target:{value:"1"}});
+elements["sedan-showroom"].onclick();assert.equal(model.attributes["data-showroom"],"false");
 elements["sedan-profile"].onchange({target:{value:"edge"}});assert.equal(model.attributes["data-profile"],"edge");
 elements["sedan-profile"].onchange({target:{value:"all"}});
 elements["sedan-perspective"].onclick();assert.equal(elements["sedan-perspective"].attributes["aria-pressed"],"false");
@@ -34,17 +37,21 @@ for(const node of model.children)for(const value of Object.values(node.attribute
 // A controlled GPU contract fixture exercises buffer/camera submission and fallback,
 // not actual graphics-driver behavior or pixel quality.
 const gpuElements=Object.fromEntries([...ids,"sedan-gpu","sedan-engine"].map(id=>[id,new Element(id)]));
-let draws=0,uploaded=0;
-const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,TRIANGLES:5,LINES:6,COLOR_BUFFER_BIT:7,BLEND:8,SRC_ALPHA:9,ONE_MINUS_SRC_ALPHA:10,ONE:11,DEPTH_TEST:12,ARRAY_BUFFER:13,DYNAMIC_DRAW:14,FLOAT:15,NO_ERROR:0,
+let draws=0,uploaded=0,largest=0;
+const gl={VERTEX_SHADER:1,FRAGMENT_SHADER:2,COMPILE_STATUS:3,LINK_STATUS:4,TRIANGLES:5,LINES:6,COLOR_BUFFER_BIT:7,BLEND:8,SRC_ALPHA:9,ONE_MINUS_SRC_ALPHA:10,ONE:11,DEPTH_TEST:12,ARRAY_BUFFER:13,DYNAMIC_DRAW:14,FLOAT:15,NO_ERROR:0,DEPTH_BUFFER_BIT:16,LEQUAL:17,
  createShader:()=>({}),createProgram:()=>({}),createBuffer:()=>({}),getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>({}),isContextLost:()=>false,getError:()=>0,
- bufferData:(_target,data)=>{assert.ok(data.length>100);assert.ok(Array.from(data).every(Number.isFinite));uploaded++;},drawArrays:(_kind,_first,count)=>{assert.ok(count>0);draws++;}};
-for(const name of ["shaderSource","compileShader","deleteShader","attachShader","linkProgram","deleteProgram","viewport","clearColor","clear","enable","blendFuncSeparate","disable","useProgram","bindBuffer","enableVertexAttribArray","vertexAttribPointer","uniform3f","uniform4f","uniform2f"])gl[name]=()=>{};
+ bufferData:(_target,data)=>{assert.ok(data.length>100);assert.ok(Array.from(data).every(Number.isFinite));uploaded++;largest=Math.max(largest,data.length);},drawArrays:(_kind,_first,count)=>{assert.ok(count>0);draws++;}};
+for(const name of ["shaderSource","compileShader","deleteShader","attachShader","linkProgram","deleteProgram","viewport","clearColor","clear","enable","blendFuncSeparate","disable","useProgram","bindBuffer","enableVertexAttribArray","vertexAttribPointer","uniform3f","uniform4f","uniform2f","uniform1f","depthMask","clearDepth","depthFunc"])gl[name]=()=>{};
 gpuElements["sedan-gpu"].getContext=()=>gl;
 const gpuDocument={getElementById:id=>gpuElements[id],createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","..","site","assets","js","sedan.js"),"utf8"),{document:gpuDocument});
-assert.ok(draws>0&&uploaded>0);
+assert.ok(draws>0&&draws<=3&&uploaded>0&&largest<2000000);
 assert.equal(gpuElements["sedan-gpu"].hidden,false);
 gpuElements["sedan-gpu"].events.webglcontextlost({preventDefault:()=>{}});
 assert.equal(gpuElements["sedan-gpu"].hidden,true);
 assert.ok(gpuElements["sedan-model"].children.filter(e=>e.tagName==="polygon").length>300);
-console.log("Sedan geometry, GPU submission and fallback control contracts passed");
+const meshContext={document:gpuDocument};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..","..","site","assets","js","sedan.js"),"utf8"),meshContext);
+const obj=meshContext.zarcSedan.exportMesh(),vertices=obj.split("\n").filter(l=>l.startsWith("v ")),triangles=obj.split("\n").filter(l=>l.startsWith("f "));
+assert.ok(vertices.length>10000&&triangles.length>8000);assert.ok(vertices.every(l=>l.slice(2).split(" ").every(v=>Number.isFinite(Number(v)))));assert.ok(triangles.every(l=>l.slice(2).split(" ").every(v=>Number(v)>=1&&Number(v)<=vertices.length)));assert.match(obj,/not manufacturing CAD/);
+console.log("Sedan smooth mesh, GPU submission, export and fallback contracts passed");
