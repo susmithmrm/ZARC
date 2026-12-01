@@ -13,7 +13,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from verification_categories import audit, audit_files, index_baseline, CATEGORIES
-from verify_evidence import BASELINE_FIELDS
+from verification_categories import export_requirement_links, audit_requirement_exchange
+from verify_evidence import BASELINE_FIELDS, TRACE_FIELDS
 
 COMMIT = "a" * 40
 CONFIG = "fixture"
@@ -96,6 +97,69 @@ class CategoryAuditTests(unittest.TestCase):
             self.assertEqual(report["plan_sha256"], hashlib.sha256(plan.read_bytes()).hexdigest())
             with self.assertRaises(ValueError):
                 index_baseline(raw + raw.splitlines(keepends=True)[1])
+
+
+class RequirementExchangeTests(unittest.TestCase):
+    def snapshots(self):
+        def raw(fields, rows):
+            output = io.StringIO(newline="")
+            writer = csv.writer(output)
+            writer.writerow(fields)
+            writer.writerows(rows)
+            return output.getvalue().encode("utf-8")
+        base = raw(BASELINE_FIELDS, [
+            ["R1", "OBJ", "ALL", "fixture", "Z1", "T-R1", "Test",
+             "fixture", "G1", "owner", "BASELINED", "NOT RUN"],
+            ["R2", "OBJ", "ALL", "fixture 2", "Z2", "T-R2", "Review",
+             "fixture", "G1", "owner", "BASELINED", "NOT RUN"]])
+        trace = raw(TRACE_FIELDS, [
+            ["R1", "Z1", "T-R1", "Test", "fixture", "src/a.c",
+             "tests/a.c", "OPEN", "external review pending"],
+            ["R2", "Z2", "T-R2", "Review", "fixture", "", "",
+             "PARTIAL_OPEN", "external review pending"]])
+        return base, trace
+
+    def test_round_trip_preserves_links_and_verdicts(self):
+        base, trace = self.snapshots()
+        record = export_requirement_links(base, trace, COMMIT)
+        self.assertEqual(record["baseline_sha256"], hashlib.sha256(base).hexdigest())
+        self.assertEqual(record["records"][0]["candidate_tests"], "tests/a.c")
+        self.assertEqual(record["records"][1]["trace_status"], "PARTIAL_OPEN")
+        self.assertIn("Open_evidence", record["omitted_fields"]["trace"])
+        returned = json.loads(json.dumps(record))
+        returned["records"].reverse()
+        result = audit_requirement_exchange(base, trace, COMMIT, returned)
+        self.assertTrue(result["complete_profile_round_trip"])
+        self.assertFalse(result["approval_asserted"])
+        self.assertFalse(result["canonical_write_performed"])
+
+    def test_reports_unsupported_fields(self):
+        base, trace = self.snapshots()
+        returned = export_requirement_links(base, trace, COMMIT)
+        returned["extension"] = "fixture"
+        returned["records"][0]["custom"] = "fixture"
+        result = audit_requirement_exchange(base, trace, COMMIT, returned)
+        self.assertEqual(result["unsupported_fields"], ["R1:custom", "envelope:extension"])
+        self.assertFalse(result["complete_profile_round_trip"])
+
+    def test_rejects_loss_changed_verdicts_and_duplicate_ids(self):
+        base, trace = self.snapshots()
+        for mutate in (
+            lambda p: p.update(schema=True),
+            lambda p: p.update(revision="b"*40),
+            lambda p: p["records"].pop(),
+            lambda p: p["records"][0].update(verification="wrong"),
+            lambda p: p["records"][0].update(canonical_verdict="PASS"),
+            lambda p: p["records"][1].update(id="R1"),
+            lambda p: p["records"][0].pop("candidate_tests"),
+            lambda p: p["omitted_fields"]["trace"].clear(),
+        ):
+            returned = export_requirement_links(base, trace, COMMIT)
+            mutate(returned)
+            with self.assertRaises(ValueError):
+                audit_requirement_exchange(base, trace, COMMIT, returned)
+        with self.assertRaises(ValueError):
+            export_requirement_links(base, trace.replace(b"T-R1", b"wrong"), COMMIT)
 
 
 if __name__ == "__main__":
