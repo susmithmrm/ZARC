@@ -242,7 +242,7 @@
       "interfaces": ["I03", "I05"],
       "gates": ["A04", "A06"],
       "owner_role": "Real-Time/Services",
-      "disposition": "Define and verify observation-failure containment without weakening mandatory readiness or local safety policy."
+      "disposition": "Candidate runtime now fails closed when observation synchronization becomes invalid: endpoint readiness is revoked, logical health is marked failed, and local/remote admission is denied. Verify with runtime fault injection. Status remains OPEN pending exact CI evidence, accountable policy review, approved target allocation and physical validation."
     },
     {
       "id": "D02",
