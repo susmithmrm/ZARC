@@ -58,6 +58,7 @@ jobs:
       - name: Check generated target matrix
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
       - name: Archive advisory reverse trace report
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: advisory-reverse-trace-report
