@@ -8,7 +8,7 @@ Record date 2026-11-30; reviewed source and tests at `0564acb59f4b2cd83585ef0c82
 
 The counts below describe the reviewed snapshot, not the current checkout. For current counts and open work, consult the [implementation status](../IMPLEMENTATION-STATUS.md) and run its project-status command.
 
-The [live trace](../REQUIREMENT-TRACE.csv) contains 22 candidate code/test mappings supported by direct source and test inspection. Every row remains OPEN; all 267 canonical verdicts remain NOT RUN. The mapped test source is not an acceptance result or an assertion of complete coverage. Remaining 245 rows require review; external responsibility may be the correct allocation. Do not mechanically infer requirement coverage from catalog membership.
+The reviewed snapshot of the [trace register](../REQUIREMENT-TRACE.csv) contained 22 candidate code/test mappings supported by direct source and test inspection. At that snapshot, every row remained OPEN and all 267 canonical verdicts were NOT RUN. The mapped test source is not an acceptance result or an assertion of complete coverage. At that snapshot, 245 remaining rows required review; external responsibility may be the correct allocation. Do not mechanically infer requirement coverage from catalog membership.
 
 The frozen tag contains the original empty candidate fields. The baseline and architecture validators now permit existing canonical, root-contained candidate paths in the live trace while continuing to reject acceptance promotion and canonical changes. The historical completion model remains unchanged. The frozen manifest and tags are not edited. Regression covers valid links, unsupported status, empty gaps, duplicate/missing/escaping paths. Exact-head CI is required.
 
@@ -44,8 +44,9 @@ The frozen tag contains the original empty candidate fields. The baseline and ar
 3. Derive and review test measures from the canonical acceptance, execute at exact revision/configuration, retain expected/actual, raw artifact identity, instrument/workload/uncertainty where appropriate, reviewer and residual defects.
 4. Obtain accountable disposition in the existing trace/evidence process; report any unresolved physical, supplier, review or selection obligation. Run trace-only and design gates, then exact CI. No acceptance changes under this increment.
 
-Next: review all remaining rows in bounded batches by WP01–WP06; prioritize companion applicable requirements but preserve portfolio scope. Issue #10 records progress, coverage and unresolved allocations. Evidence review is required before any acceptance decision.
+Original next step: review remaining rows in bounded batches by WP01–WP06; prioritize companion applicable requirements but preserve portfolio scope. Issue #10 records progress, coverage and unresolved allocations. Evidence review is required before any acceptance decision.
 
 ## Subsequent engineering increments
 
 See [companion engineering increment](COMPANION-INCREMENT.md) for additional candidate mappings, evidence integrity changes and the pending real-time implementation slice. The 22-row count above describes the initial increment, not the current total.
+

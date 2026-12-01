@@ -1,6 +1,8 @@
 # ZARC — implementation status and open work
 
-Use this guide to find the requirements, design, and evidence records for the checkout you are reviewing.
+This is a navigation guide to engineering progress and open work for the checkout you are reviewing. It does not duplicate the live evidence register or claim product acceptance.
+
+**At a glance:** Requirements and the logical design have internal baselines; software candidate engineering is underway. Physical target admission, independent assurance and production acceptance remain open.
 
 For proposed Automotive SPICE 4.1 readiness scope, trace review and open-gate disposition, see [process preparation](process/README.md). This is not a capability assessment.
 
@@ -26,7 +28,15 @@ A design decision, source mapping, test result and accepted requirement are diff
 | Which configuration is being considered and which gates are open? | [Companion admission record](realization/COMPANION-ADMISSION.md) |
 | What implementation and acceptance evidence has been recorded? | [Derived requirement trace](REQUIREMENT-TRACE.csv) and [verification evidence guide](HIL-AND-EVIDENCE.md) |
 
-Run `python tools/project_status.py` from the repository root for current trace counts and candidate target status. The report reads the tracked trace and target manifests. Supply `--junit PATH` to report a particular test run alongside that status. Detailed source and test behavior must be assessed before assigning implementation coverage. Source presence, simulator results, CI results, and design review do not establish requirement acceptance.
+## Check live progress
+
+From the repository root, run:
+
+```sh
+python tools/project_status.py
+```
+
+This produces current trace counts and candidate target status. The report reads the tracked trace and target manifests. Supply `--junit PATH` to report a particular test run alongside that status. Detailed source and test behavior must be assessed before assigning implementation coverage. Source presence, simulator results, CI results, and design review do not establish requirement acceptance.
 
 Keep local build output and generated reports under `build/`. Use exact-commit CI artifacts for shared build logs and test runs. When referencing a result from an earlier release or review, cite its commit or tag and preserve its original verdict. The published [requirements snapshot](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) and [logical architecture snapshot](https://github.com/zarc-labs/ZARC/releases/tag/architecture-v1.0.0) preserve their original records.
 
@@ -43,3 +53,4 @@ Keep local build output and generated reports under `build/`. Use exact-commit C
 | Assurance | Independent review for the exact product configuration |
 
 Use [Z16 realization](architecture/realization/16-Implementation-Realization.md), [development allocation](architecture/realization/17-Development-Allocation.csv) and [Z09 verification](architecture/09-Verification-Engineering.md). Hardware support, vendor dependencies, independent qualification and production acceptance remain open.
+

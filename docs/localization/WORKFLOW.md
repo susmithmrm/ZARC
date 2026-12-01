@@ -8,7 +8,7 @@
 3. Update [Chinese](quickstart.zh-CN.md) and [Korean](quickstart.ko.md)
    versions together. Keep each translation marked
    as a draft until a native-language technical reviewer checks meaning,
-   terminology, commands, design-phase status, canonical requirement count and scope limitations.
+   terminology, commands, current project maturity, canonical requirement count and scope limitations.
 4. Record the reviewed source revision, reviewer, date, and review reference in
    the change that updates translation status. Do not imply partner acceptance
    without a separate recorded review.
@@ -18,3 +18,4 @@
 
 Current status: Chinese and Korean quick starts are drafts; technical review
 and partner acceptance are open.
+
