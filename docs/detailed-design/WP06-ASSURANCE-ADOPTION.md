@@ -462,6 +462,8 @@ Every study publishes sample scope, participant independence, exact configuratio
 
 ADOPT-080 requires partner-approved pilot scope and confidential-IP handling before integration. ADOPT-081 measures independent participant environment, staffing, elapsed time to first successful build, porting hours, manual steps, failures and exact configuration. Participation or a contribution is not endorsement; actual adoption and independent substantiation are required for any leadership claim.
 
+The [candidate lifecycle evidence tool](../../tools/lifecycle_comparison.py) now provides offline `audit_pilot` and `audit_adoption_inventory` functions. These validate supplied pilot scope, trace, declared agreement and confidentiality references, participant identity and staffing, exact configuration, first-build seconds (1,800-second target), porting minutes, manual steps and failure records. Comparisons are suppressed when scope, baseline or successful measurements are missing; negative outcomes remain visible. The portfolio inventory enumerates five stakeholder groups across both topology categories and records missing evaluation and dimension references explicitly. [Synthetic regression tests](../../tests/lifecycle_comparison_test.py) check boundary values, missing baseline, duplicates, unsupported acceptance and missing groups. This is candidate evidence preparation, not verified participant independence, partner agreement, measured adoption or market leadership. Actual externally reviewed evidence remains OPEN.
+
 ## 16. Architecture review and SUP.10 change impact
 
 ### 16.1 Review before implementation or admission
