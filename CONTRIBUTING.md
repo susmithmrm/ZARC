@@ -6,6 +6,10 @@ the architecture boundaries, and the evidence recorded in
 `docs/REQUIREMENT-TRACE.csv`. The register is the only requirements baseline;
 do not create extension or duplicate requirements lists.
 
+## Before opening a pull request
+
+Read [the engineering policy](AGENTS.md) and [implementation status](docs/IMPLEMENTATION-STATUS.md). Distinguish editorial maintenance from technical changes: editorial fixes must preserve requirements, technical meaning, historical evidence and approval records.
+
 ## Prepare a change
 
 1. Keep the native Zephyr implementation and the portable C17 core boundaries

@@ -428,7 +428,8 @@ def validate_support_matrix(root):
         _require(record["validation_error"] is None, f"{label}: validation_error must be null")
         _require(record["status"] == record["maturity"] == "CANDIDATE",
                  f"{label}: status and maturity must be CANDIDATE")
-        _require(record["maintainer"] == AUTHOR, f"{label}: maintainer differs")
+        # Historical manifest attribution is checked against the exact source below.
+        # The current website author is a separate governance field.
         _exact_keys(record["features"], FEATURE_KEYS, f"{label}.features")
         _require(all(type(value) is bool for value in record["features"].values()),
                  f"{label}: feature values must be booleans")
