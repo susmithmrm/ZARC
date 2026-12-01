@@ -10,7 +10,8 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from provider_evidence_intake import audit, GROUPS, REFERENCE, ALLOCATION_FIELDS
+from provider_evidence_intake import audit, empty_intake, GROUPS, REFERENCE, ALLOCATION_FIELDS
+from swe2_native_evidence import git_output
 from verify_evidence import BASELINE_FIELDS, TRACE_FIELDS
 from verification_categories import index_baseline
 
@@ -87,6 +88,20 @@ class ProviderEvidenceTests(unittest.TestCase):
         self.assertEqual(len(set(ids)),20)
         baseline=index_baseline((ROOT/"docs/architecture/12-Requirements-Verification.csv").read_bytes())
         self.assertTrue(set(ids)<=set(baseline))
+
+    def test_empty_templates_from_exact_repository_reference(self):
+        baseline=git_output(ROOT,"cat-file","blob",REFERENCE+":docs/architecture/12-Requirements-Verification.csv")
+        trace=git_output(ROOT,"cat-file","blob",REFERENCE+":docs/REQUIREMENT-TRACE.csv")
+        count=0
+        for group,cases in GROUPS.items():
+            allocation,observations=empty_intake(group,baseline,trace)
+            result=audit(group,baseline,trace,allocation,observations,{})
+            self.assertEqual(len(result["requirements"]),len(cases))
+            self.assertEqual(result["requirements_with_missing_or_mismatched_declarations"],len(cases))
+            self.assertEqual(result["case_counts"],{"MISSING":sum(map(len,cases.values()))})
+            self.assertFalse(result["approval_asserted"])
+            count+=len(cases)
+        self.assertEqual(count,20)
 
     def test_missing_and_failed_evidence_are_retained(self):
         g,b,t,p,o,a=fixture("NETWORK_AND_SERVICE")

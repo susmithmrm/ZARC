@@ -8,7 +8,7 @@ import hashlib
 import re
 from collections import Counter
 
-from evidence_io import loads
+from evidence_io import dumps, loads
 from verification_categories import exact, require, text, index_baseline
 from verify_evidence import read_csv_snapshot, TRACE_FIELDS
 
@@ -92,6 +92,21 @@ def reference_index(baseline_raw, trace_raw):
             and row["Open_evidence"].startswith("Open allocation class: PROVIDER_PEER_REQUIRED;")}
     require(gaps == expected, "reference provider scope differs; reconcile snapshot before use")
     return baseline
+
+
+def empty_intake(group, baseline_raw, trace_raw):
+    """Produce canonical empty snapshots without inventing selections or evidence."""
+    require(isinstance(group, str) and group in GROUPS, "unknown work group")
+    reference_index(baseline_raw, trace_raw)
+    plan = {"schema": 1, "status": "CANDIDATE_NOT_ACCEPTED",
+            "reference_commit": REFERENCE, "group": group,
+            "baseline_sha256": sha(baseline_raw), "trace_sha256": sha(trace_raw),
+            "allocations": [{"id": rid, **dict.fromkeys(ALLOCATION_FIELDS)}
+                            for rid in sorted(GROUPS[group])]}
+    plan_raw = dumps(plan, sort_keys=True, indent=2).encode("utf-8")
+    observations = {"schema": 1, "group": group,
+                    "allocation_sha256": sha(plan_raw), "records": []}
+    return plan_raw, dumps(observations, sort_keys=True, indent=2).encode("utf-8")
 
 
 def audit(group, baseline_raw, trace_raw, allocation_raw, observations_raw, artifacts):
