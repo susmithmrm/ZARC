@@ -54,10 +54,10 @@ const links=[
 ["gateway","drive","CAN"],["gateway","brake","CAN"],["gateway","steer","CAN"],["gateway","battery","CAN"],["gateway","charge","CAN"],["gateway","suspension","CAN"],["gateway","thermal","CAN"],["gateway","dcdc","CAN"],["gateway","restraint","CAN"],["rl","rearEdge","LIN"],["fr","frontEdge","LIN"],["edge","seat","LIN"],["fl","mirror","LIN"],["frontEdge","wiper","LIN"],["rearEdge","access","LIN"],["rl","tpms","Sensor"],["fr","hvac","LIN"],["fl","doorl","LIN"],["rr","edge","LIN"],["edge","doorr","LIN"],["fl","lightf","LIN"],["rr","lightr","LIN"],
 ["adas","fc","Sensor"],["adas","rc","Sensor"],["adas","lc","Sensor"],["adas","sc","Sensor"],["adas","radar","Sensor"],["adas","lidar","Sensor"],["adas","imu","Sensor"],["fr","usf","Sensor"],["rl","usr","Sensor"],["gnss","cloud","Cloud"]];
 const visible=new Set(Object.keys(colors));let yaw=-.62,pitch=.34,opacity=.18,zoom=1,focus=[0,.45,0],showInterior=true,cutaway=true,showLabels=true,selected="host",drag=null;
-let wireframe=false,exploded=false,observations={},observationMode="simulation",componentFilter="all",pulse=false;
+let wireframe=false,exploded=false,observations={},observationMode="simulation",componentFilter="all",pulse=false,perspective=true,panMode=false,panX=0,panY=0;
 const kindColor={zarc:"#7bf6d7",host:"#65d9ff",sensor:"#d5ecf4",legacy:"#f2b971",device:"#a8b9cc"};
 function el(tag,attrs={},text){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(text!==undefined)node.textContent=text;return node;}
-function project(point){const [x,y,z]=point.map((v,i)=>v-focus[i]);const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);const u=x*c-z*s,d=x*s+z*c;return [480+u*143*zoom,280-(y*a-d*b)*143*zoom,d*a+y*b];}
+function project(point){const [x,y,z]=point.map((v,i)=>v-focus[i]);const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);const u=x*c-z*s,d=x*s+z*c;const depth=d*a+y*b,k=perspective?7/(7+depth):1;return [480+panX+u*143*zoom*k,280+panY-(y*a-d*b)*143*zoom*k,depth];}
 function polygon(points,attrs){return el("polygon",{points:points.map(p=>project(p).slice(0,2).join(",")).join(" "),...attrs});}
 function stroke(points,color,width,dash){return el("polyline",{points:points.map(p=>project(p).slice(0,2).join(",")).join(" "),fill:"none",stroke:color,"stroke-width":width,"stroke-linecap":"round","stroke-linejoin":"round",...(dash?{"stroke-dasharray":dash}:{})});}
 function ring(x,y,r,z){return Array.from({length:25},(_,i)=>{const a=i/24*Math.PI*2;return [x+Math.cos(a)*r,y+Math.sin(a)*r,z];});}
@@ -139,20 +139,69 @@ function shade(f){
  const light=.60+.40*Math.abs((n[0]*.34+n[1]*.87+n[2]*.35)/len);
  return "#"+f.fill.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*light)).toString(16).padStart(2,"0")).join("");
 }
+// Native WebGL uses the same procedural scene, camera and face ordering as SVG.
+// No remote scripts or model assets. SVG remains the accessible interaction layer.
+const gpuCanvas=$("sedan-gpu"),engine=$("sedan-engine");
+let gpu=null;
+function setupGpu(){
+ if(!gpuCanvas||typeof gpuCanvas.getContext!=="function")return null;
+ const gl=gpuCanvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false});
+ if(!gl)return null;
+ const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw Error("shader compile");}return s;};
+ const vs=shader(gl.VERTEX_SHADER,"attribute vec3 world; attribute vec4 rgba; uniform vec3 focus; uniform vec4 camera; uniform vec2 pan; varying vec4 color; void main(){vec3 p=world-focus;float c=cos(camera.x),s=sin(camera.x),a=cos(camera.y),b=sin(camera.y);float u=p.x*c-p.z*s,d=p.x*s+p.z*c;float depth=d*a+p.y*b;float k=mix(1.0,7.0/(7.0+depth),camera.w);vec2 screen=vec2(480.0+pan.x+u*143.0*camera.z*k,280.0+pan.y-(p.y*a-d*b)*143.0*camera.z*k);gl_Position=vec4(screen.x/480.0-1.0,1.0-screen.y/270.0,0.0,1.0);color=rgba;}");
+ const fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec4 color; void main(){gl_FragColor=color;}");
+ const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error("shader link");}
+ const buffer=gl.createBuffer();if(!buffer)throw Error("buffer unavailable");
+ return {gl,program,buffer,world:gl.getAttribLocation(program,"world"),rgba:gl.getAttribLocation(program,"rgba"),focus:gl.getUniformLocation(program,"focus"),camera:gl.getUniformLocation(program,"camera"),pan:gl.getUniformLocation(program,"pan")};
+}
+function gpuStatus(active){
+ if(gpuCanvas)gpuCanvas.hidden=!active;
+ if(engine){const label=active?"WebGL · perspective scene / SVG interaction":"SVG · procedural fallback";if(engine.textContent!==label)engine.textContent=label;}
+}
+try{gpu=setupGpu();}catch(_error){gpu=null;}
+if(gpuCanvas&&gpuCanvas.addEventListener){
+ gpuCanvas.addEventListener("webglcontextlost",e=>{e.preventDefault();gpu=null;gpuStatus(false);render();});
+ gpuCanvas.addEventListener("webglcontextrestored",()=>{try{gpu=setupGpu();}catch(_error){gpu=null;}render();});
+}
+function faceStyle(f){
+ const skin=f.kind==="body"||f.kind==="glass";
+ return {fill:wireframe?"#08232c":shade(f),"fill-opacity":wireframe?.045:skin?opacity*(f.kind==="glass"?.67:1):f.alpha,stroke:wireframe?"#55e7ff":f.edge,"stroke-opacity":wireframe?.78:skin?.52:.53,"stroke-width":skin?.9:.45};
+}
+function skipFace(f){const skin=f.kind==="body"||f.kind==="glass",side=f.p.reduce((sum,p)=>sum+p[2],0)/f.p.length;return skin&&cutaway&&Math.abs(side)>.38&&side*Math.cos(yaw)>0;}
+function drawGpu(drawFaces){
+ if(!gpu)return false;
+ try{
+  const {gl,program,buffer}=gpu;if(gl.isContextLost())return false;
+  const scale=Math.min(2,Math.max(1,globalThis.devicePixelRatio||1)),w=Math.round(960*scale),h=Math.round(540*scale);
+  if(gpuCanvas.width!==w)gpuCanvas.width=w;if(gpuCanvas.height!==h)gpuCanvas.height=h;
+  const data=[],batches=[];
+  const rgb=hex=>hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255);
+  const vertex=(p,col,alpha)=>data.push(...p,...col,alpha);
+  for(const f of drawFaces){if(skipFace(f))continue;const style=faceStyle(f),fill=rgb(style.fill),edge=rgb(style.stroke),first=data.length/7;
+   for(let i=1;i<f.p.length-1;i++)for(const p of [f.p[0],f.p[i],f.p[i+1]])vertex(p,fill,style["fill-opacity"]);
+   batches.push([gl.TRIANGLES,first,data.length/7-first]);
+   const start=data.length/7;for(let i=0;i<f.p.length;i++)for(const p of [f.p[i],f.p[(i+1)%f.p.length]])vertex(p,edge,style["stroke-opacity"]);batches.push([gl.LINES,start,data.length/7-start]);
+  }
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(gpu.world);gl.vertexAttribPointer(gpu.world,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(gpu.rgba);gl.vertexAttribPointer(gpu.rgba,4,gl.FLOAT,false,28,12);
+  gl.uniform3f(gpu.focus,...focus);gl.uniform4f(gpu.camera,yaw,pitch,zoom,perspective?1:0);gl.uniform2f(gpu.pan,panX,panY);
+  for(const [kind,start,count] of batches)gl.drawArrays(kind,start,count);
+  return gl.getError()===gl.NO_ERROR;
+ }catch(_error){return false;}
+}
 function render(){
  svg.replaceChildren(el("title",{},"Transparent sedan, selected component "+byId[selected].name));
  const defs=el("defs"),glow=el("filter",{id:"sedan-glow",x:"-50%",y:"-50%",width:"200%",height:"200%"});
  glow.append(el("feGaussianBlur",{stdDeviation:2.6}));defs.append(glow);svg.append(defs);
- for(let x=-3;x<=3;x++)svg.append(stroke([[x,0,-1.7],[x,0,1.7]],"#264452",.7));
- for(let z=-1.5;z<=1.5;z+=.5)svg.append(stroke([[-3,0,z],[3,0,z]],"#264452",.7));
  const lift=(p,k)=>exploded?[p[0],p[1]+({body:.52,glass:.85,frame:.52,electronics:.30}[k]||0),p[2]]:p;
- const drawFaces=faces.filter(f=>showInterior||f.kind!=="interior").map(f=>({...f,p:f.p.map(p=>lift(p,f.kind))})).sort((a,b)=>faceDepth(a.p)-faceDepth(b.p));
- for(const f of drawFaces){
-  const skin=f.kind==="body"||f.kind==="glass";
-  const side=f.p.reduce((sum,p)=>sum+p[2],0)/f.p.length;
-  // Cut the near-side skin away, leaving the recognizable structural rails.
-  if(skin&&cutaway&&Math.abs(side)>.38&&side*Math.cos(yaw)>0)continue;
-  svg.append(polygon(f.p,{fill:wireframe?"#08232c":shade(f),"fill-opacity":wireframe?.045:skin?opacity*(f.kind==="glass"?.67:1):f.alpha,stroke:wireframe?"#55e7ff":f.edge,"stroke-opacity":wireframe?.78:skin?.52:.53,"stroke-width":skin?.9:.45}));
+ const drawFaces=faces.filter(f=>showInterior||f.kind!=="interior").map(f=>({...f,p:f.p.map(p=>lift(p,f.kind))})).sort((a,b)=>faceDepth(b.p)-faceDepth(a.p));
+ const gpuActive=drawGpu(drawFaces);gpuStatus(gpuActive);
+ if(!gpuActive){
+  for(let x=-3;x<=3;x++)svg.append(stroke([[x,0,-1.7],[x,0,1.7]],"#264452",.7));
+  for(let z=-1.5;z<=1.5;z+=.5)svg.append(stroke([[-3,0,z],[3,0,z]],"#264452",.7));
+  for(const f of drawFaces)if(!skipFace(f))svg.append(polygon(f.p,faceStyle(f)));
  }
  for(const d of details)if(showInterior||d.kind!=="interior")svg.append(stroke(d.p.map(p=>lift(p,d.kind)),wireframe?"#65ddfa":d.color,d.width));
  // Bundled schematic cable paths along the floor rails, not electrical wiring specifications.
@@ -205,17 +254,20 @@ function select(id){selected=id;const c=byId[id],detail=$("sedan-detail");detail
  for(const b of $("sedan-components").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===id));render();}
 for(const c of components){const b=document.createElement("button");b.type="button";b.textContent=c.name;b.dataset.id=c.id;b.style.borderLeft="3px solid "+kindColor[c.kind];b.addEventListener("click",()=>select(c.id));$("sedan-components").append(b);}
 for(const [kind,color] of Object.entries(colors)){const label=document.createElement("label"),input=document.createElement("input"),name=document.createElement("span");input.type="checkbox";input.checked=true;input.style.accentColor=color;name.textContent=({Services:"SOME/IP / SDV services",CAN:"CAN / CAN FD",Sensor:"Sensor links",Cloud:"Fleet link"})[kind]||kind;name.style.color=color;label.append(input,name);$("sedan-layers").append(label);input.addEventListener("change",()=>{if(input.checked)visible.add(kind);else visible.delete(kind);render();});}
-function view(a,b,z=1,f=[0,.45,0]){yaw=a;pitch=b;zoom=z;focus=f;$("sedan-zoom").value=Math.round(z*100);render();}
+function view(a,b,z=1,f=[0,.45,0]){yaw=a;pitch=b;zoom=z;focus=f;panX=panY=0;$("sedan-zoom").value=Math.round(z*100);render();}
 $("sedan-left").onclick=()=>{yaw-=.22;render();};$("sedan-right").onclick=()=>{yaw+=.22;render();};
-$("sedan-top").onclick=()=>view(0,1.56);$("sedan-side").onclick=()=>view(0,.12,1.12);$("sedan-cabin").onclick=()=>view(-.35,.23,1.65,[.04,.70,0]);
-$("sedan-reset").onclick=()=>{wireframe=exploded=false;for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
+$("sedan-top").onclick=()=>{perspective=false;const button=$("sedan-perspective");if(button)button.setAttribute("aria-pressed","false");view(0,1.56);};$("sedan-side").onclick=()=>view(0,.12,1.12);$("sedan-cabin").onclick=()=>view(-.35,.23,1.65,[.04,.70,0]);
+$("sedan-reset").onclick=()=>{wireframe=exploded=panMode=false;perspective=true;const perspectiveButton=$("sedan-perspective"),panButton=$("sedan-pan");if(perspectiveButton)perspectiveButton.setAttribute("aria-pressed","true");if(panButton)panButton.setAttribute("aria-pressed","false");for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
 $("sedan-opacity").oninput=e=>{opacity=Number(e.target.value)/100;render();};$("sedan-zoom").oninput=e=>{zoom=Number(e.target.value)/100;render();};
 $("sedan-interior").onchange=e=>{showInterior=e.target.checked;render();};$("sedan-cutaway").onchange=e=>{cutaway=e.target.checked;render();};$("sedan-labels").onchange=e=>{showLabels=e.target.checked;render();};
 for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explode",()=>exploded=!exploded]]){const b=$(id);if(b)b.onclick=()=>{b.setAttribute("aria-pressed",String(toggle()));render();};}
+const perspectiveButton=$("sedan-perspective");if(perspectiveButton)perspectiveButton.onclick=()=>{perspective=!perspective;perspectiveButton.setAttribute("aria-pressed",String(perspective));render();};
+const panButton=$("sedan-pan");if(panButton)panButton.onclick=()=>{panMode=!panMode;panButton.setAttribute("aria-pressed",String(panMode));};
+const search=$("sedan-search");if(search)search.oninput=()=>{const q=search.value.toLowerCase();for(const b of $("sedan-components").querySelectorAll("button"))b.hidden=!byId[b.dataset.id].name.toLowerCase().includes(q);};
 const filter=$("sedan-filter");if(filter)filter.onchange=e=>{componentFilter=e.target.value;render();};
 const motion=$("sedan-network-motion");if(motion)motion.onchange=e=>{pulse=e.target.checked;render();};
 const full=$("sedan-fullscreen");if(full)full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await svg.closest(".sedan-explorer").requestFullscreen();}catch(_error){full.textContent="Full screen unavailable";}};
 globalThis.zarcSedan={observe:(mode,channels)=>{observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));render();}};
 svg.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.8,zoom-e.deltaY*.001));$("sedan-zoom").value=Math.round(zoom*100);render();},{passive:false});
-svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);if(panMode){const rect=svg.getBoundingClientRect();const scale=960/Math.max(1,rect.width);panX=Math.max(-480,Math.min(480,panX+dx*scale));panY=Math.max(-270,Math.min(270,panY+dy*scale));}else{yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));}drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
 })();
