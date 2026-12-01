@@ -24,6 +24,7 @@ jobs:
           python tests/wp01_components_test.py
           python tests/wp02_inventory_test.py
           python tests/resource_headroom_test.py
+          python tests/verification_categories_test.py
       - name: Generate and verify candidate graph projections
         run: |
           mkdir -p candidate-graphs

@@ -40,6 +40,8 @@ path = [
   "tests/m03_gap_inventory_test.py",
   "tools/resource_headroom.py",
   "tests/resource_headroom_test.py",
+  "tools/verification_categories.py",
+  "tests/verification_categories_test.py",
   "tools/wp01_graph.py",
   "tests/wp01_graph_test.py",
   "docs/detailed-design/WP01-COMPOSITION.md",
