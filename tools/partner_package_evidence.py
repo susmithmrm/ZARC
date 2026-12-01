@@ -1,7 +1,7 @@
 """Offline synthetic partner-package audit; does not build, authorize, or certify."""
 import re
 
-from verification_categories import exact, require, text
+from verification_categories import exact, require, text, index_baseline
 from resource_headroom import digest
 from evidence_io import loads
 
@@ -23,7 +23,7 @@ def path(value):
             and ":" not in value and all(part not in ("", ".", "..") for part in value.split("/")))
 
 
-def audit_partner_packages(plan, baseline, packages_raw):
+def audit_partner_packages(plan, baseline_raw, packages_raw):
     """SUP-011/017: compare declared file inventories and controlled clause mappings.
 
     Only synthetic or authorized metadata is in scope. Digests bind supplied
@@ -33,8 +33,10 @@ def audit_partner_packages(plan, baseline, packages_raw):
                  "common_files", "variants"), "partner plan")
     require(type(plan["schema"]) is int and plan["schema"] == 1
             and plan["status"] == "CANDIDATE_NOT_ACCEPTED", "unsupported plan")
-    require(isinstance(baseline, dict) and bool(baseline) and all(identity(k) for k in baseline),
-            "invalid baseline index")
+    require(isinstance(baseline_raw, bytes) and 0 < len(baseline_raw) <= 2 * 1024 * 1024
+            and sha(plan["baseline_sha256"]) and digest(baseline_raw) == plan["baseline_sha256"],
+            "baseline snapshot mismatch")
+    baseline = index_baseline(baseline_raw)
     require(sha(plan["baseline_sha256"]) and isinstance(plan["core_revision"], str)
             and re.fullmatch(r"[0-9a-f]{40}", plan["core_revision"]), "invalid plan identity")
     require(isinstance(plan["common_files"], dict) and 0 < len(plan["common_files"]) <= MAX_ITEMS
@@ -48,7 +50,8 @@ def audit_partner_packages(plan, baseline, packages_raw):
         exact(spec, ("variant", "customer_scope", "configuration", "package_sha256",
                      "allocated_prefix", "required_clauses"), "variant allocation")
         require(all(identity(spec[k]) for k in ("variant", "customer_scope", "configuration"))
-                and spec["variant"] not in identities, "duplicate/invalid variant")
+                and spec["variant"] not in identities and spec["customer_scope"] != "COMMON",
+                "duplicate/invalid variant")
         identities.add(spec["variant"])
         prefix = spec["allocated_prefix"]
         require(path(prefix), "invalid private allocation prefix")
