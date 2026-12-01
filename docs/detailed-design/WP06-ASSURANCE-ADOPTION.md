@@ -418,7 +418,7 @@ Owner role: Supplier/Program, current maintainer Drisya Chandrika Surendran. Rev
 
 | Source and version (accessed 2026-12-01) | Z12 focus | Status and disposition |
 | --- | --- | --- |
-| [AUTOSAR Classic R26-11](https://www.autosar.org/standards/classic-platform) | SUP-015, ADOPT-044 | OPEN: MCU application/RTE/BSW scope is a comparison input; obtain lawful exact specifications, mapping and independent compatibility evidence; no drop-in migration claim. |
+| [AUTOSAR Classic November 2026 (release 26-11)](https://www.autosar.org/standards/classic-platform) | SUP-015, ADOPT-044 | OPEN: MCU application/RTE/BSW scope is a comparison input; obtain lawful exact specifications, mapping and independent compatibility evidence; no drop-in migration claim. |
 | [Zephyr 4.5 release announcement](https://zephyrproject.org/zephyr-rtos-4-5-now-available-two-new-architectures-multimedia-pipelines-sboms-and-more/) | SUP-015, ADOPT-035 | OPEN: upstream direction includes architecture and software inventory changes; current v4.2.0 pin retained pending compatibility, support and exact build/evidence impact review. |
 | [Eclipse S-CORE project scope](https://projects.eclipse.org/projects/automotive.score) (public project description, 2026-12-01) | SUP-015, HOST-011 | OPEN: high-performance ECU core-stack scope is a possible host-side comparison boundary; not an MCU RTOS replacement or proven interoperable peer. Pin actual release when available; independent evaluation required. |
 | [Eclipse Foundation 2026 annual report](https://www.eclipse.org/org/foundation/annual-reports/2026/) | SUP-015, ADOPT-080 | OPEN: public ecosystem collaboration direction only; no individual OEM/supplier roadmap access, partnership or endorsement inferred. |
