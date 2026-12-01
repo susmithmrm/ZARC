@@ -525,7 +525,7 @@
     {
       "id": "RF13", "severity": "MEDIUM", "status": "OPEN",
       "finding": "Observation ring overwrite is exposed only as a later cursor gap, without an explicit loss counter.",
-      "required_disposition": "Approve visible loss accounting and reconciliation semantics.",
+      "required_disposition": "Candidate successor preflights every endpoint and sequence capacity before committing the stream update, refuses malformed bounds, and verifies derived cumulative history overwrite count as sequence minus retained within one stream initialization. Consumer gap reconciliation remains explicit. External visibility, transfer and source loss, time/resource bounds and independent review remain OPEN.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
       "sources": ["src/observations.c", "include/zarc/observations.h", "tests/observation_tests.c"],
       "components": ["C08", "C12"], "interfaces": ["I03", "I10"],

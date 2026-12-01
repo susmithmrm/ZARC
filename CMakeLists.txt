@@ -170,9 +170,18 @@ if(BUILD_TESTING)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/security_response_drill_test.py)
   add_test(NAME localization_contract COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/localization_test.py)
-  add_test(NAME architecture_completion_contract COMMAND ${Python3_EXECUTABLE}
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_completion_test.py)
-  set_tests_properties(architecture_completion_contract PROPERTIES TIMEOUT 600)
+  # Partition the complete mutation suite into independent CTest cases. Keep
+  # the original name for the first shard and retain the same per-case limit.
+  foreach(shard RANGE 0 2)
+    if(shard EQUAL 0)
+      set(architecture_case architecture_completion_contract)
+    else()
+      set(architecture_case architecture_completion_contract_${shard})
+    endif()
+    add_test(NAME ${architecture_case} COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_completion_test.py --shard ${shard} 3)
+    set_tests_properties(${architecture_case} PROPERTIES TIMEOUT 600)
+  endforeach()
   add_test(NAME baseline_validation_contract COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/baseline_validation_test.py)
   add_test(NAME realization_validation_contract COMMAND ${Python3_EXECUTABLE}

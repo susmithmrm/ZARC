@@ -297,6 +297,19 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "RF09 candidate test identity changed|reviewed catalog candidate changed"):
                 gate.validate(self.model)
 
+    def test_rf13_exact_successor_pins(self):
+        for path, historical, current in (
+                (gate.RF13_SOURCE_PATH, gate.RF13_BASELINE_BLOB, gate.RF13_CURRENT_BLOB),
+                (gate.RF13_TEST_PATH, gate.RF13_TEST_BASELINE_BLOB, gate.RF13_TEST_CURRENT_BLOB)):
+            self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), historical)
+            self.assertEqual(gate.blob(ROOT, path), current)
+            original = gate.blob
+            def changed(root, name):
+                return "0" * 40 if name == path else original(root, name)
+            with mock.patch.object(gate, "blob", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, "RF13 candidate (source|test) identity changed|reviewed catalog candidate changed"):
+                    gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)
@@ -544,5 +557,53 @@ class ArchitectureCompletionTests(unittest.TestCase):
                 self.assertTrue(gate.public_declarations(path))
 
 
+def partition_tests(tests, index, count):
+    """Select a deterministic, disjoint shard without dropping any test."""
+    if not 1 <= count <= len(tests) or not 0 <= index < count:
+        raise ValueError("invalid test shard")
+    ordered = sorted(tests, key=lambda test: test.id())
+    if len({test.id() for test in ordered}) != len(ordered):
+        raise ValueError("duplicate discovered test identity")
+    return ordered[index::count]
+
+
+def discovered_tests(suite):
+    for test in suite:
+        if isinstance(test, unittest.TestSuite):
+            yield from discovered_tests(test)
+        else:
+            yield test
+
+
+class ArchitectureShardTests(unittest.TestCase):
+    def test_partition_covers_every_test_exactly_once(self):
+        tests = list(discovered_tests(
+            unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])))
+        for count in (1, 2, 3, len(tests)):
+            ids = [test.id() for index in range(count)
+                   for test in partition_tests(tests, index, count)]
+            self.assertCountEqual(ids, [test.id() for test in tests])
+            self.assertEqual(len(ids), len(set(ids)))
+        for index, count in ((-1, 3), (3, 3), (0, 0), (0, len(tests) + 1)):
+            with self.assertRaises(ValueError):
+                partition_tests(tests, index, count)
+        with self.assertRaises(ValueError):
+            partition_tests([tests[0], tests[0]], 0, 1)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--shard":
+        try:
+            if len(sys.argv) != 4:
+                raise ValueError("expected --shard INDEX COUNT")
+            index, count = map(int, sys.argv[2:])
+            tests = list(discovered_tests(
+                unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])))
+            selected = partition_tests(tests, index, count)
+        except ValueError as error:
+            sys.exit(str(error))
+        print(f"Architecture contract shard {index + 1}/{count}: "
+              f"{len(selected)} of {len(tests)} tests", flush=True)
+        result = unittest.TextTestRunner(verbosity=2).run(unittest.TestSuite(selected))
+        sys.exit(0 if result.wasSuccessful() else 1)
     unittest.main()
