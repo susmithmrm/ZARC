@@ -13,7 +13,8 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from target_manifest import reconcile_kconfig
-from wp01_graph import canonical, graph, load_json, verify_projection, validate_zone_topology
+from wp01_graph import (canonical, graph, load_json, verify_projection, validate_zone_topology,
+                        evaluate_owner_observations, validate_processor_fixture, evaluate_traffic_boundary)
 
 
 def manifest(profile="companion"):
@@ -206,6 +207,70 @@ class GraphTests(unittest.TestCase):
             mutate(fixture)
             with self.subTest(fixture=fixture), self.assertRaises(ValueError):
                 validate_zone_topology(fixture)
+
+
+    def test_owner_observations_degrade_on_loss_partition_or_restart(self):
+        plan = {"status":"CANDIDATE_NOT_ADMITTED","members":["a","b"],
+                "boot_epochs":{"a":1,"b":2},"generation":3,"max_age":5,
+                "fallback":"NON_ACTUATING_UNKNOWN"}
+        rows = [dict(member=m,boot_epoch=plan["boot_epochs"][m],generation=3,tick=10,
+                     quality="VALID",synchronized=True,observed_owner="a") for m in plan["members"]]
+        result = evaluate_owner_observations(plan, rows, 15)
+        self.assertEqual(result["observed_owner"],"a")
+        self.assertFalse(result["authority_granted"])
+        for bad in (rows[:1], [rows[0],dict(rows[1],observed_owner="b")],
+                    [rows[0],dict(rows[1],boot_epoch=3)], [rows[0],dict(rows[1],generation=4)],
+                    [rows[0],dict(rows[1],synchronized=False)], [rows[0],dict(rows[1],quality="STALE")],
+                    [rows[0],dict(rows[1],tick=16)]):
+            report=evaluate_owner_observations(plan,bad,15)
+            self.assertEqual(report["status"],"NON_ACTUATING_UNKNOWN")
+            self.assertIsNone(report["observed_owner"])
+        self.assertIsNone(evaluate_owner_observations(plan,rows,16)["observed_owner"])
+        with self.assertRaises(ValueError):
+            evaluate_owner_observations(plan,[rows[0],rows[0]],15)
+
+    def test_processor_fixture_checks_dependencies_ownership_and_observations(self):
+        fixture={"status":"CANDIDATE_NOT_ADMITTED",
+                 "domains":[{"id":"a","image":"a"*64},{"id":"b","image":"b"*64}],
+                 "regions":[{"id":"ram_a","owner":"a","start":0,"size":16,
+                             "kind":"PRIVATE","initializer":"a"},
+                            {"id":"dma_b","owner":"b","start":16,"size":16,
+                             "kind":"DMA","initializer":"b"}],
+                 "dependencies":[{"dependent":"b","prerequisite":"a","required_image":"a"*64}],
+                 "observed":[{"id":"a","image":"a"*64,"boot_epoch":1,"initialized":True},
+                             {"id":"b","image":"b"*64,"boot_epoch":2,"initialized":True}]}
+        result=validate_processor_fixture(fixture)
+        self.assertEqual(result["startup_order"],["a","b"])
+        self.assertTrue(result["declared_set_matches_observations"])
+        self.assertFalse(result["actual_initialization_asserted"])
+        for mutate in (lambda p:p["regions"][1].update(start=15),
+                       lambda p:p["regions"][1].update(initializer="a"),
+                       lambda p:p["dependencies"][0].update(required_image="c"*64),
+                       lambda p:p["dependencies"].append({"dependent":"a","prerequisite":"b",
+                                                          "required_image":"b"*64})):
+            bad=copy.deepcopy(fixture)
+            mutate(bad)
+            with self.assertRaises(ValueError):
+                validate_processor_fixture(bad)
+        fixture["observed"][1].update(image=None,initialized=False,boot_epoch=3)
+        self.assertEqual(validate_processor_fixture(fixture)["unresolved"],["b"])
+
+    def test_traffic_boundary_excludes_raw_perception_and_reserves_local_capacity(self):
+        fixture={"status":"CANDIDATE_NOT_ADMITTED","capacity_bytes":100,
+                 "local_reserved_bytes":80,"window_ticks":10,
+                 "streams":[{"id":"raw","kind":"RAW_PERCEPTION","destination":"EXTERNAL",
+                             "bytes_per_message":1000,"messages_per_window":100},
+                            {"id":"summary","kind":"SUPERVISION","destination":"CONSTRAINED_CONTROLLER",
+                             "bytes_per_message":5,"messages_per_window":4}]}
+        result=evaluate_traffic_boundary(fixture)
+        self.assertTrue(result["within_declared_budget"])
+        self.assertEqual(result["remaining_bytes"],0)
+        self.assertFalse(result["interference_measured"])
+        fixture["streams"][1]["messages_per_window"]=5
+        self.assertFalse(evaluate_traffic_boundary(fixture)["within_declared_budget"])
+        fixture["streams"][0]["destination"]="CONSTRAINED_CONTROLLER"
+        with self.assertRaises(ValueError):
+            evaluate_traffic_boundary(fixture)
 
 if __name__ == "__main__":
     unittest.main()

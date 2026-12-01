@@ -224,6 +224,164 @@ def validate_zone_topology(record):
             "limitations": ["Actual wiring, mandatory endpoint completeness and native bindings remain open.",
                             "Power sequence, feedback, electrical protection and wake timing are unverified."]}
 
+
+def _fixture_fields(row, keys, label):
+    if not isinstance(row, dict) or set(row) != set(keys):
+        raise ValueError("invalid " + label + " fields")
+
+
+def _fixture_id(value):
+    return isinstance(value, str) and 0 < len(value) <= 64 and all(
+        c.isascii() and (c.isalnum() or c in "_-") for c in value)
+
+
+def _fixture_uint(value, minimum=0, maximum=(1 << 64) - 1):
+    return type(value) is int and minimum <= value <= maximum
+
+
+def _fixture_require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def evaluate_owner_observations(plan, reports, now):
+    """SYS-015: compare declared peer observations; never grant or transfer authority."""
+    _fixture_fields(plan, ("status", "members", "boot_epochs", "generation",
+                          "max_age", "fallback"), "ownership plan")
+    _fixture_require(plan["status"] == "CANDIDATE_NOT_ADMITTED" and
+                     plan["fallback"] == "NON_ACTUATING_UNKNOWN", "invalid ownership scope")
+    members = plan["members"]
+    _fixture_require(isinstance(members, list) and len(members) == 2 and
+                     all(_fixture_id(m) for m in members) and len(set(members)) == 2,
+                     "exactly two declared members required")
+    boots = plan["boot_epochs"]
+    _fixture_require(isinstance(boots, dict) and set(boots) == set(members) and
+                     all(_fixture_uint(v, 1) for v in boots.values()) and
+                     _fixture_uint(plan["generation"], 1) and
+                     _fixture_uint(plan["max_age"]) and _fixture_uint(now), "invalid observation allocation")
+    _fixture_require(isinstance(reports, list) and len(reports) <= 2, "invalid report count")
+    observed = {}
+    for row in reports:
+        _fixture_fields(row, ("member", "boot_epoch", "generation", "tick",
+                             "quality", "synchronized", "observed_owner"), "owner report")
+        member = row["member"]
+        _fixture_require(_fixture_id(member) and member in members and member not in observed and
+                         all(_fixture_uint(row[k], 1 if k != "tick" else 0)
+                             for k in ("boot_epoch", "generation", "tick")) and
+                         row["quality"] in ("VALID", "UNKNOWN", "STALE", "UNAVAILABLE") and
+                         type(row["synchronized"]) is bool and
+                         (row["observed_owner"] is None or row["observed_owner"] in members),
+                         "invalid owner report")
+        observed[member] = row
+    usable = [row for member, row in observed.items()
+              if row["boot_epoch"] == boots[member] and row["generation"] == plan["generation"]
+              and row["quality"] == "VALID" and row["synchronized"]
+              and row["tick"] <= now and now - row["tick"] <= plan["max_age"]]
+    owner = None
+    if len(usable) == 2 and usable[0]["observed_owner"] == usable[1]["observed_owner"]:
+        owner = usable[0]["observed_owner"]
+    return {"status": "CONSISTENT_OWNER_OBSERVED" if owner else "NON_ACTUATING_UNKNOWN",
+            "observed_owner": owner, "usable_reports": len(usable),
+            "authority_granted": False, "failover_executed": False, "approval_asserted": False}
+
+
+def validate_processor_fixture(record):
+    """NET-003: validate synthetic processor/image/resource declarations, not a SoC."""
+    _fixture_fields(record, ("status", "domains", "regions", "dependencies", "observed"),
+                    "processor fixture")
+    _fixture_require(record["status"] == "CANDIDATE_NOT_ADMITTED", "invalid processor scope")
+    def image_digest(value):
+        return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+    domains = {}
+    _fixture_require(isinstance(record["domains"], list) and 1 <= len(record["domains"]) <= 8,
+                     "invalid domain inventory")
+    for row in record["domains"]:
+        _fixture_fields(row, ("id", "image"), "domain")
+        _fixture_require(_fixture_id(row["id"]) and row["id"] not in domains and
+                         image_digest(row["image"]), "invalid domain identity")
+        domains[row["id"]] = row["image"]
+    regions = []
+    ids = set()
+    _fixture_require(isinstance(record["regions"], list) and 1 <= len(record["regions"]) <= 32,
+                     "invalid memory inventory")
+    for row in record["regions"]:
+        _fixture_fields(row, ("id", "owner", "start", "size", "kind", "initializer"), "memory region")
+        _fixture_require(_fixture_id(row["id"]) and row["id"] not in ids and
+                         _fixture_id(row["owner"]) and row["owner"] in domains and
+                         row["initializer"] == row["owner"] and
+                         _fixture_uint(row["start"]) and _fixture_uint(row["size"], 1) and
+                         row["start"] + row["size"] <= 1 << 64 and
+                         row["kind"] in ("PRIVATE", "DMA"), "invalid memory or DMA ownership")
+        end = row["start"] + row["size"]
+        _fixture_require(all(end <= start or previous_end <= row["start"]
+                             for start, previous_end in regions), "overlapping memory ownership")
+        regions.append((row["start"], end))
+        ids.add(row["id"])
+    _fixture_require(isinstance(record["dependencies"], list) and len(record["dependencies"]) <= 32,
+                     "invalid image dependency inventory")
+    edges = set()
+    for row in record["dependencies"]:
+        _fixture_fields(row, ("dependent", "prerequisite", "required_image"), "image dependency")
+        a, b = row["dependent"], row["prerequisite"]
+        _fixture_require(_fixture_id(a) and _fixture_id(b) and a in domains and b in domains and
+                         a != b and (a, b) not in edges and row["required_image"] == domains[b],
+                         "unknown or incompatible image dependency")
+        edges.add((a, b))
+    order, remaining = [], set(domains)
+    while remaining:
+        ready = sorted(n for n in remaining if all(b in order for a, b in edges if a == n))
+        _fixture_require(bool(ready), "cyclic image dependency")
+        order.extend(ready)
+        remaining.difference_update(ready)
+    observed = {}
+    _fixture_require(isinstance(record["observed"], list) and len(record["observed"]) <= len(domains),
+                     "invalid observed inventory")
+    for row in record["observed"]:
+        _fixture_fields(row, ("id", "image", "boot_epoch", "initialized"), "domain observation")
+        _fixture_require(_fixture_id(row["id"]) and row["id"] in domains and
+                         row["id"] not in observed and
+                         (row["image"] is None or image_digest(row["image"])) and
+                         _fixture_uint(row["boot_epoch"], 1) and type(row["initialized"]) is bool,
+                         "invalid domain observation")
+        observed[row["id"]] = row
+    unresolved = [n for n in order if n not in observed or observed[n]["image"] != domains[n]
+                  or not observed[n]["initialized"]]
+    return {"status": "PROCESSOR_DECLARATION_CHECKED_NOT_ADMITTED",
+            "startup_order": order, "unresolved": unresolved,
+            "declared_set_matches_observations": not unresolved,
+            "actual_initialization_asserted": False, "approval_asserted": False}
+
+
+def evaluate_traffic_boundary(record):
+    """ADOPT-023: conservative synthetic traffic arithmetic; raw data stays external."""
+    _fixture_fields(record, ("status", "capacity_bytes", "local_reserved_bytes",
+                            "window_ticks", "streams"), "traffic fixture")
+    _fixture_require(record["status"] == "CANDIDATE_NOT_ADMITTED" and
+                     _fixture_uint(record["capacity_bytes"], 1) and
+                     _fixture_uint(record["local_reserved_bytes"]) and
+                     _fixture_uint(record["window_ticks"], 1), "invalid traffic allocation")
+    _fixture_require(isinstance(record["streams"], list) and 1 <= len(record["streams"]) <= 32,
+                     "invalid stream inventory")
+    ids = set()
+    reserved = record["local_reserved_bytes"]
+    for row in record["streams"]:
+        _fixture_fields(row, ("id", "kind", "destination", "bytes_per_message",
+                             "messages_per_window"), "stream")
+        _fixture_require(_fixture_id(row["id"]) and row["id"] not in ids and
+                         row["kind"] in ("RAW_PERCEPTION", "SUPERVISION") and
+                         row["destination"] in ("EXTERNAL", "CONSTRAINED_CONTROLLER") and
+                         _fixture_uint(row["bytes_per_message"], 1) and
+                         _fixture_uint(row["messages_per_window"]), "invalid stream declaration")
+        _fixture_require(row["kind"] != "RAW_PERCEPTION" or row["destination"] == "EXTERNAL",
+                         "raw perception must remain external")
+        ids.add(row["id"])
+        if row["destination"] == "CONSTRAINED_CONTROLLER":
+            reserved += row["bytes_per_message"] * row["messages_per_window"]
+    return {"status": "TRAFFIC_DECLARATION_CHECKED_NOT_ACCEPTED",
+            "reserved_bytes": reserved, "remaining_bytes": record["capacity_bytes"] - reserved,
+            "within_declared_budget": reserved <= record["capacity_bytes"],
+            "interference_measured": False, "authority_granted": False, "approval_asserted": False}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
