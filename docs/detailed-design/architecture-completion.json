@@ -290,7 +290,7 @@
       "interfaces": ["I10"],
       "gates": ["A06"],
       "owner_role": "Connectivity",
-      "disposition": "Reconcile version source and compatibility policy under reviewed change."
+      "disposition": "Candidate successor replaces the two literal initial-session version arguments with the existing connect constants; exact historical and successor source identities and single-replacement regression are checked. Compatibility policy, mixed-version negotiation and acceptance remain OPEN."
     },
     {
       "id": "D06",

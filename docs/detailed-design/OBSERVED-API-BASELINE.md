@@ -427,3 +427,7 @@ Result: **PASS — 19 headers, 19 units, 112 symbols, exact tokenized declaratio
 - [Zephyr platform README](../../platform/zephyr/README.md)
 - [Zephyr adapters README](../../platform/zephyr/adapters/README.md)
 - [Zephyr transport contracts](../../platform/zephyr/adapters/TRANSPORT.md)
+
+### Successor source identity note
+
+The historical source identity in this record is retained. The candidate D05 correction in `src/runtime_wire.c` changes only initial HELLO version arguments to the existing connect constants; the public declaration, definition line and ABI remain unchanged. The architecture gate separately checks the exact historical and current blobs. See [WP04](WP04-CONNECTIVITY-HOST.md) for the residual compatibility work.

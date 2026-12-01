@@ -455,7 +455,7 @@ All listed payload integers are unsigned little-endian.
 
 | Operation | Request rule | Completed response payload after status byte | Observed gap or qualification |
 |---|---|---|---|
-| HELLO, new session | Length 0; boot 0; session 0; nonzero request ID; allow HELLO with endpoint 0 | Status only, length 1 | Version is hardcoded to 1.0; no client version or capability negotiation |
+| HELLO, new session | Length 0; boot 0; session 0; nonzero request ID; allow HELLO with endpoint 0 | Status only, length 1 | Historical observation: version arguments hardcoded to 1.0; no client version or capability negotiation |
 | HELLO, renewal | Length 0; current boot; nonzero current session; same principal; allow HELLO with endpoint 0 | Status only, length 1 | Requires no pending or outstanding effect; increments session through controller renewal |
 | CAPABILITIES | Length 0; allow CAPABILITIES with endpoint 0 | `[status][count]`, then `count` records of `u32 capability + u8 ready`; length `2 + 5*count` | Per-endpoint inclusion tests `allow(SNAPSHOT, id)`, not a capability-specific scope |
 | SNAPSHOT | `u32 capability`; allow SNAPSHOT for that ID | `value:u8, quality:u8, generation:u64`; length 11 | Barrier read; no sequence, sample tick, session payload, timebase, or uncertainty |
@@ -478,7 +478,7 @@ If refresh fails, dispatch returns `false`; the initialized output frame must no
 
 ### 4.4 Session, boot, capability, and admission semantics
 
-- A new HELLO opens `current_session + 1` with the caller-supplied trusted principal and hardcoded version `(1,0)`. `UINT64_MAX` is unavailable and is never wrapped.
+- A new HELLO opens `current_session + 1` with the caller-supplied trusted principal and historically hardcoded version `(1,0)`. `UINT64_MAX` is unavailable and is never wrapped.
 - Renewal is explicit HELLO with the current boot/session. It checks the current principal and all endpoint effect/pending state before replacing the link through a temporary object. A failed renewal leaves the existing link unchanged.
 - Boot epoch is a producer-reset identity; session is a link-admission identity; principal is an authenticated identity reference; request ID is an intent identity. None substitutes for another.
 - Capabilities enumerate only configured endpoints and only those passing the observed snapshot authorization filter. Enumeration does not prove physical readiness.
@@ -1138,7 +1138,7 @@ Automotive SPICE 4.1 and its cybersecurity extension are process references only
 
 1. `ZARC_OP_MODE` is declared, but `runtime_wire` has no MODE handler, mode effect owner, readiness coordinator, or C11 integration.
 2. `SUBSCRIBE` returns a snapshot; it is not a persistent subscription. `EVENT` is cursor polling, not push delivery.
-3. HELLO hardcodes version 1.0 and does not negotiate client contract/capability versions.
+3. Historical HELLO used literal version 1.0. The candidate successor uses the canonical connect version constants; client contract/capability negotiation and compatibility approval remain OPEN.
 4. The codec trusts caller-supplied principal, age, age-known state, authorization callback, and reservation assertion; it does not authenticate.
 5. `LabBackend` is private unauthenticated loopback. Desktop lab applications hardcode principal and known age.
 6. Broker restart clears owners and never replays. Lost ownership after a possible effect is unknown, not cancelled.
@@ -1180,3 +1180,7 @@ Automotive SPICE 4.1 and its cybersecurity extension are process references only
 | Host/protocol tests | [tests/loopback_test.py](../../tests/loopback_test.py), [tests/host/policy_test.py](../../tests/host/policy_test.py), [tests/host/tls_integration_test.py](../../tests/host/tls_integration_test.py), [tests/host/grpc_integration_test.py](../../tests/host/grpc_integration_test.py), [tests/host/session_renewal_test.py](../../tests/host/session_renewal_test.py), [tests/host/mapping_test.py](../../tests/host/mapping_test.py), [tests/host/someip_integration_test.py](../../tests/host/someip_integration_test.py) |
 | Build/workflow registration | [CMakeLists.txt](../../CMakeLists.txt), [.github/workflows/grpc.yml](../../.github/workflows/grpc.yml), [.github/workflows/someip.yml](../../.github/workflows/someip.yml) |
 | Documentation checks | [docs/verify_documentation.py](../verify_documentation.py), [docs/verify_baseline.py](../verify_baseline.py), [docs/verify_publication.py](../verify_publication.py) |
+
+### D05 candidate successor source correction
+
+The initial HELLO session-open call in [runtime wire dispatch](../../src/runtime_wire.c) uses `ZARC_CONNECT_MAJOR` and `ZARC_CONNECT_MINOR` instead of literal `1,0`. The existing version constants remain 1.0. This preserves current wire format, session rules, authorization and function signatures; it does not introduce version negotiation. The architecture regression checks the exact single replacement against the historical source and rejects any unreviewed blob change. Existing wire runtime tests remain applicable. Compatibility policy, mixed-version peer evidence and configuration admission remain OPEN.
