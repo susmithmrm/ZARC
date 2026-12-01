@@ -201,6 +201,38 @@ class ArchitectureCompletionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     gate.validate(model)
 
+    def test_sdk_experiment_additions_are_pinned_and_nonhistorical(self):
+        result = gate.validate(self.model)
+        self.assertEqual(result["reviewed_source_files"], 112)
+        items = self.model["source_observation"]["candidate_experiment_additions"]
+        self.assertEqual({row["path"] for row in items}, gate.SDK_ADDITION_PATHS)
+        self.assertTrue(all(gate.blob(ROOT, row["path"]) == row["current_blob"] for row in items))
+
+    def test_sdk_experiment_additions_reject_drift(self):
+        for mutate, message in (
+            (lambda items: items.pop(), "candidate experiment addition set"),
+            (lambda items: items.append(copy.deepcopy(items[0])), "candidate experiment addition path"),
+            (lambda items: items[0].update(path="src/domain.c"), "candidate experiment addition path"),
+            (lambda items: items[0].update(purpose="product runtime"), "candidate experiment addition purpose"),
+            (lambda items: items[0].update(current_blob="0" * 40), "candidate experiment addition content changed"),
+        ):
+            with self.subTest(message=message):
+                model = copy.deepcopy(self.model)
+                mutate(model["source_observation"]["candidate_experiment_additions"])
+                with self.assertRaisesRegex(ValueError, message):
+                    gate.validate(model)
+
+    def test_sdk_experiment_unknown_source_membership_is_rejected(self):
+        original = gate.git_bytes
+        def changed(root, *args):
+            raw = original(root, *args)
+            if args[:2] == ("ls-files", "--cached"):
+                return raw + b"apps/sdk-template/unlisted.c\0"
+            return raw
+        with mock.patch.object(gate, "git_bytes", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "reviewed source tree membership changed"):
+                gate.validate(self.model)
+
     def test_historical_text_line_endings_are_canonicalized(self):
         commit = self.model["source_observation"]["commit"]
         path = "apps/controller_pc.c"
