@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from structural_coverage import audit, audit_files, digest
+from structural_coverage import audit, audit_files, digest, audit_tool_validation
 
 BUILD = b"synthetic executable"
 EXECUTION_SHA = "b" * 64
@@ -92,6 +92,58 @@ class StructuralCoverageTests(unittest.TestCase):
             paths[3].write_bytes(BUILD + b"changed")
             with self.assertRaisesRegex(ValueError, "build/configuration/revision mismatch"):
                 audit_files(*paths)
+
+
+class ToolValidationTests(unittest.TestCase):
+    def records(self):
+        plan = {"schema": 1, "status": "CANDIDATE_NOT_ACCEPTED",
+                "commit": "a"*40, "configuration": "fixture",
+                "tools": [{"id": "fixture-tool", "version": "1",
+                           "artifact_sha256": "b"*64, "intended_use": "fixture validation",
+                           "impact_rationale": "synthetic impact",
+                           "detection_rationale": "synthetic detection",
+                           "owner_role": "fixture", "assessment_ref": "declared assessment",
+                           "cases": [{"id": kind, "kind": kind, "procedure_ref": "fixture",
+                                      "expected": "expected "+kind}
+                                     for kind in ("POSITIVE", "NEGATIVE", "BOUNDARY")]}]}
+        rows = [dict(tool="fixture-tool", case=c["id"], version="1",
+                     artifact_sha256="b"*64, commit=plan["commit"], configuration="fixture",
+                     status="RECORDED", actual=c["expected"], evidence_sha256="c"*64)
+                for c in plan["tools"][0]["cases"]]
+        return plan, rows
+
+    def test_exact_matching_never_implies_qualification(self):
+        result = audit_tool_validation(*self.records())
+        self.assertEqual(len(result["records"]), 3)
+        self.assertFalse(result["open_findings"])
+        self.assertFalse(result["qualification_asserted"])
+        self.assertFalse(result["evidence_authenticity_verified"])
+
+    def test_missing_and_failed_cases_are_visible(self):
+        plan, rows = self.records()
+        plan["tools"][0]["assessment_ref"] = None
+        rows[0]["actual"] = "different"
+        rows.pop()
+        result = audit_tool_validation(plan, rows)
+        self.assertEqual(len(result["open_findings"]), 3)
+        self.assertFalse(result["approval_asserted"])
+
+    def test_refuses_unmatched_or_invented_evidence(self):
+        for mutate in (
+            lambda p,r: p.update(status="ACCEPTED"),
+            lambda p,r: p["tools"][0]["cases"].pop(),
+            lambda p,r: p["tools"].append(copy.deepcopy(p["tools"][0])),
+            lambda p,r: r.append(copy.deepcopy(r[0])),
+            lambda p,r: r[0].update(version="other"),
+            lambda p,r: r[0].update(artifact_sha256="f"*64),
+            lambda p,r: r[0].update(status="UNAVAILABLE"),
+            lambda p,r: r[0].update(evidence_sha256=None),
+            lambda p,r: r[0].update(configuration="different"),
+        ):
+            plan, rows = self.records()
+            mutate(plan, rows)
+            with self.assertRaises(ValueError):
+                audit_tool_validation(plan, rows)
 
 
 if __name__ == "__main__":
