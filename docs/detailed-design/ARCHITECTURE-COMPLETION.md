@@ -218,7 +218,7 @@ The [completion model](architecture-completion.json) carries the authoritative R
 | RF10 | HIGH / OPEN | Zephyr PM validation failure, UART RX-enable retry state and CAN TX completion ownership are incomplete. | Repair adapter lifecycle/ownership with driver-specific evidence. |
 | RF11 | HIGH / OPEN | Update storage/boot ordering and startup recovery do not prove atomic durability or journal reconciliation. | Supply exact-target power-loss, endurance and recovery evidence. |
 | RF12 | MEDIUM / OPEN | Laboratory loopback is unauthenticated and host services drop sample/session timing. | Keep non-production; specify authenticated/timed provider contracts. |
-| RF13 | MEDIUM / OPEN | Observation ring overwrite is exposed only as a later cursor gap, without an explicit loss counter. | Approve visible loss accounting and reconciliation semantics. |
+| RF13 | MEDIUM / OPEN | Historical observation ring exposes overwrite by cursor gap. | Candidate successor makes updates atomic and verifies locally derived history overwrite count; external visibility and independent evidence remain OPEN. |
 | RF14 | LOW / CORRECTED_IN_RECORD | API layout width, deadline wording, reconfiguration precondition, cancellation vocabulary, symbol typo, test mapping, sensor I04 allocation and carry-forward metadata were inaccurate. | Retain strict JSON/Markdown/schema cross-checks; no source acceptance implied. |
 
 ## 9. Trace and verification architecture
