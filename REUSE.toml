@@ -47,6 +47,8 @@ path = [
   "tests/verification_categories_test.py",
   "tools/structural_coverage.py",
   "tests/structural_coverage_test.py",
+  "tools/partner_package_evidence.py",
+  "tests/partner_package_evidence_test.py",
   "tools/lifecycle_comparison.py",
   "tests/lifecycle_comparison_test.py",
   "tools/lock_path_audit.py",
