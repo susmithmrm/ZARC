@@ -27,6 +27,8 @@ jobs:
           python tests/verification_categories_test.py
           python tests/structural_coverage_test.py
           python tests/lifecycle_comparison_test.py
+          python tests/runtime_audits_test.py
+          python tests/m03_closure_plan_test.py
       - name: Generate and verify candidate graph projections
         run: |
           mkdir -p candidate-graphs
@@ -46,6 +48,7 @@ jobs:
         run: |
           python tests/m03_gap_inventory_test.py
           python tools/m03_gap_inventory.py --out candidate-graphs/m03-gap-inventory.json
+          python tools/m03_closure_plan.py --out candidate-graphs/m03-closure-plan.json
       - uses: actions/upload-artifact@v7
         with:
           name: wp01-candidate-graphs

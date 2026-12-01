@@ -1,0 +1,601 @@
+{
+  "schema": 1,
+  "reference_commit": "fe20c6b001fd5e79a866f37c4080115e32b4fc2b",
+  "status": "CLOSURE_PLAN_NOT_ACCEPTED",
+  "records": [
+    {
+      "id": "ZARC-ADOPT-001",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Identify standalone automotive MCU, constrained MCU and heterogeneous SoC candidates and their available ports.",
+      "required_evidence": "Reviewed actual portfolio hardware selection and native/external placement evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-004",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Collect electrical constraints and protection ownership from approved schematics.",
+      "required_evidence": "Qualified electrical review of voltage, current, transceiver, environmental and isolation constraints."
+    },
+    {
+      "id": "ZARC-ADOPT-007",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Allocate typed switch and sensor status fields with independent hardware protection.",
+      "required_evidence": "Approved low-voltage smart-switch/current-sense bench and valid fault-quality evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-008",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify supported sleep states, wake-source ownership and wake-reason validity.",
+      "required_evidence": "Approved native provider and measured wake behavior on selected hardware."
+    },
+    {
+      "id": "ZARC-ADOPT-009",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify nonsecret unit trace record schema and factory test result references with retention policy.",
+      "required_evidence": "Approved manufacturing process, identity allocation and actual unit records."
+    },
+    {
+      "id": "ZARC-ADOPT-012",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select native LIN role and lawful frame/schedule profile.",
+      "required_evidence": "Independent physical controller/responder peer and allocated schedule timing."
+    },
+    {
+      "id": "ZARC-ADOPT-013",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Select native Ethernet PHY and document link configuration constraints.",
+      "required_evidence": "Approved hardware link/electrical tests and peer evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-014",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify synchronized-time uncertainty and loss-of-sync quality separate from local monotonic time.",
+      "required_evidence": "Approved time source and independent loss/recovery timing measurements."
+    },
+    {
+      "id": "ZARC-ADOPT-015",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select native TSN mechanism and allocate queues, bandwidth and time-aware policy.",
+      "required_evidence": "Actual selected network/offload and independent sync-loss/load measurements."
+    },
+    {
+      "id": "ZARC-ADOPT-016",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Select lawful 10BASE-T1S profile and approved segment/access configuration.",
+      "required_evidence": "Actual physical segment, nodes, access and coexistence conformance."
+    },
+    {
+      "id": "ZARC-ADOPT-017",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select lawful automotive diagnostic catalog version and scoped identifier/response mappings.",
+      "required_evidence": "Approved diagnostic service authority and independent benign client fixtures."
+    },
+    {
+      "id": "ZARC-ADOPT-018",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select ASAM SOVD version and map approved diagnostic content.",
+      "required_evidence": "Independent compliant client and reviewed unsupported content mapping."
+    },
+    {
+      "id": "ZARC-ADOPT-019",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select COVESA VSS version and explicit unit/quality/schema mapping.",
+      "required_evidence": "Independent old/new schema fixtures and approved authority mapping."
+    },
+    {
+      "id": "ZARC-ADOPT-020",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select lawful Eclipse S-CORE release and explicit service boundary.",
+      "required_evidence": "Independent integration against pinned version."
+    },
+    {
+      "id": "ZARC-ADOPT-021",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select each intended legacy profile and allocate semantic and authority mapping.",
+      "required_evidence": "Independent physical legacy peer/gateway evidence per advertised protocol; authorized specifications."
+    },
+    {
+      "id": "ZARC-ADOPT-022",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Plan independent standalone and four-controller zonal/hybrid benches with common typed workload.",
+      "required_evidence": "Physical CAN/CAN FD/LIN peers, four independent controllers, failure-domain and equivalent behavior evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-023",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate raw perception traffic outside constrained controller; specify supervision contract.",
+      "required_evidence": "Approved workload and measured interference/resource bounds."
+    },
+    {
+      "id": "ZARC-ADOPT-024",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare configuration-specific assurance argument structure and evidence references.",
+      "required_evidence": "Independent exact-scope safety review, approved safety-manual assumptions and unresolved finding disposition."
+    },
+    {
+      "id": "ZARC-ADOPT-025",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare safety work product responsibility and change-impact review plan.",
+      "required_evidence": "Product-specific audit, independence decisions and controlled change exercise."
+    },
+    {
+      "id": "ZARC-ADOPT-026",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare defensive lifecycle work-product map and accountable roles linked to ASR-003.",
+      "required_evidence": "Responsible integrator review of applicable lifecycle obligations and work products."
+    },
+    {
+      "id": "ZARC-ADOPT-027",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare configuration/update evidence mapping for selected regulated product.",
+      "required_evidence": "Responsible vehicle program applicability and compliance evidence review; no type approval."
+    },
+    {
+      "id": "ZARC-ADOPT-028",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Agree multi-controller update dependency order, compatibility windows, offline handling and recovery policy.",
+      "required_evidence": "Approved deployment plan and independent benign multi-node interruption fixtures."
+    },
+    {
+      "id": "ZARC-ADOPT-029",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate purpose, minimization, access, retention and deletion before collecting selected sensitive data.",
+      "required_evidence": "Approved data inventory, jurisdictional review and evidence of expiry/export behavior."
+    },
+    {
+      "id": "ZARC-ADOPT-030",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare product/market applicability inventory with allocated responsibilities and open findings.",
+      "required_evidence": "Qualified jurisdiction-specific reviewer and product inputs."
+    },
+    {
+      "id": "ZARC-ADOPT-031",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Publish responsible vulnerability-disclosure and incident-response process with synthetic maintenance drill.",
+      "required_evidence": "Accountable contact/channel approval and reviewed actual triage/response responsibilities."
+    },
+    {
+      "id": "ZARC-ADOPT-033",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare selected toolchain inventory, intended use and validation evidence plan.",
+      "required_evidence": "Approved safety tool confidence assessment and selected validation evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-035",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Package pinned SDK/build/test/evidence workflow and document missing dependency behavior.",
+      "required_evidence": "Independent clean environment rebuild, offline-cache/license review and admitted profile."
+    },
+    {
+      "id": "ZARC-ADOPT-037",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Prepare benign service/provider templates and standalone build fixture preserving core.",
+      "required_evidence": "Independent developer adds allocated benign service without generic runtime changes."
+    },
+    {
+      "id": "ZARC-ADOPT-044",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Prepare staged migration workflow and explicit fallback plan linked to selected authorized legacy inputs.",
+      "required_evidence": "Independent integrator and conventional peers; actual lawful imports, effort and equivalent behavior."
+    },
+    {
+      "id": "ZARC-ADOPT-045",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Specify representative kit signal inventory distinguishing simulated and physical channels.",
+      "required_evidence": "Approved BOM/wiring and independent reproduction of at least 50 configured contracts with physical interface evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-056",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define model artifact metadata, schema, preprocessing, precision and runtime compatibility for selected advisory scope.",
+      "required_evidence": "Approved model artifact provenance and independent matched/mismatch fixture results."
+    },
+    {
+      "id": "ZARC-ADOPT-057",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate advisory model memory, storage, execution, energy and concurrency budget for exact target.",
+      "required_evidence": "Actual independent target workload and uncertainty measurements."
+    },
+    {
+      "id": "ZARC-ADOPT-058",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify typed advisory input provenance, quality, unit, age and preprocessing contract.",
+      "required_evidence": "Approved domain boundaries and benign missing/stale/range fixtures."
+    },
+    {
+      "id": "ZARC-ADOPT-059",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify advisory output identity, freshness, validity, confidence and provider-restart semantics; never grant physical authority.",
+      "required_evidence": "Approved local/external provider contract and independent expired/mismatched output fixtures."
+    },
+    {
+      "id": "ZARC-ADOPT-061",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select approved authenticity and model deployment provider, separate from firmware identity.",
+      "required_evidence": "Signed benign model fixtures, approved resource/schema/runtime admission and interruption evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-062",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate last accepted model or disabled fallback and firmware/model compatibility.",
+      "required_evidence": "Approved security and recovery policy; independent interrupted activation/restart evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-063",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare data provenance, rights, held-out split and metric record for approved advisory model.",
+      "required_evidence": "Lawful representative dataset and independently reproduced evaluation."
+    },
+    {
+      "id": "ZARC-ADOPT-064",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare versioned benign domain-boundary and sensor-degradation evaluation plan.",
+      "required_evidence": "Approved domain/scenarios and independent performance/fallback measurements."
+    },
+    {
+      "id": "ZARC-ADOPT-065",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare reference/quantized/provider output comparison and exact tolerance declaration.",
+      "required_evidence": "Approved pinned dataset and independent numerical/task equivalence results."
+    },
+    {
+      "id": "ZARC-ADOPT-067",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify bounded monitoring summaries and retention under approved data/resource policy.",
+      "required_evidence": "Selected model and replayed benign distribution-change evidence with measured delay."
+    },
+    {
+      "id": "ZARC-ADOPT-068",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define candidate model-change record linking versioned evaluation and accountable change-impact approval.",
+      "required_evidence": "Actual approved revision and deployment admission evidence; no online learning authorized."
+    },
+    {
+      "id": "ZARC-ADOPT-069",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare advisory insufficiency, domain and failure-containment assurance argument outline.",
+      "required_evidence": "Independent system-level assessment and accepted residual risk; no direct physical authority."
+    },
+    {
+      "id": "ZARC-ADOPT-070",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare pinned advisory benchmark measurement plan for accuracy, latency, memory and energy.",
+      "required_evidence": "Independent workload/provider/hardware/model/variance evidence and methodology review."
+    },
+    {
+      "id": "ZARC-ADOPT-074",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Prepare separate benign domain-pack build metadata and dependencies against common core.",
+      "required_evidence": "Approved body/sensor/thermal reference allocations, independent build evidence and domain assumptions."
+    },
+    {
+      "id": "ZARC-ADOPT-077",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select authorized read-only service inventory/history and approved maintenance transition contract.",
+      "required_evidence": "Independent service client and actual provenance/unavailable-state evidence."
+    },
+    {
+      "id": "ZARC-ADOPT-080",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare pilot acceptance and IP/evidence-sharing checklist with unresolved inputs.",
+      "required_evidence": "Actual partner agreement, workload/baseline and outcomes; no endorsement."
+    },
+    {
+      "id": "ZARC-ADOPT-081",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare comparative participant task/staffing/time and manual-step record.",
+      "required_evidence": "Independent actual participant results and approved equivalent baseline."
+    },
+    {
+      "id": "ZARC-ADOPT-082",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare portfolio stakeholder and topology evidence inventory with each missing evaluation open.",
+      "required_evidence": "Independent OEM, Tier 1/2, semiconductor and developer evaluations and substantiated comparisons."
+    },
+    {
+      "id": "ZARC-ASR-001",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare exact safety item assumptions, responsibility and allocation record; no safety claim.",
+      "required_evidence": "Agreed DIA, hazard and FTTI allocation by responsible parties."
+    },
+    {
+      "id": "ZARC-ASR-002",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Inventory interference resources, shared power/reset and allocated independence.",
+      "required_evidence": "Independent freedom-from-interference analysis and accepted evidence or explicit exclusion."
+    },
+    {
+      "id": "ZARC-ASR-003",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare defensive risk/control allocation and trace record for exact intended configuration.",
+      "required_evidence": "Responsible integrator-approved TARA, controls and residual-risk disposition."
+    },
+    {
+      "id": "ZARC-ASR-005",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Allocate approved identity/credential provider and lifecycle ownership.",
+      "required_evidence": "Authorized provisioning, rotation, revocation and duplicate-identity refusal evidence; hardware storage if allocated."
+    },
+    {
+      "id": "ZARC-ASR-009",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare lifecycle safety analysis record spanning reset, startup, update and shutdown.",
+      "required_evidence": "Independent accepted hazard and lifecycle fault response allocation."
+    },
+    {
+      "id": "ZARC-ASR-010",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Document selected safety communication provider assumptions and fault-model analysis obligations.",
+      "required_evidence": "Independent accepted residual-error analysis."
+    },
+    {
+      "id": "ZARC-ASR-011",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare defensive debug lifecycle, recovery conflict and supply-chain provenance review record.",
+      "required_evidence": "Joint accountable risk disposition and approved provenance."
+    },
+    {
+      "id": "ZARC-ASR-012",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select vendor silicon diagnostic interfaces and validity/escalation contract.",
+      "required_evidence": "Vendor safety assumptions and approved benign reporting fixtures."
+    },
+    {
+      "id": "ZARC-ASR-013",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Allocate external safety PMIC and monitor status contract without replacing physical protection.",
+      "required_evidence": "Reviewed ownership and approved bench status evidence."
+    },
+    {
+      "id": "ZARC-ASR-014",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Specify provider abstraction and policy-controlled migration using existing approved cryptographic providers.",
+      "required_evidence": "Two approved configurations and independent compatibility/refusal/resource evidence."
+    },
+    {
+      "id": "ZARC-ASR-026",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select native verified-boot trust-chain provider and approved image policy.",
+      "required_evidence": "Authorized signed-image fixtures and actual target trust-chain verification."
+    },
+    {
+      "id": "ZARC-ASR-027",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Specify data/credential/identity disposition and authorized decommission procedure without live execution.",
+      "required_evidence": "Approved retention/deletion policy and independent benign replacement evidence."
+    },
+    {
+      "id": "ZARC-ASR-028",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Identify allocated detection-to-response timing evidence for each agreed fault reaction.",
+      "required_evidence": "Approved FTTI and independent actual fault-response timing on selected configuration."
+    },
+    {
+      "id": "ZARC-CON-019",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select pinned native ISO-TP profile and derive benign size, timeout and delivery-failure fixtures.",
+      "required_evidence": "Lawful specification and independent compliant diagnostic peer."
+    },
+    {
+      "id": "ZARC-CON-020",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select pinned DoIP binding and approved diagnostic routing/lifecycle/resource scope.",
+      "required_evidence": "Independent compliant discovery and benign diagnostic peer; no unapproved diagnostic authority."
+    },
+    {
+      "id": "ZARC-CON-021",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select supported SOME/IP discovery version and service/subscription identity contract.",
+      "required_evidence": "Independent service appearance, expiry, withdrawal and restart evidence."
+    },
+    {
+      "id": "ZARC-CON-022",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define generated mapping schema with explicit conversion, authority, freshness and drop policy.",
+      "required_evidence": "Approved mapping inputs and independent multi-network golden fixtures."
+    },
+    {
+      "id": "ZARC-CON-027",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select one versioned nonautomotive adapter and explicitly allocate placement and operations.",
+      "required_evidence": "Independent compatible peer normal/unavailable/version-mismatch tests without compulsory core change."
+    },
+    {
+      "id": "ZARC-CON-028",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify coherent generation and complete/incomplete group contract; derive candidate boundary tests.",
+      "required_evidence": "Approved producer/consumer concurrency, member ownership and stale-generation semantics."
+    },
+    {
+      "id": "ZARC-CON-029",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Allocate approved end-to-end safety communication provider and contract without custom safety claims.",
+      "required_evidence": "Independent benign conformance, accepted fault model and residual-error analysis under ASR-010."
+    },
+    {
+      "id": "ZARC-CON-030",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify cyclic transmission and receive deadline quality policy with selected native provider.",
+      "required_evidence": "Approved timing allocation and independently measured missed-period and uncertainty evidence."
+    },
+    {
+      "id": "ZARC-CON-031",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify selected legacy frame mappings, numeric representation and rejection policy before implementing conversion.",
+      "required_evidence": "Approved lawful encoding specification and independent golden vectors."
+    },
+    {
+      "id": "ZARC-CON-033",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select lawful versioned observation or diagnostic exchange binding outside minimal images.",
+      "required_evidence": "Independent consumer validates units, losses and unsupported fields."
+    },
+    {
+      "id": "ZARC-HOST-011",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Obtain selected hypervisor resource, device, reset and failure-domain allocation.",
+      "required_evidence": "Actual VM/physical resource isolation review and evidence."
+    },
+    {
+      "id": "ZARC-HOST-014",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define export allowlist, actual identity/provenance, freshness and bounded retention contract.",
+      "required_evidence": "Approved data policy, external host fixture and privacy disposition."
+    },
+    {
+      "id": "ZARC-HOST-015",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define external coordinator rollout state and pause/recovery decision contract, not embedded mandatory fleet control.",
+      "required_evidence": "Approved stop criterion and independent simulated cohort outcomes."
+    },
+    {
+      "id": "ZARC-NET-003",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate versioned processor-domain ownership, boot image dependencies, memory and DMA initialization.",
+      "required_evidence": "Reviewed SoC resource facts and physical independent restart compatibility evidence."
+    },
+    {
+      "id": "ZARC-NET-005",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select CAN XL or FlexRay scope and lawful native/provider integration.",
+      "required_evidence": "Physical network constraints and independent selected protocol peer."
+    },
+    {
+      "id": "ZARC-NET-010",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate redundant path identity, quality, duplicate disposition and delivery semantics separate from command authority.",
+      "required_evidence": "Approved redundant network design and independent removal/restoration tests."
+    },
+    {
+      "id": "ZARC-NET-011",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select approved standard protection provider and document key-lifecycle ownership and failure policy.",
+      "required_evidence": "Responsible security review and independent conformance/latency evidence; no new cryptography."
+    },
+    {
+      "id": "ZARC-PL-006",
+      "workstream": "PHYSICAL_BENCH",
+      "next_action": "Prepare identical benign application/core source and two native target build plans; isolate provider changes.",
+      "required_evidence": "Two independent physical MCU vendors, approved boards, independent conformance, effort and footprint reports."
+    },
+    {
+      "id": "ZARC-PL-018",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select versioned native/vendor accelerator provider and declare supported precision, alignment, memory and timeout capabilities.",
+      "required_evidence": "Lawful provider access and independent CPU/accelerator equivalence on approved workload."
+    },
+    {
+      "id": "ZARC-RT-007",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Implement offline declared lock acquisition/hold/blocking audit and synthetic invalid-path fixtures in this increment.",
+      "required_evidence": "Exhaustive reviewed source paths, priority control allocation and actual contention measurements."
+    },
+    {
+      "id": "ZARC-RT-029",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate accelerator queue, buffer, completion, concurrency and reset limits before candidate job-admission tests.",
+      "required_evidence": "Approved provider contract and independent deterministic workload measurements."
+    },
+    {
+      "id": "ZARC-RT-033",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Implement paired instrumentation observation arithmetic and incompatible-build rejection fixtures in this increment.",
+      "required_evidence": "Actual independently selectable instrumentation build pair, source-diff review and acquired overhead measurements."
+    },
+    {
+      "id": "ZARC-SUP-006",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select authorized legacy input formats and define explicit unsupported/loss reporting.",
+      "required_evidence": "Lawful DBC/LDF/ARXML or selected descriptions and independent semantic translation fixtures."
+    },
+    {
+      "id": "ZARC-SUP-011",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare common-core variant packaging, license and separate customer input design.",
+      "required_evidence": "Two independently integrated customer variants, confidentiality and SUP-017 acceptance evidence."
+    },
+    {
+      "id": "ZARC-SUP-014",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select versioned engineering exchange format and stable trace identity mapping.",
+      "required_evidence": "Independent consumer round trip and documented unsupported fields; lawful format inputs."
+    },
+    {
+      "id": "ZARC-SUP-015",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Prepare versioned comparison methodology and lawful source inventory, then conduct current scoped research.",
+      "required_evidence": "Accountable review of relevant pinned public/authorized standards and industry/competitor evidence."
+    },
+    {
+      "id": "ZARC-SUP-017",
+      "workstream": "INDEPENDENT_APPROVAL_REQUIRED",
+      "next_action": "Prepare controlled product clause-to-Z12 mapping and confidentiality boundaries.",
+      "required_evidence": "Two actual authorized partner packages, contracted quality obligations and acceptance reviews."
+    },
+    {
+      "id": "ZARC-SVC-014",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select lawful XCP/A2L interface and scoped typed measurement/calibration operations.",
+      "required_evidence": "Approved authority and independent engineering-client conformance."
+    },
+    {
+      "id": "ZARC-SVC-019",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify per-network sleep/wake state, repeated wake event accounting and unavailable semantics.",
+      "required_evidence": "Approved network policy and independent peer including loss and simultaneous wake reasons."
+    },
+    {
+      "id": "ZARC-SVC-023",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify power-domain dependencies and validity/fallback declarations without implementing electrical protection.",
+      "required_evidence": "Approved low-voltage wiring, inrush limits and independently verified interrupted transitions."
+    },
+    {
+      "id": "ZARC-SVC-025",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate event enable/storage policy distinct from observed fault quality; derive diagnostic-event tests.",
+      "required_evidence": "Approved qualification boundaries and independent storage policy evidence."
+    },
+    {
+      "id": "ZARC-SVC-026",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Specify benign function inhibition rules and stale/unknown diagnostic semantics.",
+      "required_evidence": "Approved event/function matrix, independent unaffected-function checks."
+    },
+    {
+      "id": "ZARC-SVC-027",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Allocate bounded notification and storage disposition from actual minimum hold-up time.",
+      "required_evidence": "Approved benign bench power-loss timing and missing-notification recovery evidence."
+    },
+    {
+      "id": "ZARC-SYS-009",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Agree accelerator ownership, advisory-only authority, per-job budgets and unavailable behavior before implementing a provider.",
+      "required_evidence": "Approved authority allocation and independent local-function timing under accelerator load."
+    },
+    {
+      "id": "ZARC-SYS-014",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Define versioned zone topology descriptor and checks for exclusive I/O ownership, power/wake dependencies and routes.",
+      "required_evidence": "Reviewed physical wiring and mandatory endpoint inventory."
+    },
+    {
+      "id": "ZARC-SYS-015",
+      "workstream": "ALLOCATION_REQUIRED",
+      "next_action": "Obtain single-owner failover and synchronization contract before isolated benign state-machine work.",
+      "required_evidence": "Approved degraded non-actuating state and independent peer-loss/partition/restart bench."
+    },
+    {
+      "id": "ZARC-VER-014",
+      "workstream": "PROVIDER_PEER_REQUIRED",
+      "next_action": "Select lawful versioned co-simulation interface with timestep and model limitations.",
+      "required_evidence": "Independent simulator, pinned benign scenario and approved numeric tolerance."
+    },
+    {
+      "id": "ZARC-VER-016",
+      "workstream": "REPOSITORY_ENGINEERING",
+      "next_action": "Extend candidate configuration/feature interaction CI evidence inventory; preserve nonadmitted status.",
+      "required_evidence": "Approved admitted release set, interaction coverage rationale, exact input and budget verification."
+    }
+  ]
+}
