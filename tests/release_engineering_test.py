@@ -14,7 +14,8 @@ from evidence_io import (atomic_write, checked_output, dumps, loads, read_bytes,
 from patch_uart_emulator import main as patch_uart_main, patch as patch_uart
 from supplier_admission import (validate, validate_api_lifecycle, upgrade_is_compatible,
                                 validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP,
-                                validate_roadmap_review)
+                                validate_roadmap_review, validate_advisory_artifact,
+                                evaluate_advisory_fixture, validate_advisory_change)
 
 class Tests(unittest.TestCase):
     def test_hash_and_scope(self):
@@ -339,6 +340,103 @@ class Tests(unittest.TestCase):
             mutate(plan)
             with self.subTest(plan=plan),self.assertRaises(ValueError):
                 validate_roadmap_review(plan)
+
+
+    def advisory_fixture(self):
+        import copy
+        artifact = b"benign synthetic fixture, not a model"
+        meta = {"provider":"fixture-provider","model":"fixture","revision":2,
+                "digest":hashlib.sha256(artifact).hexdigest(),"schema":"fixture-v1",
+                "preprocessing":"fixture-pre-v1","runtime":"fixture-runtime-v1",
+                "precision":"int32","operation":"READ_ONLY_ADVISORY","shape":[2],
+                "unit":"fixture-unit","source":"fixture-source","timebase":"fixture-ticks"}
+        policy = {"now":20,"epoch":1,"max_age":10,"min_value":-100,"max_value":100,
+                  "min_confidence":750,"max_validity":10}
+        sample = {"source":meta["source"],"sequence":3,"tick":10,"timebase":meta["timebase"],
+                  "unit":meta["unit"],"preprocessing":meta["preprocessing"],"quality":"VALID",
+                  "values":[-100,100],"epoch":1,"job":7}
+        advice = {"identity":copy.deepcopy(meta),"epoch":1,"job":7,"input_sequence":3,
+                  "produced":15,"valid_from":15,"valid_until":25,"confidence_permille":750,
+                  "kind":"ADVISORY_ONLY","value":12}
+        return meta,artifact,copy.deepcopy(meta),policy,sample,advice
+
+    def test_advisory_artifact_contract_and_input_quality(self):
+        args=self.advisory_fixture()
+        self.assertEqual(validate_advisory_artifact(*args[:3]),args[0])
+        for key,value in (("shape",[3]),("shape",[True]),("revision",3),
+                          ("operation","ACTUATE"),("digest","a"*64),("runtime","other")):
+            meta,artifact,expected,*_=self.advisory_fixture()
+            meta[key]=value
+            with self.subTest(key=key,value=value),self.assertRaises(ValueError):
+                validate_advisory_artifact(meta,artifact,expected)
+        with self.assertRaises(ValueError):
+            validate_advisory_artifact(args[0],b"wrong bytes",args[2])
+        for key,value,status in (("tick",9,"INPUT_STALE"),("tick",21,"INPUT_INVALID"),
+                                 ("values",[101,0],"INPUT_INVALID"),
+                                 ("values",[True,0],"INPUT_INVALID"),
+                                 ("preprocessing","old","INPUT_INVALID"),
+                                 ("quality","FAULT","INPUT_INVALID"),
+                                 ("unit","wrong","INPUT_INVALID"),
+                                 ("epoch",2,"INPUT_INVALID")):
+            args=self.advisory_fixture()
+            args[4][key]=value
+            result=evaluate_advisory_fixture(*args)
+            self.assertEqual(result["status"],status)
+            self.assertIsNone(result["advisory_value"])
+        args=self.advisory_fixture()
+        del args[4]["source"]
+        self.assertEqual(evaluate_advisory_fixture(*args)["status"],"INPUT_INVALID")
+
+    def test_advisory_output_is_never_physical_state(self):
+        result=evaluate_advisory_fixture(*self.advisory_fixture())
+        self.assertEqual(result["status"],"CANDIDATE_ADVICE_ONLY")
+        self.assertEqual(result["advisory_value"],12)
+        self.assertFalse(result["physical_state_confirmed"])
+        self.assertFalse(result["authority_granted"])
+        for key,value,status in (("confidence_permille",749,"ADVICE_LOW_CONFIDENCE"),
+                                 ("valid_until",19,"ADVICE_EXPIRED_OR_NOT_YET_VALID"),
+                                 ("epoch",2,"ADVICE_INVALID"),
+                                 ("job",8,"ADVICE_INVALID"),
+                                 ("input_sequence",4,"ADVICE_INVALID"),
+                                 ("kind","CONTROL","ADVICE_INVALID"),
+                                 ("value",101,"ADVICE_INVALID")):
+            args=self.advisory_fixture()
+            args[5][key]=value
+            result=evaluate_advisory_fixture(*args)
+            self.assertEqual(result["status"],status)
+            self.assertIsNone(result["advisory_value"])
+            self.assertFalse(result["authority_granted"])
+        args=self.advisory_fixture()
+        args[5]["identity"]["revision"]=1
+        self.assertEqual(evaluate_advisory_fixture(*args)["status"],"ADVICE_INVALID")
+        args=self.advisory_fixture()
+        del args[5]["identity"]
+        self.assertEqual(evaluate_advisory_fixture(*args)["status"],"ADVICE_UNAVAILABLE")
+        args=self.advisory_fixture()
+        args[3]["epoch"]=2
+        args[4]["epoch"]=2
+        self.assertEqual(evaluate_advisory_fixture(*args)["status"],"ADVICE_INVALID")
+
+    def test_advisory_change_requires_evaluation_and_review_identity(self):
+        previous={"model":"fixture","revision":1,"digest":"a"*64}
+        candidate={"model":"fixture","revision":2,"digest":"b"*64}
+        evaluation={"identity":dict(candidate),"result":"DECLARED_EVALUATED",
+                    "evidence_ref":"synthetic evaluation"}
+        review={"identity":dict(candidate),
+                "evaluation_digest":hashlib.sha256(dumps(evaluation,sort_keys=True).encode("utf-8")).hexdigest(),
+                "review_ref":"synthetic review","disposition":"DECLARED_REVIEW_FOR_ADMISSION"}
+        result=validate_advisory_change(previous,candidate,evaluation,review)
+        self.assertFalse(result["approval_asserted"])
+        self.assertFalse(result["deployment_authorized"])
+        self.assertFalse(result["online_learning_authorized"])
+        for bad in (dict(evaluation,result="NOT_RUN"),dict(evaluation,identity=previous),
+                    dict(evaluation,evidence_ref=""),dict(evaluation,evidence_ref="changed")):
+            with self.assertRaises(ValueError):
+                validate_advisory_change(previous,candidate,bad,review)
+        with self.assertRaises(ValueError):
+            validate_advisory_change(previous,candidate,evaluation,dict(review,review_ref=""))
+        with self.assertRaises(ValueError):
+            validate_advisory_change(previous,candidate,evaluation,dict(review,disposition="APPROVED"))
 
 if __name__=="__main__":
     unittest.main()
