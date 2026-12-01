@@ -286,6 +286,21 @@ Adequacy review confirms:
 
 Missing or conflicted review cannot satisfy the affected gate. This design does not perform independent review.
 
+
+
+### 9.5 Provider/peer evidence intake for the remaining twenty gaps
+
+The reference trace at `00be22ae6f7b9cd6883e5b2b6d09b1be61c19907` contains twenty unmapped PROVIDER_PEER_REQUIRED allocations. The [offline intake tool](../../tools/provider_evidence_intake.py) groups them by independent evidence scope, checks complete reference membership and canonical consistency, and retains missing selections, scope/edition, ownership, independent peer/review references and case records. Each submitted observation binds the exact declared provider, version, configuration and allocation snapshot; supplied evidence bytes are checked against declared digests. The [synthetic regression suite](../../tests/provider_evidence_intake_test.py) covers each work group and mismatched, missing and malformed inputs.
+
+| Parallel work group | Z12 IDs (ZARC prefix omitted) | Count |
+|---|---|---:|
+| NETWORK AND SERVICE | `CON-019`, `CON-020`, `CON-021`, `CON-027`, `CON-029`, `NET-005`, `ADOPT-012`, `ADOPT-015` | 8 |
+| ENGINEERING EXCHANGE | `SVC-014`, `ADOPT-017`, `ADOPT-020`, `CON-033` | 4 |
+| HOST AND HARDWARE | `HOST-011`, `ASR-012`, `ASR-013` | 3 |
+| SECURITY AND MODEL ASSURANCE | `NET-011`, `ASR-005`, `ASR-014`, `ASR-026`, `ADOPT-061` | 5 |
+
+The categories in the tool are review prompts derived from the canonical acceptance criteria, not alternative test specifications or product allocations. The intake API accepts a group, baseline/trace snapshots, JSON allocation and observation snapshots, and a digest-to-bytes evidence dictionary. No selected provider, runtime integration, protocol operations, actual hardware, independent review or acceptance is supplied by the tool. A declared match is not a PASS; the canonical verdict stays NOT RUN. All twenty original candidate source/test gaps are retained until actual relevant implementation and test paths are reviewed. Keep restricted standards, credentials, confidential supplier/customer evidence and operational logs outside public CI. Only authorized nonconfidential snapshots or synthetic data are suitable here. Exact provider selection, scope review, independent execution and accountable disposition remain OPEN.
+
 ## 10. Bidirectional trace model
 
 `PROPOSED_DESIGN`: maintain a typed graph, not a list of hyperlinks:
