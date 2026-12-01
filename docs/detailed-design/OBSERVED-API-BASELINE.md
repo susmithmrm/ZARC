@@ -431,3 +431,7 @@ Result: **PASS — 19 headers, 19 units, 112 symbols, exact tokenized declaratio
 ### Successor source identity note
 
 The historical source identity in this record is retained. The candidate D05 correction in `src/runtime_wire.c` changes only initial HELLO version arguments to the existing connect constants; the public declaration, definition line and ABI remain unchanged. The architecture gate separately checks the exact historical and current blobs. See [WP04](WP04-CONNECTIVITY-HOST.md) for the residual compatibility work.
+
+### Successor direct cache invalidation verification
+
+The historical inspected-source record above is unchanged. The current [connect contract test](../../tests/connect_tests.c) adds a direct regression for the previously unreferenced cache invalidation API: clearing validity without erasing retained identity/value, rejecting event admission while invalid, repeated invalidation, null no-op and reacquisition through a distinct observation epoch. The architecture validator retains both exact historical and successor test blobs and verifies the successor direct call. Historical missing-test metadata remains historical; the live candidate test-reference inventory has no unmapped public symbol when this check passes. This is not a closure of the separate cache reconciliation policy or proof of product acceptance. Execution results come from applicable CI for the exact successor revision.
