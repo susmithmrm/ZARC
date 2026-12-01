@@ -81,9 +81,7 @@
     {
       "id": "WP01",
       "document": "WP01",
-      "components": [
-        "C01"
-      ],
+      "components": ["C01"],
       "requirement_count": 14,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Build-time composition, native manifest projection, typed package metadata and replacement experiment."
@@ -91,13 +89,7 @@
     {
       "id": "WP02",
       "document": "WP02",
-      "components": [
-        "C02",
-        "C03",
-        "C04",
-        "C05",
-        "C06"
-      ],
+      "components": ["C02", "C03", "C04", "C05", "C06"],
       "requirement_count": 61,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Local authority, native execution, target integration, lifecycle and supervision."
@@ -105,13 +97,7 @@
     {
       "id": "WP03",
       "document": "WP03",
-      "components": [
-        "C07",
-        "C08",
-        "C09",
-        "C10",
-        "C11"
-      ],
+      "components": ["C07", "C08", "C09", "C10", "C11"],
       "requirement_count": 26,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Sensing/calibration, observation/catalog, diagnostics, persistence/migration and mode/power policy."
@@ -119,14 +105,7 @@
     {
       "id": "WP04",
       "document": "WP04",
-      "components": [
-        "C12",
-        "C13",
-        "C14",
-        "C16",
-        "C17",
-        "C18"
-      ],
+      "components": ["C12", "C13", "C14", "C16", "C17", "C18"],
       "requirement_count": 69,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Semantic sessions, native providers, protocol adaptation, trusted host, authorization and fleet/export."
@@ -134,10 +113,7 @@
     {
       "id": "WP05",
       "document": "WP05",
-      "components": [
-        "C15",
-        "C19"
-      ],
+      "components": ["C15", "C19"],
       "requirement_count": 25,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Deployment units, update/recovery and optional advisory model boundary."
@@ -145,186 +121,31 @@
     {
       "id": "WP06",
       "document": "WP06",
-      "components": [
-        "C20",
-        "C21",
-        "C22",
-        "C23",
-        "C24",
-        "C25",
-        "C26",
-        "C27",
-        "C28"
-      ],
+      "components": ["C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28"],
       "requirement_count": 72,
       "status": "DETAILED_DESIGN_FOR_REVIEW",
       "scope": "Physical/portfolio reference, SDK, simulation, build publication, trace, measurement, assurance, suppliers and adoption economics."
     }
   ],
   "interfaces": [
-    {
-      "id": "I01",
-      "primary_package": "WP04",
-      "supporting_packages": [
-        "WP02",
-        "WP03",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I02",
-      "primary_package": "WP03",
-      "supporting_packages": [
-        "WP02",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I03",
-      "primary_package": "WP03",
-      "supporting_packages": [
-        "WP02",
-        "WP04",
-        "WP05",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I04",
-      "primary_package": "WP01",
-      "supporting_packages": [
-        "WP02",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I05",
-      "primary_package": "WP02",
-      "supporting_packages": [
-        "WP03",
-        "WP05"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I06",
-      "primary_package": "WP02",
-      "supporting_packages": [
-        "WP03"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I07",
-      "primary_package": "WP03",
-      "supporting_packages": [
-        "WP05"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I08",
-      "primary_package": "WP04",
-      "supporting_packages": [
-        "WP03"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I09",
-      "primary_package": "WP04",
-      "supporting_packages": [
-        "WP03"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I10",
-      "primary_package": "WP04",
-      "supporting_packages": [
-        "WP03"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I11",
-      "primary_package": "WP01",
-      "supporting_packages": [
-        "WP02",
-        "WP03",
-        "WP04",
-        "WP05",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I12",
-      "primary_package": "WP06",
-      "supporting_packages": [
-        "WP03",
-        "WP04"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I13",
-      "primary_package": "WP05",
-      "supporting_packages": [
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I14",
-      "primary_package": "WP04",
-      "supporting_packages": [
-        "WP02",
-        "WP03",
-        "WP05"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I15",
-      "primary_package": "WP05",
-      "supporting_packages": [
-        "WP02"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I16",
-      "primary_package": "WP06",
-      "supporting_packages": [
-        "WP05"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I17",
-      "primary_package": "WP01",
-      "supporting_packages": [
-        "WP03",
-        "WP04",
-        "WP06"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    },
-    {
-      "id": "I18",
-      "primary_package": "WP06",
-      "supporting_packages": [
-        "WP02",
-        "WP04",
-        "WP05"
-      ],
-      "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"
-    }
+    {"id": "I01", "primary_package": "WP04", "supporting_packages": ["WP02", "WP03", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I02", "primary_package": "WP03", "supporting_packages": ["WP02", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I03", "primary_package": "WP03", "supporting_packages": ["WP02", "WP04", "WP05", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I04", "primary_package": "WP01", "supporting_packages": ["WP02", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I05", "primary_package": "WP02", "supporting_packages": ["WP03", "WP05"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I06", "primary_package": "WP02", "supporting_packages": ["WP03"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I07", "primary_package": "WP03", "supporting_packages": ["WP05"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I08", "primary_package": "WP04", "supporting_packages": ["WP03"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I09", "primary_package": "WP04", "supporting_packages": ["WP03"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I10", "primary_package": "WP04", "supporting_packages": ["WP03"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I11", "primary_package": "WP01", "supporting_packages": ["WP02", "WP03", "WP04", "WP05", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I12", "primary_package": "WP06", "supporting_packages": ["WP03", "WP04"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I13", "primary_package": "WP05", "supporting_packages": ["WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I14", "primary_package": "WP04", "supporting_packages": ["WP02", "WP03", "WP05"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I15", "primary_package": "WP05", "supporting_packages": ["WP02"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I16", "primary_package": "WP06", "supporting_packages": ["WP05"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I17", "primary_package": "WP01", "supporting_packages": ["WP03", "WP04", "WP06"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"},
+    {"id": "I18", "primary_package": "WP06", "supporting_packages": ["WP02", "WP04", "WP05"], "contract_status": "PROPOSED_DESIGN_OPEN_ALLOCATION"}
   ],
   "acceptance": {
     "requirements": 267,
@@ -335,61 +156,18 @@
     "candidate_tests_populated": false
   },
   "admission_gates": [
-    {
-      "id": "A01",
-      "status": "OPEN",
-      "responsible_role": "Program/System",
-      "closure_evidence": "Accountable configuration scope and affected-party agreement, with independent reviewer where allocated."
-    },
-    {
-      "id": "A02",
-      "status": "BLOCKED",
-      "responsible_role": "Platform/Native Integration",
-      "closure_evidence": "Resolved DTS/Kconfig/sysbuild graph, selected/disabled code and data, HSI ownership and actual artifact reconciliation."
-    },
-    {
-      "id": "A03",
-      "status": "BLOCKED",
-      "responsible_role": "System/Program",
-      "closure_evidence": "Approved applicability facts, scope assignments, exclusions and retained portfolio obligations."
-    },
-    {
-      "id": "A04",
-      "status": "BLOCKED",
-      "responsible_role": "Real-Time/Verification",
-      "closure_evidence": "Complete runnable/interrupt/callback inventory, approved workload, bounded handoff and valid timing analysis."
-    },
-    {
-      "id": "A05",
-      "status": "BLOCKED",
-      "responsible_role": "Real-Time/Hardware/Verification",
-      "closure_evidence": "Approved and measured startup, CPU, stack, RAM, flash, queue, energy and headroom on the exact target."
-    },
-    {
-      "id": "A06",
-      "status": "OPEN",
-      "responsible_role": "System/Security/Safety",
-      "closure_evidence": "Approved interface and lifecycle bounds, fallback, local authority, access/data, update and recovery policy."
-    },
-    {
-      "id": "A07",
-      "status": "OPEN",
-      "responsible_role": "Verification/Quality",
-      "closure_evidence": "Configuration-specific procedures, raw evidence, accountable reviewer and required independence."
-    }
+    {"id": "A01", "status": "OPEN", "responsible_role": "Program/System", "closure_evidence": "Accountable configuration scope and affected-party agreement, with independent reviewer where allocated."},
+    {"id": "A02", "status": "BLOCKED", "responsible_role": "Platform/Native Integration", "closure_evidence": "Resolved DTS/Kconfig/sysbuild graph, selected/disabled code and data, HSI ownership and actual artifact reconciliation."},
+    {"id": "A03", "status": "BLOCKED", "responsible_role": "System/Program", "closure_evidence": "Approved applicability facts, scope assignments, exclusions and retained portfolio obligations."},
+    {"id": "A04", "status": "BLOCKED", "responsible_role": "Real-Time/Verification", "closure_evidence": "Complete runnable/interrupt/callback inventory, approved workload, bounded handoff and valid timing analysis."},
+    {"id": "A05", "status": "BLOCKED", "responsible_role": "Real-Time/Hardware/Verification", "closure_evidence": "Approved and measured startup, CPU, stack, RAM, flash, queue, energy and headroom on the exact target."},
+    {"id": "A06", "status": "OPEN", "responsible_role": "System/Security/Safety", "closure_evidence": "Approved interface and lifecycle bounds, fallback, local authority, access/data, update and recovery policy."},
+    {"id": "A07", "status": "OPEN", "responsible_role": "Verification/Quality", "closure_evidence": "Configuration-specific procedures, raw evidence, accountable reviewer and required independence."}
   ],
   "source_observation": {
     "commit": "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd",
     "inspection_date": "2026-11-29",
-    "tracked_roots": [
-      "src",
-      "include",
-      "host",
-      "platform",
-      "interfaces",
-      "apps",
-      "config"
-    ],
+    "tracked_roots": ["src", "include", "host", "platform", "interfaces", "apps", "config"],
     "method": "Compare every current tracked or nonignored file in the listed roots and every existing component-catalog candidate path with its content at the inspected commit, using Git clean filters and path attributes for text/binary identity. Documentation-only successor commits do not invalidate the observation; any reviewed source content change requires re-review.",
     "carry_forward_verified": {
       "target_commit": "c626d6872cf9edd943d9773187aef43c2e960ac3",
@@ -459,23 +237,10 @@
       "title": "Observation validity can gate local runtime startup/admission/release",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime.c",
-        "include/zarc/runtime.h"
-      ],
-      "components": [
-        "C02",
-        "C05",
-        "C08"
-      ],
-      "interfaces": [
-        "I03",
-        "I05"
-      ],
-      "gates": [
-        "A04",
-        "A06"
-      ],
+      "sources": ["src/runtime.c", "include/zarc/runtime.h"],
+      "components": ["C02", "C05", "C08"],
+      "interfaces": ["I03", "I05"],
+      "gates": ["A04", "A06"],
       "owner_role": "Real-Time/Services",
       "disposition": "Define and verify observation-failure containment without weakening mandatory readiness or local safety policy."
     },
@@ -484,19 +249,10 @@
       "title": "Composition state vocabulary and combined init/start do not realize the proposed lifecycle state model",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/composition.h",
-        "src/composition.c"
-      ],
-      "components": [
-        "C05"
-      ],
-      "interfaces": [
-        "I05"
-      ],
-      "gates": [
-        "A06"
-      ],
+      "sources": ["include/zarc/composition.h", "src/composition.c"],
+      "components": ["C05"],
+      "interfaces": ["I05"],
+      "gates": ["A06"],
       "owner_role": "Platform/Lifecycle",
       "disposition": "Approve transition/state mapping and deadlines before claiming lifecycle conformance or changing the ABI."
     },
@@ -505,22 +261,10 @@
       "title": "ZARC_OP_MODE is declared but runtime dispatch has no MODE handler",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/connect.h",
-        "src/runtime_wire.c"
-      ],
-      "components": [
-        "C12",
-        "C16"
-      ],
-      "interfaces": [
-        "I01",
-        "I09"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
+      "sources": ["include/zarc/connect.h", "src/runtime_wire.c"],
+      "components": ["C12", "C16"],
+      "interfaces": ["I01", "I09"],
+      "gates": ["A06", "A07"],
       "owner_role": "Connectivity/Host",
       "disposition": "Keep unsupported; specify authorized mode semantics and vectors before implementation."
     },
@@ -529,22 +273,10 @@
       "title": "SUBSCRIBE returns one snapshot rather than a persistent subscription",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime_wire.c",
-        "include/zarc/connect.h"
-      ],
-      "components": [
-        "C08",
-        "C12"
-      ],
-      "interfaces": [
-        "I03",
-        "I10"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
+      "sources": ["src/runtime_wire.c", "include/zarc/connect.h"],
+      "components": ["C08", "C12"],
+      "interfaces": ["I03", "I10"],
+      "gates": ["A06", "A07"],
       "owner_role": "Connectivity/Observability",
       "disposition": "Document snapshot semantics; design bounded persistent delivery separately if selected."
     },
@@ -553,19 +285,10 @@
       "title": "HELLO response hardcodes version 1.0 instead of using connect version constants",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime_wire.c",
-        "include/zarc/connect.h"
-      ],
-      "components": [
-        "C12"
-      ],
-      "interfaces": [
-        "I10"
-      ],
-      "gates": [
-        "A06"
-      ],
+      "sources": ["src/runtime_wire.c", "include/zarc/connect.h"],
+      "components": ["C12"],
+      "interfaces": ["I10"],
+      "gates": ["A06"],
       "owner_role": "Connectivity",
       "disposition": "Reconcile version source and compatibility policy under reviewed change."
     },
@@ -574,22 +297,10 @@
       "title": "Observation schema lacks proposed desired state, drop counters, identity, unit, uncertainty and visibility metadata",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/controller.h",
-        "include/zarc/observations.h"
-      ],
-      "components": [
-        "C08",
-        "C17"
-      ],
-      "interfaces": [
-        "I03",
-        "I12",
-        "I14"
-      ],
-      "gates": [
-        "A06"
-      ],
+      "sources": ["include/zarc/controller.h", "include/zarc/observations.h"],
+      "components": ["C08", "C17"],
+      "interfaces": ["I03", "I12", "I14"],
+      "gates": ["A06"],
       "owner_role": "Observability/Security",
       "disposition": "Approve versioned observation/catalog schema and authorized visibility before extending the ABI."
     },
@@ -598,24 +309,10 @@
       "title": "Runtime metrics omit CPU, RAM, flash, energy, traffic rejection/high-water and observation-loss measures",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/runtime.h",
-        "src/runtime.c"
-      ],
-      "components": [
-        "C03",
-        "C08",
-        "C25"
-      ],
-      "interfaces": [
-        "I03",
-        "I04",
-        "I16"
-      ],
-      "gates": [
-        "A05",
-        "A07"
-      ],
+      "sources": ["include/zarc/runtime.h", "src/runtime.c"],
+      "components": ["C03", "C08", "C25"],
+      "interfaces": ["I03", "I04", "I16"],
+      "gates": ["A05", "A07"],
       "owner_role": "Verification/Real-Time",
       "disposition": "Allocate measurement source, units, overhead, uncertainty and retention; do not infer resource fit from current counters."
     },
@@ -624,23 +321,10 @@
       "title": "Composition descriptor lacks complete release, typed-port, resource, state-schema, maintainer and failure metadata",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/composition.h",
-        "tools/wp01_components.py"
-      ],
-      "components": [
-        "C01",
-        "C05",
-        "C21"
-      ],
-      "interfaces": [
-        "I04",
-        "I17"
-      ],
-      "gates": [
-        "A02",
-        "A06"
-      ],
+      "sources": ["include/zarc/composition.h", "tools/wp01_components.py"],
+      "components": ["C01", "C05", "C21"],
+      "interfaces": ["I04", "I17"],
+      "gates": ["A02", "A06"],
       "owner_role": "Platform/SDK",
       "disposition": "Review WP01 metadata experiment and integrate only an approved native descriptor contract."
     },
@@ -649,24 +333,10 @@
       "title": "Public uint64_t timestamps have no universal API timebase, wrap or rebasing contract",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/schedule.h",
-        "include/zarc/controller.h",
-        "src/schedule.c"
-      ],
-      "components": [
-        "C02",
-        "C03",
-        "C08"
-      ],
-      "interfaces": [
-        "I02",
-        "I03",
-        "I06"
-      ],
-      "gates": [
-        "A06"
-      ],
+      "sources": ["include/zarc/schedule.h", "include/zarc/controller.h", "src/schedule.c"],
+      "components": ["C02", "C03", "C08"],
+      "interfaces": ["I02", "I03", "I06"],
+      "gates": ["A06"],
       "owner_role": "Real-Time/System",
       "disposition": "Allocate clock identity, units, monotonicity, wrap/rebasing and cross-domain uncertainty per contract."
     },
@@ -675,23 +345,10 @@
       "title": "Native provider fixture can self-suspend for up to two 4 ms waits",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "platform/zephyr/runtime/src/provider_fixture.c",
-        "platform/zephyr/runtime/src/main.c"
-      ],
-      "components": [
-        "C02",
-        "C03",
-        "C04"
-      ],
-      "interfaces": [
-        "I02",
-        "I04"
-      ],
-      "gates": [
-        "A04",
-        "A05"
-      ],
+      "sources": ["platform/zephyr/runtime/src/provider_fixture.c", "platform/zephyr/runtime/src/main.c"],
+      "components": ["C02", "C03", "C04"],
+      "interfaces": ["I02", "I04"],
+      "gates": ["A04", "A05"],
       "owner_role": "Real-Time/Native Integration",
       "disposition": "Replace or bound handoff and repeat timing analysis; conditional no-self-suspension arithmetic is not feasibility evidence."
     },
@@ -700,26 +357,10 @@
       "title": "Desktop config/diagnostic/update journals do not establish authenticated or physically durable storage",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/config_store.h",
-        "include/zarc/diag_store.h",
-        "include/zarc/update_journal.h",
-        "platform/zephyr/adapters/storage.c"
-      ],
-      "components": [
-        "C10",
-        "C15",
-        "C17"
-      ],
-      "interfaces": [
-        "I07",
-        "I13",
-        "I14"
-      ],
-      "gates": [
-        "A05",
-        "A06"
-      ],
+      "sources": ["include/zarc/config_store.h", "include/zarc/diag_store.h", "include/zarc/update_journal.h", "platform/zephyr/adapters/storage.c"],
+      "components": ["C10", "C15", "C17"],
+      "interfaces": ["I07", "I13", "I14"],
+      "gates": ["A05", "A06"],
       "owner_role": "Storage/Security/Update",
       "disposition": "Approve provider, integrity/authentication/anti-rollback, interruption/endurance and recovery evidence for exact hardware."
     },
@@ -728,20 +369,10 @@
       "title": "Advisory implementation is opaque bounded storage, not model inference or a typed advice contract",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/advisory.h",
-        "src/advisory.c"
-      ],
-      "components": [
-        "C19"
-      ],
-      "interfaces": [
-        "I15"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
+      "sources": ["include/zarc/advisory.h", "src/advisory.c"],
+      "components": ["C19"],
+      "interfaces": ["I15"],
+      "gates": ["A06", "A07"],
       "owner_role": "ML/Platform",
       "disposition": "Keep advisory optional and non-authoritative; approve provider/job/output/fallback and evaluation contracts before implementation."
     },
@@ -750,27 +381,10 @@
       "title": "Fixed capacities and a single controller link are candidate implementation limits, not approved product allocations",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "include/zarc/controller.h",
-        "include/zarc/connect.h",
-        "include/zarc/composition.h"
-      ],
-      "components": [
-        "C01",
-        "C02",
-        "C03",
-        "C12",
-        "C13"
-      ],
-      "interfaces": [
-        "I01",
-        "I04",
-        "I10"
-      ],
-      "gates": [
-        "A02",
-        "A05"
-      ],
+      "sources": ["include/zarc/controller.h", "include/zarc/connect.h", "include/zarc/composition.h"],
+      "components": ["C01", "C02", "C03", "C12", "C13"],
+      "interfaces": ["I01", "I04", "I10"],
+      "gates": ["A02", "A05"],
       "owner_role": "System/Real-Time",
       "disposition": "Generate or approve per-configuration capacities and prove memory, queue, timing and overload behavior."
     },
@@ -779,29 +393,10 @@
       "title": "No production fleet coordinator, physical UART/network admission or heterogeneous vendor portability is established",
       "status": "OPEN",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "host/zarc_host/broker.py",
-        "host/zarc_host/services.py",
-        "platform/desktop/loopback.c"
-      ],
-      "components": [
-        "C13",
-        "C16",
-        "C18",
-        "C20",
-        "C27"
-      ],
-      "interfaces": [
-        "I10",
-        "I11",
-        "I12"
-      ],
-      "gates": [
-        "A01",
-        "A02",
-        "A05",
-        "A07"
-      ],
+      "sources": ["host/zarc_host/broker.py", "host/zarc_host/services.py", "platform/desktop/loopback.c"],
+      "components": ["C13", "C16", "C18", "C20", "C27"],
+      "interfaces": ["I10", "I11", "I12"],
+      "gates": ["A01", "A02", "A05", "A07"],
       "owner_role": "Program/Integration",
       "disposition": "Obtain approved targets, independent peers/providers, physical evidence and partner acceptance."
     },
@@ -810,457 +405,148 @@
       "title": "Resolved native graph and configured/built/deployed/observed identity remain incomplete",
       "status": "OPEN",
       "evidence_class": "PROPOSED_DESIGN",
-      "sources": [
-        "tools/wp01_graph.py",
-        "tools/swe2_build_graph.py",
-        "docs/realization/reference-design.json"
-      ],
-      "components": [
-        "C01",
-        "C23",
-        "C24"
-      ],
-      "interfaces": [
-        "I04",
-        "I11",
-        "I16",
-        "I17"
-      ],
-      "gates": [
-        "A02",
-        "A03",
-        "A07"
-      ],
+      "sources": ["tools/wp01_graph.py", "tools/swe2_build_graph.py", "docs/realization/reference-design.json"],
+      "components": ["C01", "C23", "C24"],
+      "interfaces": ["I04", "I11", "I16", "I17"],
+      "gates": ["A02", "A03", "A07"],
       "owner_role": "Platform/Verification",
       "disposition": "Reconcile native inputs, actual artifacts and deployment observations without promoting candidate projections to admission."
     }
   ],
   "review_findings": [
     {
-      "id": "RF01",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF01", "severity": "HIGH", "status": "OPEN",
       "finding": "Batch success does not imply sample acceptance, freshness or health; rejected/FAULT samples can accompany `true`.",
       "required_disposition": "Define failure/validity policy and vectors before admission.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime.c",
-        "include/zarc/runtime.h",
-        "tests/runtime_multi_tests.c"
-      ],
-      "components": [
-        "C02",
-        "C05",
-        "C06",
-        "C08"
-      ],
-      "interfaces": [
-        "I03",
-        "I05",
-        "I06"
-      ],
-      "gates": [
-        "A04",
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Real-Time/Services"
+      "sources": ["src/runtime.c", "include/zarc/runtime.h", "tests/runtime_multi_tests.c"],
+      "components": ["C02", "C05", "C06", "C08"], "interfaces": ["I03", "I05", "I06"],
+      "gates": ["A04", "A06", "A07"], "owner_role": "Real-Time/Services"
     },
     {
-      "id": "RF02",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF02", "severity": "HIGH", "status": "OPEN",
       "finding": "Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement.",
       "required_disposition": "Reconcile header, authorization policy and implementation under review.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime_wire.c",
-        "include/zarc/runtime_wire.h",
-        "tests/runtime_wire_tests.c"
-      ],
-      "components": [
-        "C12",
-        "C17"
-      ],
-      "interfaces": [
-        "I01",
-        "I10",
-        "I14"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Connectivity/Security"
+      "sources": ["src/runtime_wire.c", "include/zarc/runtime_wire.h", "tests/runtime_wire_tests.c"],
+      "components": ["C12", "C17"], "interfaces": ["I01", "I10", "I14"],
+      "gates": ["A06", "A07"], "owner_role": "Connectivity/Security"
     },
     {
-      "id": "RF03",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF03", "severity": "HIGH", "status": "OPEN",
       "finding": "In the final connected, matching-session data-operation branch, wire dispatch refreshes/mutates runtime before operation, length and scope rejection; HELLO and same-principal stale-session status paths bypass full refresh.",
       "required_disposition": "Approve ordering or validate/authorize before mutating refresh.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime_wire.c",
-        "src/runtime.c",
-        "include/zarc/runtime_wire.h"
-      ],
-      "components": [
-        "C05",
-        "C12",
-        "C17"
-      ],
-      "interfaces": [
-        "I03",
-        "I05",
-        "I10"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Runtime/Connectivity"
+      "sources": ["src/runtime_wire.c", "src/runtime.c", "include/zarc/runtime_wire.h"],
+      "components": ["C05", "C12", "C17"], "interfaces": ["I03", "I05", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Runtime/Connectivity"
     },
     {
-      "id": "RF04",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF04", "severity": "HIGH", "status": "OPEN",
       "finding": "Later desired-valued feedback can complete pending work without immutable effect-token causality.",
       "required_disposition": "Specify and verify token-correlated completion/removal.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/controller.c",
-        "src/domain.c",
-        "src/connect.c",
-        "include/zarc/controller.h"
-      ],
-      "components": [
-        "C02",
-        "C12"
-      ],
-      "interfaces": [
-        "I01",
-        "I02",
-        "I03",
-        "I05",
-        "I10"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Control/Connectivity"
+      "sources": ["src/controller.c", "src/domain.c", "src/connect.c", "include/zarc/controller.h"],
+      "components": ["C02", "C12"], "interfaces": ["I01", "I02", "I03", "I05", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Control/Connectivity"
     },
     {
-      "id": "RF05",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF05", "severity": "HIGH", "status": "OPEN",
       "finding": "Session renewal can retire expired/unknown ledger entries without provider-ownership reconciliation.",
       "required_disposition": "Prove no future execution before retention is erased.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/connect.c",
-        "src/controller.c",
-        "src/runtime_wire.c"
-      ],
-      "components": [
-        "C02",
-        "C12",
-        "C14"
-      ],
-      "interfaces": [
-        "I01",
-        "I10",
-        "I14"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Connectivity/Control"
+      "sources": ["src/connect.c", "src/controller.c", "src/runtime_wire.c"],
+      "components": ["C02", "C12", "C14"], "interfaces": ["I01", "I10", "I14"],
+      "gates": ["A06", "A07"], "owner_role": "Connectivity/Control"
     },
     {
-      "id": "RF06",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF06", "severity": "HIGH", "status": "OPEN",
       "finding": "Runtime ignores aggregate composition-start failure and can run without a failed required extension; the existing test encodes that behavior.",
       "required_disposition": "Correct readiness policy and regression expectation after admission.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime.c",
-        "src/composition.c",
-        "tests/runtime_extension_tests.c"
-      ],
-      "components": [
-        "C01",
-        "C05"
-      ],
-      "interfaces": [
-        "I04",
-        "I05",
-        "I11",
-        "I17"
-      ],
-      "gates": [
-        "A04",
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Runtime/Platform"
+      "sources": ["src/runtime.c", "src/composition.c", "tests/runtime_extension_tests.c"],
+      "components": ["C01", "C05"], "interfaces": ["I04", "I05", "I11", "I17"],
+      "gates": ["A04", "A06", "A07"], "owner_role": "Runtime/Platform"
     },
     {
-      "id": "RF07",
-      "severity": "MEDIUM",
-      "status": "OPEN",
+      "id": "RF07", "severity": "MEDIUM", "status": "OPEN",
       "finding": "Runtime release clears effect ownership before a later health refresh can fail.",
       "required_disposition": "Define atomic ownership/failure disposition and rollback boundary.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/runtime.c",
-        "src/controller.c",
-        "include/zarc/runtime.h"
-      ],
-      "components": [
-        "C02",
-        "C05",
-        "C06"
-      ],
-      "interfaces": [
-        "I03",
-        "I05",
-        "I06"
-      ],
-      "gates": [
-        "A04",
-        "A06"
-      ],
-      "owner_role": "Runtime/Control"
+      "sources": ["src/runtime.c", "src/controller.c", "include/zarc/runtime.h"],
+      "components": ["C02", "C05", "C06"], "interfaces": ["I03", "I05", "I06"],
+      "gates": ["A04", "A06"], "owner_role": "Runtime/Control"
     },
     {
-      "id": "RF08",
-      "severity": "MEDIUM",
-      "status": "OPEN",
+      "id": "RF08", "severity": "MEDIUM", "status": "OPEN",
       "finding": "An invalid snapshot cache accepts regressing generation/sequence/value.",
       "required_disposition": "Approve cache reset/reconciliation semantics.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/connect.c",
-        "include/zarc/connect.h",
-        "tests/connect_tests.c"
-      ],
-      "components": [
-        "C12",
-        "C14"
-      ],
-      "interfaces": [
-        "I03",
-        "I10",
-        "I14"
-      ],
-      "gates": [
-        "A06"
-      ],
-      "owner_role": "Connectivity/Host"
+      "sources": ["src/connect.c", "include/zarc/connect.h", "tests/connect_tests.c"],
+      "components": ["C12", "C14"], "interfaces": ["I03", "I10", "I14"],
+      "gates": ["A06"], "owner_role": "Connectivity/Host"
     },
     {
-      "id": "RF09",
-      "severity": "MEDIUM",
-      "status": "OPEN",
+      "id": "RF09", "severity": "MEDIUM", "status": "OPEN",
       "finding": "Diagnostic stale-time rejection applies only to a matching coalescing identity.",
       "required_disposition": "Approve journal-wide versus identity-scoped ordering policy.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/diagnostics.c",
-        "include/zarc/diagnostics.h",
-        "tests/diag_store_tests.c"
-      ],
-      "components": [
-        "C09"
-      ],
-      "interfaces": [
-        "I03",
-        "I07"
-      ],
-      "gates": [
-        "A06"
-      ],
-      "owner_role": "Observability/Diagnostics"
+      "sources": ["src/diagnostics.c", "include/zarc/diagnostics.h", "tests/diag_store_tests.c"],
+      "components": ["C09"], "interfaces": ["I03", "I07"],
+      "gates": ["A06"], "owner_role": "Observability/Diagnostics"
     },
     {
-      "id": "RF10",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF10", "severity": "HIGH", "status": "OPEN",
       "finding": "Zephyr PM validation failure, UART RX-enable retry state and CAN TX completion ownership are incomplete.",
       "required_disposition": "Repair adapter lifecycle/ownership with driver-specific evidence.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "platform/zephyr/adapters/device_pm.c",
-        "platform/zephyr/adapters/uart.c",
-        "platform/zephyr/adapters/can.c"
-      ],
-      "components": [
-        "C04",
-        "C13",
-        "C16"
-      ],
-      "interfaces": [
-        "I02",
-        "I04",
-        "I10"
-      ],
-      "gates": [
-        "A02",
-        "A04",
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Native Integration/Providers"
+      "sources": ["platform/zephyr/adapters/device_pm.c", "platform/zephyr/adapters/uart.c", "platform/zephyr/adapters/can.c"],
+      "components": ["C04", "C13", "C16"], "interfaces": ["I02", "I04", "I10"],
+      "gates": ["A02", "A04", "A06", "A07"], "owner_role": "Native Integration/Providers"
     },
     {
-      "id": "RF11",
-      "severity": "HIGH",
-      "status": "OPEN",
+      "id": "RF11", "severity": "HIGH", "status": "OPEN",
       "finding": "Update storage/boot ordering and startup recovery do not prove atomic durability or journal reconciliation.",
       "required_disposition": "Supply exact-target power-loss, endurance and recovery evidence.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "platform/zephyr/adapters/storage.c",
-        "platform/zephyr/adapters/boot_update.c",
-        "src/update_journal.c",
-        "src/runtime.c"
-      ],
-      "components": [
-        "C10",
-        "C15"
-      ],
-      "interfaces": [
-        "I07",
-        "I13"
-      ],
-      "gates": [
-        "A05",
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Storage/Update/Verification"
+      "sources": ["platform/zephyr/adapters/storage.c", "platform/zephyr/adapters/boot_update.c", "src/update_journal.c", "src/runtime.c"],
+      "components": ["C10", "C15"], "interfaces": ["I07", "I13"],
+      "gates": ["A05", "A06", "A07"], "owner_role": "Storage/Update/Verification"
     },
     {
-      "id": "RF12",
-      "severity": "MEDIUM",
-      "status": "OPEN",
+      "id": "RF12", "severity": "MEDIUM", "status": "OPEN",
       "finding": "Laboratory loopback is unauthenticated and host services drop sample/session timing.",
       "required_disposition": "Keep non-production; specify authenticated/timed provider contracts.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "platform/desktop/loopback.c",
-        "host/zarc_host/services.py",
-        "host/zarc_host/broker.py"
-      ],
-      "components": [
-        "C13",
-        "C16",
-        "C18"
-      ],
-      "interfaces": [
-        "I10",
-        "I11",
-        "I12"
-      ],
-      "gates": [
-        "A01",
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Host/Connectivity/Security"
+      "sources": ["platform/desktop/loopback.c", "host/zarc_host/services.py", "host/zarc_host/broker.py"],
+      "components": ["C13", "C16", "C18"], "interfaces": ["I10", "I11", "I12"],
+      "gates": ["A01", "A06", "A07"], "owner_role": "Host/Connectivity/Security"
     },
     {
-      "id": "RF13",
-      "severity": "MEDIUM",
-      "status": "OPEN",
+      "id": "RF13", "severity": "MEDIUM", "status": "OPEN",
       "finding": "Observation ring overwrite is exposed only as a later cursor gap, without an explicit loss counter.",
       "required_disposition": "Approve visible loss accounting and reconciliation semantics.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "src/observations.c",
-        "include/zarc/observations.h",
-        "tests/observation_tests.c"
-      ],
-      "components": [
-        "C08",
-        "C12"
-      ],
-      "interfaces": [
-        "I03",
-        "I10"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Observability/Connectivity"
+      "sources": ["src/observations.c", "include/zarc/observations.h", "tests/observation_tests.c"],
+      "components": ["C08", "C12"], "interfaces": ["I03", "I10"],
+      "gates": ["A06", "A07"], "owner_role": "Observability/Connectivity"
     },
     {
-      "id": "RF14",
-      "severity": "LOW",
-      "status": "CORRECTED_IN_RECORD",
+      "id": "RF14", "severity": "LOW", "status": "CORRECTED_IN_RECORD",
       "finding": "API layout width, deadline wording, reconfiguration precondition, cancellation vocabulary, symbol typo, test mapping, sensor I04 allocation and carry-forward metadata were inaccurate.",
       "required_disposition": "Retain strict JSON/Markdown/schema cross-checks; no source acceptance implied.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
-      "sources": [
-        "docs/detailed-design/observed-api-baseline.json",
-        "docs/detailed-design/OBSERVED-API-BASELINE.md",
-        "src/update_journal.c",
-        "src/domain.c",
-        "src/composition.c",
-        "src/controller.c",
-        "src/runtime.c",
-        "src/runtime_wire.c",
-        "src/connect.c",
-        "src/diagnostics.c"
-      ],
-      "components": [
-        "C01",
-        "C02",
-        "C05",
-        "C07",
-        "C08",
-        "C09",
-        "C12",
-        "C15"
-      ],
-      "interfaces": [
-        "I02",
-        "I03",
-        "I04",
-        "I05",
-        "I10",
-        "I13",
-        "I17"
-      ],
-      "gates": [
-        "A06",
-        "A07"
-      ],
-      "owner_role": "Architecture/Verification"
+      "sources": ["docs/detailed-design/observed-api-baseline.json", "docs/detailed-design/OBSERVED-API-BASELINE.md", "src/update_journal.c", "src/domain.c", "src/composition.c", "src/controller.c", "src/runtime.c", "src/runtime_wire.c", "src/connect.c", "src/diagnostics.c"],
+      "components": ["C01", "C02", "C05", "C07", "C08", "C09", "C12", "C15"],
+      "interfaces": ["I02", "I03", "I04", "I05", "I10", "I13", "I17"],
+      "gates": ["A06", "A07"], "owner_role": "Architecture/Verification"
     }
   ],
   "verification_hooks": {
     "structural_gate": "docs/verify_architecture_completion.py",
     "regression": "tests/architecture_completion_test.py",
-    "existing_baseline": [
-      "docs/verify_baseline.py",
-      "docs/verify_realization.py",
-      "docs/verify_documentation.py",
-      "docs/verify_publication.py"
-    ],
+    "existing_baseline": ["docs/verify_baseline.py", "docs/verify_realization.py", "docs/verify_documentation.py", "docs/verify_publication.py"],
     "candidate_tests": "Package documents map existing tests and explicit gaps. No candidate test result is requirement acceptance.",
-    "required_external": [
-      "Physical HIL",
-      "Two-vendor portability",
-      "Independent assessor/reviewer",
-      "Licensed standards review",
-      "Power-loss/endurance",
-      "Safety/cybersecurity allocation"
-    ]
+    "required_external": ["Physical HIL", "Two-vendor portability", "Independent assessor/reviewer", "Licensed standards review", "Power-loss/endurance", "Safety/cybersecurity allocation"]
   }
 }
