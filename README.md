@@ -6,6 +6,28 @@
 
 **Project owner and maintainer:** Drisya Chandrika Surendran · [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+## Start here
+
+ZARC is an open engineering project for embedded real-time software. It proposes a common foundation that can be configured for different vehicle and edge-controller architectures rather than requiring a separate software stack for each deployment.
+
+| If you want to… | Start with |
+|---|---|
+| Understand the project visually | [Public project site](https://zarc-labs.github.io/ZARC/) |
+| Evaluate the architecture | [Architecture index](docs/architecture/00-README.md) |
+| Build and test a candidate | [Quick start](#quick-start) and [Zephyr setup](platform/zephyr/README.md) |
+| Check progress and outstanding work | [Implementation status](docs/IMPLEMENTATION-STATUS.md) |
+| Contribute | [Contribution guide](CONTRIBUTING.md) |
+
+## Project maturity
+
+| Area | Current position |
+|---|---|
+| Requirements | Version 1.0.0 frozen for internal development |
+| Logical architecture | Published internal design snapshot |
+| Software engineering | Candidate implementations and simulator fixtures exist; coverage and evidence are configuration-specific |
+| Physical validation | Open; candidate targets do not establish hardware support |
+| Independent assurance and production release | Open; no automotive qualification claimed |
+
 ## Mission
 
 ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.
@@ -33,7 +55,7 @@ ZARC aims to become the preferred open-source real-time platform for automotive 
 
 The minimum platform includes a resolved native composition, versioned contracts, deployment-unit policy and authorized visibility. A standalone controller may use local engineering extraction; it need not run a host, cloud, networked management or AI service. Portfolio-level acceptance covers both distributed legacy networks and future multi-controller zonal/centralized architectures, independent silicon vendors, supplier component exchange and measurable lifecycle economics. No claim of support or market leadership follows from specification alone.
 
-## Explore and integrate
+## Explore the architecture and partner resources
 
 [Project site](https://zarc-labs.github.io/ZARC/) · [Vehicle architecture](https://zarc-labs.github.io/ZARC/modern-architecture.html) · [Partner guide](https://zarc-labs.github.io/ZARC/platform-adoption.html) · [Architecture index](docs/architecture/00-README.md) · [Diagrams](docs/architecture/diagrams/README.md)
 

@@ -4,7 +4,9 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 Record date 2026-11-30; reviewed source and tests at `0564acb59f4b2cd83585ef0c823c2e32bf6672ac`. Proposed CL2 readiness work, not assessment. See [scope](ASSESSMENT-SCOPE.md), [gate plan](ADMISSION-PLAN.md), [problem tracking](PROBLEM-TRACKING.md). Issues #9–12 created for the four actions.
 
-## Trace review increment
+## Historical trace review increment (2026-11-30)
+
+The counts below describe the reviewed snapshot, not the current checkout. For current counts and open work, consult the [implementation status](../IMPLEMENTATION-STATUS.md) and run its project-status command.
 
 The [live trace](../REQUIREMENT-TRACE.csv) contains 22 candidate code/test mappings supported by direct source and test inspection. Every row remains OPEN; all 267 canonical verdicts remain NOT RUN. The mapped test source is not an acceptance result or an assertion of complete coverage. Remaining 245 rows require review; external responsibility may be the correct allocation. Do not mechanically infer requirement coverage from catalog membership.
 

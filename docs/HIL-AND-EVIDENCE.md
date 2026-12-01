@@ -1,12 +1,16 @@
 # Verification trace and hardware evidence
 
-The [authoritative Z12 register](architecture/12-Requirements-Verification.csv) defines the requirement IDs, design references, verification methods and acceptance conditions. The [requirement trace](REQUIREMENT-TRACE.csv) defines open evidence allocations; implementation and test paths are assigned in the next phase. A candidate path does not claim that a requirement is verified or accepted.
+The [authoritative Z12 register](architecture/12-Requirements-Verification.csv) defines the requirement IDs, design references, verification methods and acceptance conditions. The [requirement trace](REQUIREMENT-TRACE.csv) defines open evidence allocations; candidate implementation and test paths are assigned as engineering review progresses. A candidate path does not claim that a requirement is verified or accepted.
+
+## Structural trace check
 
 Run the structural check from the repository root:
 
 ```sh
 python tools/verify_evidence.py --trace-only
 ```
+
+## Release evidence gate
 
 A release gate additionally requires an externally reviewed evidence JSON, a selected configuration and exact commit. It checks one entry per requirement, approved applicability, verdict, verification method, review fields and hash of a raw evidence artifact. It cannot independently authenticate reviewers or judge the adequacy of evidence; that remains an engineering responsibility. The structural tool treats ALL as mandatory; the implementation phase must integrate Z09's explicit configuration, release and portfolio scope and the VER-023 applicability resolver. A portfolio obligation cannot be waived by an individual image selection. A release with missing evidence fails.
 
