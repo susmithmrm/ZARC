@@ -186,22 +186,22 @@
     "candidate_experiment_additions": [
       {
         "path": "apps/sdk-template/README.md",
-        "current_blob": "0940320995c1add9d4475ec2d4f6daed5e1f397e",
+        "current_blob": "2cded2b9542048e521982c2c6e6f5906c7460182",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {
         "path": "apps/sdk-template/selftest.c",
-        "current_blob": "30faacd54f649c6857e96735c8fcb27b51344de8",
+        "current_blob": "1d2ac20775bc07d58994b2b17d70cc833347e717",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {
         "path": "apps/sdk-template/service.c",
-        "current_blob": "16f0d007d580a895a25a9f82985779bb2e4586d7",
+        "current_blob": "016f837094223cc71970356db36341f0d1f47fa2",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {
         "path": "apps/sdk-template/service.h",
-        "current_blob": "6defd9b60aab8401eb5c2c7c1168e5500dedbd07",
+        "current_blob": "d4f6edab6dcffa3b51ca32011c6d0e3666038947",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {
@@ -290,7 +290,7 @@
       "interfaces": ["I10"],
       "gates": ["A06"],
       "owner_role": "Connectivity",
-      "disposition": "Reconcile version source and compatibility policy under reviewed change."
+      "disposition": "Candidate successor replaces the two literal initial-session version arguments with the existing connect constants; exact historical and successor source identities and single-replacement regression are checked. Compatibility policy, mixed-version negotiation and acceptance remain OPEN."
     },
     {
       "id": "D06",

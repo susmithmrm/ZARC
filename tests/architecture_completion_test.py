@@ -189,6 +189,23 @@ class ArchitectureCompletionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "target maintainer metadata content changed"):
                         gate.validate(self.model)
 
+    def test_d05_exact_source_correction_is_pinned(self):
+        path = gate.D05_SOURCE_PATH
+        historical = gate.git_bytes(ROOT, "cat-file", "blob", gate.SOURCE_COMMIT + ":" + path)
+        current = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        old = b"zarc_runtime_open(r,r->controller.link.session+1u,p->principal,1,0,now)"
+        new = b"zarc_runtime_open(r,r->controller.link.session+1u,p->principal,ZARC_CONNECT_MAJOR,ZARC_CONNECT_MINOR,now)"
+        self.assertEqual(historical.count(old), 1)
+        self.assertEqual(current, historical.replace(old, new))
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.D05_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.D05_CURRENT_BLOB)
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "D05 candidate source identity changed"):
+                gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)

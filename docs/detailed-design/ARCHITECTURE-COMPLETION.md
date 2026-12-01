@@ -191,7 +191,7 @@ The completion model contains the authoritative 15-item register. The highest-im
 |---|---|---|
 | D01 | Runtime observation synchronization can gate startup/admission/release. | Prove failure containment without weakening mandatory readiness. |
 | D02 | Composition state enum and combined init/start do not realize the proposed lifecycle state model. | Approve state/transition mapping and deadlines. |
-| D03–D05 | MODE lacks dispatch; SUBSCRIBE is one snapshot; HELLO hardcodes 1.0. | Keep unsupported semantics explicit; review version/mode/subscription contracts. |
+| D03–D05 | MODE lacks dispatch; SUBSCRIBE is one snapshot; historical HELLO hardcoded 1.0. | D05 candidate uses existing connect constants; compatibility policy and mode/subscription contracts remain OPEN. |
 | D06–D07 | Observation metadata and runtime resource metrics are incomplete. | Approve versioned catalog/visibility and measurement schema. |
 | D08–D09 | Descriptor metadata and universal time/wrap rules are incomplete. | Review native descriptor and per-contract clock contracts. |
 | D10 | Native fixture self-suspends. | Bound/replace handoff and repeat timing analysis. |
@@ -274,3 +274,7 @@ Validation used the Windows x64 host, MSVC v18.11.3 and the Debug CMake configur
 - Repository hygiene: `git diff --check` PASS; REUSE contains 338 unique path allocations; no frozen controlled file or inspected implementation tree changed; no commit, push or real staging operation was performed.
 
 This record proves local structural/documentation consistency only. It does not constitute configuration admission, requirement acceptance, approved ABI, physical-target or Zephyr execution evidence, measured WCET/resource fit, HIL qualification, safety/security conformity, certification, supplier endorsement or independent review approval.
+
+### Controlled successor correction (D05)
+
+The retained runtime wire unit has a narrowly scoped candidate correction to use canonical connection version constants for initial session establishment. The historical observed API and source blob records remain unchanged; the validator checks the exact successor blob independently and the regression checks the single replacement. This is not a new approved ABI or closure of compatibility/acceptance obligations.

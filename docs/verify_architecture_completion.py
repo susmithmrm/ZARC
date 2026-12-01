@@ -40,6 +40,12 @@ TARGET_MAINTAINER_METADATA = {
     "config/targets/native-sim-zonal.json": ("214e638b6e0c1871c5733aa4cd4a5b7aea0413eb", "59c54587a82d7da2d1b26ba44de8ef81a528980d"),
 }
 
+# D05 candidate correction: exact successor source identity, not a rewrite
+# of the historical source or observed API record. Wire ABI is unchanged.
+D05_SOURCE_PATH = "src/runtime_wire.c"
+D05_BASELINE_BLOB = "19533e1f75bea4df6c918c1af6d4d3493be6c7d0"
+D05_CURRENT_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -721,6 +727,11 @@ def validate_source(root, observation, catalog, api, canonical):
             require(blob(root, path) == overlay["current_blob"],
                     "candidate experiment overlay content changed")
             continue
+        if path == D05_SOURCE_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == D05_BASELINE_BLOB, "D05 historical source identity changed")
+            require(blob(root, path) == D05_CURRENT_BLOB, "D05 candidate source identity changed")
+            continue
         if path in TARGET_MAINTAINER_METADATA:
             baseline_blob, current_blob = TARGET_MAINTAINER_METADATA[path]
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
@@ -742,6 +753,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
+        D05_SOURCE_PATH: D05_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
@@ -986,7 +998,10 @@ def validate_api(root, api_path, inspected_head, catalog, canonical, interface_c
         require(path in expected_units and path not in units, "unknown or duplicate API unit: " + str(path))
         safe_path(root, path)
         require(re.fullmatch(r"[0-9a-f]{40}", unit["blob"]), "API unit blob: " + path)
-        require(unit["blob"] == historical_blob(root, inspected_head, path) == blob(root, path),
+        require(unit["blob"] == historical_blob(root, inspected_head, path),
+                "reviewed historical API unit blob changed: " + path)
+        expected_live_blob = D05_CURRENT_BLOB if path == D05_SOURCE_PATH else unit["blob"]
+        require(blob(root, path) == expected_live_blob,
                 "reviewed API unit blob changed: " + path)
         component_ids = re.findall(r"C\d{2}", unit["component"])
         require(component_ids and len(component_ids) == len(set(component_ids)) and
