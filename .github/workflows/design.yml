@@ -17,6 +17,8 @@ jobs:
           python docs/verify_realization.py
           python tests/baseline_validation_test.py
           python tests/realization_validation_test.py
+          python tests/trace_orphan_report_test.py
+          python tools/trace_orphan_report.py --out "$RUNNER_TEMP/trace-orphan-report.json"
           python docs/verify_architecture_completion.py
           python tests/architecture_completion_test.py
           python tests/architecture_selection_test.py
@@ -55,3 +57,10 @@ jobs:
           if-no-files-found: error
       - name: Check generated target matrix
         run: python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
+      - name: Archive advisory reverse trace report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: advisory-reverse-trace-report
+          path: ${{ runner.temp }}/trace-orphan-report.json
+          if-no-files-found: warn

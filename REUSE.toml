@@ -391,3 +391,10 @@ path = ["SECURITY.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
+
+# Advisory trace audit helper and regression test.
+[[annotations]]
+path = ["tools/trace_orphan_report.py", "tests/trace_orphan_report_test.py"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
+SPDX-License-Identifier = "MIT"
