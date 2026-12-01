@@ -60,4 +60,58 @@ bool sdk_group_offer(sdk_group *, uint64_t epoch, uint64_t generation,
 /* On failure clear the output, including any previously published snapshot. */
 bool sdk_group_read(const sdk_group *, sdk_group_snapshot *);
 
+/* Synthetic observation policies only; not a diagnostic manager, network
+ * controller, synchronized clock, or permission to operate a function.
+ * All contexts have one serialized owner and are zero-initialized. */
+typedef enum {
+    SDK_EVENT_UNKNOWN, SDK_EVENT_PENDING, SDK_EVENT_CLEAR, SDK_EVENT_QUALIFIED
+} sdk_event_state;
+typedef struct {
+    uint64_t epoch, sequence, tick;
+    bool enabled, storage_enabled, required_evidence;
+    zarc_sample_quality quality;
+    sdk_event_state state;
+    unsigned consecutive_faults;
+    uint32_t recorded_faults;
+} sdk_event;
+bool sdk_event_begin(sdk_event *, uint64_t epoch, bool required_evidence);
+bool sdk_event_policy(sdk_event *, bool enabled, bool storage_enabled);
+bool sdk_event_observe(sdk_event *, uint64_t epoch, uint64_t sequence,
+                       uint64_t tick, zarc_sample_quality quality, bool fault);
+typedef enum {
+    SDK_AVAIL_UNKNOWN, SDK_AVAIL_AVAILABLE, SDK_AVAIL_INHIBITED
+} sdk_availability;
+/* Fixed two-event synthetic matrix; only masked observations are relevant.
+ * AVAILABLE is observation quality, never actual permission or authority. */
+sdk_availability sdk_event_availability(const sdk_event events[2], unsigned mask,
+                                        uint64_t now, uint64_t max_age);
+
+typedef enum {
+    SDK_NET_UNKNOWN, SDK_NET_AWAKE, SDK_NET_ASLEEP, SDK_NET_UNAVAILABLE
+} sdk_network_mode;
+typedef struct {
+    uint64_t epoch, sequence;
+    sdk_network_mode mode;
+    unsigned wake_reasons;
+    uint32_t wake_count[2];
+} sdk_network_observation;
+bool sdk_network_begin(sdk_network_observation *, uint64_t epoch);
+/* Reports observed mode. Wake bits 0/1 are synthetic; new events may carry
+ * both bits. Duplicate/old sequence is rejected; unavailable clears reasons. */
+bool sdk_network_report(sdk_network_observation *, uint64_t epoch, uint64_t sequence,
+                        sdk_network_mode mode, unsigned reasons);
+
+typedef struct {
+    uint64_t epoch, sequence, local_tick, reported_tick, uncertainty;
+    bool synchronized;
+} sdk_time_observation;
+bool sdk_time_begin(sdk_time_observation *, uint64_t epoch);
+bool sdk_time_report(sdk_time_observation *, uint64_t epoch, uint64_t sequence,
+                     uint64_t local_tick, bool synchronized,
+                     uint64_t reported_tick, uint64_t uncertainty);
+/* Return the recorded remote observation, not an extrapolated current clock.
+ * Local monotonic age is separate from the remote reported timestamp. */
+bool sdk_time_read(const sdk_time_observation *, uint64_t now, uint64_t max_age,
+                   uint64_t max_uncertainty, uint64_t *reported_tick, uint64_t *uncertainty);
+
 #endif
