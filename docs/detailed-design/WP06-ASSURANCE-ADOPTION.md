@@ -226,6 +226,8 @@ Reproducibility means a second clean authorized environment reconstructs the app
 
 PL-023/VER-005/VER-014/ADOPT-047 require deterministic scenario execution, controlled time, recorded seed, event replay and explicit model limitations. A selected FMI/equivalent interface publishes versioned inputs/outputs, time-step semantics and limitations and is exercised by an independent simulator within declared tolerance. Changed seeds/assumptions and injected benign faults are recorded, not hidden. Failed physical correlation is negative evidence; simulator agreement cannot close a physical criterion.
 
+For VER-014, the [offline trace comparator](../../tools/cosimulation_evidence.py) provides a narrow `ZARC_BENIGN_SIM_TRACE_V1` fixture profile. It pins the scenario and two supplied result snapshots by digest, checks declared provider/configuration identity, seed, fixed timestep, unit and model limitations, and compares validity and fixed-unit outputs against an exact integer tolerance. Missing or misaligned samples, invalid state/value combinations and identity drift are rejected; mismatched validity, excessive differences and absence of comparable valid outputs remain findings. [Synthetic regression tests](../../tests/cosimulation_evidence_test.py) cover these cases. No simulation is executed by the tool; this profile is not FMI conformance, independent provider verification or physical validation. Actual simulator selection, lawful interface, execution and independent review remain OPEN.
+
 ## 9. Evidence schema, classes, raw identity and review adequacy
 
 ### 9.1 Proposed I16 record
