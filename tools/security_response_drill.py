@@ -75,7 +75,7 @@ def main(argv=None):
     try:
         source = (root / args.input).resolve()
         require(source.is_relative_to(root), "input escapes repository root")
-        case = loads(read_bytes_confined(root, source))
+        case = loads(read_bytes_confined(root, source).decode("utf-8"))
         report = validate(case)
         if args.out:
             target = (root / args.out).resolve()
