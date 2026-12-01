@@ -4,6 +4,8 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
 ## 1. Authority and non-negotiable mission
 
+The canonical project name is **Zephyr Automotive Real-Time Control (ZARC)**. Use the exact full name in public-facing project identity, page titles, metadata and first mentions where appropriate; use ZARC for subsequent references and preserve stable technical identifiers, upstream names, legal notices and immutable historical baselines. Do not invent alternate expansions of ZARC.
+
 Apply this policy to every human and AI-assisted contribution, including source, tests, requirements, architecture, configuration, dependencies, tools, CI, documentation, web assets, releases and maintenance. Read it before making changes. It is the project engineering process, not a new product requirements baseline.
 
 > ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.

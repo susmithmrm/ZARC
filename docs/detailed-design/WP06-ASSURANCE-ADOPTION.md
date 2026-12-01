@@ -228,6 +228,8 @@ Reproducibility means a second clean authorized environment reconstructs the app
 
 PL-023/VER-005/VER-014/ADOPT-047 require deterministic scenario execution, controlled time, recorded seed, event replay and explicit model limitations. A selected FMI/equivalent interface publishes versioned inputs/outputs, time-step semantics and limitations and is exercised by an independent simulator within declared tolerance. Changed seeds/assumptions and injected benign faults are recorded, not hidden. Failed physical correlation is negative evidence; simulator agreement cannot close a physical criterion.
 
+For VER-014, the [offline trace comparator](../../tools/cosimulation_evidence.py) provides a narrow `ZARC_BENIGN_SIM_TRACE_V1` fixture profile. It pins the scenario and two supplied result snapshots by digest, checks declared provider/configuration identity, seed, fixed timestep, unit and model limitations, and compares validity and fixed-unit outputs against an exact integer tolerance. Missing or misaligned samples, invalid state/value combinations and identity drift are rejected; mismatched validity, excessive differences and absence of comparable valid outputs remain findings. [Synthetic regression tests](../../tests/cosimulation_evidence_test.py) cover these cases. No simulation is executed by the tool; this profile is not FMI conformance, independent provider verification or physical validation. Actual simulator selection, lawful interface, execution and independent review remain OPEN.
+
 ## 9. Evidence schema, classes, raw identity and review adequacy
 
 ### 9.1 Proposed I16 record
@@ -464,6 +466,8 @@ Every study publishes sample scope, participant independence, exact configuratio
 
 ADOPT-080 requires partner-approved pilot scope and confidential-IP handling before integration. ADOPT-081 measures independent participant environment, staffing, elapsed time to first successful build, porting hours, manual steps, failures and exact configuration. Participation or a contribution is not endorsement; actual adoption and independent substantiation are required for any leadership claim.
 
+The [candidate lifecycle evidence tool](../../tools/lifecycle_comparison.py) now provides offline `audit_pilot` and `audit_adoption_inventory` functions. These validate supplied pilot scope, trace, declared agreement and confidentiality references, participant identity and staffing, exact configuration, first-build seconds (1,800-second target), porting minutes, manual steps and failure records. Comparisons are suppressed when scope, baseline or successful measurements are missing; negative outcomes remain visible. The portfolio inventory enumerates five stakeholder groups across both topology categories and records missing evaluation and dimension references explicitly. [Synthetic regression tests](../../tests/lifecycle_comparison_test.py) check boundary values, missing baseline, duplicates, unsupported acceptance and missing groups. This is candidate evidence preparation, not verified participant independence, partner agreement, measured adoption or market leadership. Actual externally reviewed evidence remains OPEN.
+
 ## 16. Architecture review and SUP.10 change impact
 
 ### 16.1 Review before implementation or admission
@@ -608,6 +612,8 @@ All ten mission dimensions remain `OPEN` for actual feasibility/evidence. The pr
 This is candidate SWE.2 supporting detailed design for engineering/evidence responsibilities with proposed SWE.3 evidence-unit semantics; it is not completed SWE.2 acceptance or admitted SWE.3–6 implementation. Applicable process scope includes SYS.2–SYS.5, SWE.1–SWE.6, VAL.1, SUP.1/SUP.8/SUP.9/SUP.10, MAN.3/MAN.5/MAN.6, ACQ.2/ACQ.4, REU.2 and SPL.2. HWE, MLE, cybersecurity and validation activities are activated by actual responsibility/selected capability and explicitly allocated otherwise.
 
 For each release/program, maintain process ID, scope/rationale, owner, inputs, outputs, evidence location, review, dependencies and disposition. Work-product controls cover version, status, quality criteria, access, review and retention. Planned objectives, resources, risks, decisions and deviations remain MAN.3/MAN.5 records. Tool confidence, independence and process work products remain ADOPT-024–026/032–034 obligations. No capability rating, assessment or certification follows from this mapping.
+
+For ADOPT-033, [candidate tool-validation audit](../../tools/structural_coverage.py) `audit_tool_validation` reconciles declared tool identity/version/digest, intended use, potential impact and detection rationales, owner, assessment reference and positive/negative/boundary cases. It checks supplied observations against planned expected results and exact configuration/tool identity; absent results, mismatches and unavailable assessments remain findings. [Synthetic regression tests](../../tests/structural_coverage_test.py) cover matching, missing, mismatched and malformed records. It assigns no tool-confidence class, verifies no evidence authenticity, and grants no qualification or approval. Actual safety assessment, selected tool validation evidence and independent review remain OPEN.
 
 ### 20.4 Additional supporting interface handoffs
 

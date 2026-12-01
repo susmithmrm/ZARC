@@ -310,6 +310,29 @@ class ArchitectureCompletionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "RF13 candidate (source|test) identity changed|reviewed catalog candidate changed"):
                     gate.validate(self.model)
 
+    def test_canonical_project_name_governance_successor_is_exact(self):
+        path = "AGENTS.md"
+        prior = "820c90c569817187224f26038ebf64f5e4f44a4f"
+        historical = gate.git_bytes(ROOT, "cat-file", "blob", prior + ":" + path)
+        current = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        marker = b"## 1. Authority and non-negotiable mission\n\n"
+        paragraph = (b"The canonical project name is **Zephyr Automotive Real-Time Control (ZARC)**. "
+                     b"Use the exact full name in public-facing project identity, page titles, metadata "
+                     b"and first mentions where appropriate; use ZARC for subsequent references and "
+                     b"preserve stable technical identifiers, upstream names, legal notices and "
+                     b"immutable historical baselines. Do not invent alternate expansions of ZARC.\n\n")
+        self.assertEqual(historical.count(marker), 1)
+        self.assertEqual(current, historical.replace(marker, marker + paragraph))
+        self.assertEqual(gate.historical_blob(ROOT, prior, path),
+                         "bb359154eff25850470a0fed762a84ca24bf0a14")
+        self.assertEqual(gate.blob(ROOT, path), "4f422635a0c03dd149cd554b5540ac2e755ee4a8")
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "reviewed catalog candidate changed: AGENTS.md"):
+                gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)
