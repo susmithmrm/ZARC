@@ -40,6 +40,18 @@ This produces current trace counts and candidate target status. The report reads
 
 Keep local build output and generated reports under `build/`. Use exact-commit CI artifacts for shared build logs and test runs. When referencing a result from an earlier release or review, cite its commit or tag and preserve its original verdict. The published [requirements snapshot](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) and [logical architecture snapshot](https://github.com/zarc-labs/ZARC/releases/tag/architecture-v1.0.0) preserve their original records.
 
+## Exact-revision review worklist
+
+Run the existing [closure planning tool](../tools/m03_closure_plan.py) from a checkout containing the controlled reference history:
+
+```sh
+python tools/m03_closure_plan.py --revision HEAD --out build/m03-closure-plan.json
+```
+
+The CI candidate-graph artifact contains the same report. Its `review_worklist` indexes every canonical requirement, including mapped requirements that still need acceptance evidence, together with the exact source/test references, open-evidence text, owner role, historical planning category where available, and component-related deviation/gate review leads. It retains all architecture gates and findings, including corrected-in-record findings, from the same commit. The input snapshot digests are recorded. The [regression](../tests/m03_closure_plan_test.py) checks complete membership and rejects unsupported verdict changes.
+
+Use this worklist to partition evidence preparation by owner role and identify unresolved dependencies without removing mapped requirements from review. It is not a named reviewer assignment, independent assessment, approved applicability decision, execution verdict or release approval. A historical mapping-gap category does not capture every current blocker. Any actual review or acceptance must use the existing controlled evidence process.
+
 ## Remaining engineering work
 
 | Workstream | Planned result |
