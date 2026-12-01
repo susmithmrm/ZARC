@@ -297,6 +297,19 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "RF09 candidate test identity changed|reviewed catalog candidate changed"):
                 gate.validate(self.model)
 
+    def test_rf13_exact_successor_pins(self):
+        for path, historical, current in (
+                (gate.RF13_SOURCE_PATH, gate.RF13_BASELINE_BLOB, gate.RF13_CURRENT_BLOB),
+                (gate.RF13_TEST_PATH, gate.RF13_TEST_BASELINE_BLOB, gate.RF13_TEST_CURRENT_BLOB)):
+            self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), historical)
+            self.assertEqual(gate.blob(ROOT, path), current)
+            original = gate.blob
+            def changed(root, name):
+                return "0" * 40 if name == path else original(root, name)
+            with mock.patch.object(gate, "blob", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, "RF13 candidate (source|test) identity changed|reviewed catalog candidate changed"):
+                    gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)
