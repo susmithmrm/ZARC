@@ -13,7 +13,8 @@ from evidence_io import (atomic_write, checked_output, dumps, loads, read_bytes,
                          sha256_file)
 from patch_uart_emulator import main as patch_uart_main, patch as patch_uart
 from supplier_admission import (validate, validate_api_lifecycle, upgrade_is_compatible,
-                                validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP)
+                                validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP,
+                                validate_roadmap_review)
 
 class Tests(unittest.TestCase):
     def test_hash_and_scope(self):
@@ -304,6 +305,40 @@ class Tests(unittest.TestCase):
             mutate(plan)
             with self.subTest(plan=plan),self.assertRaises(ValueError):
                 validate_migration_plan(plan)
+
+
+    def roadmap_fixture(self):
+        return {"schema":1,"status":"CANDIDATE_NOT_ACCEPTED",
+                "review_date":"2026-12-01","owner":"fixture",
+                "cadence":["QUARTERLY","ANNUAL","BEFORE_MAJOR_CHANGE"],
+                "confidential_roadmaps":"UNAVAILABLE",
+                "comparisons":[{"id":category,"category":category,
+                                "source":"https://example.org/public","version":"fixture",
+                                "access_date":"2026-12-01","owner":"fixture",
+                                "trace":["ZARC-SUP-015"],"status":"OPEN",
+                                "evidence":"synthetic public source reference",
+                                "migration_limits":"not established","disposition":"review pending"}
+                               for category in ("AUTOSAR_CLASSIC","ALTERNATIVE","INDUSTRY_DIRECTION")]}
+
+    def test_roadmap_review_rejects_equivalence_without_evidence(self):
+        report=validate_roadmap_review(self.roadmap_fixture())
+        self.assertEqual(report["comparisons"],3)
+        self.assertFalse(report["approval_asserted"])
+        self.assertFalse(report["equivalence_asserted"])
+        for mutate in (
+            lambda p: p.update(status="ACCEPTED"),
+            lambda p: p.update(confidential_roadmaps="REVIEWED"),
+            lambda p: p["comparisons"].pop(),
+            lambda p: p["comparisons"][0].update(status="EQUIVALENT"),
+            lambda p: p["comparisons"][0].update(access_date="2026-12-02"),
+            lambda p: p["comparisons"][0].update(trace=[]),
+            lambda p: p["comparisons"][0].update(source="http://example.org"),
+            lambda p: p["comparisons"][0].update(migration_limits=""),
+        ):
+            plan=self.roadmap_fixture()
+            mutate(plan)
+            with self.subTest(plan=plan),self.assertRaises(ValueError):
+                validate_roadmap_review(plan)
 
 if __name__=="__main__":
     unittest.main()
