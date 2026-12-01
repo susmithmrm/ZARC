@@ -14,7 +14,7 @@ ZARC is an open engineering project built around the Zephyr real-time operating 
 
 | Your interest | Start here |
 |---|---|
-| Investors, sponsors and partners | [Project vision and proposed prototype](https://zarc-labs.github.io/ZARC/prototype.html) |
+| Investors, sponsors and partners | [Partnerships and sponsorships](https://zarc-labs.github.io/ZARC/partnerships.html) · [Proposed prototype](https://zarc-labs.github.io/ZARC/prototype.html) |
 | Vehicle manufacturers and system architects | [Interactive vehicle architecture](https://zarc-labs.github.io/ZARC/modern-architecture.html) |
 | Tier 1/2 suppliers and semiconductor vendors | [Partner adoption and candidate configurations](https://zarc-labs.github.io/ZARC/platform-adoption.html) |
 | Embedded software developers | [Quick start](#quick-start) · [Native Zephyr setup](platform/zephyr/README.md) |

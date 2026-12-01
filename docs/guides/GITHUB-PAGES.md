@@ -10,6 +10,7 @@ The public site presents the intended ZARC architecture, partner integration and
 | [Vehicle architecture](https://zarc-labs.github.io/ZARC/modern-architecture.html) | Illustrative vehicle topology and responsibilities |
 | [Partner guide](https://zarc-labs.github.io/ZARC/platform-adoption.html) | Candidate configurations and integration paths |
 | [Prototype](https://zarc-labs.github.io/ZARC/prototype.html) | Proposed demonstrator, equipment and requirements |
+| [Partnerships](https://zarc-labs.github.io/ZARC/partnerships.html) | Support pathways, publication policy, integration report templates and approved acknowledgments |
 
 ## Local preview
 

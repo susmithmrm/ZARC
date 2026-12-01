@@ -42,7 +42,7 @@ jobs:
           # Work on temporary copies so the published pages remain untouched.
           python - <<'PY'
           from pathlib import Path
-          for name in ("index", "modern-architecture", "platform-adoption", "prototype"):
+          for name in ("index", "modern-architecture", "platform-adoption", "prototype", "partnerships"):
               source = Path("site") / (name + ".html")
               check = """<script>
           window.addEventListener("load", () => {
@@ -55,7 +55,7 @@ jobs:
               source.with_name(name + "-layout-check.html").write_text(
                   source.read_text(encoding="utf-8").replace("</body>", check + "</body>"), encoding="utf-8")
           PY
-          for page in index modern-architecture platform-adoption prototype; do
+          for page in index modern-architecture platform-adoption prototype partnerships; do
             for viewport in desktop tablet mobile; do
               case "$viewport" in
                 desktop) size=1440,1000 ;;
