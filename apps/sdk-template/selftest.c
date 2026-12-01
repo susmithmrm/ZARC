@@ -144,6 +144,89 @@ static int exercise_coherent_group(void)
     return 0;
 }
 
+
+static int exercise_event_policy(void)
+{
+    sdk_event events[2] = {0};
+    CHECK(sdk_event_begin(&events[0], 1, true));
+    CHECK(sdk_event_begin(&events[1], 1, false));
+    CHECK(sdk_event_policy(&events[0], true, false));
+    CHECK(sdk_event_policy(&events[1], true, true));
+    CHECK(sdk_event_observe(&events[0], 1, 1, 10, ZARC_SAMPLE_VALID, false));
+    CHECK(sdk_event_observe(&events[1], 1, 1, 10, ZARC_SAMPLE_VALID, false));
+    CHECK(sdk_event_availability(events, 3, 10, 5) == SDK_AVAIL_AVAILABLE);
+    CHECK(sdk_event_observe(&events[0], 1, 2, 11, ZARC_SAMPLE_VALID, true));
+    CHECK(events[0].state == SDK_EVENT_PENDING);
+    CHECK(sdk_event_availability(events, 3, 11, 5) == SDK_AVAIL_UNKNOWN);
+    CHECK(!sdk_event_observe(&events[0], 1, 2, 11, ZARC_SAMPLE_VALID, true));
+    CHECK(sdk_event_observe(&events[0], 1, 3, 12, ZARC_SAMPLE_VALID, true));
+    CHECK(events[0].state == SDK_EVENT_QUALIFIED && events[0].recorded_faults == 2);
+    CHECK(sdk_event_availability(events, 3, 12, 5) == SDK_AVAIL_INHIBITED);
+    CHECK(sdk_event_availability(events, 2, 12, 5) == SDK_AVAIL_AVAILABLE);
+    CHECK(sdk_event_policy(&events[0], false, false));
+    CHECK(sdk_event_observe(&events[0], 1, 4, 13, ZARC_SAMPLE_VALID, true));
+    CHECK(events[0].state == SDK_EVENT_UNKNOWN && events[0].recorded_faults == 3);
+    CHECK(sdk_event_availability(events, 1, 13, 5) == SDK_AVAIL_UNKNOWN);
+    CHECK(sdk_event_policy(&events[0], true, false));
+    CHECK(sdk_event_availability(events, 1, 13, 5) == SDK_AVAIL_UNKNOWN);
+    CHECK(sdk_event_observe(&events[0], 1, 5, 14, ZARC_SAMPLE_VALID, false));
+    CHECK(sdk_event_availability(events, 1, 14, 5) == SDK_AVAIL_AVAILABLE);
+    CHECK(sdk_event_availability(events, 1, 20, 5) == SDK_AVAIL_UNKNOWN);
+    CHECK(sdk_event_policy(&events[1], true, false));
+    CHECK(sdk_event_observe(&events[1], 1, 2, 14, ZARC_SAMPLE_VALID, true));
+    CHECK(events[1].recorded_faults == 0 && events[1].state == SDK_EVENT_PENDING);
+    CHECK(sdk_event_observe(&events[1], 1, 3, 15, ZARC_SAMPLE_STALE, false));
+    CHECK(events[1].state == SDK_EVENT_UNKNOWN);
+    CHECK(!sdk_event_observe(&events[1], 1, 4, 14, ZARC_SAMPLE_VALID, false));
+    CHECK(!sdk_event_observe(&events[1], 1, 4, 16, ZARC_SAMPLE_UNKNOWN, true));
+    CHECK(sdk_event_begin(&events[0], 2, true));
+    CHECK(events[0].recorded_faults == 3 && !events[0].enabled);
+    CHECK(!sdk_event_observe(&events[0], 1, 6, 16, ZARC_SAMPLE_VALID, false));
+    CHECK(sdk_event_availability(events, 0, 16, 5) == SDK_AVAIL_UNKNOWN);
+    return 0;
+}
+
+static int exercise_network_and_time(void)
+{
+    sdk_network_observation network = {0}, independent = {0};
+    CHECK(sdk_network_begin(&network, 1) && sdk_network_begin(&independent, 1));
+    CHECK(sdk_network_report(&network, 1, 1, SDK_NET_ASLEEP, 0));
+    CHECK(sdk_network_report(&independent, 1, 1, SDK_NET_AWAKE, 0));
+    CHECK(!sdk_network_report(&network, 1, 2, SDK_NET_ASLEEP, 1));
+    CHECK(sdk_network_report(&network, 1, 2, SDK_NET_AWAKE, 3));
+    CHECK(network.wake_count[0] == 1 && network.wake_count[1] == 1);
+    CHECK(!sdk_network_report(&network, 1, 2, SDK_NET_AWAKE, 3));
+    CHECK(sdk_network_report(&network, 1, 3, SDK_NET_AWAKE, 1));
+    CHECK(network.wake_count[0] == 2 && network.wake_count[1] == 1);
+    CHECK(sdk_network_report(&network, 1, 4, SDK_NET_UNAVAILABLE, 0));
+    CHECK(network.wake_reasons == 0 && independent.mode == SDK_NET_AWAKE);
+    CHECK(sdk_network_begin(&network, 2));
+    CHECK(network.mode == SDK_NET_UNKNOWN && network.wake_count[0] == 0);
+    CHECK(!sdk_network_report(&network, 1, 5, SDK_NET_AWAKE, 0));
+    CHECK(!sdk_network_report(&network, 2, 1, SDK_NET_AWAKE, 4));
+    sdk_time_observation clock = {0};
+    uint64_t remote = 9, uncertainty = 9;
+    CHECK(!sdk_time_read(&clock, 0, 5, 3, &remote, &uncertainty));
+    CHECK(remote == 0 && uncertainty == 0);
+    CHECK(sdk_time_begin(&clock, 1));
+    CHECK(sdk_time_report(&clock, 1, 1, 10, true, 1000, 3));
+    CHECK(sdk_time_read(&clock, 15, 5, 3, &remote, &uncertainty));
+    CHECK(remote == 1000 && uncertainty == 3);
+    CHECK(!sdk_time_read(&clock, 16, 5, 3, &remote, &uncertainty));
+    CHECK(!sdk_time_read(&clock, 15, 5, 2, &remote, &uncertainty));
+    CHECK(!sdk_time_read(&clock, 9, 5, 3, &remote, &uncertainty));
+    CHECK(!sdk_time_report(&clock, 1, 2, 11, true, 999, 3));
+    CHECK(!sdk_time_report(&clock, 1, 2, 9, true, 1001, 3));
+    CHECK(sdk_time_report(&clock, 1, 2, 11, false, 0, 0));
+    CHECK(!sdk_time_read(&clock, 11, 5, 3, &remote, &uncertainty));
+    CHECK(sdk_time_begin(&clock, 2));
+    CHECK(!sdk_time_report(&clock, 1, 3, 12, true, 1002, 1));
+    CHECK(sdk_time_report(&clock, 2, 1, 12, true, 50, 1));
+    CHECK(sdk_time_read(&clock, 12, 5, 3, &remote, &uncertainty));
+    CHECK(remote == 50 && uncertainty == 1);
+    return 0;
+}
+
 #ifdef __ZEPHYR__
 #include <zephyr/ztest.h>
 ZTEST(zarc_sdk_template, test_lifecycle_and_read_only_provider)
@@ -154,12 +237,22 @@ ZTEST(zarc_sdk_template, test_coherent_group)
 {
     zassert_equal(exercise_coherent_group(), 0, "coherent group fixture");
 }
+ZTEST(zarc_sdk_template, test_event_policy)
+{
+    zassert_equal(exercise_event_policy(), 0, "event policy fixture");
+}
+ZTEST(zarc_sdk_template, test_network_and_time)
+{
+    zassert_equal(exercise_network_and_time(), 0, "network and time fixture");
+}
 ZTEST_SUITE(zarc_sdk_template, NULL, NULL, NULL, NULL, NULL);
 #else
 int main(void)
 {
     int result = exercise();
     if (result == 0) result = exercise_coherent_group();
+    if (result == 0) result = exercise_event_policy();
+    if (result == 0) result = exercise_network_and_time();
 #ifdef ZARC_SDK_DOMAIN_PACK
     if (result == 0) result = exercise_pack();
 #endif

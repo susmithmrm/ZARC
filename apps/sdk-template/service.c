@@ -131,3 +131,147 @@ bool sdk_group_read(const sdk_group *group, sdk_group_snapshot *out)
     for (unsigned i = 0; i < SDK_GROUP_MEMBERS; ++i) out->values[i] = group->values[i];
     return true;
 }
+
+static bool observation_quality(zarc_sample_quality quality)
+{
+    return quality == ZARC_SAMPLE_UNKNOWN || quality == ZARC_SAMPLE_VALID ||
+           quality == ZARC_SAMPLE_STALE || quality == ZARC_SAMPLE_FAULT;
+}
+
+static uint32_t increment_saturating(uint32_t value)
+{
+    return value == UINT32_MAX ? value : value + 1u;
+}
+
+bool sdk_event_begin(sdk_event *event, uint64_t epoch, bool required_evidence)
+{
+    if (!event || !epoch || epoch <= event->epoch) return false;
+    /* Preserve historical count across epoch change. It is not durable storage. */
+    uint32_t recorded = event->recorded_faults;
+    *event = (sdk_event){.epoch = epoch, .required_evidence = required_evidence,
+                        .recorded_faults = recorded};
+    return true;
+}
+
+bool sdk_event_policy(sdk_event *event, bool enabled, bool storage_enabled)
+{
+    if (!event || !event->epoch) return false;
+    if (event->enabled != enabled) {
+        event->state = SDK_EVENT_UNKNOWN;
+        event->consecutive_faults = 0;
+    }
+    event->enabled = enabled;
+    event->storage_enabled = storage_enabled;
+    return true;
+}
+
+bool sdk_event_observe(sdk_event *event, uint64_t epoch, uint64_t sequence,
+                       uint64_t tick, zarc_sample_quality quality, bool fault)
+{
+    if (!event || !event->epoch || epoch != event->epoch ||
+        !sequence || sequence <= event->sequence || tick < event->tick ||
+        !observation_quality(quality) || (quality != ZARC_SAMPLE_VALID && fault))
+        return false;
+    event->sequence = sequence;
+    event->tick = tick;
+    event->quality = quality;
+    /* Mandatory evidence counts valid observed faults even when optional
+     * qualification or recording is disabled. Counters do not clear on toggle. */
+    if (quality == ZARC_SAMPLE_VALID && fault &&
+        (event->required_evidence || (event->enabled && event->storage_enabled)))
+        event->recorded_faults = increment_saturating(event->recorded_faults);
+    if (!event->enabled || quality != ZARC_SAMPLE_VALID) {
+        event->state = SDK_EVENT_UNKNOWN;
+        event->consecutive_faults = 0;
+    } else if (!fault) {
+        event->state = SDK_EVENT_CLEAR;
+        event->consecutive_faults = 0;
+    } else {
+        if (event->consecutive_faults < 2u) ++event->consecutive_faults;
+        event->state = event->consecutive_faults == 2u ? SDK_EVENT_QUALIFIED : SDK_EVENT_PENDING;
+    }
+    return true;
+}
+
+sdk_availability sdk_event_availability(const sdk_event events[2], unsigned mask,
+                                        uint64_t now, uint64_t max_age)
+{
+    if (!events || !mask || (mask & ~3u)) return SDK_AVAIL_UNKNOWN;
+    bool unknown = false;
+    for (unsigned i = 0; i < 2u; ++i) {
+        if (!(mask & (1u << i))) continue;
+        const sdk_event *event = &events[i];
+        if (!event->epoch || !event->sequence || !event->enabled ||
+            event->quality != ZARC_SAMPLE_VALID || now < event->tick ||
+            now - event->tick > max_age) {
+            unknown = true;
+        } else if (event->state == SDK_EVENT_QUALIFIED) {
+            return SDK_AVAIL_INHIBITED;
+        } else if (event->state != SDK_EVENT_CLEAR) {
+            unknown = true;
+        }
+    }
+    return unknown ? SDK_AVAIL_UNKNOWN : SDK_AVAIL_AVAILABLE;
+}
+
+bool sdk_network_begin(sdk_network_observation *network, uint64_t epoch)
+{
+    if (!network || !epoch || epoch <= network->epoch) return false;
+    *network = (sdk_network_observation){.epoch = epoch};
+    return true;
+}
+
+bool sdk_network_report(sdk_network_observation *network, uint64_t epoch, uint64_t sequence,
+                        sdk_network_mode mode, unsigned reasons)
+{
+    if (!network || !network->epoch || epoch != network->epoch ||
+        !sequence || sequence <= network->sequence || (reasons & ~3u) ||
+        (mode != SDK_NET_UNKNOWN && mode != SDK_NET_AWAKE &&
+         mode != SDK_NET_ASLEEP && mode != SDK_NET_UNAVAILABLE) ||
+        (reasons && mode != SDK_NET_AWAKE))
+        return false;
+    network->sequence = sequence;
+    network->mode = mode;
+    network->wake_reasons = reasons;
+    for (unsigned i = 0; i < 2u; ++i)
+        if (reasons & (1u << i))
+            network->wake_count[i] = increment_saturating(network->wake_count[i]);
+    return true;
+}
+
+bool sdk_time_begin(sdk_time_observation *clock, uint64_t epoch)
+{
+    if (!clock || !epoch || epoch <= clock->epoch) return false;
+    *clock = (sdk_time_observation){.epoch = epoch};
+    return true;
+}
+
+bool sdk_time_report(sdk_time_observation *clock, uint64_t epoch, uint64_t sequence,
+                     uint64_t local_tick, bool synchronized,
+                     uint64_t reported_tick, uint64_t uncertainty)
+{
+    if (!clock || !clock->epoch || epoch != clock->epoch ||
+        !sequence || sequence <= clock->sequence || local_tick < clock->local_tick ||
+        (!synchronized && (reported_tick || uncertainty)) ||
+        (synchronized && clock->synchronized && reported_tick < clock->reported_tick))
+        return false;
+    *clock = (sdk_time_observation){.epoch = epoch, .sequence = sequence,
+                                    .local_tick = local_tick, .reported_tick = reported_tick,
+                                    .uncertainty = uncertainty, .synchronized = synchronized};
+    return true;
+}
+
+bool sdk_time_read(const sdk_time_observation *clock, uint64_t now, uint64_t max_age,
+                   uint64_t max_uncertainty, uint64_t *reported_tick, uint64_t *uncertainty)
+{
+    if (!reported_tick || !uncertainty || reported_tick == uncertainty) return false;
+    *reported_tick = 0;
+    *uncertainty = 0;
+    if (!clock || !clock->epoch || !clock->sequence || !clock->synchronized ||
+        now < clock->local_tick || now - clock->local_tick > max_age ||
+        clock->uncertainty > max_uncertainty)
+        return false;
+    *reported_tick = clock->reported_tick;
+    *uncertainty = clock->uncertainty;
+    return true;
+}
