@@ -186,12 +186,12 @@
     "candidate_experiment_additions": [
       {
         "path": "apps/sdk-template/README.md",
-        "current_blob": "61175d93529d4709401f992f7ff4d9e8fa13efba",
+        "current_blob": "0940320995c1add9d4475ec2d4f6daed5e1f397e",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {
         "path": "apps/sdk-template/selftest.c",
-        "current_blob": "4686db273026705cb0736df46267c7f3df6be2e8",
+        "current_blob": "30faacd54f649c6857e96735c8fcb27b51344de8",
         "purpose": "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
       },
       {

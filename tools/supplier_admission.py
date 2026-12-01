@@ -171,14 +171,79 @@ def validate_migration_plan(plan):
                                    "equivalent behavior and unchanged peer evidence",
                                    "measured effort and exercised fallback"]}
 
+
+def validate_roadmap_review(record):
+    """SUP-015: check candidate public comparison structure, not equivalence."""
+    from datetime import date
+    from urllib.parse import urlsplit
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def exact(value, fields, label):
+        require(isinstance(value, dict) and set(value) == set(fields),
+                "invalid " + label + " fields")
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+    def day(value):
+        require(isinstance(value, str), "date must be a string")
+        result = date.fromisoformat(value)
+        require(result.isoformat() == value, "date must be YYYY-MM-DD")
+        return result
+    exact(record, ("schema", "status", "review_date", "owner", "cadence",
+                   "confidential_roadmaps", "comparisons"), "review")
+    require(type(record["schema"]) is int and record["schema"] == 1, "invalid schema")
+    require(record["status"] == "CANDIDATE_NOT_ACCEPTED", "review cannot assert acceptance")
+    reviewed = day(record["review_date"])
+    require(text(record["owner"]), "missing owner")
+    require(record["cadence"] == ["QUARTERLY", "ANNUAL", "BEFORE_MAJOR_CHANGE"],
+            "review cadence must be complete")
+    require(record["confidential_roadmaps"] == "UNAVAILABLE", "confidential inputs remain unavailable")
+    rows = record["comparisons"]
+    require(isinstance(rows, list) and bool(rows), "missing comparisons")
+    seen, groups = set(), set()
+    for row in rows:
+        exact(row, ("id", "category", "source", "version", "access_date", "owner",
+                    "trace", "status", "evidence", "migration_limits", "disposition"), "comparison")
+        require(text(row["id"]) and row["id"] not in seen, "duplicate comparison")
+        seen.add(row["id"])
+        require(row["category"] in ("AUTOSAR_CLASSIC", "ALTERNATIVE", "INDUSTRY_DIRECTION"),
+                "unknown comparison category")
+        groups.add(row["category"])
+        require(text(row["source"]), "missing public source")
+        url = urlsplit(row["source"])
+        require(url.scheme == "https" and bool(url.hostname) and
+                url.username is None and url.password is None, "invalid public source URL")
+        require(day(row["access_date"]) <= reviewed, "source accessed after review date")
+        require(all(text(row[k]) for k in ("version", "owner", "evidence",
+                    "migration_limits", "disposition")), "incomplete comparison")
+        require(row["status"] in ("OPEN", "PARTIAL", "NOT_APPLICABLE"),
+                "equivalence requires separate accountable evidence")
+        trace = row["trace"]
+        require(isinstance(trace, list) and bool(trace) and all(
+            isinstance(rid, str) and re.fullmatch(r"ZARC-[A-Z]+-[0-9]{3}", rid)
+            for rid in trace) and len(set(trace)) == len(trace), "invalid requirement trace")
+        require("ZARC-SUP-015" in trace, "missing SUP-015 trace")
+    require(groups == {"AUTOSAR_CLASSIC", "ALTERNATIVE", "INDUSTRY_DIRECTION"},
+            "missing comparison category")
+    return {"status": "ROADMAP_REVIEW_VALIDATED_NOT_ACCEPTED",
+            "requirement": "ZARC-SUP-015", "comparisons": len(rows),
+            "approval_asserted": False, "equivalence_asserted": False,
+            "confidential_roadmaps": "UNAVAILABLE"}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)
-    p.add_argument("--migration-plan", action="store_true", help="validate offline ADOPT-044 planning record")
+    modes=p.add_mutually_exclusive_group()
+    modes.add_argument("--migration-plan", action="store_true", help="validate offline ADOPT-044 planning record")
+    modes.add_argument("--roadmap-review", action="store_true", help="validate offline SUP-015 comparison record")
     a=p.parse_args()
     if a.migration_plan:
         import json
         print(json.dumps(validate_migration_plan(load(a.submission)), sort_keys=True))
+        return 0
+    if a.roadmap_review:
+        import json
+        print(json.dumps(validate_roadmap_review(load(a.submission)), sort_keys=True))
         return 0
     errors=validate(load(a.submission))
     if errors:

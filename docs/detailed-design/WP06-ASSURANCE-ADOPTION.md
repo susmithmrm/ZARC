@@ -412,6 +412,23 @@ SUP-003 requires an independently rebuildable admitted historical release and an
 
 Stop on missing evidence, behavior mismatch, peer regression, unavailable fallback or scope change. This is planning-only validation; it does not perform import, deployment, fallback, physical integration or approval. No actual provider or peer is selected by this change; independent integration and all allocated ADOPT-044 evidence remain OPEN.
 
+### 14.2 Public roadmap review — 2026-12-01 (SUP-015)
+
+Owner role: Supplier/Program, current maintainer Drisya Chandrika Surendran. Review public directions quarterly, and review capability/standards equivalence annually and before major roadmap changes. Freeze exact scope, versions, authorized source and access date; compare matched functions and evidence, not architecture labels. Record OPEN, PARTIAL, NOT_APPLICABLE or independently justified EQUIVALENT, linked Z12 IDs, limitations, accountable disposition and migration cost. Confidential roadmaps remain unavailable. This initial public-source inventory is OPEN, not a normative review, endorsement or evidence of equivalent functionality.
+
+| Source and version (accessed 2026-12-01) | Z12 focus | Status and disposition |
+| --- | --- | --- |
+| [AUTOSAR Classic November 2026 (release 26-11)](https://www.autosar.org/standards/classic-platform) | SUP-015, ADOPT-044 | OPEN: MCU application/RTE/BSW scope is a comparison input; obtain lawful exact specifications, mapping and independent compatibility evidence; no drop-in migration claim. |
+| [Zephyr 4.5 release announcement](https://zephyrproject.org/zephyr-rtos-4-5-now-available-two-new-architectures-multimedia-pipelines-sboms-and-more/) | SUP-015, ADOPT-035 | OPEN: upstream direction includes architecture and software inventory changes; current v4.2.0 pin retained pending compatibility, support and exact build/evidence impact review. |
+| [Eclipse S-CORE project scope](https://projects.eclipse.org/projects/automotive.score) (public project description, 2026-12-01) | SUP-015, HOST-011 | OPEN: high-performance ECU core-stack scope is a possible host-side comparison boundary; not an MCU RTOS replacement or proven interoperable peer. Pin actual release when available; independent evaluation required. |
+| [Eclipse Foundation 2026 annual report](https://www.eclipse.org/org/foundation/annual-reports/2026/) | SUP-015, ADOPT-080 | OPEN: public ecosystem collaboration direction only; no individual OEM/supplier roadmap access, partnership or endorsement inferred. |
+
+The [supplier admission tool](../../tools/supplier_admission.py) checks candidate review structure and [regressions](../../tests/release_engineering_test.py) reject missing categories, unsupported equivalence and inconsistent access dates. It does not retrieve sources, prove authorization, or substitute for actual review. Detailed equivalent-scope benchmarks, OEM/supplier/semiconductor source coverage, independent comparison, standards applicability and accountable disposition remain open.
+
+### 14.3 Isolated domain reference packs (ADOPT-074)
+
+The [SDK template](../../apps/sdk-template/README.md) defines separate body, sensor and thermal-supervision synthetic builds against the unchanged portable composition core. The [desktop SDK test](../../tests/sdk_template_test.py) compiles and executes each independently and rejects unknown pack identifiers. Only the fixture translation unit selects the variant. No physical I/O, control authority, production resource limits or accepted domain allocation is asserted. Actual independent reproduction and domain-specific requirements remain OPEN.
+
 ## 15. Equivalent-scope lifecycle economics and adoption validation
 
 ### 15.1 Comparison protocol
