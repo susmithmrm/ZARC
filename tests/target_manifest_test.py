@@ -358,6 +358,24 @@ class Tests(unittest.TestCase):
             elif change=="flash":m["features"]["mcuboot"]=True
             elif change=="uart":m["features"]["uart"]=m["uart_console_shared"]=True
             with self.subTest(change=change),self.assertRaises(ValueError):validate(m)
+    def test_resource_runtime_owner_must_be_supported(self):
+        m=copy.deepcopy(self.m)
+        # Exercise the generic candidate schema, not the fixed two-service
+        # edge runtime fixture (which rejects any additional service).
+        del m["benign_runtime"]
+        optional={"id":3,"name":"optional_fixture","required":False,
+                  "supported":False,"dependencies":[]}
+        m["services"].append(optional)
+        # A disabled optional service is valid when it owns no run resource.
+        self.assertIn(3,validate(m))
+        m["resources"][0]["owners"]["run"]="optional_fixture"
+        for action in (validate,generate):
+            with self.subTest(action=action.__name__),self.assertRaisesRegex(
+                    ValueError,"unsupported runtime owner"):
+                action(m)
+        optional["supported"]=True
+        self.assertIn(3,validate(m))
+
     def test_execution_descriptor(self):
         for key,value in (("isa",""),("core_count",0),("mode","lockstep"),
                           ("byte_order","unknown"),("word_bits",True),

@@ -4,8 +4,13 @@ from pathlib import Path
 import subprocess
 import sys
 
-from evidence_io import checked_output, dumps, load
-from verify_evidence import read_csv
+from evidence_io import dumps, load
+from swe2_native_evidence import git_output
+from verify_evidence import read_csv_snapshot
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE_PATH = "docs/architecture/12-Requirements-Verification.csv"
+TRACE_PATH = "docs/REQUIREMENT-TRACE.csv"
 
 DEPENDENCY_FIELDS = ("name", "version", "source", "revision", "license")
 
@@ -33,6 +38,17 @@ def impact(rows,paths,expected_ids=None):
     return dict(direct=sorted(direct),unmapped=unmapped,
                 review_scope=sorted(ids if unmapped else direct),
                 compatibility="REVIEW_REQUIRED")
+
+def impact_at_revision(root, revision, paths):
+    baseline = read_csv_snapshot(git_output(root, "cat-file", "blob", revision + ":" + BASELINE_PATH),
+                                 BASELINE_PATH + "@" + revision)
+    trace = read_csv_snapshot(git_output(root, "cat-file", "blob", revision + ":" + TRACE_PATH),
+                              TRACE_PATH + "@" + revision)
+    ids = {row["ID"] for row in baseline}
+    if len(ids) != len(baseline) or not ids or any(not rid or rid.strip() != rid for rid in ids):
+        raise ValueError("blank or duplicate baseline requirement ID")
+    return impact(trace, paths, ids)
+
 
 def _dependency_map(items):
     if not isinstance(items,list):
@@ -145,16 +161,19 @@ def main(argv=None):
     p.add_argument("--dependency-inventory-status",choices=("CANDIDATE","INCOMPLETE","APPROVED"),
                    help="inventory status supplied by its responsible reviewer")
     a=p.parse_args(argv)
-    root=Path(__file__).resolve().parents[1]
+    root=ROOT
     def revision(ref):
-        return checked_output(["git","-C",str(root),"rev-parse","--verify",ref+"^{commit}"],text=True).strip()
+        return git_output(root,"rev-parse","--verify","--end-of-options",ref+"^{commit}",text=True).strip()
     try:
         base,head=revision(a.base),revision(a.head)
-        names=checked_output(["git","-C",str(root),"diff","--no-renames","--name-only","-z",base,head,"--"],text=True).split("\0")
-        baseline=read_csv(root/"docs/architecture/12-Requirements-Verification.csv")
-        trace=read_csv(root/"docs/REQUIREMENT-TRACE.csv")
-        expected_ids={row["ID"] for row in baseline}
-        result=impact(trace,filter(None,names),expected_ids)
+        names=tuple(filter(None,git_output(root,"diff","--no-renames","--name-only","-z",base,head,"--",text=True).split("\0")))
+        before=impact_at_revision(root,base,names)
+        after=before if base==head else impact_at_revision(root,head,names)
+        # Include removed links as well as added links. Never substitute a
+        # dirty or unrelated working-tree register for either compared revision.
+        result={key:sorted(set(before[key])|set(after[key]))
+                for key in ("direct","unmapped","review_scope")}
+        result.update(compatibility="REVIEW_REQUIRED",trace_revisions={"base":base,"head":head})
     except (OSError,ValueError,TypeError,KeyError,subprocess.CalledProcessError) as exc:
         print(f"cannot build change impact: {exc}",file=sys.stderr)
         return 2
