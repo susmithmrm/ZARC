@@ -15,7 +15,8 @@ from patch_uart_emulator import main as patch_uart_main, patch as patch_uart
 from supplier_admission import (validate, validate_api_lifecycle, upgrade_is_compatible,
                                 validate_migration_plan, MIGRATION_STAGES, MIGRATION_STOP,
                                 validate_roadmap_review, validate_advisory_artifact,
-                                evaluate_advisory_fixture, validate_advisory_change)
+                                evaluate_advisory_fixture, validate_advisory_change,
+                                evaluate_rollout_fixture, evaluate_model_recovery_fixture)
 
 class Tests(unittest.TestCase):
     def test_hash_and_scope(self):
@@ -437,6 +438,79 @@ class Tests(unittest.TestCase):
             validate_advisory_change(previous,candidate,evaluation,dict(review,review_ref=""))
         with self.assertRaises(ValueError):
             validate_advisory_change(previous,candidate,evaluation,dict(review,disposition="APPROVED"))
+
+
+    def rollout_fixture(self):
+        plan = {"schema":1,"status":"CANDIDATE_NOT_ADMITTED",
+                "stop_policy":"PAUSE_ON_ANY_UNCERTAINTY",
+                "nodes":[{"id":"base","original":"a1","target":"a2"},
+                         {"id":"dependent","original":"b1","target":"b2"}],
+                "dependencies":[{"dependent":"dependent","prerequisite":"base",
+                                 "compatible_pairs":[["b1","a1"],["b1","a2"],["b2","a2"]]}]}
+        observed = [{"id":"base","state":"STAGED","observed_version":"a1","health":"HEALTHY"},
+                    {"id":"dependent","state":"STAGED","observed_version":"b1","health":"HEALTHY"}]
+        return plan,observed
+
+    def test_rollout_stages_dependencies_and_preserves_observed_state(self):
+        plan,observed = self.rollout_fixture()
+        report = evaluate_rollout_fixture(plan,observed)
+        self.assertEqual(report["eligible_for_review"],["base"])
+        self.assertFalse(report["deployment_authorized"])
+        self.assertEqual(report["observations"],observed)
+        observed[0].update(state="INSTALLED",observed_version="a2")
+        self.assertEqual(evaluate_rollout_fixture(plan,observed)["eligible_for_review"],["dependent"])
+        observed[1].update(state="INSTALLED",observed_version="b2")
+        self.assertEqual(evaluate_rollout_fixture(plan,observed)["status"],"COMPLETE_OBSERVED")
+        plan,observed = self.rollout_fixture()
+        observed[0]["state"] = "PLANNED"
+        self.assertEqual(evaluate_rollout_fixture(plan,observed)["eligible_for_review"],[])
+
+    def test_rollout_pauses_on_missing_failed_interrupted_recovered_and_mixed_incompatible(self):
+        for state,version,health in (("UNAVAILABLE",None,"UNKNOWN"),
+                ("FAILED","a1","FAILED"),("INTERRUPTED",None,"UNKNOWN"),
+                ("RECOVERED","a1","HEALTHY")):
+            plan,observed=self.rollout_fixture()
+            observed[0].update(state=state,observed_version=version,health=health)
+            result=evaluate_rollout_fixture(plan,observed)
+            self.assertEqual(result["status"],"PAUSED")
+            self.assertEqual(result["eligible_for_review"],[])
+            self.assertEqual(result["observations"][0]["observed_version"],version)
+        plan,observed=self.rollout_fixture()
+        plan["dependencies"][0]["compatible_pairs"].remove(["b1","a2"])
+        self.assertEqual(evaluate_rollout_fixture(plan,observed)["status"],"PAUSED")
+        observed[0].update(state="INSTALLED",observed_version="a2")
+        self.assertEqual(evaluate_rollout_fixture(plan,observed)["status"],"PAUSED")
+        plan,observed=self.rollout_fixture()
+        observed[0].update(state="INSTALLED",observed_version="a1")
+        with self.assertRaises(ValueError):
+            evaluate_rollout_fixture(plan,observed)
+        plan,observed=self.rollout_fixture()
+        plan["dependencies"].append({"dependent":"base","prerequisite":"dependent",
+                                       "compatible_pairs":[["a1","b1"],["a2","b2"]]})
+        with self.assertRaisesRegex(ValueError,"cyclic"):
+            evaluate_rollout_fixture(plan,observed)
+
+    def test_model_recovery_proposes_only_exact_compatible_prior_or_disabled(self):
+        plan={"status":"CANDIDATE_NOT_ADMITTED","firmware":"f"*64,
+              "last_accepted":{"model":"fixture","revision":1,"digest":"a"*64,"firmwares":["f"*64]},
+              "candidate":{"model":"fixture","revision":2,"digest":"b"*64,"firmwares":["f"*64]},
+              "observed_digest":"b"*64,"activation":"INTERRUPTED",
+              "fallback_policy":"EXACT_LAST_ACCEPTED_OR_DISABLED"}
+        report=evaluate_model_recovery_fixture(plan)
+        self.assertEqual(report["proposed_digest"],"a"*64)
+        self.assertEqual(report["observed_digest"],"b"*64)
+        self.assertFalse(report["actual_recovery_asserted"])
+        self.assertFalse(report["deployment_authorized"])
+        plan["observed_digest"]="a"*64
+        plan["activation"]="RESTARTED_UNCONFIRMED"
+        self.assertTrue(evaluate_model_recovery_fixture(plan)["observed_state_matches_proposal"])
+        plan["firmware"]="c"*64
+        self.assertIsNone(evaluate_model_recovery_fixture(plan)["proposed_digest"])
+        plan["last_accepted"]=None
+        self.assertEqual(evaluate_model_recovery_fixture(plan)["status"],"DISABLED_CANDIDATE_FOR_REVIEW")
+        plan["fallback_policy"]="ANY_OLDER_REVISION"
+        with self.assertRaises(ValueError):
+            evaluate_model_recovery_fixture(plan)
 
 if __name__=="__main__":
     unittest.main()

@@ -358,6 +358,154 @@ def validate_advisory_change(previous, candidate, evaluation, review):
             "evaluation_digest": evaluation_digest, "approval_asserted": False,
             "deployment_authorized": False, "online_learning_authorized": False}
 
+
+def evaluate_rollout_fixture(plan, observations):
+    """ADOPT-028/HOST-015: offline cohort decision, never an update operation.
+
+    Exact-version compatibility is explicitly supplied for each dependency.
+    An unavailable, failed, interrupted or recovered observation pauses the
+    entire synthetic cohort. Unknown installed state is never inferred.
+    """
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def exact(value, fields, label):
+        require(isinstance(value, dict) and set(value) == set(fields),
+                "invalid " + label + " fields")
+    def ident(value):
+        return isinstance(value, str) and 0 < len(value) <= 64 and re.fullmatch(
+            r"[A-Za-z0-9_.-]+", value) is not None
+    exact(plan, ("schema", "status", "nodes", "dependencies", "stop_policy"), "rollout")
+    require(type(plan["schema"]) is int and plan["schema"] == 1, "invalid rollout schema")
+    require(plan["status"] == "CANDIDATE_NOT_ADMITTED" and
+            plan["stop_policy"] == "PAUSE_ON_ANY_UNCERTAINTY", "invalid rollout policy")
+    require(isinstance(plan["nodes"], list) and 1 <= len(plan["nodes"]) <= 16,
+            "invalid cohort size")
+    nodes = {}
+    for row in plan["nodes"]:
+        exact(row, ("id", "original", "target"), "node")
+        require(all(ident(row[k]) for k in row) and row["id"] not in nodes
+                and row["original"] != row["target"], "invalid node allocation")
+        nodes[row["id"]] = row
+    edges = {}
+    require(isinstance(plan["dependencies"], list) and len(plan["dependencies"]) <= 64,
+            "invalid dependency count")
+    for row in plan["dependencies"]:
+        exact(row, ("dependent", "prerequisite", "compatible_pairs"), "dependency")
+        a, b = row["dependent"], row["prerequisite"]
+        require(ident(a) and ident(b) and a in nodes and b in nodes and a != b
+                and (a, b) not in edges, "invalid dependency identity")
+        pairs = row["compatible_pairs"]
+        require(isinstance(pairs, list) and 1 <= len(pairs) <= 4, "invalid compatibility set")
+        checked = set()
+        for pair in pairs:
+            require(isinstance(pair, list) and len(pair) == 2 and
+                    all(ident(v) for v in pair) and
+                    pair[0] in (nodes[a]["original"], nodes[a]["target"]) and
+                    pair[1] in (nodes[b]["original"], nodes[b]["target"]) and
+                    tuple(pair) not in checked, "invalid compatibility pair")
+            checked.add(tuple(pair))
+        require((nodes[a]["original"], nodes[b]["original"]) in checked and
+                (nodes[a]["target"], nodes[b]["target"]) in checked,
+                "original and target dependency sets must be declared compatible")
+        edges[a, b] = checked
+    order = []
+    remaining = set(nodes)
+    while remaining:
+        ready = sorted(n for n in remaining if
+                       all(b in order for a, b in edges if a == n))
+        require(bool(ready), "cyclic rollout dependencies")
+        order.extend(ready)
+        remaining.difference_update(ready)
+    require(isinstance(observations, list) and len(observations) == len(nodes),
+            "complete observation inventory required")
+    observed = {}
+    blocking = []
+    states = {"PLANNED", "STAGED", "INSTALLED", "UNAVAILABLE", "FAILED",
+              "INTERRUPTED", "RECOVERED"}
+    for row in observations:
+        exact(row, ("id", "state", "observed_version", "health"), "observation")
+        n, state, version, health = row["id"], row["state"], row["observed_version"], row["health"]
+        require(ident(n) and n in nodes and n not in observed and
+                isinstance(state, str) and state in states, "invalid observation identity")
+        require(version is None or (ident(version) and
+                version in (nodes[n]["original"], nodes[n]["target"])), "unsupported observed version")
+        require(health in ("HEALTHY", "FAILED", "UNKNOWN"), "invalid health")
+        expected = {"PLANNED": nodes[n]["original"], "STAGED": nodes[n]["original"],
+                    "INSTALLED": nodes[n]["target"], "RECOVERED": nodes[n]["original"]}
+        if state in expected:
+            require(version == expected[state] and health == "HEALTHY",
+                    "state contradicts observed version or health")
+        if state == "UNAVAILABLE":
+            require(version is None and health == "UNKNOWN", "unavailable node must not invent state")
+        if state in ("FAILED", "INTERRUPTED"):
+            require(health != "HEALTHY", "failed or interrupted node cannot be healthy")
+        if state in ("UNAVAILABLE", "FAILED", "INTERRUPTED", "RECOVERED"):
+            blocking.append(n + ":" + state)
+        observed[n] = dict(row)
+    versions = {n: row["observed_version"] for n, row in observed.items()}
+    for (a, b), pairs in sorted(edges.items()):
+        if (versions[a], versions[b]) not in pairs:
+            blocking.append(a + ":" + b + ":UNKNOWN_OR_INCOMPATIBLE")
+    eligible = []
+    if not blocking:
+        for n in order:
+            if observed[n]["state"] != "STAGED":
+                continue
+            if any(observed[b]["state"] != "INSTALLED" for a, b in edges if a == n):
+                continue
+            hypothetical = dict(versions, **{n: nodes[n]["target"]})
+            if all((hypothetical[a], hypothetical[b]) in pairs for (a, b), pairs in edges.items()):
+                eligible.append(n)
+        if not eligible and not all(row["state"] == "INSTALLED" for row in observed.values()):
+            # Planned nodes may still need staging. A staged but blocked cohort
+            # is explicitly paused rather than inventing a compatible order.
+            if any(row["state"] == "STAGED" for row in observed.values()):
+                blocking.append("NO_COMPATIBLE_STAGED_ACTIVATION")
+    return {"status": "PAUSED" if blocking else "COMPLETE_OBSERVED" if all(
+                row["state"] == "INSTALLED" for row in observed.values()) else "CANDIDATE_PLAN",
+            "dependency_order": order, "eligible_for_review": [] if blocking else eligible,
+            "blocking": sorted(blocking), "observations": [observed[n] for n in sorted(observed)],
+            "deployment_authorized": False, "approval_asserted": False}
+
+
+def evaluate_model_recovery_fixture(record):
+    """ADOPT-062: offline review of explicit interrupted activation observations."""
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+    def identity(row):
+        return (isinstance(row, dict) and set(row) == {"model", "revision", "digest", "firmwares"}
+                and isinstance(row["model"], str) and bool(row["model"].strip())
+                and type(row["revision"]) is int and row["revision"] > 0 and digest(row["digest"])
+                and isinstance(row["firmwares"], list) and 1 <= len(row["firmwares"]) <= 16
+                and all(digest(v) for v in row["firmwares"])
+                and len(set(row["firmwares"])) == len(row["firmwares"]))
+    require(isinstance(record, dict) and set(record) == {"status", "firmware", "last_accepted",
+            "candidate", "observed_digest", "activation", "fallback_policy"}, "invalid recovery record")
+    require(record["status"] == "CANDIDATE_NOT_ADMITTED" and digest(record["firmware"])
+            and record["fallback_policy"] == "EXACT_LAST_ACCEPTED_OR_DISABLED",
+            "invalid recovery allocation")
+    prior, candidate = record["last_accepted"], record["candidate"]
+    require(identity(candidate) and (prior is None or identity(prior)), "invalid model identities")
+    if prior is not None:
+        require(prior["model"] == candidate["model"] and prior["revision"] < candidate["revision"]
+                and prior["digest"] != candidate["digest"], "invalid model revision progression")
+    require(record["activation"] in ("INTERRUPTED", "RESTARTED_UNCONFIRMED", "FAILED"),
+            "fixture restricted to incomplete activation")
+    observed = record["observed_digest"]
+    require(observed is None or digest(observed), "invalid observed model digest")
+    selection = None
+    if prior is not None and record["firmware"] in prior["firmwares"]:
+        selection = prior["digest"]
+    return {"status": "FALLBACK_CANDIDATE_FOR_REVIEW" if selection else "DISABLED_CANDIDATE_FOR_REVIEW",
+            "proposed_digest": selection, "observed_digest": observed,
+            "observed_state_matches_proposal": bool(selection and observed == selection),
+            "deployment_authorized": False, "approval_asserted": False,
+            "actual_recovery_asserted": False}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)
