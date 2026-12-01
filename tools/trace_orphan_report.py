@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 
-COMPONENT_RE = re.compile(r"^(C\\d{2})\\b")
+COMPONENT_RE = re.compile(r"^(C\d{2})\b")
 TRACE_PATH_FIELDS = ("Candidate_code", "Candidate_tests")
 INPUT_PATHS = {
     "requirements": "docs/architecture/12-Requirements-Verification.csv",
