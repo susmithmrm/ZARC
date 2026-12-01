@@ -27,6 +27,7 @@ jobs:
           python tests/verification_categories_test.py
           python tests/structural_coverage_test.py
           python tests/lifecycle_comparison_test.py
+          python tests/partner_package_evidence_test.py
           python tests/runtime_audits_test.py
           python tests/sdk_template_test.py
           python tests/m03_closure_plan_test.py
