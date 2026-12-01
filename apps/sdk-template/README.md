@@ -28,3 +28,15 @@ Use the exact source revision and resolved Zephyr/toolchain inputs for each run.
 ## Design and verification scope
 
 The sample advances vendor-neutral composition and native tooling reuse without modifying the retained core, requiring AI/cloud/host in embedded images, or introducing new actuation, security or storage authority. Sole-owner bounded callbacks are the existing design assumption; actual timing, resource measurements, independent review, lifecycle admission and customer-specific compatibility remain OPEN. The example is not a proposed alternative requirement baseline or a released ABI. See WP01/WP06 and AGENTS.md.
+
+## ADOPT-074 — isolated domain pack fixtures
+
+The desktop SDK test independently compiles and executes three synthetic pack variants using the unchanged composition core and the same read-only service/provider contract. Only the application fixture translation unit selects the pack via `ZARC_SDK_DOMAIN_PACK`; generic core, service and provider objects receive identical inputs. The build selection is not an embedded production configuration.
+
+| Pack | Build selector | Synthetic observation | Dependencies and exclusions |
+| --- | --- | --- | --- |
+| Body | 1 | Binary indicator state (0/1) | Common core + virtual provider; no lamp actuation or vehicle I/O |
+| Sensor | 2 | Signed synthetic sample (-100/100) | Same core/provider; no physical sensor, scaling or calibration claim |
+| Thermal supervision | 3 | Synthetic temperature-like values (-40/120) | Same core/provider; no thermal control, units, safety threshold or actuator |
+
+Each variant checks selected service identity, two observations, provider unavailability and lifecycle stop. The host test also rejects unknown pack selection. All numbers are fixture inputs, not approved operational bounds. Native SDK lifecycle testing is unchanged. Actual domain behavior, selected native providers, allocation and independent build review remain OPEN.

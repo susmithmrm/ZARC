@@ -15,6 +15,23 @@ SAMPLE = ROOT / "apps/sdk-template"
 
 class SDKTemplateTests(unittest.TestCase):
     def test_separate_objects_and_unchanged_core(self):
+        for pack in (None, 1, 2, 3):
+            with self.subTest(pack=pack):
+                self.build_pack(pack)
+
+    def test_unknown_pack_selection_is_rejected(self):
+        compiler = shutil.which(os.environ.get("CC", "cc"))
+        self.assertIsNotNone(compiler)
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([compiler, "-std=c17", "-DZARC_SDK_DOMAIN_PACK=99",
+                                     "-I", str(ROOT / "include"), "-I", str(SAMPLE),
+                                     "-c", str(SAMPLE / "selftest.c"), "-o",
+                                     str(Path(directory) / "invalid.o")],
+                                    capture_output=True, text=True, timeout=30)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Unknown synthetic domain pack", result.stderr)
+
+    def build_pack(self, pack):
         compiler = shutil.which(os.environ.get("CC", "cc"))
         self.assertIsNotNone(compiler, "SDK example requires a C17-compatible compiler")
         core = ROOT / "src/composition.c"
@@ -25,8 +42,10 @@ class SDKTemplateTests(unittest.TestCase):
             for index, src in enumerate((core, SAMPLE / "service.c",
                                          SAMPLE / "virtual_provider.c", SAMPLE / "selftest.c")):
                 obj = tmp / f"{index}.o"
+                flags = ([f"-DZARC_SDK_DOMAIN_PACK={pack}"]
+                         if pack is not None and src == SAMPLE / "selftest.c" else [])
                 subprocess.run([compiler, "-std=c17", "-Wall", "-Wextra", "-Werror",
-                                "-pedantic", "-I", str(ROOT / "include"),
+                                *flags, "-pedantic", "-I", str(ROOT / "include"),
                                 "-I", str(SAMPLE), "-c", str(src), "-o", str(obj)],
                                check=True, timeout=30)
                 objects.append(obj)

@@ -58,6 +58,49 @@ static int exercise(void)
     return 0;
 }
 
+
+/* Isolated read-only domain builds; all identifiers and values are fixtures. */
+#ifdef ZARC_SDK_DOMAIN_PACK
+#if ZARC_SDK_DOMAIN_PACK == 1
+#define PACK_ID 101
+#define PACK_LOW 0
+#define PACK_HIGH 1
+#elif ZARC_SDK_DOMAIN_PACK == 2
+#define PACK_ID 102
+#define PACK_LOW -100
+#define PACK_HIGH 100
+#elif ZARC_SDK_DOMAIN_PACK == 3
+#define PACK_ID 103
+#define PACK_LOW -40
+#define PACK_HIGH 120
+#else
+#error Unknown synthetic domain pack
+#endif
+
+static int exercise_pack(void)
+{
+    sdk_virtual_provider p = {.value = PACK_LOW, .available = true};
+    sdk_service s = {.read = sdk_virtual_read, .provider = &p};
+    zarc_service_descriptor service = sdk_service_descriptor(&s, PACK_ID, true);
+    zarc_composition c = {0};
+    sdk_observation out = {0};
+    CHECK(zarc_composition_configure(&c, &service, 1) == ZARC_COMPOSITION_OK);
+    CHECK(zarc_composition_start(&c) == ZARC_COMPOSITION_OK);
+    CHECK(sdk_service_read(&c, PACK_ID, &s, &out));
+    CHECK(out.quality == ZARC_SAMPLE_VALID && out.value == PACK_LOW);
+    p.value = PACK_HIGH;
+    CHECK(sdk_service_read(&c, PACK_ID, &s, &out));
+    CHECK(out.quality == ZARC_SAMPLE_VALID && out.value == PACK_HIGH);
+    p.available = false;
+    CHECK(!sdk_service_read(&c, PACK_ID, &s, &out));
+    CHECK(out.quality == ZARC_SAMPLE_FAULT && out.value == 0);
+    CHECK(zarc_composition_quiesce(&c, 1, 2) == ZARC_COMPOSITION_OK);
+    CHECK(zarc_composition_stop(&c) == ZARC_COMPOSITION_OK);
+    CHECK(!sdk_service_read(&c, PACK_ID, &s, &out));
+    return 0;
+}
+#endif
+
 #ifdef __ZEPHYR__
 #include <zephyr/ztest.h>
 ZTEST(zarc_sdk_template, test_lifecycle_and_read_only_provider)
@@ -68,6 +111,10 @@ ZTEST_SUITE(zarc_sdk_template, NULL, NULL, NULL, NULL, NULL);
 #else
 int main(void)
 {
-    return exercise();
+    int result = exercise();
+#ifdef ZARC_SDK_DOMAIN_PACK
+    if (result == 0) result = exercise_pack();
+#endif
+    return result;
 }
 #endif
