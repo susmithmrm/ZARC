@@ -506,6 +506,198 @@ def evaluate_model_recovery_fixture(record):
             "deployment_authorized": False, "approval_asserted": False,
             "actual_recovery_asserted": False}
 
+
+def _contract_require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def _contract_fields(row, keys, label):
+    _contract_require(isinstance(row, dict) and set(row) == set(keys),
+                      "invalid " + label + " fields")
+
+
+def _contract_uint(value, minimum=0, maximum=(1 << 64) - 1):
+    return type(value) is int and minimum <= value <= maximum
+
+
+def _contract_id(value):
+    return isinstance(value, str) and 0 < len(value) <= 64 and re.fullmatch(
+        r"[A-Za-z0-9_-]+", value) is not None
+
+
+def _contract_digest(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def evaluate_storage_shutdown_fixture(plan, observation):
+    """SVC-027: offline budget/disposition, not a shutdown or write operation."""
+    _contract_fields(plan, ("status", "min_hold_ticks", "reserved_ticks",
+                            "max_write_ticks", "max_bytes", "fallback"), "storage plan")
+    _contract_require(plan["status"] == "CANDIDATE_NOT_ADMITTED" and
+                      plan["fallback"] == "RETAIN_LAST_VERIFIED_OR_UNKNOWN" and
+                      all(_contract_uint(plan[k], 1 if k != "reserved_ticks" else 0)
+                          for k in ("min_hold_ticks", "reserved_ticks", "max_write_ticks", "max_bytes")) and
+                      plan["reserved_ticks"] + plan["max_write_ticks"] <= plan["min_hold_ticks"],
+                      "contradictory declared hold-up budget")
+    _contract_fields(observation, ("notification_tick", "now", "requested_bytes",
+                                   "declared_write_ticks", "last_verified_digest"), "storage observation")
+    now, notice = observation["now"], observation["notification_tick"]
+    _contract_require(_contract_uint(now) and (notice is None or _contract_uint(notice)) and
+                      _contract_uint(observation["requested_bytes"], 1) and
+                      _contract_uint(observation["declared_write_ticks"], 1) and
+                      (observation["last_verified_digest"] is None or
+                       _contract_digest(observation["last_verified_digest"])), "invalid storage observation")
+    remaining = None if notice is None or notice > now else max(0, plan["min_hold_ticks"] -
+                                                                (now - notice) - plan["reserved_ticks"])
+    fits = (remaining is not None and observation["requested_bytes"] <= plan["max_bytes"]
+            and observation["declared_write_ticks"] <= min(remaining, plan["max_write_ticks"]))
+    return {"status": "BOUNDED_WORK_CANDIDATE_FOR_REVIEW" if fits else "RECOVERY_ONLY",
+            "remaining_declared_ticks": remaining,
+            "fallback_digest": observation["last_verified_digest"],
+            "fallback_state": "DECLARED_LAST_VERIFIED" if observation["last_verified_digest"] else "UNKNOWN",
+            "write_authorized": False, "actual_recovery_asserted": False,
+            "hold_up_measured": False, "approval_asserted": False}
+
+
+def validate_factory_unit_fixture(plan, record, prior_serials):
+    """ADOPT-009: nonsecret synthetic manufacturing trace record."""
+    _contract_fields(plan, ("status", "product", "firmware", "configuration",
+                            "mandatory_tests", "retention_ticks"), "factory plan")
+    _contract_require(plan["status"] == "CANDIDATE_NOT_ADMITTED" and
+                      _contract_id(plan["product"]) and _contract_digest(plan["firmware"]) and
+                      _contract_digest(plan["configuration"]) and _contract_uint(plan["retention_ticks"], 1),
+                      "invalid factory allocation")
+    tests = plan["mandatory_tests"]
+    _contract_require(isinstance(tests, dict) and 1 <= len(tests) <= 32 and
+                      all(_contract_id(k) and _contract_uint(v, 1) for k, v in tests.items()),
+                      "invalid mandatory test inventory")
+    _contract_require(isinstance(prior_serials, list) and len(prior_serials) <= 4096 and
+                      all(_contract_id(s) for s in prior_serials) and
+                      len(set(prior_serials)) == len(prior_serials), "invalid prior serial inventory")
+    _contract_fields(record, ("serial", "product", "firmware", "configuration",
+                              "created_tick", "results"), "unit record")
+    _contract_require(_contract_id(record["serial"]) and record["serial"] not in prior_serials and
+                      record["product"] == plan["product"] and record["firmware"] == plan["firmware"] and
+                      record["configuration"] == plan["configuration"] and
+                      _contract_uint(record["created_tick"]) and
+                      record["created_tick"] + plan["retention_ticks"] <= (1 << 64) - 1,
+                      "duplicate serial or mismatched unit identity")
+    _contract_require(isinstance(record["results"], list) and len(record["results"]) <= len(tests),
+                      "invalid result inventory")
+    results = {}
+    for row in record["results"]:
+        _contract_fields(row, ("test", "revision", "verdict", "evidence_digest"), "factory test result")
+        key = row["test"]
+        _contract_require(_contract_id(key) and key in tests and key not in results and
+                          _contract_uint(row["revision"], 1) and row["revision"] == tests[key] and
+                          row["verdict"] in ("PASS", "FAIL", "NOT_RUN") and
+                          ((row["verdict"] == "NOT_RUN" and row["evidence_digest"] is None) or
+                           (row["verdict"] != "NOT_RUN" and _contract_digest(row["evidence_digest"]))),
+                          "invalid factory result identity")
+        results[key] = row["verdict"]
+    incomplete = sorted(k for k in tests if results.get(k) != "PASS")
+    return {"status": "FACTORY_RECORD_CHECKED_NOT_ACCEPTED", "serial": record["serial"],
+            "incomplete_or_failed": incomplete, "declared_tests_complete": not incomplete,
+            "retention_until_tick": record["created_tick"] + plan["retention_ticks"],
+            "actual_factory_test_asserted": False, "approval_asserted": False}
+
+
+def replay_export_fixture(policy, events):
+    """HOST-014/ADOPT-029: bounded offline synthetic export replay.
+
+    No private or sensitive data collection, actual host connection, retention
+    enforcement outside the fixture, legal approval or installed-state inference.
+    """
+    _contract_fields(policy, ("status", "owner", "purpose", "reader", "controllers", "fields",
+                              "capacity", "max_age", "retention_ticks"), "export policy")
+    _contract_require(policy["status"] == "CANDIDATE_NOT_ADMITTED" and
+                      all(_contract_id(policy[k]) for k in ("owner", "purpose", "reader")) and
+                      _contract_uint(policy["capacity"], 1, 16) and
+                      _contract_uint(policy["max_age"]) and _contract_uint(policy["retention_ticks"], 1),
+                      "invalid export allocation")
+    controllers, allowed = policy["controllers"], policy["fields"]
+    _contract_require(isinstance(controllers, list) and 1 <= len(controllers) <= 16 and
+                      all(_contract_id(v) for v in controllers) and len(set(controllers)) == len(controllers) and
+                      isinstance(allowed, list) and 1 <= len(allowed) <= 8 and
+                      all(v in ("fixture_indicator", "fixture_sample", "fixture_counter") for v in allowed) and
+                      len(set(allowed)) == len(allowed), "unsupported or duplicate export scope")
+    _contract_require(isinstance(events, list) and len(events) <= 128, "invalid export replay length")
+    buffer, outcomes, last = [], [], {}
+    previous_tick, expired = 0, 0
+    for event in events:
+        _contract_fields(event, ("kind", "tick", "reader", "purpose", "report"), "export event")
+        now, kind = event["tick"], event["kind"]
+        _contract_require(_contract_uint(now, previous_tick) and kind in ("OFFER", "READ", "TICK", "DELETE"),
+                          "invalid export event order")
+        previous_tick = now
+        kept = [row for row in buffer if now - row["sample_tick"] < policy["retention_ticks"]]
+        expired += len(buffer) - len(kept)
+        buffer = kept
+        if kind == "OFFER":
+            _contract_require(event["reader"] is None and event["purpose"] is None,
+                              "offer has unexpected reader or purpose")
+            report = event["report"]
+            _contract_fields(report, ("controller", "field", "epoch", "sequence", "sample_tick",
+                                      "quality", "value", "installed", "configuration"), "export report")
+            controller, field = report["controller"], report["field"]
+            if controller not in controllers or field not in allowed:
+                status = "OUT_OF_SCOPE"
+            else:
+                _contract_require(_contract_uint(report["epoch"], 1) and _contract_uint(report["sequence"], 1)
+                                  and _contract_uint(report["sample_tick"], 0, now) and
+                                  report["quality"] in ("VALID", "STALE", "UNAVAILABLE", "UNKNOWN") and
+                                  (report["installed"] is None or _contract_digest(report["installed"])) and
+                                  (report["configuration"] is None or _contract_digest(report["configuration"])),
+                                  "invalid export report identity")
+                _contract_require((report["quality"] == "VALID" and type(report["value"]) is int and
+                                   -(1 << 31) <= report["value"] < (1 << 31)) or
+                                  (report["quality"] != "VALID" and report["value"] is None),
+                                  "invalid export value or quality")
+                key = (controller, field)
+                identity = (report["epoch"], report["sequence"])
+                if key in last and identity <= last[key]:
+                    status = "DELAYED_OR_DUPLICATE"
+                else:
+                    if key in last and identity[0] > last[key][0]:
+                        buffer = [r for r in buffer if (r["controller"], r["field"]) != key]
+                    last[key] = identity
+                    if now - report["sample_tick"] >= policy["retention_ticks"]:
+                        status = "EXPIRED"
+                    elif len(buffer) >= policy["capacity"]:
+                        status = "CAPACITY_DROP_NEW"
+                    else:
+                        buffer.append(dict(report))
+                        status = "RETAINED"
+        elif kind == "TICK":
+            _contract_require(event["report"] is None and event["reader"] is None and
+                              event["purpose"] is None, "invalid tick event")
+            status = "EXPIRY_CHECKED"
+        else:
+            _contract_require(event["report"] is None, "invalid export operation")
+            authorized = event["reader"] == policy["reader"] and event["purpose"] == policy["purpose"]
+            if not authorized:
+                status = "OUT_OF_SCOPE"
+            elif kind == "DELETE":
+                buffer.clear()
+                status = "DELETED_FIXTURE_BUFFER"
+            elif not buffer:
+                status = "UNAVAILABLE"
+            else:
+                row = buffer.pop(0)
+                quality = row["quality"]
+                if quality == "VALID" and now - row["sample_tick"] > policy["max_age"]:
+                    quality = "STALE"
+                outcomes.append({"tick": now, "status": "SYNTHETIC_EXPORT",
+                                 "report": {**row, "quality": quality,
+                                            "value": row["value"] if quality == "VALID" else None}})
+                continue
+        outcomes.append({"tick": now, "status": status})
+    return {"status": "EXPORT_FIXTURE_NOT_ACCEPTED", "outcomes": outcomes,
+            "retained_count": len(buffer), "expired_count": expired,
+            "actual_export_asserted": False, "privacy_approval_asserted": False,
+            "installed_state_inferred": False, "approval_asserted": False}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)
