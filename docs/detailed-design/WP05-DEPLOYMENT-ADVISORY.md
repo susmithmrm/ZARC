@@ -1070,3 +1070,16 @@ Primary I13/I15 contracts are defined in this package. The following supporting 
 | Repository status | `git status --short` and tracked diff review | Historical authoring record: WP05 changed documentation only. The integrated package was subsequently committed and pushed in `c626d68`; current review-fix state is recorded in the integrated completion record. |
 
 A validator PASS checks only its stated structure. It does not close A01–A07, any Z12 verification, model evaluation, physical power-loss/NVS/flash/bootloader evidence, external approval, safety/cybersecurity qualification, or lifecycle-cost claims.
+
+### Isolated advisory contract verification increment — ADOPT-056, ADOPT-058, ADOPT-059, ADOPT-068
+
+The [supplier admission tool](../../tools/supplier_admission.py) now includes executable offline candidate contract checks and the [release engineering regression](../../tests/release_engineering_test.py) exercises positive and negative cases. These checks do not modify the existing opaque advisory store or add model loading, inference, network access or any physical authority. They implement a deliberately narrow synthetic reference contract, not the general proposed ABI above.
+
+| Contract | Candidate allocation and checks |
+| --- | --- |
+| Artifact identity | Exact declared provider/model revision, artifact digest, schema, preprocessing, runtime, precision, source, unit and timebase; fixed two-element signed integer shape, read-only advisory operation, supplied fixture bytes limited to 4096. The actual byte digest is checked; no signer authenticity inferred. |
+| Input | Serialized fixture with explicit epoch/job/sequence and monotonic sample tick; exact source/unit/preprocessing/timebase, valid quality, two bounded integer values, declared maximum age. Missing, future, stale, fault or mismatched inputs cannot yield usable advice. |
+| Output | Exact contract identity, same epoch/job/input sequence, ordered produced/validity ticks, declared maximum validity and confidence threshold. Confidence is represented in integer permille; it is not evidence of accuracy. Expired, future-validity, mismatched or low-confidence advice yields no value. All outcomes explicitly deny physical state confirmation and authority. |
+| Change audit | Increasing model revision and changed digest; evaluation and review declarations must identify that exact revision. Review references the canonical evaluation-record digest; unevaluated, altered or mismatched records are rejected. No deployment or online-learning authorization follows. |
+
+Fixture numeric bounds and identities are synthetic only and do not allocate production resources or behavior. The caller supplies the current epoch and clock; actual monotonic-time acquisition, replay prevention across jobs, concurrent handoff, selected provider operation, privacy, approved resource budgets, independent evaluation, interoperability and admission remain OPEN. The tests do not establish product acceptance.
