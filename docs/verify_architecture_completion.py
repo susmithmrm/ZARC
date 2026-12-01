@@ -50,7 +50,12 @@ D05_CURRENT_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
 # and the historical API observation remain immutable.
 CACHE_INVALIDATION_TEST_PATH = "tests/connect_tests.c"
 CACHE_INVALIDATION_BASELINE_BLOB = "104244688dd926a400b223d40b87e4eb7f96688f"
-CACHE_INVALIDATION_CURRENT_BLOB = "268a408e3d32a1472e7d5eb0980525275f91307b"
+CACHE_INVALIDATION_CURRENT_BLOB = "3bb7aa3ae880c4aae858a4bdefba332248326cbc"
+
+# RF08 successor source: preserve same-identity cache watermarks even invalid.
+RF08_SOURCE_PATH = "src/connect.c"
+RF08_BASELINE_BLOB = "f658a517c445df9ae0897b2e077a37aba4fd7c59"
+RF08_CURRENT_BLOB = "a3984b1cd2f79df98dab35780326a78d62f4300f"
 
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
@@ -738,6 +743,11 @@ def validate_source(root, observation, catalog, api, canonical):
                     == D05_BASELINE_BLOB, "D05 historical source identity changed")
             require(blob(root, path) == D05_CURRENT_BLOB, "D05 candidate source identity changed")
             continue
+        if path == RF08_SOURCE_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RF08_BASELINE_BLOB, "RF08 historical source identity changed")
+            require(blob(root, path) == RF08_CURRENT_BLOB, "RF08 candidate source identity changed")
+            continue
         if path in TARGET_MAINTAINER_METADATA:
             baseline_blob, current_blob = TARGET_MAINTAINER_METADATA[path]
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
@@ -760,6 +770,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
         D05_SOURCE_PATH: D05_CURRENT_BLOB,
+        RF08_SOURCE_PATH: RF08_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -1013,7 +1024,8 @@ def validate_api(root, api_path, inspected_head, catalog, canonical, interface_c
         require(re.fullmatch(r"[0-9a-f]{40}", unit["blob"]), "API unit blob: " + path)
         require(unit["blob"] == historical_blob(root, inspected_head, path),
                 "reviewed historical API unit blob changed: " + path)
-        expected_live_blob = D05_CURRENT_BLOB if path == D05_SOURCE_PATH else unit["blob"]
+        expected_live_blob = {D05_SOURCE_PATH: D05_CURRENT_BLOB,
+                              RF08_SOURCE_PATH: RF08_CURRENT_BLOB}.get(path, unit["blob"])
         require(blob(root, path) == expected_live_blob,
                 "reviewed API unit blob changed: " + path)
         component_ids = re.findall(r"C\d{2}", unit["component"])

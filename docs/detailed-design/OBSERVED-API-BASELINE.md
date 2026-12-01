@@ -435,3 +435,7 @@ The historical source identity in this record is retained. The candidate D05 cor
 ### Successor direct cache invalidation verification
 
 The historical inspected-source record above is unchanged. The current [connect contract test](../../tests/connect_tests.c) adds a direct regression for the previously unreferenced cache invalidation API: clearing validity without erasing retained identity/value, rejecting event admission while invalid, repeated invalidation, null no-op and reacquisition through a distinct observation epoch. The architecture validator retains both exact historical and successor test blobs and verifies the successor direct call. Historical missing-test metadata remains historical; the live candidate test-reference inventory has no unmapped public symbol when this check passes. This is not a closure of the separate cache reconciliation policy or proof of product acceptance. Execution results come from applicable CI for the exact successor revision.
+
+### RF08 successor source correction
+
+The historical snapshot-cache behavior recorded above is preserved as an observation of the inspected source. The current [connect implementation](../../src/connect.c) rejects same-identity generation/sequence regression and same-generation value disagreement even when validity has been cleared. The current source and regression are pinned independently of the historical identities. No public signature or definition line changes; external identity provenance and acceptance remain open.

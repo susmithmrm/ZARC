@@ -480,7 +480,7 @@
     {
       "id": "RF08", "severity": "MEDIUM", "status": "OPEN",
       "finding": "An invalid snapshot cache accepts regressing generation/sequence/value.",
-      "required_disposition": "Approve cache reset/reconciliation semantics.",
+      "required_disposition": "Candidate successor rejects same boot/session generation or sequence regression and same-generation value conflict regardless of cache validity. Direct regression covers invalidation, gap reconciliation and new epoch. Trusted identity provenance, peer interoperability and acceptance remain OPEN.",
       "evidence_class": "OBSERVED_IMPLEMENTATION",
       "sources": ["src/connect.c", "include/zarc/connect.h", "tests/connect_tests.c"],
       "components": ["C12", "C14"], "interfaces": ["I03", "I10", "I14"],
