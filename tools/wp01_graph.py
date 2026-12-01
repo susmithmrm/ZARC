@@ -197,7 +197,7 @@ def validate_zone_topology(record):
     wakes = record["wake_sources"]
     require(isinstance(wakes, list) and len(wakes) <= 64, "invalid wake source count")
     covered = set()
-    wake_owners = set()
+    wake_states = {cid: set() for cid in controllers}
     for row in wakes:
         exact(row, ("endpoint", "owner", "states", "quality_policy"), "wake source")
         require(ident(row["endpoint"]) and row["endpoint"] in endpoints and
@@ -211,10 +211,10 @@ def validate_zone_topology(record):
                 and row["quality_policy"] == "VALID_REQUIRED_UNKNOWN_UNAVAILABLE",
                 "unsupported wake state or quality policy")
         covered.add(row["endpoint"])
-        wake_owners.add(row["owner"])
+        wake_states[row["owner"]].update(states)
     require(covered == {eid for eid, row in endpoints.items() if row["kind"] == "WAKE_OBSERVATION"},
             "missing wake-source allocation")
-    require(all(set(row["sleep_states"]) == {"RUN"} or cid in wake_owners
+    require(all(set(row["sleep_states"]) - {"RUN"} == wake_states[cid]
                 for cid, row in controllers.items()), "sleep state without allocated wake source")
     return {"schema": 1, "status": "TOPOLOGY_DECLARATION_VALIDATED_NOT_ADMITTED",
             "topology_sha256": digest(canonical(record)), "power_start_order": order,

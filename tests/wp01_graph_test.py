@@ -200,6 +200,7 @@ class GraphTests(unittest.TestCase):
             lambda p: p["wake_sources"][0].update(states=["RUN"]),
             lambda p: p["wake_sources"][0].update(quality_policy="ASSUME_VALID"),
             lambda p: p["controllers"][1]["sleep_states"].append("IDLE"),
+            lambda p: p["controllers"][0]["sleep_states"].append("SUSPENDED"),
         ):
             fixture = self.topology_fixture()
             mutate(fixture)
