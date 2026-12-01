@@ -11,6 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs"))
 from verify_publication import PublicationError, validate_prototype_tables
+from verify_documentation import DocumentationError, scan_repository_hygiene
 
 
 class PrototypePublicationTests(unittest.TestCase):
@@ -61,6 +62,48 @@ class PrototypePublicationTests(unittest.TestCase):
                       r"\g<1>1 × €0 = €0")
         with self.assertRaisesRegex(PublicationError, "prototype BOM"):
             validate_prototype_tables(self.root)
+
+
+
+class RepositoryHygieneTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def put(self, path, text):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        return path
+
+    def test_inventory_and_duplicate_reporting(self):
+        files = [self.put("a.txt", "same\n"), self.put("b.txt", "same\n")]
+        result = scan_repository_hygiene(self.root, files)
+        self.assertEqual(result["tracked_files"], 2)
+        self.assertEqual(result["lines"], 2)
+        self.assertEqual(result["duplicate_groups"], [["a.txt", "b.txt"]])
+
+    def test_rejects_old_navigation_but_retains_historical_provenance(self):
+        url = "https://github.com/" + "susmithmrm" + "/ZARC/releases"
+        historical = self.put("docs/realization/LOGICAL-BASELINE.md", url)
+        self.assertEqual(scan_repository_hygiene(self.root, [historical])["historical_links"], 1)
+        active = self.put("README.md", url)
+        with self.assertRaisesRegex(DocumentationError, "obsolete repository URL"):
+            scan_repository_hygiene(self.root, [active])
+
+    def test_rejects_conflict_and_backup(self):
+        conflict = self.put("source.c", "<" * 7 + " HEAD\n")
+        with self.assertRaisesRegex(DocumentationError, "merge conflict marker"):
+            scan_repository_hygiene(self.root, [conflict])
+        backup = self.put("source.c.bak", "backup\n")
+        with self.assertRaisesRegex(DocumentationError, "tracked backup"):
+            scan_repository_hygiene(self.root, [backup])
+
+    def test_case_collision_is_rejected(self):
+        files = [self.put("A.txt", "a"), self.put("a.txt", "b")]
+        with self.assertRaisesRegex(DocumentationError, "duplicate case-insensitive"):
+            scan_repository_hygiene(self.root, files)
 
 
 if __name__ == "__main__":
