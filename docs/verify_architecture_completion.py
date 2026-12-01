@@ -46,6 +46,12 @@ D05_SOURCE_PATH = "src/runtime_wire.c"
 D05_BASELINE_BLOB = "19533e1f75bea4df6c918c1af6d4d3493be6c7d0"
 D05_CURRENT_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
 
+# Current direct cache test is reviewed separately; historical test identity
+# and the historical API observation remain immutable.
+CACHE_INVALIDATION_TEST_PATH = "tests/connect_tests.c"
+CACHE_INVALIDATION_BASELINE_BLOB = "104244688dd926a400b223d40b87e4eb7f96688f"
+CACHE_INVALIDATION_CURRENT_BLOB = "268a408e3d32a1472e7d5eb0980525275f91307b"
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -754,6 +760,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
         D05_SOURCE_PATH: D05_CURRENT_BLOB,
+        CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
         "tools/build_evidence.py": "43276fef64013315834e941b904094d25b6fc8b8",
@@ -784,6 +791,12 @@ def validate_source(root, observation, catalog, api, canonical):
     require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
             "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
+        if path == CACHE_INVALIDATION_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == CACHE_INVALIDATION_BASELINE_BLOB, "cache test historical identity changed")
+            require(blob(root, path) == CACHE_INVALIDATION_CURRENT_BLOB,
+                    "cache invalidation candidate test identity changed")
+            continue
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed candidate C test changed: " + path)
     return len(expected), len(candidate_paths), len(candidate_tests)
@@ -1060,7 +1073,9 @@ def validate_api(root, api_path, inspected_head, catalog, canonical, interface_c
             require(any(reaches(graph, public_nodes, direct, test, name) for name in unit_symbols),
                     "candidate test does not reach API unit: " + path + " " + test)
     gaps = sorted(name for name, symbol in symbols.items() if not symbol["tests"])
-    require(gaps == ["zarc_cache_invalidate"], "API verification gap set")
+    require(gaps == ["zarc_cache_invalidate"], "historical API verification gap set")
+    require("zarc_cache_invalidate" in direct.get(CACHE_INVALIDATION_TEST_PATH, set()),
+            "successor direct cache invalidation test missing")
     validate_api_markdown(safe_path(root, markdown_path).read_text(encoding="utf-8"), api, symbols, headers, list(units.values()))
     return len(headers), len(units), len(symbols), len(test_paths), gaps
 
@@ -1272,6 +1287,8 @@ def validate(model, root=ROOT):
         "public_symbols": symbols, "reviewed_source_files": source_files,
         "reviewed_catalog_candidates": candidate_files, "reviewed_candidate_c_tests": candidate_tests,
         "reachable_candidate_tests": reachable_tests, "api_verification_gaps": gaps,
+        "successor_cache_invalidation_test": CACHE_INVALIDATION_TEST_PATH,
+        "current_unmapped_api_test_references": [name for name in gaps if name != "zarc_cache_invalidate"],
         "open_deltas": len(model["open_deltas"]), "review_findings": len(model["review_findings"]),
         "documented_requirements": documented_requirements,
         "documented_primary_interfaces": documented_interfaces,

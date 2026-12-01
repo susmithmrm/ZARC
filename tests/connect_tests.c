@@ -46,6 +46,16 @@ int main(void){
  CHECK(!zarc_cache_event(&cache,9,2,7,13,1)&&!cache.valid);
  CHECK(zarc_cache_snapshot(&cache,10,3,0,0,0));
  CHECK(!zarc_cache_event(&cache,9,2,8,1,1)&&!cache.valid);
+ /* Successor direct test: invalidation retains the observation identity and
+  * value, closes event admission, is idempotent and accepts a null pointer. */
+ CHECK(zarc_cache_snapshot(&cache,11,4,8,21,42));
+ zarc_cache_invalidate(&cache);
+ CHECK(!cache.valid&&cache.boot==11&&cache.session==4&&cache.generation==8&&cache.sequence==21&&cache.value==42);
+ CHECK(!zarc_cache_event(&cache,11,4,9,22,43));
+ zarc_cache_invalidate(&cache);
+ zarc_cache_invalidate(NULL);
+ CHECK(!cache.valid&&cache.boot==11&&cache.session==4&&cache.generation==8&&cache.sequence==21&&cache.value==42);
+ CHECK(zarc_cache_snapshot(&cache,12,5,0,0,7)&&cache.valid&&cache.boot==12&&cache.value==7);
  zarc_link stress;uint64_t tick=0,prior=0;
  CHECK(zarc_link_init(&stress,10,10,tick));
  CHECK(zarc_link_open(&stress,1,30,1,0,tick)==ZARC_CONN_COMPLETED);
