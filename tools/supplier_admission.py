@@ -230,6 +230,134 @@ def validate_roadmap_review(record):
             "approval_asserted": False, "equivalence_asserted": False,
             "confidential_roadmaps": "UNAVAILABLE"}
 
+
+# Offline, fixed-shape advisory contract fixture. This is not a runtime model
+# loader, inference provider, authenticated approval or physical-control path.
+def validate_advisory_artifact(metadata, artifact, expected):
+    """ADOPT-056: match exact declared fixture contract and supplied bytes."""
+    from hashlib import sha256
+    fields = {"provider", "model", "revision", "digest", "schema", "preprocessing",
+              "runtime", "precision", "operation", "shape", "unit", "source",
+              "timebase"}
+    def valid(row):
+        return (isinstance(row, dict) and set(row) == fields
+                and all(isinstance(row[k], str) and bool(row[k].strip())
+                        for k in fields - {"revision", "shape"})
+                and type(row["revision"]) is int and row["revision"] > 0
+                and re.fullmatch(r"[0-9a-f]{64}", row["digest"]) is not None
+                and type(row["shape"]) is list and len(row["shape"]) == 1
+                and type(row["shape"][0]) is int and row["shape"][0] == 2
+                and row["operation"] == "READ_ONLY_ADVISORY"
+                and row["precision"] == "int32")
+    if (not valid(metadata) or not valid(expected) or metadata != expected
+            or not isinstance(artifact, bytes) or not 1 <= len(artifact) <= 4096
+            or sha256(artifact).hexdigest() != metadata["digest"]):
+        raise ValueError("invalid or mismatched advisory artifact")
+    return dict(metadata, shape=list(metadata["shape"]))
+
+
+def evaluate_advisory_fixture(metadata, artifact, expected, policy, sample, advice):
+    """ADOPT-058/059: validate benign declared input/output without inference.
+
+    Policy values are synthetic allocations; caller supplies the one monotonic
+    timebase and current provider epoch. No identity authenticity is inferred.
+    Unusable input or advice yields no value and cannot convey physical state.
+    """
+    contract = validate_advisory_artifact(metadata, artifact, expected)
+    def uint(value):
+        return type(value) is int and 0 <= value <= (1 << 64) - 1
+    fields = {"now", "epoch", "max_age", "min_value", "max_value",
+              "min_confidence", "max_validity"}
+    if (not isinstance(policy, dict) or set(policy) != fields
+            or not all(uint(policy[k]) for k in fields - {"min_value", "max_value"})
+            or not all(type(policy[k]) is int and -(1 << 31) <= policy[k] < (1 << 31)
+                       for k in ("min_value", "max_value"))
+            or not policy["epoch"] or not policy["max_validity"]
+            or policy["min_value"] > policy["max_value"]
+            or policy["min_confidence"] > 1000):
+        raise ValueError("invalid advisory fixture allocation")
+    def result(state, value=None):
+        return {"status": state, "advisory_value": value,
+                "physical_state_confirmed": False, "authority_granted": False,
+                "approval_asserted": False}
+    now, epoch = policy["now"], policy["epoch"]
+    sample_fields = {"source", "sequence", "tick", "timebase", "unit",
+                     "preprocessing", "quality", "values", "epoch", "job"}
+    if not isinstance(sample, dict) or set(sample) != sample_fields:
+        return result("INPUT_INVALID")
+    if (not all(uint(sample[k]) for k in ("sequence", "tick", "epoch", "job"))
+            or not sample["sequence"] or not sample["job"]
+            or sample["epoch"] != epoch or sample["tick"] > now
+            or any(sample[k] != contract[k] for k in
+                   ("source", "timebase", "unit", "preprocessing"))
+            or sample["quality"] != "VALID"
+            or not isinstance(sample["values"], list) or len(sample["values"]) != 2
+            or not all(type(v) is int and policy["min_value"] <= v <= policy["max_value"]
+                       for v in sample["values"])):
+        return result("INPUT_INVALID")
+    if now - sample["tick"] > policy["max_age"]:
+        return result("INPUT_STALE")
+    advice_fields = {"identity", "epoch", "job", "input_sequence", "produced",
+                     "valid_from", "valid_until", "confidence_permille", "kind", "value"}
+    if not isinstance(advice, dict) or set(advice) != advice_fields:
+        return result("ADVICE_UNAVAILABLE")
+    numeric = {"epoch", "job", "input_sequence", "produced", "valid_from",
+               "valid_until", "confidence_permille"}
+    if (advice["identity"] != contract or not all(uint(advice[k]) for k in numeric)
+            or advice["epoch"] != epoch or advice["job"] != sample["job"]
+            or advice["input_sequence"] != sample["sequence"]
+            or not sample["tick"] <= advice["produced"] <= advice["valid_from"] <= advice["valid_until"]
+            or advice["valid_until"] - advice["valid_from"] > policy["max_validity"]
+            or advice["confidence_permille"] > 1000
+            or advice["kind"] != "ADVISORY_ONLY"
+            or type(advice["value"]) is not int
+            or not policy["min_value"] <= advice["value"] <= policy["max_value"]):
+        return result("ADVICE_INVALID")
+    if not advice["valid_from"] <= now <= advice["valid_until"]:
+        return result("ADVICE_EXPIRED_OR_NOT_YET_VALID")
+    if advice["confidence_permille"] < policy["min_confidence"]:
+        return result("ADVICE_LOW_CONFIDENCE")
+    return result("CANDIDATE_ADVICE_ONLY", advice["value"])
+
+
+def validate_advisory_change(previous, candidate, evaluation, review):
+    """ADOPT-068: check exact evaluated revision and declared review reference.
+
+    This cannot authorize deployment or independently verify evaluation/review.
+    An unevaluated or mismatched revision is rejected, even if review is named.
+    """
+    from hashlib import sha256
+    from evidence_io import dumps
+    def identity(row):
+        return (isinstance(row, dict) and set(row) == {"model", "revision", "digest"}
+                and isinstance(row["model"], str) and bool(row["model"].strip())
+                and type(row["revision"]) is int and row["revision"] > 0
+                and isinstance(row["digest"], str)
+                and re.fullmatch(r"[0-9a-f]{64}", row["digest"]) is not None)
+    if (not identity(previous) or not identity(candidate)
+            or previous["model"] != candidate["model"]
+            or candidate["revision"] <= previous["revision"]
+            or candidate["digest"] == previous["digest"]):
+        raise ValueError("invalid model change identity")
+    if (not isinstance(evaluation, dict)
+            or set(evaluation) != {"identity", "result", "evidence_ref"}
+            or evaluation["identity"] != candidate
+            or evaluation["result"] != "DECLARED_EVALUATED"
+            or not isinstance(evaluation["evidence_ref"], str)
+            or not evaluation["evidence_ref"].strip()):
+        raise ValueError("unevaluated or mismatched candidate model")
+    evaluation_digest = sha256(dumps(evaluation, sort_keys=True).encode("utf-8")).hexdigest()
+    if (not isinstance(review, dict)
+            or set(review) != {"identity", "evaluation_digest", "review_ref", "disposition"}
+            or review["identity"] != candidate
+            or review["evaluation_digest"] != evaluation_digest
+            or not isinstance(review["review_ref"], str) or not review["review_ref"].strip()
+            or review["disposition"] != "DECLARED_REVIEW_FOR_ADMISSION"):
+        raise ValueError("missing or mismatched candidate change review")
+    return {"status": "MODEL_CHANGE_RECORD_VALIDATED_NOT_ADMITTED",
+            "evaluation_digest": evaluation_digest, "approval_asserted": False,
+            "deployment_authorized": False, "online_learning_authorized": False}
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("submission",type=Path)

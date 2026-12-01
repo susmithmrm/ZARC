@@ -762,7 +762,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "tools/dependency_boundary.py": "2b1b9a004a8502e1a9fc459150fb5734f16ecdcf",
         "tools/hil_observations.py": "a0654bbb08cec75d9819e4499e63fa2dd0b9b47e",
         "tools/project_status.py": "360a56c669b3e5029e293fa640b52edebdf992df",
-        "tools/supplier_admission.py": "ae2eee46d3163afdfed4da3e83b19a6461a143d5",
+        "tools/supplier_admission.py": "51071935221709718fa3f2f80bcf674982a7cf24",
         "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
         "tools/timing_analysis.py": "4b7e7995f0b80c41a2df2715d3a982d2e338c724",
         "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
