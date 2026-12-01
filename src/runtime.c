@@ -86,7 +86,24 @@ static bool update_health(zarc_runtime *r,uint64_t now){
   if(!zarc_controller_ready(&r->controller,id,ready))return false;
  }
  highwater(r);
- return zarc_observation_stream_sync(&r->observations,&r->controller);
+ if(zarc_observation_stream_sync(&r->observations,&r->controller))return true;
+ /* An unusable observer cannot leave stale endpoint readiness visible. The
+  * current runtime is fail-closed and requires reinitialization for recovery. */
+ r->healthy=false;r->health_snapshot.required_healthy=false;
+ for(size_t i=0;i<r->controller.count;++i){
+  uint32_t bit=UINT32_C(1)<<i,id=r->controller.endpoints[i].config.id;
+  r->health_snapshot.logical_failed|=bit;
+  if(r->endpoint_healthy[i]){
+   const zarc_fault fault={.version=ZARC_DIAG_VERSION,.code=1,.service=id,
+    .epoch=r->controller.link.boot,.generation=i<r->observations.count?r->observations.current[i].generation:0,
+    .timestamp=now,.config_digest=r->config.config_digest,.build_digest=r->config.build_digest,
+    .quality=ZARC_DIAG_FAULT,.severity=ZARC_DIAG_ERROR};
+   (void)zarc_diag_record(&r->diagnostics,&fault);
+  }
+  r->endpoint_healthy[i]=false;
+  (void)zarc_controller_ready(&r->controller,id,false);
+ }
+ return false;
 }
 bool zarc_runtime_refresh(zarc_runtime *r,uint64_t now){
  return r&&r->running&&!r->suspended&&zarc_controller_tick(&r->controller,now)&&update_health(r,now);
@@ -176,7 +193,7 @@ bool zarc_runtime_read_update(const zarc_runtime *r,uint64_t now,zarc_update *u,
  *u=r->update_status;*rev=r->update_revision;*tick=r->update_tick;return true;
 }
 bool zarc_runtime_remote_ready(const zarc_runtime *r){
- return r&&r->running&&!r->suspended&&r->config.remote_enabled&&
+ return r&&r->running&&!r->suspended&&r->observations.valid&&r->config.remote_enabled&&
   zarc_composition_admits(&r->composition,1)&&zarc_composition_admits(&r->composition,2)&&
   (!r->config.remote_service||zarc_composition_admits(&r->composition,r->config.remote_service));
 }
