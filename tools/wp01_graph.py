@@ -382,6 +382,194 @@ def evaluate_traffic_boundary(record):
             "within_declared_budget": reserved <= record["capacity_bytes"],
             "interference_measured": False, "authority_granted": False, "approval_asserted": False}
 
+
+def validate_signal_mapping(mapping):
+    """CON-022/031: exact, read-only synthetic frame mapping, no bus access.
+
+    Bit offsets are LSB0 in an integer formed from the whole declared frame
+    using the selected byte order. This is not a DBC/Motorola importer.
+    """
+    _fixture_fields(mapping, ("status", "id", "revision", "authority", "drop_policy",
+                             "frame_id", "length", "byte_order", "bit_offset", "width",
+                             "signed", "scale_num", "scale_den", "offset", "invalid_raw",
+                             "multiplexer"), "signal mapping")
+    _fixture_require(mapping["status"] == "CANDIDATE_NOT_ADMITTED" and
+                     _fixture_id(mapping["id"]) and _fixture_uint(mapping["revision"], 1) and
+                     mapping["authority"] == "READ_ONLY" and mapping["drop_policy"] == "DROP_NEW",
+                     "invalid mapping scope")
+    _fixture_require(_fixture_uint(mapping["frame_id"], 0, 2047) and
+                     _fixture_uint(mapping["length"], 1, 8) and
+                     mapping["byte_order"] in ("little", "big") and
+                     _fixture_uint(mapping["bit_offset"], 0, 63) and
+                     _fixture_uint(mapping["width"], 1, 32) and
+                     mapping["bit_offset"] + mapping["width"] <= 8 * mapping["length"] and
+                     type(mapping["signed"]) is bool, "invalid field layout")
+    _fixture_require(type(mapping["scale_num"]) is int and
+                     0 < abs(mapping["scale_num"]) <= (1 << 31) - 1 and
+                     _fixture_uint(mapping["scale_den"], 1, (1 << 31) - 1) and
+                     type(mapping["offset"]) is int and -(1 << 31) <= mapping["offset"] < (1 << 31),
+                     "invalid rational conversion")
+    invalid = mapping["invalid_raw"]
+    _fixture_require(isinstance(invalid, list) and len(invalid) <= 16 and
+                     all(_fixture_uint(v, 0, (1 << mapping["width"]) - 1) for v in invalid) and
+                     len(set(invalid)) == len(invalid), "invalid sentinel set")
+    mux = mapping["multiplexer"]
+    if mux is not None:
+        _fixture_fields(mux, ("bit_offset", "width", "value"), "multiplexer")
+        _fixture_require(_fixture_uint(mux["bit_offset"], 0, 63) and
+                         _fixture_uint(mux["width"], 1, 8) and
+                         mux["bit_offset"] + mux["width"] <= mapping["length"] * 8 and
+                         _fixture_uint(mux["value"], 0, (1 << mux["width"]) - 1) and
+                         (mux["bit_offset"] + mux["width"] <= mapping["bit_offset"] or
+                          mapping["bit_offset"] + mapping["width"] <= mux["bit_offset"]),
+                         "invalid or overlapping multiplexer")
+    return digest(canonical(mapping))
+
+
+def decode_signal_fixture(mapping, frame_id, payload, revision):
+    """Return exact rational observation or no value; no encoding or sending."""
+    from fractions import Fraction
+    mapping_digest = validate_signal_mapping(mapping)
+    def result(status, value=None):
+        return {"status": status, "mapping_sha256": mapping_digest,
+                "value": None if value is None else [value.numerator, value.denominator],
+                "authority_granted": False}
+    if (type(frame_id) is not int or frame_id != mapping["frame_id"] or
+            type(revision) is not int or revision != mapping["revision"] or
+            not isinstance(payload, bytes) or len(payload) != mapping["length"]):
+        return result("MISMATCH")
+    word = int.from_bytes(payload, mapping["byte_order"])
+    mux = mapping["multiplexer"]
+    if mux is not None and (word >> mux["bit_offset"]) & ((1 << mux["width"]) - 1) != mux["value"]:
+        return result("UNAVAILABLE")
+    raw = (word >> mapping["bit_offset"]) & ((1 << mapping["width"]) - 1)
+    if raw in mapping["invalid_raw"]:
+        return result("UNAVAILABLE")
+    if mapping["signed"] and raw & (1 << (mapping["width"] - 1)):
+        raw -= 1 << mapping["width"]
+    return result("VALID", Fraction(raw * mapping["scale_num"], mapping["scale_den"]) + mapping["offset"])
+
+
+def cyclic_observation_quality(policy, sample_tick, receive_tick, now):
+    """CON-030: arithmetic on declared fixture timing, never a measured clock."""
+    _fixture_fields(policy, ("period", "max_age", "uncertainty", "max_uncertainty"), "cyclic policy")
+    _fixture_require(_fixture_uint(policy["period"], 1) and
+                     all(_fixture_uint(policy[k]) for k in ("max_age", "uncertainty", "max_uncertainty")) and
+                     _fixture_uint(now), "invalid timing allocation")
+    if (not _fixture_uint(sample_tick) or not _fixture_uint(receive_tick) or
+            not sample_tick <= receive_tick <= now or policy["uncertainty"] > policy["max_uncertainty"]):
+        return {"quality": "UNKNOWN", "missed_periods": None, "measurement_asserted": False}
+    conservative_age = now - sample_tick + policy["uncertainty"]
+    return {"quality": "VALID" if conservative_age <= policy["max_age"] else "STALE",
+            "missed_periods": (now - receive_tick) // policy["period"],
+            "measurement_asserted": False}
+
+
+def replay_redundant_observations(mapping, policy, events):
+    """NET-010/CON-022: bounded two-path synthetic observation replay.
+
+    One logical source has an explicit generation epoch; independent path
+    restarts do not reset its sequence. Duplicates never enqueue a second
+    sample. A contradictory same-sequence observation clears the queue and
+    invalidates that generation. Nothing here transmits or authorizes commands.
+    """
+    mapping_digest = validate_signal_mapping(mapping)
+    _fixture_fields(policy, ("paths", "capacity", "source_epoch", "timing"), "path policy")
+    paths = policy["paths"]
+    _fixture_require(isinstance(paths, list) and len(paths) == 2 and
+                     all(_fixture_id(p) for p in paths) and len(set(paths)) == 2 and
+                     _fixture_uint(policy["capacity"], 1, 16) and
+                     _fixture_uint(policy["source_epoch"], 1), "invalid path allocation")
+    cyclic_observation_quality(policy["timing"], 0, 0, 0)
+    _fixture_require(isinstance(events, list) and len(events) <= 128, "invalid replay size")
+    links = {p: {"epoch": 0, "available": False} for p in paths}
+    queue, outcomes = [], []
+    source_epoch, last_sequence, last_tick = policy["source_epoch"], 0, 0
+    last_identity = None
+    conflicted = False
+    for event in events:
+        _fixture_fields(event, ("kind", "tick", "path", "path_epoch", "source_epoch",
+                                "sequence", "sample_tick", "frame_id", "revision", "payload"),
+                        "path event")
+        kind, now, path = event["kind"], event["tick"], event["path"]
+        _fixture_require(kind in ("UP", "DOWN", "RESET_SOURCE", "FRAME", "DRAIN") and
+                         _fixture_uint(now, last_tick), "invalid event or time order")
+        last_tick = now
+        # Expired observations are removed before any delivery.
+        queue = [r for r in queue if cyclic_observation_quality(
+            policy["timing"], r["sample_tick"], r["receive_tick"], now)["quality"] == "VALID"]
+        if kind in ("UP", "DOWN"):
+            _fixture_require(path in paths and _fixture_uint(event["path_epoch"], 1) and
+                             all(event[k] is None for k in ("source_epoch", "sequence", "sample_tick",
+                                                            "frame_id", "revision", "payload")),
+                             "invalid path event")
+            link = links[path]
+            if kind == "UP":
+                _fixture_require(event["path_epoch"] > link["epoch"], "path restart needs newer epoch")
+                link.update(epoch=event["path_epoch"], available=True)
+            else:
+                _fixture_require(event["path_epoch"] == link["epoch"] and link["available"],
+                                 "invalid path loss")
+                link["available"] = False
+                if not any(r["available"] for r in links.values()):
+                    queue.clear()
+            state = "PATH_" + kind
+        elif kind == "RESET_SOURCE":
+            _fixture_require(_fixture_uint(event["source_epoch"], source_epoch + 1) and
+                             all(event[k] is None for k in ("path", "path_epoch", "sequence",
+                                                            "sample_tick", "frame_id", "revision", "payload")),
+                             "source reset needs newer epoch")
+            source_epoch = event["source_epoch"]
+            last_sequence, last_identity, conflicted = 0, None, False
+            queue.clear()
+            state = "SOURCE_RESET"
+        elif kind == "DRAIN":
+            _fixture_require(all(event[k] is None for k in ("path", "path_epoch", "source_epoch",
+                                                           "sequence", "sample_tick", "frame_id",
+                                                           "revision", "payload")), "invalid drain")
+            if queue and any(r["available"] for r in links.values()) and not conflicted:
+                item = queue.pop(0)
+                outcomes.append({"tick": now, "status": "OBSERVATION_DELIVERED",
+                                 "sequence": item["sequence"], "value": item["value"]})
+                continue
+            state = "UNAVAILABLE"
+        else:
+            _fixture_require(path in paths and _fixture_uint(event["path_epoch"], 1) and
+                             _fixture_uint(event["source_epoch"], 1) and
+                             _fixture_uint(event["sequence"], 1) and
+                             _fixture_uint(event["sample_tick"]), "invalid frame observation identity")
+            link = links[path]
+            seq = event["sequence"]
+            if not link["available"] or event["path_epoch"] != link["epoch"]:
+                state = "PATH_UNAVAILABLE"
+            elif event["source_epoch"] != source_epoch or seq < last_sequence:
+                state = "STALE_IDENTITY"
+            else:
+                decoded = decode_signal_fixture(mapping, event["frame_id"], event["payload"], event["revision"])
+                quality = cyclic_observation_quality(policy["timing"], event["sample_tick"], now, now)["quality"]
+                identity = (event["sample_tick"], event["frame_id"], event["revision"], event["payload"])
+                if decoded["status"] != "VALID" or quality != "VALID":
+                    state = "MISMATCH" if decoded["status"] == "MISMATCH" else "UNAVAILABLE"
+                elif seq == last_sequence:
+                    if identity != last_identity:
+                        conflicted = True
+                        queue.clear()
+                        state = "CONFLICT"
+                    else:
+                        state = "DUPLICATE"
+                else:
+                    last_sequence, last_identity, conflicted = seq, identity, False
+                    if len(queue) >= policy["capacity"]:
+                        state = "CAPACITY_DROP_NEW"
+                    else:
+                        queue.append({"sequence": seq, "value": decoded["value"],
+                                      "sample_tick": event["sample_tick"], "receive_tick": now})
+                        state = "QUEUED"
+        outcomes.append({"tick": now, "status": state})
+    return {"status": "SYNTHETIC_OBSERVATION_REPLAY_NOT_ACCEPTED", "mapping_sha256": mapping_digest,
+            "outcomes": outcomes, "pending_count": len(queue), "source_epoch": source_epoch,
+            "authority_granted": False, "actual_network_asserted": False, "approval_asserted": False}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
