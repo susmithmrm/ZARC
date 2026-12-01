@@ -12,7 +12,7 @@ class ContributionWorkflowTests(unittest.TestCase):
         template = (ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
         self.assertIn("docs/architecture/12-Requirements-Verification.csv", guide)
         self.assertIn("only requirements baseline", guide)
-        self.assertIn("@susmithmrm", owners)
+        self.assertIn("@NewtonRedRing", owners)
         for section in ("Requirement trace", "Verification", "Evidence limits"):
             self.assertIn(section, template)
         self.assertIn("Known open acceptance criteria", template)

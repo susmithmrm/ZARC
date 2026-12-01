@@ -11,8 +11,8 @@ Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 | Scope | C15 deployment units/update coordinator; C19 optional advisory AI/model lifecycle |
 | Interfaces | Primary I13/I15; supporting I07; R07 deployment-unit/actual-identity contract; R09 bounded advisory contract |
 | Required integration | C05 lifecycle, C10 persistence/migration, C17 identity/authorization/data policy, C23 build identity/publication, C26 external assurance; C02 remains the deterministic advice consumer |
-| Requirements authority | [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0), commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; Z12 in [12-Requirements-Verification.csv](../architecture/12-Requirements-Verification.csv) |
-| Logical architecture authority | [architecture-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/architecture-v1.0.0), commit `0a43c27152f935461a81a45b8d492e35f2b7057c`; [BASELINE.json](../architecture/BASELINE.json) |
+| Requirements authority | [requirements-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0), commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; Z12 in [12-Requirements-Verification.csv](../architecture/12-Requirements-Verification.csv) |
+| Logical architecture authority | [architecture-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/architecture-v1.0.0), commit `0a43c27152f935461a81a45b8d492e35f2b7057c`; [BASELINE.json](../architecture/BASELINE.json) |
 | Reviewed tracked source | Branch `fix/windows-checkout-eol-verification`, HEAD `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`; no tag points at this HEAD |
 | Historical source identity in the architecture | `6268a18f172c33de55d524de5bfb6a4590cb4989`, as recorded by [SOFTWARE-ARCHITECTURE.md](../realization/SOFTWARE-ARCHITECTURE.md); this is not the WP05 review HEAD |
 | Design status | `PROPOSED_FOR_REVIEW`; not an admitted configuration, implementation baseline, release, or acceptance record |

@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Susmith Manalil Radhakrishnan. SPDX-License-Identifier: MIT.
 
-Baseline [requirements-v1.0.0](https://github.com/susmithmrm/ZARC/releases/tag/requirements-v1.0.0). Work package SWA-001 / companion-first analysis. This is a configuration-specific engineering work product subordinate to [Z12](../architecture/12-Requirements-Verification.csv), [software architecture](SOFTWARE-ARCHITECTURE.md) and [reference design](reference-design.json), not a second requirements baseline. The [machine-readable admission record](companion-admission.json) preserves exact source observations, candidate facts, proposed allocations and review gates.
+Baseline [requirements-v1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0). Work package SWA-001 / companion-first analysis. This is a configuration-specific engineering work product subordinate to [Z12](../architecture/12-Requirements-Verification.csv), [software architecture](SOFTWARE-ARCHITECTURE.md) and [reference design](reference-design.json), not a second requirements baseline. The [machine-readable admission record](companion-admission.json) preserves exact source observations, candidate facts, proposed allocations and review gates.
 
 ## Current candidate and target direction
 
@@ -34,4 +34,4 @@ The [candidate selection executable](../../tools/architecture_selection.py) deri
 
 ## Latest verified engineering evidence
 
-At reviewed commit `dbb9a6a574612542eff6c14c4bac3f91cb4d4b36`, native CI [run 46207708036](https://github.com/susmithmrm/ZARC/actions/runs/46207708036) completed all steps successfully, including native simulator tests and companion build inventory capture. Design CI [run 46207707996](https://github.com/susmithmrm/ZARC/actions/runs/46207707996) passed selection regression and artifact archive. These are narrow experiment and collection results, not verification of actual application timing or closure of A02–A05. Raw inventory values have not been independently assessed.
+At reviewed commit `dbb9a6a574612542eff6c14c4bac3f91cb4d4b36`, native CI [run 46207708036](https://github.com/zarc-labs/ZARC/actions/runs/46207708036) completed all steps successfully, including native simulator tests and companion build inventory capture. Design CI [run 46207707996](https://github.com/zarc-labs/ZARC/actions/runs/46207707996) passed selection regression and artifact archive. These are narrow experiment and collection results, not verification of actual application timing or closure of A02–A05. Raw inventory values have not been independently assessed.

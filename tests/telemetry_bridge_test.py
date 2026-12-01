@@ -281,24 +281,24 @@ class TelemetryBridgeTests(unittest.TestCase):
     def test_http_is_read_only_and_origin_scoped(self):
         source = TelemetrySource(Backend({"status": "UNAVAILABLE"}))
         server = ThreadingHTTPServer(("127.0.0.1", 0),
-                                     make_handler(source, {"https://susmithmrm.github.io"}))
+                                     make_handler(source, {"https://zarc-labs.github.io"}))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
             url = f"http://127.0.0.1:{server.server_port}/snapshot"
-            req = Request(url, headers={"Origin": "https://susmithmrm.github.io"})
+            req = Request(url, headers={"Origin": "https://zarc-labs.github.io"})
             with urlopen(req, timeout=2) as response:
                 payload = json.loads(response.read())
                 self.assertEqual(response.headers["Access-Control-Allow-Origin"],
-                                 "https://susmithmrm.github.io")
+                                 "https://zarc-labs.github.io")
                 self.assertEqual(payload["status"], "UNAVAILABLE")
                 self.assertEqual(response.headers["Cache-Control"], "no-store")
             catalogue_request = Request(url.replace("/snapshot", "/channels"),
-                                        headers={"Origin": "https://susmithmrm.github.io"})
+                                        headers={"Origin": "https://zarc-labs.github.io"})
             with urlopen(catalogue_request, timeout=2) as response:
                 catalogue = json.loads(response.read())
                 self.assertEqual(response.headers["Access-Control-Allow-Origin"],
-                                 "https://susmithmrm.github.io")
+                                 "https://zarc-labs.github.io")
                 self.assertEqual(response.headers["Cache-Control"], "no-store")
                 self.assertEqual(catalogue["provenance"], "simulated_reference_bench")
                 self.assertEqual(len(catalogue["channels"]), 50)

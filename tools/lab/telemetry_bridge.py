@@ -312,7 +312,7 @@ def make_handler(source, allowed_origins):
 
 def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None):
     source = TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000)
-    origins = set(allowed_origins or ("https://susmithmrm.github.io",))
+    origins = set(allowed_origins or ("https://zarc-labs.github.io",))
     source.start()
     server = ThreadingHTTPServer(("127.0.0.1", http_port), make_handler(source, origins))
     try:

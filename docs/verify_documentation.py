@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GITHUB_PREFIX = "https://github.com/susmithmrm/ZARC/"
+GITHUB_PREFIX = "https://github.com/zarc-labs/ZARC/"
 REQUIRED_DOCUMENTS = (
     "README.md",
     "CONTRIBUTING.md",

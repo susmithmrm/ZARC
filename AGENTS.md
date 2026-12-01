@@ -10,7 +10,7 @@ Apply this policy to every human and AI-assisted contribution, including source,
 
 Vision: become the preferred open-source real-time platform for automotive OEMs, Tier 1 and Tier 2 suppliers, semiconductor manufacturers and intelligent embedded-system developers for 2030–2035, retaining compatibility with today's distributed electronic architectures. Preference is earned by independent evidence and measured outcomes, never asserted merely from ambition.
 
-Author and maintainer: Susmith Manalil Radhakrishnan. MIT first-party work; respect contributor rights and third-party licenses.
+Current project owner and maintainer: Drisya Chandrika Surendran. MIT first-party work; respect contributor rights and third-party licenses.
 
 Authoritative inputs, in order of scope:
 - Latest explicitly approved requirements baseline; initial immutable tag `requirements-v1.0.0`, commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`.
