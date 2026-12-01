@@ -87,7 +87,7 @@ function stroke(points,color,width,dash){return el("polyline",{points:points.map
 function ring(x,y,r,z){return Array.from({length:25},(_,i)=>{const a=i/24*Math.PI*2;return [x+Math.cos(a)*r,y+Math.sin(a)*r,z];});}
 function faceDepth(points){return points.reduce((sum,p)=>sum+project(p)[2],0)/points.length;}
 // Original procedural geometry: all positions are illustrative, not vehicle CAD.
-const faces=[],details=[];
+const faces=[],details=[],wheelSpokes=[];
 function face(p,fill,kind="interior",edge="#73818a",alpha=1){faces.push({p,fill,kind,edge,alpha});}
 function box(x,y,z,l,h,w,fill,kind="interior",edge="#687b87"){
  const p=[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]].map(([a,b,c])=>[x+a*l/2,y+b*h/2,z+c*w/2]);
@@ -146,8 +146,20 @@ for(const x of [-1.53,1.53])for(const z of [-1.0,1.0]){
  cylinder([x,.37,z],.41,.23,"#1a252c","wheel");
  cylinder([x,.37,z+(z>0?.12:-.12)],.29,.02,"#6a7d86","wheel");
  const outer=z+(z>0?.137:-.137);
- for(let i=0;i<10;i++){const a=i*Math.PI/5;detail([[x,.37,outer],[x+Math.cos(a)*.265,.37+Math.sin(a)*.265,outer]],"#b8c8d0",2.7,"wheel");}
+ wheelSpokes.push({x,z,outer,id:"BENCH-"+(x>0?(z<0?"016":"017"):(z<0?"018":"019"))});
+ for(const radius of [.34,.40])detail(ring(x,.37,radius,outer),radius===.40?"#263d4a":"#607b8b",1.3,"wheel");
 }
+// Original exterior design details and wheel arch contours; not manufacturer CAD.
+for(const z of [-1,1]){
+ detail([[-2.25,.67,z*.84],[-1.3,.77,z*.98],[.4,.78,z],[1.35,.72,z*.98],[2.25,.59,z*.84]],"#9fc8d6",1.8,"body");
+ for(const x of [-1.53,1.53])detail(Array.from({length:25},(_,i)=>[x+.46*Math.cos(i*Math.PI/24),.32+.46*Math.sin(i*Math.PI/24),z]),"#8eb6c4",1.7,"body");
+ for(const x of [-.78,.44])detail([[x,.76,z*.96],[x,.38,z*.99]],"#6c9eac",1.1,"body");
+ for(const x of [-.95,.25])box(x,.68,z*.995,.15,.035,.025,"#9eb8c2","body","#9bd9e8");
+ box(.55,.93,z*.96,.24,.10,.24,"#799ba8","body","#b6d2dc");
+ detail([[2.26,.55,z*.45],[2.34,.57,z*.74],[2.18,.64,z*.90]],"#c1edff",3,"body");
+ detail([[-2.30,.57,z*.45],[-2.35,.58,z*.74],[-2.20,.69,z*.87]],"#db5b64",3,"body");
+}
+for(let i=0;i<9;i++)detail([[2.37,.35+i*.021,-.45],[2.37,.35+i*.021,.45]],"#527080",1.2,"body");
 for(const c of components){
  if(c.kind==="zarc"||c.id==="host"||c.id==="adas"){
   const [x,y,z]=c.pos,l=c.id==="host"?.48:.28,w=c.id==="host"?.38:.23,h=c.id==="host"?.18:.11;
@@ -169,7 +181,7 @@ const gpuCanvas=$("sedan-gpu"),engine=$("sedan-engine");
 let gpu=null;
 function setupGpu(){
  if(!gpuCanvas||typeof gpuCanvas.getContext!=="function")return null;
- const gl=gpuCanvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false});
+ const gl=gpuCanvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:true});
  if(!gl)return null;
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw Error("shader compile");}return s;};
  const vs=shader(gl.VERTEX_SHADER,"attribute vec3 world; attribute vec4 rgba; uniform vec3 focus; uniform vec4 camera; uniform vec2 pan; varying vec4 color; void main(){vec3 p=world-focus;float c=cos(camera.x),s=sin(camera.x),a=cos(camera.y),b=sin(camera.y);float u=p.x*c-p.z*s,d=p.x*s+p.z*c;float depth=d*a+p.y*b;float k=mix(1.0,7.0/(7.0+depth),camera.w);vec2 screen=vec2(480.0+pan.x+u*143.0*camera.z*k,280.0+pan.y-(p.y*a-d*b)*143.0*camera.z*k);gl_Position=vec4(screen.x/480.0-1.0,1.0-screen.y/270.0,0.0,1.0);color=rgba;}");
@@ -228,6 +240,12 @@ function render(){
   for(const f of drawFaces)if(!skipFace(f))svg.append(polygon(f.p,faceStyle(f)));
  }
  for(const d of details)if(showInterior||d.kind!=="interior")svg.append(stroke(d.p.map(p=>lift(p,d.kind)),wireframe?"#65ddfa":d.color,d.width));
+ // Only synthetic mode uses a declared illustrative 48 pulses/revolution;
+ // external raw counts do not imply road speed, steering ratio or wheel rotation.
+ for(const wheel of wheelSpokes){
+  const count=observations[wheel.id]?.value,offset=observationMode==="simulation"&&Number.isFinite(count)?count/48*Math.PI*2:0;
+  for(let i=0;i<10;i++){const a=i*Math.PI/5+offset;svg.append(stroke([[wheel.x,.37,wheel.outer],[wheel.x+Math.cos(a)*.265,.37+Math.sin(a)*.265,wheel.outer]],wireframe?"#65ddfa":"#b8c8d0",2.7));}
+ }
  // Bundled schematic cable paths along the floor rails, not electrical wiring specifications.
  if(visible.has("Ethernet")||visible.has("CAN"))for(const z of [-.67,.67])for(let i=0;i<3;i++){
   const color=i===2?colors.Ethernet:"#b87050";
@@ -269,7 +287,7 @@ function render(){
   const [px,py]=project([x,.37,z]);svg.append(el("text",{x:px,y:py+20,fill:"#f1ffff","font-size":10,"text-anchor":"middle"},v(id)+" pulses"));
  }
  if(Number.isFinite(v("BENCH-020"))){const a=Math.max(-Math.PI,Math.min(Math.PI,v("BENCH-020")*Math.PI/180));glowLine([[.58,.97,-.43],[.58,.97+.16*Math.cos(a),-.43+.16*Math.sin(a)]],"#facc15");}
- if(Number.isFinite(v("BENCH-032"))){const [x,y]=project([1.54,.58,.44]);svg.append(el("text",{x,y,fill:"#67e8f9","font-size":12},v("BENCH-032")+" rpm (fan)"));}
+ if(Number.isFinite(v("BENCH-032"))){const [x,y]=project([1.54,.58,.44]),fan=el("g",{"data-signal":"BENCH-032",transform:"translate("+x+" "+y+")"});fan.append(el("circle",{cx:0,cy:0,r:12,fill:"#102b39",stroke:"#67e8f9"}));const blades=el("g",{class:v("BENCH-032")>0?"fan-indicator":"",style:"animation-duration:"+Math.max(.4,Math.min(3,1200/Math.max(1,v("BENCH-032"))))+"s"});for(let i=0;i<4;i++){const a=i*Math.PI/2;blades.append(el("line",{x1:0,y1:0,x2:9*Math.cos(a),y2:9*Math.sin(a),stroke:"#a4f9ff","stroke-width":3}));}fan.append(blades);svg.append(fan);svg.append(el("text",{x:x+15,y:y+4,fill:"#67e8f9","font-size":12},v("BENCH-032")+" rpm (indicator)"));}
  if(v("BENCH-049")===0||v("BENCH-050")>0)svg.append(el("text",{x:18,y:486,fill:"#fb7185","font-size":13},"BENCH HEALTH / DIAGNOSTIC WARNING"));
  svg.append(el("text",{x:18,y:510,fill:"#7bf6d7","font-size":12,"font-family":"Arial,sans-serif"},observationMode.toUpperCase()+" · "+Object.keys(observations).length+" mapped values"));
  svg.append(el("text",{x:18,y:24,fill:"#a8c9d2","font-size":12,"font-family":"Arial,sans-serif"},"CONCEPT SEDAN  /  FRONT → +X  /  NOT A WIRING DIAGRAM"));
@@ -281,10 +299,11 @@ for(const [kind,color] of Object.entries(colors)){const label=document.createEle
 function view(a,b,z=1,f=[0,.45,0]){yaw=a;pitch=b;zoom=z;focus=f;panX=panY=0;$("sedan-zoom").value=Math.round(z*100);render();}
 $("sedan-left").onclick=()=>{yaw-=.22;render();};$("sedan-right").onclick=()=>{yaw+=.22;render();};
 $("sedan-top").onclick=()=>{perspective=false;const button=$("sedan-perspective");if(button)button.setAttribute("aria-pressed","false");view(0,1.56);};$("sedan-side").onclick=()=>view(0,.12,1.12);$("sedan-cabin").onclick=()=>view(-.35,.23,1.65,[.04,.70,0]);
-$("sedan-reset").onclick=()=>{wireframe=exploded=panMode=false;perspective=true;const perspectiveButton=$("sedan-perspective"),panButton=$("sedan-pan");if(perspectiveButton)perspectiveButton.setAttribute("aria-pressed","true");if(panButton)panButton.setAttribute("aria-pressed","false");for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
-$("sedan-opacity").oninput=e=>{opacity=Number(e.target.value)/100;render();};$("sedan-zoom").oninput=e=>{zoom=Number(e.target.value)/100;render();};
+$("sedan-reset").onclick=()=>{wireframe=exploded=panMode=false;const solid=$("sedan-solid");if(solid)solid.setAttribute("aria-pressed","false");perspective=true;const perspectiveButton=$("sedan-perspective"),panButton=$("sedan-pan");if(perspectiveButton)perspectiveButton.setAttribute("aria-pressed","true");if(panButton)panButton.setAttribute("aria-pressed","false");for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}opacity=.18;showInterior=true;cutaway=true;showLabels=true;$("sedan-opacity").value=18;$("sedan-interior").checked=$("sedan-cutaway").checked=$("sedan-labels").checked=true;view(-.62,.34);};
+$("sedan-opacity").oninput=e=>{opacity=Number(e.target.value)/100;const solid=$("sedan-solid");if(solid)solid.setAttribute("aria-pressed","false");render();};$("sedan-zoom").oninput=e=>{zoom=Number(e.target.value)/100;render();};
 $("sedan-interior").onchange=e=>{showInterior=e.target.checked;render();};$("sedan-cutaway").onchange=e=>{cutaway=e.target.checked;render();};$("sedan-labels").onchange=e=>{showLabels=e.target.checked;render();};
-for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explode",()=>exploded=!exploded]]){const b=$(id);if(b)b.onclick=()=>{b.setAttribute("aria-pressed",String(toggle()));render();};}
+const solid=$("sedan-solid");if(solid)solid.onclick=()=>{const enabled=opacity!==1||cutaway||wireframe;if(enabled){wireframe=exploded=false;for(const id of ["sedan-wire","sedan-explode"]){const b=$(id);if(b)b.setAttribute("aria-pressed","false");}}opacity=enabled?1:.18;cutaway=!enabled;$("sedan-opacity").value=opacity*100;$("sedan-cutaway").checked=cutaway;solid.setAttribute("aria-pressed",String(enabled));render();};
+for(const [id,toggle] of [["sedan-wire",()=>wireframe=!wireframe],["sedan-explode",()=>exploded=!exploded]]){const b=$(id);if(b)b.onclick=()=>{b.setAttribute("aria-pressed",String(toggle()));if(solid)solid.setAttribute("aria-pressed","false");render();};}
 const perspectiveButton=$("sedan-perspective");if(perspectiveButton)perspectiveButton.onclick=()=>{perspective=!perspective;perspectiveButton.setAttribute("aria-pressed",String(perspective));render();};
 const panButton=$("sedan-pan");if(panButton)panButton.onclick=()=>{panMode=!panMode;panButton.setAttribute("aria-pressed",String(panMode));};
 const search=$("sedan-search");if(search)search.oninput=()=>{const q=search.value.toLowerCase();for(const b of $("sedan-components").querySelectorAll("button"))b.hidden=!byId[b.dataset.id].name.toLowerCase().includes(q);};

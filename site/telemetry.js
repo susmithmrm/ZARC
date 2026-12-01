@@ -145,6 +145,23 @@
   const query=(signalSearch?.value||"").trim().toLowerCase();signals.replaceChildren();
   for(const c of lastRows){const quality=c.displayQuality||c.quality;const content=c.id+" · "+c.name+" · "+(quality==="MISSING"?"—":c.value+" "+c.unit)+" · "+quality+(c.source?" · "+c.source:"");if(query&&!content.toLowerCase().includes(query))continue;const item=document.createElement("span");item.dataset.quality=quality;item.textContent=content;if(Number.isSafeInteger(c.captured_at_ms))item.title="Capture epoch ms: "+c.captured_at_ms;signals.append(item);}
  }
+ function simulatedChannelsAt(tick,kind="automatic",manualValues=new Map()){
+  const phase=(Math.sin(tick/8)+1)/2,slow=(Math.sin(tick/18)+1)/2;
+  const auto={};
+  if(kind==="automatic"||kind==="parking"){
+   for(let n=16;n<=19;n++)auto[n]=(1000+tick*(kind==="parking"?3:17)+(n-16)*11)%65536;
+   auto[20]=Math.round(40*Math.sin(tick/9));
+   for(let n=8;n<=15;n++)auto[n]=Math.round(180+phase*1600+(n%4)*35);
+  }
+  if(kind==="automatic"||kind==="weather"){
+   auto[7]=Math.round(phase*95);auto[33]=Math.round(55*Math.sin(tick/3));auto[42]=auto[33];auto[4]=Math.round((18+slow*15)*10)/10;auto[32]=Math.round(500+phase*2200);auto[41]=Math.round(20+phase*45);
+  }
+  if(kind==="automatic"||kind==="body"){
+   auto[21]=Math.floor(tick/8)%2;auto[22]=Math.floor(tick/14)%2;auto[25]=Math.floor(tick/20)%2;auto[27]=Math.round(phase*100);auto[28]=Math.round(slow*100);auto[34]=auto[35]=Math.floor(tick/10)%2;auto[39]=Math.floor(tick/2)%2;
+  }
+  if(kind==="fault"){auto[46]=auto[47]=auto[49]=0;auto[50]=1;}
+  return benchSpecs.map(([id,name,value,unit,min,max])=>({id,name,unit,value:Math.min(max,Math.max(min,kind==="manual"?(manualValues.get(id)??value):(auto[Number(id.slice(-3))]??value))),quality:"SIMULATED",source:"synthetic browser scenario"}));
+ }
  function validateReplay(record){
   const frames=record?.schema===3&&record.provenance==="recorded_bench_observations"?record.frames:[record];
   if(!Array.isArray(frames)||!frames.length||frames.length>120||frames.some(frame=>validateObservation(frame,0,true)===null))return null;
@@ -171,9 +188,7 @@
   if(!mode)return;
   if(mode.value==="simulation"){
    twinTick++;
-   const channels=benchSpecs.map(([id,name,value,unit,min,max])=>({id,name,unit,value:id==="BENCH-021"?Math.floor(twinTick/8)%2:id==="BENCH-033"?Math.round(45*Math.sin(twinTick/3)):id==="BENCH-034"||id==="BENCH-035"?Math.floor(twinTick/10)%2:Math.min(max,Math.max(min,value)),quality:"SIMULATED",source:"synthetic browser scenario"}));
-   if(scenario?.value==="manual")for(const c of channels)c.value=manual.has(c.id)?manual.get(c.id):benchById.get(c.id)[2];
-   if(scenario?.value==="fault")for(const c of channels){if(["BENCH-046","BENCH-047","BENCH-049"].includes(c.id))c.value=0;if(c.id==="BENCH-050")c.value=1;}
+   const channels=simulatedChannelsAt(twinTick,scenario?.value||"automatic",manual);
    showTwin("SIMULATION · synthetic scenario; not measurements",channels);return;
   }
   if(mode.value==="replay"){
@@ -217,5 +232,5 @@
   }
   syncControls();twinUpdate();setInterval(twinUpdate,500);
  }
- globalThis.zarcTelemetry={render,poll,freshness,renderSimulatedCatalogue,loadSimulatedCatalogue,validateObservation,validateReplay,inspectObservation};
+ globalThis.zarcTelemetry={render,poll,freshness,renderSimulatedCatalogue,loadSimulatedCatalogue,validateObservation,validateReplay,inspectObservation,simulatedChannelsAt};
 })();

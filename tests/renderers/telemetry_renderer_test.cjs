@@ -53,4 +53,10 @@ assert.equal(context.zarcTelemetry.validateReplay(record).length,1);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,record]}).length,2);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:Array(121).fill(record)}),null);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,{}]}),null);
-console.log("Sedan telemetry provenance and freshness contract passed");
+for(const kind of ["automatic","parking","weather","body","fault","manual"]){
+ const rows=context.zarcTelemetry.simulatedChannelsAt(17,kind);
+ assert.equal(rows.length,50);assert.ok(rows.every(row=>row.quality==="SIMULATED"));
+}
+assert.equal(context.zarcTelemetry.simulatedChannelsAt(17,"fault").find(c=>c.id==="BENCH-046").value,0);
+assert.equal(context.zarcTelemetry.simulatedChannelsAt(17,"manual",new Map([["BENCH-021",1]])).find(c=>c.id==="BENCH-021").value,1);
+console.log("Sedan telemetry provenance, freshness and scenario contracts passed");
