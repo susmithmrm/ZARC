@@ -229,7 +229,7 @@ def main():
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--out", type=Path, help="write JSON to this path instead of stdout")
     args = parser.parse_args()
-    rendered = json.dumps(report_for_root(args.root), indent=2, sort_keys=True) + "\\n"
+    rendered = json.dumps(report_for_root(args.root), indent=2, sort_keys=True) + "\n"
     if args.out:
         args.out.write_text(rendered, encoding="utf-8")
     else:
