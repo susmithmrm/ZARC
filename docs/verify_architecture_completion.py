@@ -672,6 +672,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "tools/project_status.py": "360a56c669b3e5029e293fa640b52edebdf992df",
         "tools/supplier_admission.py": "9750420743800ad97295de5debfdbc049c903445",
         "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
+        "tools/timing_analysis.py": "4b7e7995f0b80c41a2df2715d3a982d2e338c724",
         "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
         "tools/verify_evidence.py": "675f93c613986c8e3f0a71f5c2ddccb898bd395e",
     }
