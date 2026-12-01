@@ -198,7 +198,14 @@ class ArchitectureCompletionTests(unittest.TestCase):
         old = b"zarc_runtime_open(r,r->controller.link.session+1u,p->principal,1,0,now)"
         new = b"zarc_runtime_open(r,r->controller.link.session+1u,p->principal,ZARC_CONNECT_MAJOR,ZARC_CONNECT_MINOR,now)"
         self.assertEqual(historical.count(old), 1)
-        self.assertEqual(current, historical.replace(old, new))
+        intermediate = historical.replace(old, new)
+        import hashlib
+        self.assertEqual(hashlib.sha1(b"blob " + str(len(intermediate)).encode("ascii") + b"\0" + intermediate).hexdigest(),
+                         gate.D05_INTERMEDIATE_BLOB)
+        rf02_old = "   uint64_t id=get(q->payload,8);status=ZARC_CONN_UNKNOWN_OUTCOME;\n   for(size_t i=0;i<r->controller.link.count;++i){\n    const zarc_request_entry *e=&r->controller.link.entries[i];\n    if(e->intent.session==q->session&&e->intent.operation==ZARC_OP_DOMAIN&&e->intent.request_id==id){\n     status=allowed(p,ZARC_OP_REQUEST_STATUS,e->intent.domain)?\n      zarc_link_result(&r->controller.link,q->session,ZARC_OP_DOMAIN,id,now):ZARC_CONN_DENIED;break;\n    }\n   }".encode("utf-8")
+        rf02_new = "   uint64_t id=get(q->payload,8);size_t i=0;\n   for(;id&&i<r->controller.link.count;++i){\n    const zarc_request_entry *e=&r->controller.link.entries[i];\n    if(e->intent.session==q->session&&e->intent.operation==ZARC_OP_DOMAIN&&e->intent.request_id==id){\n     status=allowed(p,ZARC_OP_REQUEST_STATUS,e->intent.domain)?\n      zarc_link_result(&r->controller.link,q->session,ZARC_OP_DOMAIN,id,now):ZARC_CONN_DENIED;break;\n    }\n   }\n   if(id&&i==r->controller.link.count)\n    status=allowed(p,ZARC_OP_REQUEST_STATUS,0)?ZARC_CONN_UNKNOWN_OUTCOME:ZARC_CONN_DENIED;".encode("utf-8")
+        self.assertEqual(intermediate.count(rf02_old), 1)
+        self.assertEqual(current, intermediate.replace(rf02_old, rf02_new))
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.D05_BASELINE_BLOB)
         self.assertEqual(gate.blob(ROOT, path), gate.D05_CURRENT_BLOB)
         original = gate.blob
@@ -206,6 +213,17 @@ class ArchitectureCompletionTests(unittest.TestCase):
             return "0" * 40 if name == path else original(root, name)
         with mock.patch.object(gate, "blob", side_effect=changed):
             with self.assertRaisesRegex(ValueError, "D05 candidate source identity changed"):
+                gate.validate(self.model)
+
+    def test_rf02_exact_successor_test_pin(self):
+        path = gate.RF02_TEST_PATH
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.RF02_TEST_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.RF02_TEST_CURRENT_BLOB)
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "RF02 candidate test identity changed|reviewed catalog candidate changed"):
                 gate.validate(self.model)
 
     def test_successor_cache_invalidation_test_pin(self):

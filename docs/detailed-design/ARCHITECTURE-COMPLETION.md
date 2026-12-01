@@ -207,7 +207,7 @@ The [completion model](architecture-completion.json) carries the authoritative R
 | ID | Severity / state | Verified finding | Required disposition |
 |---|---|---|---|
 | RF01 | HIGH / OPEN | Batch success does not imply sample acceptance, freshness or health; rejected/FAULT samples can accompany `true`. | Define failure/validity policy and vectors before admission. |
-| RF02 | HIGH / OPEN | Missing current-session `REQUEST_STATUS` bypasses `allow()` despite the header's mandatory-callback statement. | Reconcile header, authorization policy and implementation under review. |
+| RF02 | HIGH / OPEN | Historical request-status scope inconsistency. | Candidate successor enforces the scope callback consistently; independent authorization review and admission remain OPEN. |
 | RF03 | HIGH / OPEN | In the final connected, matching-session data-operation branch, wire dispatch refreshes/mutates runtime before operation, length and scope rejection; HELLO and same-principal stale-session status paths bypass full refresh. | Approve branch-specific ordering or validate/authorize before mutating refresh. |
 | RF04 | HIGH / OPEN | Later desired-valued feedback can complete pending work without immutable effect-token causality. | Specify and verify token-correlated completion/removal. |
 | RF05 | HIGH / OPEN | Session renewal can retire expired/unknown ledger entries without provider-ownership reconciliation. | Prove no future execution before retention is erased. |

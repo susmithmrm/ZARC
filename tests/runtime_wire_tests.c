@@ -38,6 +38,18 @@ int main(void){
  for(size_t i=0;i<8;++i)q.payload[i]=0;
  q.payload[0]=3;
  CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_COMPLETED);
+ /* Status queries use endpoint scope for retained results and operation-wide
+  * scope for unknown results; zero is not a valid request identity. */
+ peer.allow=no_unscoped_result_scope;
+ CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_COMPLETED);
+ q.payload[0]=0;
+ CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_INVALID);
+ q.payload[0]=100;
+ CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_DENIED);
+ CHECK(!effect.emitted);
+ peer.allow=scope;
+ CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_UNKNOWN_OUTCOME);
+ CHECK(out.length==1&&!effect.emitted);
  q.operation=ZARC_OP_SNAPSHOT;q.length=4;q.request_id=5;q.payload[0]=2;
  CHECK(zarc_runtime_dispatch(&r,&peer,&q,10,false,&out,&effect)&&out.payload[0]==ZARC_CONN_DENIED);
  q.operation=ZARC_OP_HEALTH;q.request_id=6;

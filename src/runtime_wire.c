@@ -99,14 +99,16 @@ bool zarc_runtime_dispatch(zarc_runtime *r,const zarc_wire_peer *p,const zarc_fr
     .desired=q->payload[4],.operation=ZARC_OP_DOMAIN,.validity=get(q->payload+5,4)};
    status=zarc_runtime_remote(r,&intent,allowed(p,ZARC_OP_DOMAIN,intent.domain),p->age_known,p->age,now,reserved,effect);
   }else if(q->operation==ZARC_OP_REQUEST_STATUS&&q->length==8){
-   uint64_t id=get(q->payload,8);status=ZARC_CONN_UNKNOWN_OUTCOME;
-   for(size_t i=0;i<r->controller.link.count;++i){
+   uint64_t id=get(q->payload,8);size_t i=0;
+   for(;id&&i<r->controller.link.count;++i){
     const zarc_request_entry *e=&r->controller.link.entries[i];
     if(e->intent.session==q->session&&e->intent.operation==ZARC_OP_DOMAIN&&e->intent.request_id==id){
      status=allowed(p,ZARC_OP_REQUEST_STATUS,e->intent.domain)?
       zarc_link_result(&r->controller.link,q->session,ZARC_OP_DOMAIN,id,now):ZARC_CONN_DENIED;break;
     }
    }
+   if(id&&i==r->controller.link.count)
+    status=allowed(p,ZARC_OP_REQUEST_STATUS,0)?ZARC_CONN_UNKNOWN_OUTCOME:ZARC_CONN_DENIED;
   }
  }
  out->payload[0]=(uint8_t)status;return true;
