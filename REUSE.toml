@@ -368,6 +368,8 @@ path = [
   "tools/patch_uart_emulator.py",
   "tools/project_status.py",
   "tools/supplier_admission.py",
+  "tools/market_applicability.py",
+  "tests/market_applicability_test.py",
   "tools/target_manifest.py",
   "tools/lab/telemetry_bridge.py",
   "tools/timing_analysis.py",
