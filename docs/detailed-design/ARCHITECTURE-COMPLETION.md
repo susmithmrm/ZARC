@@ -214,7 +214,7 @@ The [completion model](architecture-completion.json) carries the authoritative R
 | RF06 | HIGH / OPEN | Historical runtime ignored aggregate composition-start failure. | Candidate successor rejects required startup failure and releases acquired services; optional independence is retained. Callback timing, provider conformance and admission remain open. |
 | RF07 | MEDIUM / OPEN | Runtime release clears effect ownership before a later health refresh can fail. | Define atomic ownership/failure disposition and rollback boundary. |
 | RF08 | MEDIUM / OPEN | An invalid snapshot cache accepts regressing generation/sequence/value. | Approve cache reset/reconciliation semantics. |
-| RF09 | MEDIUM / OPEN | Diagnostic stale-time rejection applies only to a matching coalescing identity. | Approve journal-wide versus identity-scoped ordering policy. |
+| RF09 | MEDIUM / OPEN | Diagnostic stale-time rejection applies only to a matching coalescing identity. | Candidate policy explicitly retains identity-scoped ordering, verified by direct regression; clock provenance and independent review remain OPEN. |
 | RF10 | HIGH / OPEN | Zephyr PM validation failure, UART RX-enable retry state and CAN TX completion ownership are incomplete. | Repair adapter lifecycle/ownership with driver-specific evidence. |
 | RF11 | HIGH / OPEN | Update storage/boot ordering and startup recovery do not prove atomic durability or journal reconciliation. | Supply exact-target power-loss, endurance and recovery evidence. |
 | RF12 | MEDIUM / OPEN | Laboratory loopback is unauthenticated and host services drop sample/session timing. | Keep non-production; specify authenticated/timed provider contracts. |

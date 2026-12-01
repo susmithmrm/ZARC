@@ -70,6 +70,11 @@ RF06_TEST_PATH = "tests/runtime_extension_tests.c"
 RF06_TEST_BASELINE_BLOB = "dc0bf855c9f74bac44892dc03b92413e043cc2ba"
 RF06_TEST_CURRENT_BLOB = "7c63937133df66fe85acc6dbbcedcdd88c11c2cc"
 
+# RF09 policy regression adds evidence without changing the historical journal ABI.
+RF09_TEST_PATH = "tests/diag_store_tests.c"
+RF09_TEST_BASELINE_BLOB = "e7c2141490bb6944770a2e59fde855e192cac4d1"
+RF09_TEST_CURRENT_BLOB = "25c781c3c820dae056096573a5a6edc4f79d23ba"
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -792,6 +797,7 @@ def validate_source(root, observation, catalog, api, canonical):
         RF06_SOURCE_PATH: RF06_CURRENT_BLOB,
         RF06_TEST_PATH: RF06_TEST_CURRENT_BLOB,
         RF02_TEST_PATH: RF02_TEST_CURRENT_BLOB,
+        RF09_TEST_PATH: RF09_TEST_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -823,6 +829,11 @@ def validate_source(root, observation, catalog, api, canonical):
     require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
             "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
+        if path == RF09_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RF09_TEST_BASELINE_BLOB, "RF09 historical test identity changed")
+            require(blob(root, path) == RF09_TEST_CURRENT_BLOB, "RF09 candidate test identity changed")
+            continue
         if path == RF02_TEST_PATH:
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
                     == RF02_TEST_BASELINE_BLOB, "RF02 historical test identity changed")
