@@ -147,6 +147,129 @@ def audit(protocol, candidate, baseline):
             ]}
 
 
+# Candidate pilot and portfolio evidence; never infer partner approval from references.
+STAKEHOLDER_GROUPS = ("OEM", "TIER_1", "TIER_2", "SEMICONDUCTOR", "EMBEDDED_DEVELOPER")
+TOPOLOGIES = ("DISTRIBUTED", "CENTRALIZED_ZONAL")
+ADOPTION_DIMENSIONS = ("topology", "supplier_reuse", "interoperability", "cost",
+                       "hardware_portability", "assurance")
+
+
+def audit_pilot(plan, observations):
+    """ADOPT-080/081: check supplied benign pilot records, not external acceptance."""
+    exact(plan, ("schema", "status", "pilot_id", "intended_use", "requirements",
+                 "responsibility_ref", "partner_agreement_ref", "ip_policy_ref",
+                 "sharing_policy_ref", "benchmark_conditions", "protocol_ref",
+                 "baseline_access_ref", "scope"), "pilot plan")
+    require(type(plan["schema"]) is int and plan["schema"] == 1 and
+            plan["status"] == "CANDIDATE_NOT_ACCEPTED", "invalid pilot scope")
+    for key in ("pilot_id", "intended_use", "responsibility_ref", "ip_policy_ref",
+                "sharing_policy_ref", "benchmark_conditions", "protocol_ref"):
+        require(text(plan[key]), "missing pilot " + key)
+    for key in ("partner_agreement_ref", "baseline_access_ref"):
+        require(plan[key] is None or text(plan[key]), "invalid reference " + key)
+    ids = plan["requirements"]
+    require(isinstance(ids, list) and bool(ids) and
+            all(isinstance(x, str) and re.fullmatch(r"ZARC-[A-Z]+-[0-9]{3}", x) for x in ids)
+            and len(ids) == len(set(ids)), "invalid pilot trace")
+    validate_scope(plan["scope"])
+    require(isinstance(observations, list) and len(observations) <= 512,
+            "invalid participant inventory")
+    by_id = {}
+    findings = []
+    for key in ("partner_agreement_ref", "baseline_access_ref"):
+        if plan[key] is None:
+            findings.append("MISSING_" + key.upper())
+    for row in observations:
+        exact(row, ("participant_id", "environment_ref", "staff_count", "configuration",
+                    "revision", "scope", "evidence_ref", "independence_ref",
+                    "status", "first_build_seconds", "porting_minutes",
+                    "baseline_porting_minutes", "manual_steps", "findings"), "participant")
+        identity = row["participant_id"]
+        require(text(identity) and identity not in by_id, "duplicate/invalid participant")
+        require(all(text(row[k]) for k in ("environment_ref", "configuration", "evidence_ref")),
+                "missing participant identity")
+        require(isinstance(row["revision"], str) and re.fullmatch(r"[0-9a-f]{40}", row["revision"]),
+                "invalid participant revision")
+        require(amount(row["staff_count"], 1), "invalid staffing")
+        validate_scope(row["scope"])
+        require(row["independence_ref"] is None or text(row["independence_ref"]),
+                "invalid independence reference")
+        require(row["status"] in ("RECORDED", "FAILED", "UNAVAILABLE"), "invalid participant status")
+        for key in ("first_build_seconds", "porting_minutes", "baseline_porting_minutes", "manual_steps"):
+            require(row[key] is None or amount(row[key]), "invalid observation " + key)
+        require(isinstance(row["findings"], list) and all(text(x) for x in row["findings"]),
+                "invalid participant findings")
+        require(row["status"] == "RECORDED" or bool(row["findings"]), "missing failure disposition")
+        if row["status"] == "UNAVAILABLE":
+            require(all(row[k] is None for k in ("first_build_seconds", "porting_minutes",
+                        "baseline_porting_minutes", "manual_steps")), "unavailable result has measurements")
+        if row["status"] == "FAILED":
+            require(row["first_build_seconds"] is None, "failed result asserts successful first build")
+        matched = row["scope"] == plan["scope"]
+        usable = row["status"] == "RECORDED" and matched
+        first = row["first_build_seconds"]
+        baseline = row["baseline_porting_minutes"]
+        candidate = row["porting_minutes"]
+        comparison = None
+        if usable and plan["baseline_access_ref"] is not None and candidate is not None and baseline:
+            comparison = (baseline - candidate) * 10000 // baseline
+        result = dict(row, declared_scope_matches=matched,
+                      first_build_target_met=(first <= 1800 if usable and first is not None else None),
+                      porting_savings_basis_points_floor=comparison)
+        by_id[identity] = result
+        if not usable or row["independence_ref"] is None or first is None or comparison is None or row["manual_steps"] is None:
+            findings.append(identity + ": incomplete or noncomparable evidence")
+        if result["first_build_target_met"] is False:
+            findings.append(identity + ": first-build target missed")
+        if comparison is not None and comparison < 0:
+            findings.append(identity + ": negative porting savings")
+        findings.extend(identity + ": " + item for item in row["findings"])
+    if not by_id:
+        findings.append("NO_PARTICIPANT_OBSERVATIONS")
+    return {"schema": 1, "status": "PILOT_RECORD_CHECKED_NOT_ACCEPTED",
+            "plan": plan, "participants": [by_id[k] for k in sorted(by_id)],
+            "open_findings": findings, "approval_asserted": False,
+            "independence_verified": False, "actual_participation_verified": False,
+            "endorsement_asserted": False}
+
+
+def audit_adoption_inventory(rows):
+    """ADOPT-082: enumerate every stakeholder/topology obligation and missing evidence."""
+    require(isinstance(rows, list) and len(rows) <= 10, "invalid adoption inventory")
+    expected = {(group, topology) for group in STAKEHOLDER_GROUPS for topology in TOPOLOGIES}
+    recorded = {}
+    for row in rows:
+        exact(row, ("group", "topology", "status", "evaluation_ref", "review_ref",
+                    "dimensions", "limitations"), "adoption record")
+        require(row["group"] in STAKEHOLDER_GROUPS and row["topology"] in TOPOLOGIES,
+                "unexpected adoption category")
+        key = (row["group"], row["topology"])
+        require(key not in recorded, "duplicate adoption record")
+        require(row["status"] in ("OPEN", "DECLARED_EVALUATION"), "unsupported adoption verdict")
+        require(text(row["limitations"]), "missing limitations")
+        exact(row["dimensions"], ADOPTION_DIMENSIONS, "adoption dimensions")
+        for value in row["dimensions"].values():
+            require(value is None or text(value), "invalid dimension reference")
+        for field in ("evaluation_ref", "review_ref"):
+            require(row[field] is None or text(row[field]), "invalid evaluation reference")
+        if row["status"] == "DECLARED_EVALUATION":
+            require(text(row["evaluation_ref"]), "missing declared evaluation")
+        recorded[key] = row
+    result = []
+    for group, topology in sorted(expected):
+        row = recorded.get((group, topology), {
+            "group": group, "topology": topology, "status": "OPEN",
+            "evaluation_ref": None, "review_ref": None,
+            "dimensions": dict.fromkeys(ADOPTION_DIMENSIONS),
+            "limitations": "No supplied evaluation for this group/topology."})
+        result.append(dict(row, missing_dimensions=[k for k in ADOPTION_DIMENSIONS
+                                                    if row["dimensions"][k] is None]))
+    return {"schema": 1, "status": "PORTFOLIO_EVALUATION_NOT_ACCEPTED",
+            "records": result, "missing_evaluations": sum(r["evaluation_ref"] is None for r in result),
+            "approval_asserted": False, "independence_verified": False,
+            "leadership_asserted": False, "endorsement_asserted": False}
+
+
 def audit_files(protocol, candidate, baseline):
     raw = [read_bytes(path) for path in (protocol, candidate, baseline)]
     report = audit(*(loads(item.decode("utf-8")) for item in raw))
