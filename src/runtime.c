@@ -61,8 +61,8 @@ bool zarc_runtime_init(zarc_runtime *r,const zarc_runtime_config *cfg,uint64_t b
  if(!remote_found||zarc_composition_configure(&r->composition,services,cfg->extension_count+2u)!=ZARC_COMPOSITION_OK)return false;
  /* Descriptors copied by composition; do not retain a borrowed descriptor array. */
  r->config.extensions=NULL;r->config.extension_count=0;
- (void)zarc_composition_start(&r->composition);
- if(!zarc_composition_admits(&r->composition,1)||!zarc_composition_admits(&r->composition,2))return false;
+ zarc_composition_status status=zarc_composition_start(&r->composition);
+ if(status!=ZARC_COMPOSITION_OK&&status!=ZARC_COMPOSITION_DEGRADED){(void)zarc_composition_quiesce(&r->composition,now,now+cfg->deadline);(void)zarc_composition_stop(&r->composition);return false;}
  r->running=true;return true;
 }
 static bool update_health(zarc_runtime *r,uint64_t now){

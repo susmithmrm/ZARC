@@ -57,6 +57,14 @@ RF08_SOURCE_PATH = "src/connect.c"
 RF08_BASELINE_BLOB = "f658a517c445df9ae0897b2e077a37aba4fd7c59"
 RF08_CURRENT_BLOB = "a3984b1cd2f79df98dab35780326a78d62f4300f"
 
+# RF06 startup successor, historical identities remain unchanged.
+RF06_SOURCE_PATH = "src/runtime.c"
+RF06_BASELINE_BLOB = "a305138e05e2ffffbca7fcc6f2d08edbd77827de"
+RF06_CURRENT_BLOB = "e40f8d7d5e29d1acb8aa9940816676a8d7391266"
+RF06_TEST_PATH = "tests/runtime_extension_tests.c"
+RF06_TEST_BASELINE_BLOB = "dc0bf855c9f74bac44892dc03b92413e043cc2ba"
+RF06_TEST_CURRENT_BLOB = "7c63937133df66fe85acc6dbbcedcdd88c11c2cc"
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -748,6 +756,11 @@ def validate_source(root, observation, catalog, api, canonical):
                     == RF08_BASELINE_BLOB, "RF08 historical source identity changed")
             require(blob(root, path) == RF08_CURRENT_BLOB, "RF08 candidate source identity changed")
             continue
+        if path == RF06_SOURCE_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RF06_BASELINE_BLOB, "RF06 historical source identity changed")
+            require(blob(root, path) == RF06_CURRENT_BLOB, "RF06 candidate source identity changed")
+            continue
         if path in TARGET_MAINTAINER_METADATA:
             baseline_blob, current_blob = TARGET_MAINTAINER_METADATA[path]
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
@@ -771,6 +784,8 @@ def validate_source(root, observation, catalog, api, canonical):
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
         D05_SOURCE_PATH: D05_CURRENT_BLOB,
         RF08_SOURCE_PATH: RF08_CURRENT_BLOB,
+        RF06_SOURCE_PATH: RF06_CURRENT_BLOB,
+        RF06_TEST_PATH: RF06_TEST_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -802,6 +817,11 @@ def validate_source(root, observation, catalog, api, canonical):
     require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
             "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
+        if path == RF06_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RF06_TEST_BASELINE_BLOB, "RF06 historical test identity changed")
+            require(blob(root, path) == RF06_TEST_CURRENT_BLOB, "RF06 candidate test identity changed")
+            continue
         if path == CACHE_INVALIDATION_TEST_PATH:
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
                     == CACHE_INVALIDATION_BASELINE_BLOB, "cache test historical identity changed")
@@ -1025,7 +1045,8 @@ def validate_api(root, api_path, inspected_head, catalog, canonical, interface_c
         require(unit["blob"] == historical_blob(root, inspected_head, path),
                 "reviewed historical API unit blob changed: " + path)
         expected_live_blob = {D05_SOURCE_PATH: D05_CURRENT_BLOB,
-                              RF08_SOURCE_PATH: RF08_CURRENT_BLOB}.get(path, unit["blob"])
+                              RF08_SOURCE_PATH: RF08_CURRENT_BLOB,
+                              RF06_SOURCE_PATH: RF06_CURRENT_BLOB}.get(path, unit["blob"])
         require(blob(root, path) == expected_live_blob,
                 "reviewed API unit blob changed: " + path)
         component_ids = re.findall(r"C\d{2}", unit["component"])

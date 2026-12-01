@@ -246,6 +246,28 @@ class ArchitectureCompletionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "RF08 candidate source identity changed"):
                 gate.validate(self.model)
 
+    def test_rf06_exact_source_and_test_pins(self):
+        path = gate.RF06_SOURCE_PATH
+        historical = gate.git_bytes(ROOT, "cat-file", "blob", gate.SOURCE_COMMIT + ":" + path)
+        current = (ROOT / path).read_bytes().replace(b"\r\n", b"\n")
+        old = " (void)zarc_composition_start(&r->composition);\n if(!zarc_composition_admits(&r->composition,1)||!zarc_composition_admits(&r->composition,2))return false;".encode("utf-8")
+        new = " zarc_composition_status status=zarc_composition_start(&r->composition);\n if(status!=ZARC_COMPOSITION_OK&&status!=ZARC_COMPOSITION_DEGRADED){(void)zarc_composition_quiesce(&r->composition,now,now+cfg->deadline);(void)zarc_composition_stop(&r->composition);return false;}".encode("utf-8")
+        self.assertEqual(historical.count(old), 1)
+        self.assertEqual(current, historical.replace(old, new))
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.RF06_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.RF06_CURRENT_BLOB)
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, gate.RF06_TEST_PATH),
+                         gate.RF06_TEST_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, gate.RF06_TEST_PATH), gate.RF06_TEST_CURRENT_BLOB)
+        original = gate.blob
+        for changed_path, message in ((path, "RF06 candidate source identity changed"),
+                                      (gate.RF06_TEST_PATH, "RF06 candidate test identity changed|reviewed catalog candidate changed")):
+            def changed(root, name):
+                return "0" * 40 if name == changed_path else original(root, name)
+            with mock.patch.object(gate, "blob", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, message):
+                    gate.validate(self.model)
+
     def test_candidate_experiment_overlay_is_pinned_and_nonproduct(self):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)
