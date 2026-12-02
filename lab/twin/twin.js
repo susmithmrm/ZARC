@@ -91,12 +91,13 @@ el("geometry").addEventListener("change",async e=>{
   }catch(e){if(candidate)dispose(candidate);if(id===assetEpoch)el("geometry-status").textContent="Rejected geometry: "+e.message}
 });
 async function save(binary){
+  el("geometry-status").textContent="Exporting geometry";
   try{
     const result=await new GLTFExporter().parseAsync(model,{binary,onlyVisible:true});
     const bytes=binary?result:new TextEncoder().encode(JSON.stringify(result)).buffer;
     inspectAsset(bytes);
     const url=URL.createObjectURL(new Blob([bytes],{type:binary?"model/gltf-binary":"model/gltf+json"}));
-    const link=document.createElement("a");link.href=url;link.download=binary?"zarc-reference.glb":"zarc-reference.gltf";link.click();
+    const link=document.createElement("a");link.href=url;link.download=binary?"zarc-reference.glb":"zarc-reference.gltf";document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
     el("geometry-status").textContent="Exported illustrative geometry only";
   }catch(e){el("geometry-status").textContent="Export failed: "+e.message}
