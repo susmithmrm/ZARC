@@ -81,7 +81,11 @@
     "applicability": "all typed interfaces",
     "verification": "Schema review and range tests.",
     "state": "proposed",
-    "candidate": []
+    "candidate": [
+      "tools/compose.py",
+      "tests/test_compose.py",
+      "docs/composition.md"
+    ]
   },
   {
     "id": "ZARC-DAT-002",
@@ -168,7 +172,11 @@
     "applicability": "timed interfaces",
     "verification": "Contract review and clock-domain integration tests.",
     "state": "proposed",
-    "candidate": []
+    "candidate": [
+      "tools/compose.py",
+      "tests/test_compose.py",
+      "docs/composition.md"
+    ]
   },
   {
     "id": "ZARC-DAT-009",

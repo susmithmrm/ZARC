@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "node": {
     "id": "laboratory",
     "placement": "distributed",
@@ -21,7 +21,11 @@
           "version": "1.0.0",
           "required": false
         }
-      ]
+      ],
+      "placements": [
+        "distributed"
+      ],
+      "dependencies": []
     },
     {
       "id": "thermal",
@@ -43,6 +47,15 @@
           "version": "1.0.0",
           "required": false
         }
+      ],
+      "placements": [
+        "distributed"
+      ],
+      "dependencies": [
+        {
+          "id": "sample_source",
+          "version": "1.0.0"
+        }
       ]
     },
     {
@@ -57,6 +70,15 @@
           "contract": "simulated_demand",
           "version": "1.0.0",
           "required": true
+        }
+      ],
+      "placements": [
+        "distributed"
+      ],
+      "dependencies": [
+        {
+          "id": "thermal",
+          "version": "1.0.0"
         }
       ]
     }
@@ -101,6 +123,30 @@
         "instance": "view",
         "port": "demand"
       }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "temperature_sample",
+      "version": "1.0.0",
+      "type": "i32",
+      "unit": "millidegree_celsius",
+      "min": -40000,
+      "max": 125000,
+      "quality": "valid_invalid",
+      "clock": "node_monotonic",
+      "max_age_ms": 20
+    },
+    {
+      "id": "simulated_demand",
+      "version": "1.0.0",
+      "type": "u32",
+      "unit": "permille",
+      "min": 0,
+      "max": 1000,
+      "quality": "valid_invalid",
+      "clock": "node_monotonic",
+      "max_age_ms": 20
     }
   ]
 }

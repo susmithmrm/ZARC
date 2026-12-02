@@ -1,6 +1,7 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 
@@ -18,6 +19,93 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(result["declared_memory_bytes"], 512)
         self.assertEqual(result["declared_cpu_permille"], 40)
         self.assertEqual(result["admission"], "none")
+        self.assertEqual([package["id"] for package in result["package_order"]],
+                         ["sample_source", "thermal", "observer"])
+        self.assertEqual(result["instance_packages"]["control"], {"id": "thermal", "version": "1.0.0"})
+        self.assertEqual(len(result["bindings"]), 2)
+
+    def test_schema_one(self):
+        self.data["schema"] = 1
+        self.data.pop("contracts")
+        for package in self.data["packages"]:
+            package.pop("placements")
+            package.pop("dependencies")
+        self.assertEqual(validate(self.data), {
+            "node": "laboratory", "instances": 3, "declared_memory_bytes": 512,
+            "declared_cpu_permille": 40, "resource_owners": {}, "admission": "none",
+        })
+
+    def test_permutation_does_not_change_plan(self):
+        self.data["packages"][1]["dependencies"] = []
+        self.data["packages"][2]["dependencies"].append({"id": "sample_source", "version": "1.0.0"})
+        expected = json.dumps(validate(self.data))
+        for key in ("packages", "instances", "bindings", "contracts"):
+            self.data[key].reverse()
+        for package in self.data["packages"]:
+            package["ports"].reverse()
+            package["dependencies"].reverse()
+        self.assertEqual(json.dumps(validate(self.data)), expected)
+
+    def test_cli_emits_resolved_plan(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools/compose.py"),
+             str(ROOT / "examples/thermal/composition.json")],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(json.loads(result.stdout), validate(self.data))
+        self.assertEqual(result.stderr, "")
+
+    def test_invalid_contract_metadata(self):
+        cases = (
+            ("type", [], "unsupported type"),
+            ("unit", "celsius", "unsupported unit"),
+            ("min", -273151, "minimum"),
+            ("max", -40001, "maximum"),
+            ("max", 2**31, "maximum"),
+            ("quality", "unknown", "unsupported quality"),
+            ("clock", "wall", "unsupported clock"),
+            ("max_age_ms", 0, "maximum age"),
+            ("max_age_ms", True, "maximum age"),
+        )
+        for field, value, message in cases:
+            with self.subTest(field=field, value=value):
+                data = copy.deepcopy(self.data)
+                data["contracts"][0][field] = value
+                with self.assertRaisesRegex(CompositionError, message):
+                    validate(data)
+
+    def test_unsigned_unit_bounds(self):
+        self.data["contracts"][1]["max"] = 1001
+        with self.assertRaisesRegex(CompositionError, "maximum"):
+            validate(self.data)
+
+    def test_duplicate_contract(self):
+        self.data["contracts"].append(copy.deepcopy(self.data["contracts"][0]))
+        with self.assertRaisesRegex(CompositionError, "contracts: duplicate"):
+            validate(self.data)
+
+    def test_unavailable_contract(self):
+        self.data["contracts"].pop()
+        with self.assertRaisesRegex(CompositionError, "contract simulated_demand@1.0.0 unavailable"):
+            validate(self.data)
+
+    def test_dependency_requires_instantiated_exact_version(self):
+        unused = copy.deepcopy(self.data["packages"][0])
+        unused["version"] = "2.0.0"
+        self.data["packages"].append(unused)
+        self.data["packages"][1]["dependencies"][0]["version"] = "2.0.0"
+        with self.assertRaisesRegex(CompositionError, "sample_source@2.0.0 not instantiated"):
+            validate(self.data)
+
+    def test_dependency_cycle(self):
+        self.data["packages"][0]["dependencies"] = [{"id": "observer", "version": "1.0.0"}]
+        with self.assertRaisesRegex(CompositionError, "package dependency cycle"):
+            validate(self.data)
+
+    def test_unsupported_placement(self):
+        self.data["packages"][1]["placements"] = ["zone"]
+        with self.assertRaisesRegex(CompositionError, "does not support node placement"):
+            validate(self.data)
 
     def test_missing_package(self):
         self.data["instances"][0]["version"] = "2.0.0"
@@ -57,8 +145,11 @@ class CompositionTests(unittest.TestCase):
             validate(self.data)
 
     def test_incompatible_contract(self):
+        contract = copy.deepcopy(self.data["contracts"][0])
+        contract["version"] = "2.0.0"
+        self.data["contracts"].append(contract)
         self.data["packages"][1]["ports"][0]["version"] = "2.0.0"
-        with self.assertRaises(CompositionError):
+        with self.assertRaisesRegex(CompositionError, "binding: incompatible contract"):
             validate(self.data)
 
     def test_direction(self):
