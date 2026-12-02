@@ -3,16 +3,129 @@
 <!-- SPDX-License-Identifier: MIT -->
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="ZARC: an open engineering foundation for automotive software, native execution and traceable verification.">
-<title>ZARC | Automotive software engineering</title><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ZARC connects portable automotive software, native execution, virtual experiments and traceable engineering evidence.">
+  <meta name="theme-color" content="#102b37">
+  <title>ZARC | Automotive software engineering</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header><nav aria-label="Primary"><a class="brand" href="#main">ZARC<span> / engineering</span></a><div class="navlinks"><a href="#architecture">Architecture</a><a href="#lab">Laboratory</a><a href="#evidence">Evidence</a><a href="https://github.com/zarc-labs/ZARC">GitHub</a></div></nav></header>
-<main id="main">
-<section class="hero"><p class="eyebrow">OPEN ENGINEERING FOUNDATION · MIT LICENSE</p><h1>Engineer vehicle software with explicit contracts and traceable evidence.</h1><p class="lede">ZARC connects portable function logic, native execution, virtual ECU experiments, observation and verification. Reduce integration and lifecycle complexity without creating another operating system.</p><div class="actions"><a class="primary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/demo.md">Run the reference demo</a><a class="secondary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/index.md">Read the documentation</a></div><p class="note">Research and development reference. No production vehicle, safety or compliance qualification is claimed.</p></section>
-<section id="architecture"><p class="eyebrow">01 / ARCHITECTURE</p><h2>One engineering flow. Explicit boundaries.</h2><p>Keep portable behavior independent of native scheduling and hardware ownership. Specify interfaces, resolve composition, execute on the selected platform and retain the evidence needed for a responsible decision.</p><div class="pipeline" aria-label="Engineering flow"><div><b>01</b> Contracts</div><div><b>02</b> Composition</div><div><b>03</b> Execution</div><div><b>04</b> Observation</div><div><b>05</b> Evidence</div></div><div class="cards"><article><h3>Function and composition</h3><p>Portable C thermal logic and typed, exact-version single-node plans.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/composition.md">Composition model</a></article><article><h3>Native execution</h3><p>Zephyr reference execution using existing kernel services; no second scheduler.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/ports/zephyr/README.md">Zephyr reference</a></article><article><h3>Engineering lifecycle</h3><p>Candidate tools for fact conflicts, conservative change impact, offline topology, incident reproduction, logical coordination and scoped evidence exchange.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/parallel-engineering.md">Engineering tools</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/scoped-evidence.md">Scoped evidence</a></article></div></section>
-<section id="lab"><p class="eyebrow">02 / REFERENCE LAB</p><h2>Execute, observe, compare.</h2><p>Four shared logical scenarios provide a small, reproducible thermal-control experiment. A separate seeded host candidate varies inputs while retaining stimulus identity; the local epoch receiver enforces ordering. Each execution provider retains its own identity and actual frames.</p><div class="cards"><article><h3>Virtual ECU execution</h3><p>Host, Zephyr native_sim, QEMU, Renode and coordinated SIL Kit candidate paths, with a combined same-revision workflow.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/reference-lab.md">Execution guide</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/seeded-epoch.md">Seeded scenarios and epochs</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/combined-provider.md">Combined provider workflow</a></article><article><h3>3D observation and recording</h3><p>Recorded browser view, running local reference, finite SSE replay and optional MDF cross-reader evidence. Geometry is illustrative.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/twin-reference.md">Recorded observation</a></article><article><h3>Plant and signal semantics</h3><p>Synthetic plant, narrow FMI and Chrono experiments and COVESA VSS signal mapping candidates.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/provider-runtime.md">Provider runtime</a></article></div></section>
-<section id="evidence"><p class="eyebrow">03 / REQUIREMENTS &amp; EVIDENCE</p><h2>Evidence before acceptance.</h2><p>Published requirements 1.1.0 remain authoritative. The 2.0.0 candidate is not frozen. The counts below are generated from the current implementation register at publication.</p><div class="metrics"><article><strong>{{TOTAL}}</strong><span>Candidate requirements</span></article><article><strong>{{MAPPED}}</strong><span>Scoped candidate paths</span></article><article><strong>{{UNMAPPED}}</strong><span>Unmapped obligations</span></article><article><strong>{{NOT_RUN}}</strong><span>Acceptance not run</span></article></div><p class="note">Mapping is not completion. Host endurance and structural coverage evidence is configuration-specific. Two physical targets are build-only candidates; physical validation and independent acceptance remain open. No market leadership or certification is asserted.</p><div class="actions"><a class="primary" href="https://github.com/zarc-labs/ZARC/blob/main/requirements/README.md">Requirements registers</a><a class="secondary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/provider-inventory.md">Provider evidence</a><a class="secondary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/remaining-work.md">Open engineering work</a></div></section>
-<section><p class="eyebrow">04 / GET INVOLVED</p><h2>Build and evaluate with us.</h2><p>Contribute reproducible experiments, reviewed contracts and independently scoped evidence. The reference is intentionally benign and must not be connected to vehicle actuators.</p><a href="https://github.com/zarc-labs/ZARC/blob/main/CONTRIBUTING.md">Contribution guidelines</a> · <a href="https://github.com/zarc-labs/ZARC/issues">Project issues</a></section>
-</main><footer><p>ZARC · Zephyr Automotive Real-Time Control · <a href="https://github.com/zarc-labs/ZARC/blob/main/LICENSE">MIT License</a></p><p>Upstream technologies retain their own licenses. <a href="https://github.com/zarc-labs/ZARC/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>.</p></footer></body></html>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <nav class="wrap navigation" aria-label="Primary">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true">Z</span><span>ZARC<span class="brand-caption">ENGINEERING FOUNDATION</span></span></a>
+      <div class="navlinks">
+        <a href="#architecture">Architecture</a>
+        <a href="#lab">Laboratory</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#documentation">Documentation</a>
+        <a class="nav-github" href="https://github.com/zarc-labs/ZARC">GitHub</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow hero-label"><span class="status-dot"></span> OPEN ENGINEERING FOUNDATION · MIT</p>
+          <h1 id="hero-title">Engineer vehicle software with <span>traceable evidence.</span></h1>
+          <p class="lede">Connect portable function logic, explicit composition, native execution and virtual verification. Reduce integration and lifecycle complexity without creating another operating system.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/demo.md">Run the reference demo</a>
+            <a class="button outline" href="#documentation">Explore documentation</a>
+          </div>
+          <p class="hero-note">Development reference · No production vehicle, safety or compliance qualification claimed.</p>
+        </div>
+        <div class="hero-visual" aria-label="ZARC engineering flow: contract, composition, execution, observation, evidence">
+          <div class="visual-head"><span>ENGINEERING FLOW</span><span>REFERENCE SCOPE</span></div>
+          <div class="flow-node"><span class="node-index">01</span><div><strong>Contract</strong><small>Identity · units · quality · time</small></div></div>
+          <div class="flow-node"><span class="node-index">02</span><div><strong>Composition</strong><small>Version · ownership · budget</small></div></div>
+          <div class="flow-node node-active"><span class="node-index">03</span><div><strong>Native / virtual execution</strong><small>Same portable function, selected provider</small></div></div>
+          <div class="flow-node"><span class="node-index">04</span><div><strong>Observation</strong><small>Actual frames · logical time · provenance</small></div></div>
+          <div class="flow-node"><span class="node-index">05</span><div><strong>Evidence</strong><small>Compare · review · decide</small></div></div>
+          <div class="visual-foot">Acceptance remains a separate accountable decision.</div>
+        </div>
+      </div>
+    </section>
+    <div class="scope-strip"><div class="wrap scope-grid"><span>Portable C reference</span><span>Native Zephyr</span><span>Four virtual provider paths</span><span>Open requirements trace</span></div></div>
+    <section class="section wrap" id="architecture">
+      <p class="eyebrow">01 / ARCHITECTURE</p>
+      <h2>One engineering flow. Explicit boundaries.</h2>
+      <p class="intro">Keep portable behavior independent of native scheduling and hardware ownership. Specify interfaces, resolve composition, execute on the selected platform and retain evidence for responsible decisions.</p>
+      <div class="cards">
+        <article class="feature"><p class="feature-tag">CONTRACTS &amp; COMPOSITION</p><h3>Define behavior before deployment.</h3><p>Portable C thermal logic and typed, exact-version single-node plans with explicit resource ownership.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/composition.md">Composition model</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/contracts.md">Interface contracts</a></div></article>
+        <article class="feature"><p class="feature-tag">NATIVE EXECUTION</p><h3>Use the platform, not a second kernel.</h3><p>Zephyr reference execution with native scheduling and timing facilities. Broader deployments require their own admission.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/architecture.md">System architecture</a><a href="https://github.com/zarc-labs/ZARC/blob/main/ports/zephyr/README.md">Zephyr reference</a></div></article>
+        <article class="feature"><p class="feature-tag">LIFECYCLE ENGINEERING</p><h3>Keep changes and evidence connected.</h3><p>Fact conflicts, conservative impact triage, offline topology, incident reproduction, logical coordination and scoped evidence exchange.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/parallel-engineering.md">Engineering tools</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/scoped-evidence.md">Scoped evidence</a></div></article>
+      </div>
+    </section>
+    <section class="section lab-section" id="lab">
+      <div class="wrap">
+        <p class="eyebrow">02 / REFERENCE LAB</p>
+        <h2>Execute. Observe. Compare.</h2>
+        <p class="intro">Four shared logical scenarios provide a small, reproducible thermal-control experiment. Each execution environment retains its own identity and actual frames. A separate seeded host candidate varies input while preserving stimulus identity.</p>
+        <div class="lab-grid">
+          <article class="panel">
+            <h3>Virtual execution matrix</h3>
+            <table><thead><tr><th scope="col">Provider</th><th scope="col">Reference scope</th></tr></thead><tbody>
+              <tr><th scope="row">Host C</th><td>Portable controller and fixed oracle</td></tr>
+              <tr><th scope="row">Zephyr native_sim</th><td>Native logical replay</td></tr>
+              <tr><th scope="row">QEMU</th><td>Cortex-M3 virtual execution</td></tr>
+              <tr><th scope="row">Renode</th><td>STM32F4 Discovery virtual reference</td></tr>
+              <tr><th scope="row">SIL Kit</th><td>Coordinated sensor and ECU participants</td></tr>
+            </tbody></table>
+            <p class="small">A combined workflow reconciles four actual provider artifacts on the same checkout.</p>
+            <a href="https://github.com/zarc-labs/ZARC/blob/main/docs/combined-provider.md">Explore the combined workflow</a>
+          </article>
+          <div class="stack">
+            <article class="panel"><h3>Observe the reference</h3><p>Recorded 3D view, actual paced C-to-browser observation, finite SSE replay and optional MDF cross-reader comparison. Geometry is illustrative.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/twin-reference.md">Recorded 3D</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/live-reference.md">Running observation</a></div></article>
+            <article class="panel"><h3>Explore numerical models and signals</h3><p>Synthetic energy, thermal and mechanical plant; narrow FMI and Chrono experiments; COVESA VSS speed mapping.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/provider-runtime.md">Numerical providers</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/vss-plant.md">Signal mapping</a></div></article>
+            <article class="panel"><h3>Repeat and measure</h3><p>Seeded host scenarios, ordered observation epochs, process-level workload samples and instrumented coverage.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/seeded-epoch.md">Seeded fixtures</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/host-measurement.md">Host measurement</a></div></article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section wrap" id="evidence">
+      <p class="eyebrow">03 / REQUIREMENTS &amp; EVIDENCE</p>
+      <h2>Evidence before acceptance.</h2>
+      <p class="intro">Published requirements 1.1.0 remain authoritative. The 2.0.0 candidate is not frozen. These counts are generated from the implementation register at build time.</p>
+      <div class="metrics">
+        <article><strong>{{TOTAL}}</strong><span>Candidate requirements</span></article>
+        <article><strong>{{MAPPED}}</strong><span>Scoped candidate mappings</span></article>
+        <article><strong>{{UNMAPPED}}</strong><span>Unmapped obligations</span></article>
+        <article><strong>{{NOT_RUN}}</strong><span>Acceptance not run</span></article>
+      </div>
+      <div class="coverage">
+        <div class="coverage-label"><strong>Scoped mapping coverage</strong><span>{{MAPPED_PCT_TEXT}}%</span></div>
+        <meter min="0" max="100" value="{{MAPPED_PCT}}" aria-label="Percentage of requirements with scoped mappings"></meter>
+        <p class="small">Mapping is not completion. Hardware execution, independent review and product acceptance are distinct obligations.</p>
+      </div>
+      <div class="actions"><a class="button primary" href="https://github.com/zarc-labs/ZARC/blob/main/requirements/README.md">Requirements registers</a><a class="button secondary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/provider-inventory.md">Provider evidence</a><a class="button secondary" href="https://github.com/zarc-labs/ZARC/blob/main/docs/remaining-work.md">Open engineering work</a></div>
+    </section>
+    <section class="section docs-section" id="documentation">
+      <div class="wrap">
+        <p class="eyebrow">04 / DOCUMENTATION</p>
+        <h2>Choose your starting point.</h2>
+        <p class="intro">Canonical engineering guides remain in the repository. Start with the complete index, or choose the workflow that matches your role.</p>
+        <div class="cards">
+          <article class="feature"><p class="feature-tag">DEVELOPERS</p><h3>Build and demonstrate</h3><p>Run the host reference, inspect output and move into the virtual laboratory.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/README.md">Quick start</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/demo.md">Demonstration guide</a></div></article>
+          <article class="feature"><p class="feature-tag">SYSTEM ENGINEERS</p><h3>Design and integrate</h3><p>Read architecture, contracts, composition and delivery responsibilities.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/index.md">Complete documentation index</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/delivery.md">Delivery sequence</a></div></article>
+          <article class="feature"><p class="feature-tag">REVIEWERS</p><h3>Verify and assess</h3><p>Distinguish test scope, requirements trace, evidence and accountable acceptance.</p><div class="card-links"><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/quality.md">Quality and verification</a><a href="https://github.com/zarc-labs/ZARC/blob/main/docs/assurance.md">Assurance boundaries</a></div></article>
+        </div>
+        <div class="terminal-panel"><div class="terminal-title">QUICK START <span>Clean checkout · CMake 3.20+ · C17 · Python 3.10+</span></div><pre><code>git clone https://github.com/zarc-labs/ZARC.git
+cd ZARC
+cmake -S . -B build
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+python tools/check_requirements.py</code></pre></div>
+      </div>
+    </section>
+    <section class="section wrap">
+      <p class="eyebrow">05 / GET INVOLVED</p><h2>Build and evaluate with us.</h2>
+      <p class="intro">Contribute reproducible experiments, reviewed contracts and independently scoped evidence. The reference is intentionally benign and must not be connected to vehicle actuators.</p>
+      <div class="actions"><a class="button primary" href="https://github.com/zarc-labs/ZARC/blob/main/CONTRIBUTING.md">Contribution guidelines</a><a class="button secondary" href="https://github.com/zarc-labs/ZARC/actions">Verification runs</a><a class="button secondary" href="https://github.com/zarc-labs/ZARC/issues">Project issues</a></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-grid"><div><strong>ZARC</strong><p>Zephyr Automotive Real-Time Control<br>Open engineering foundation for automotive software.</p></div><div><p><a href="https://github.com/zarc-labs/ZARC/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/zarc-labs/ZARC/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></p><p>Site checkout: <a href="https://github.com/zarc-labs/ZARC/commit/{{REVISION}}">{{REVISION_SHORT}}</a></p></div></div></footer>
+</body>
+</html>

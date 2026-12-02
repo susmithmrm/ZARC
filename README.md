@@ -2,25 +2,30 @@
 
 **An open engineering foundation for automotive and off-highway software.**
 
-ZARC connects portable vehicle-function logic, explicit composition contracts, native execution, virtual experiments and traceable verification. The objective is to reduce integration and lifecycle engineering effort without weakening allocated timing, safety, security or recovery obligations. ZARC uses existing operating systems and qualified upstream technologies where appropriate; it is not an operating system, a general-purpose simulator or a production vehicle controller.
+Engineering vehicle software should not require rebuilding the same integration and verification process for every processor, supplier or vehicle generation. ZARC connects portable function logic, explicit composition contracts, native execution, virtual experiments and traceable evidence.
 
-## Explore ZARC
+ZARC uses existing operating systems and selected upstream technologies. It is not a new operating system, a general-purpose simulator or a qualified production vehicle controller.
 
-| Start here | What you will find |
+## Start with the problem you want to solve
+
+| I want to… | Read or run |
 |---|---|
-| [Documentation](docs/index.md) | Architecture, contracts, implementation, demonstrations and development |
-| [System architecture](docs/architecture.md) | Responsibilities and deployment boundaries |
-| [Reference laboratory](docs/reference-lab.md) | Host and native ECU execution, replay and observation |
-| [Provider inventory](docs/provider-inventory.md) | Comparable host, native_sim, QEMU, Renode and coordinated SIL Kit evidence |
-| [Demonstration guide](docs/demo.md) | Reproducible local walkthrough and evidence capture |
-| [Requirements and status](requirements/README.md) | Approved baseline, candidate and current mapping |
-| [Assurance](docs/assurance.md) | Evidence, safety, cybersecurity and release boundaries |
+| Understand the system | [Architecture](docs/architecture.md) · [Interface contracts](docs/contracts.md) |
+| Run a local demonstration | [Demonstration guide](docs/demo.md) · [Reference laboratory](docs/reference-lab.md) |
+| Compare execution environments | [Combined provider workflow](docs/combined-provider.md) · [Provider inventory](docs/provider-inventory.md) |
+| Observe reference behavior | [3D observation](docs/twin-reference.md) · [Running reference](docs/live-reference.md) |
+| Understand the development status | [Requirements and evidence](requirements/README.md) · [Open work](docs/remaining-work.md) |
+| Contribute engineering evidence | [Quality and verification](docs/quality.md) · [Assurance](docs/assurance.md) · [Contributing](CONTRIBUTING.md) |
 
-## Run the reference implementation
+[**Browse the complete documentation**](docs/index.md) · [GitHub Actions](https://github.com/zarc-labs/ZARC/actions)
 
-Install CMake 3.20+, a C17 compiler and Python 3.10+.
+## Quick start
+
+Requirements: CMake 3.20+, a C17 compiler, Python 3.10+ and Git. Use a full, clean checkout.
 
 ```sh
+git clone https://github.com/zarc-labs/ZARC.git
+cd ZARC
 cmake -S . -B build
 cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
@@ -28,12 +33,21 @@ python tools/check_requirements.py
 python tools/compose.py examples/thermal/composition.json
 ```
 
-The reference thermal controller consumes temperature samples, validates time, sequence and quality, and emits a simulated demand. Four logical scenarios exercise nominal behavior and invalid observations. No physical actuator is connected. The [Zephyr port](ports/zephyr/README.md) runs the same portable logic using native execution facilities.
+The dependency-free host suite covers thermal behavior, typed composition, recorded scenarios, provider report ingestion, seeded input variation, observation epochs, incident and coordination contracts, scoped evidence, synthetic plant and signal mapping, and requirements consistency. Optional external provider execution and browser validation use separate workflows.
 
-## Engineering scope
+The controller validates temperature, time, sequence and quality and emits a simulated demand. Four logical scenarios exercise nominal behavior and invalid observations. No physical actuator is connected. The [Zephyr port](ports/zephyr/README.md) runs the portable logic using native execution facilities.
 
-The repository includes executable composition, virtual ECU, recording, 3D observation, seeded scenario variation, ordered observation epochs, semantic signal mapping, plant-model, host measurement, incident reproduction, logical coordination and scoped evidence candidates. Their scope and dependencies differ; the presence of code or a passing workflow is not requirement acceptance, physical qualification or regulatory compliance.
+## Engineering capabilities
 
-The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains authoritative. The [2.0.0 candidate](docs/requirements-v2/Z12.csv) is under review. Its [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) distinguishes scoped implementation paths from unmapped obligations. See [remaining work](docs/remaining-work.md) for the next gates.
+| Area | Current scope |
+|---|---|
+| Composition | Single-node typed contracts and deterministic exact-version plans |
+| Execution | Host C, Zephyr native_sim, QEMU, Renode, coordinated SIL Kit |
+| Observation | Local recorded/actual running C reference, 3D view, finite SSE and MDF |
+| Models and semantics | Synthetic plant, bounded FMI and Chrono experiments, VSS mapping |
+| Engineering lifecycle | Facts, change impact, offline topology, incident reproduction, logical coordination and scoped evidence |
+| Verification | Fixed and seeded fixtures, same-revision comparisons, host timing samples and structural coverage candidates |
 
-For changes, follow [CONTRIBUTING.md](CONTRIBUTING.md). ZARC is distributed under the [MIT license](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md) for external components.
+These are scoped development and verification candidates, not production admission. The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains authoritative; the [2.0.0 candidate](docs/requirements-v2/Z12.csv) is not frozen. The [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) identifies partial implementation paths and unmapped obligations. Passing CI does not close independent acceptance.
+
+ZARC is distributed under the [MIT license](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md) for external components.
