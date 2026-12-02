@@ -45,6 +45,8 @@ path = [
   "tests/cosimulation_evidence_test.py",
   "tools/accelerator_comparison.py",
   "tests/accelerator_comparison_test.py",
+  "tools/lab/virtual_advice.py",
+  "tests/virtual_advice_test.py",
   "tools/resource_headroom.py",
   "tests/resource_headroom_test.py",
   "tools/semantic_mapping_evidence.py",
