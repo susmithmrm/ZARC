@@ -28,10 +28,10 @@ def compare(record, channels):
                 "MDF integer type mismatch: "+name)
         require(np.array_equal(values,expected), "MDF data mismatch: "+name)
         master=ch["master"]
-        require(master in channels and ch["masterType"]==1, "MDF time master: "+name)
+        require(master in channels, "missing MDF time master: "+name)
         masters.add(master)
         time=channels[master]
-        require(time.get("unit")=="s" and not np.ma.is_masked(time["data"]) and
+        require(time.get("masterType")==1 and time.get("unit")=="s" and not np.ma.is_masked(time["data"]) and
                 np.array_equal(np.asarray(time["data"]),expected_time), "MDF time mismatch: "+name)
     require(len(masters)==1 and set(channels)==set(CHANNELS)|masters, "unexpected MDF channels")
     return {"channels":sorted(CHANNELS),"samples_per_channel":len(frames),
