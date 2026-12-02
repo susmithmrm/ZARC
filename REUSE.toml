@@ -2,6 +2,7 @@ version = 1
 
 [[annotations]]
 path = [
+  ".github/workflows/reference-lab.yml",
   "examples/thermal/record.c",
   "tools/lab_recording.py",
   "tools/reference_lab.py",

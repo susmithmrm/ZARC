@@ -33,8 +33,9 @@ def main():
     p.add_argument("recording",type=Path)
     p.add_argument("output",type=Path)
     a=p.parse_args()
+    page = render(load(a.recording))
     with a.output.open("x",encoding="utf-8") as stream:
-        stream.write(render(load(a.recording)))
+        stream.write(page)
 
 if __name__ == "__main__":
     main()

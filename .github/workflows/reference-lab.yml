@@ -1,0 +1,28 @@
+name: Reference lab and optional MDF
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, work/2.0.0-reference-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-mdf:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build --parallel
+      - run: ctest --test-dir build --output-on-failure
+      - run: |
+          python -m venv "${RUNNER_TEMP}/zarc-mdf"
+          "${RUNNER_TEMP}/zarc-mdf/bin/python" -m pip install asammdf==8.8.26
+          "${RUNNER_TEMP}/zarc-mdf/bin/python" -m pip freeze
+          "${RUNNER_TEMP}/zarc-mdf/bin/python" tests/test_mdf_recording.py build/zarc_record
+      - run: |
+          python tools/reference_lab.py build/zarc_record nominal build/record.json
+          python tools/recording_view.py build/record.json build/record.html
