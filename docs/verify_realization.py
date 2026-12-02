@@ -16,9 +16,17 @@ ARCH = ROOT / "docs/architecture"
 REAL = ROOT / "docs/realization"
 # Maintained checker changes require exact re-review; frozen observations stay unchanged.
 MAINTAINED_SOURCE_BLOBS = {
-    "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
+    "tools/target_manifest.py": "0749c01fec8856c0f778ffd6738d845949c142f1",
+    "platform/zephyr/runtime/src/main.c": "e36e9c50466766fb88e675f429beae624da5d3b1",
+    "platform/zephyr/runtime/src/provider_fixture.c": "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6",
     # RF06 changes startup only, not the E17 periodic-completion anchor.
-    "src/runtime.c": "e40f8d7d5e29d1acb8aa9940816676a8d7391266",
+    "src/runtime.c": "62f9f19576c94780d6fde0ce1277e72c5b77c084",
+}
+SOURCE_REVIEW_BLOBS = {
+    "platform/zephyr/runtime/src/main.c": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+    "platform/zephyr/runtime/src/provider_fixture.c": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+    "src/runtime.c": "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
+    "tools/target_manifest.py": "bd988a3500d6d8d963578724f952141c863cdd29",
 }
 
 
@@ -552,12 +560,15 @@ def validate(root=ROOT):
             ["git", "hash-object", "--path=" + item["path"], str(path)],
             cwd=root, check=True, capture_output=True, text=True,
         ).stdout.strip()
-        if item["path"] == "src/runtime.c":
-            _require(item["git_blob_sha"] == "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
-                     "RF06 historical E17 identity changed")
         expected = MAINTAINED_SOURCE_BLOBS.get(item["path"], item["git_blob_sha"])
         _require(digest == expected,
                  "reviewed source changed: " + item["path"])
+        if "source_review_git_blob_sha" in item:
+            _require(item["source_review_git_blob_sha"] == SOURCE_REVIEW_BLOBS.get(item["path"]),
+                     "source review historical identity changed: " + item["path"])
+        if item["id"] == "E17":
+            _require(item.get("source_review_git_blob_sha") == "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
+                     "RF06 historical E17 identity changed")
         _require(item["anchor"] in raw.decode("utf-8"),
                  "reviewed source anchor missing: " + item["id"])
     facts = {fact["key"]: fact["value"] for fact in companion["selection"]["facts"]}

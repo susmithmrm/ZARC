@@ -181,6 +181,36 @@
         "baseline_blob": "4ae95d3c4555865391d42979935c5d08bafbda51",
         "current_blob": "73d78175e8837d24a3167f586f33917aa8bf4dab",
         "purpose": "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
+      },
+      {
+        "path": "apps/controller_lab_pc.c",
+        "baseline_blob": "e4abadfeb454092943333695c7a5b1e24e31aab0",
+        "current_blob": "b619467c79e60145462713ab9399ba5d4536029d",
+        "purpose": "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
+      },
+      {
+        "path": "platform/zephyr/runtime/src/main.c",
+        "baseline_blob": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+        "current_blob": "e36e9c50466766fb88e675f429beae624da5d3b1",
+        "purpose": "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
+      },
+      {
+        "path": "platform/zephyr/runtime/src/maintenance_fixture.c",
+        "baseline_blob": "efeeef900ee88ffa0927674e819c4e7c1fa62065",
+        "current_blob": "6ebb31fcecc3b689fc7d63df51d90c3d39f5245f",
+        "purpose": "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
+      },
+      {
+        "path": "platform/zephyr/runtime/src/provider_fixture.c",
+        "baseline_blob": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+        "current_blob": "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6",
+        "purpose": "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
+      },
+      {
+        "path": "platform/zephyr/runtime/src/provider_fixture.h",
+        "baseline_blob": "ca86867669cba495872bb8aa1b2e17be28e609b2",
+        "current_blob": "1b7bfde11cfcb964489043e6117a1841c2f463d3",
+        "purpose": "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
       }
     ],
     "candidate_experiment_additions": [

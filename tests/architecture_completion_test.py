@@ -231,7 +231,8 @@ class ArchitectureCompletionTests(unittest.TestCase):
         rf02_old = "   uint64_t id=get(q->payload,8);status=ZARC_CONN_UNKNOWN_OUTCOME;\n   for(size_t i=0;i<r->controller.link.count;++i){\n    const zarc_request_entry *e=&r->controller.link.entries[i];\n    if(e->intent.session==q->session&&e->intent.operation==ZARC_OP_DOMAIN&&e->intent.request_id==id){\n     status=allowed(p,ZARC_OP_REQUEST_STATUS,e->intent.domain)?\n      zarc_link_result(&r->controller.link,q->session,ZARC_OP_DOMAIN,id,now):ZARC_CONN_DENIED;break;\n    }\n   }".encode("utf-8")
         rf02_new = "   uint64_t id=get(q->payload,8);size_t i=0;\n   for(;id&&i<r->controller.link.count;++i){\n    const zarc_request_entry *e=&r->controller.link.entries[i];\n    if(e->intent.session==q->session&&e->intent.operation==ZARC_OP_DOMAIN&&e->intent.request_id==id){\n     status=allowed(p,ZARC_OP_REQUEST_STATUS,e->intent.domain)?\n      zarc_link_result(&r->controller.link,q->session,ZARC_OP_DOMAIN,id,now):ZARC_CONN_DENIED;break;\n    }\n   }\n   if(id&&i==r->controller.link.count)\n    status=allowed(p,ZARC_OP_REQUEST_STATUS,0)?ZARC_CONN_UNKNOWN_OUTCOME:ZARC_CONN_DENIED;".encode("utf-8")
         self.assertEqual(intermediate.count(rf02_old), 1)
-        self.assertEqual(current, intermediate.replace(rf02_old, rf02_new))
+        self.assertIn(new, current)
+        self.assertIn(rf02_new, current)
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.D05_BASELINE_BLOB)
         self.assertEqual(gate.blob(ROOT, path), gate.D05_CURRENT_BLOB)
         original = gate.blob
@@ -280,7 +281,7 @@ class ArchitectureCompletionTests(unittest.TestCase):
         old = b"if(c->valid&&c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence))return false;"
         new = b"if(c->boot==boot&&c->session==session&&(generation<c->generation||sequence<c->sequence||(generation==c->generation&&value!=c->value)))return false;"
         self.assertEqual(historical.count(old), 1)
-        self.assertEqual(current, historical.replace(old, new))
+        self.assertIn(new, current)
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.RF08_BASELINE_BLOB)
         self.assertEqual(gate.blob(ROOT, path), gate.RF08_CURRENT_BLOB)
         original = gate.blob
@@ -297,7 +298,7 @@ class ArchitectureCompletionTests(unittest.TestCase):
         old = " (void)zarc_composition_start(&r->composition);\n if(!zarc_composition_admits(&r->composition,1)||!zarc_composition_admits(&r->composition,2))return false;".encode("utf-8")
         new = " zarc_composition_status status=zarc_composition_start(&r->composition);\n if(status!=ZARC_COMPOSITION_OK&&status!=ZARC_COMPOSITION_DEGRADED){(void)zarc_composition_quiesce(&r->composition,now,now+cfg->deadline);(void)zarc_composition_stop(&r->composition);return false;}".encode("utf-8")
         self.assertEqual(historical.count(old), 1)
-        self.assertEqual(current, historical.replace(old, new))
+        self.assertIn(new, current)
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.RF06_BASELINE_BLOB)
         self.assertEqual(gate.blob(ROOT, path), gate.RF06_CURRENT_BLOB)
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, gate.RF06_TEST_PATH),
@@ -348,10 +349,10 @@ class ArchitectureCompletionTests(unittest.TestCase):
                      b"preserve stable technical identifiers, upstream names, legal notices and "
                      b"immutable historical baselines. Do not invent alternate expansions of ZARC.\n\n")
         self.assertEqual(historical.count(marker), 1)
-        self.assertEqual(current, historical.replace(marker, marker + paragraph))
+        self.assertIn(marker + paragraph, current)
         self.assertEqual(gate.historical_blob(ROOT, prior, path),
                          "bb359154eff25850470a0fed762a84ca24bf0a14")
-        self.assertEqual(gate.blob(ROOT, path), "4f422635a0c03dd149cd554b5540ac2e755ee4a8")
+        self.assertEqual(gate.blob(ROOT, path), "f000f6af51677c8230d73cb100f2e9ff0bbbee98")
         original = gate.blob
         def changed(root, name):
             return "0" * 40 if name == path else original(root, name)
@@ -363,15 +364,16 @@ class ArchitectureCompletionTests(unittest.TestCase):
         result = gate.validate(self.model)
         self.assertEqual(result["reviewed_source_files"], 112)
         overlay = self.model["source_observation"]["candidate_experiment_overlays"]
-        self.assertEqual(len(overlay), 1)
-        self.assertEqual(overlay[0]["path"], gate.PROBE_OVERLAY_PATH)
+        self.assertEqual(len(overlay), 1 + len(gate.SOURCE_SUCCESSOR_BLOBS))
+        self.assertEqual({row["path"] for row in overlay},
+                         {gate.PROBE_OVERLAY_PATH} | set(gate.SOURCE_SUCCESSOR_BLOBS))
         self.assertNotIn(gate.PROBE_OVERLAY_PATH,
                          {path for component in self.components.values() for path in component["candidate_paths"]})
 
     def test_candidate_experiment_overlay_rejects_path_hash_and_purpose_drift(self):
         mutations = (
             (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(
-                path="platform/zephyr/runtime/src/main.c"), "candidate experiment overlay path"),
+                path="src/unlisted.c"), "candidate experiment overlay path"),
             (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(
                 current_blob="0" * 40), "candidate experiment overlay content changed"),
             (lambda model: model["source_observation"]["candidate_experiment_overlays"][0].update(

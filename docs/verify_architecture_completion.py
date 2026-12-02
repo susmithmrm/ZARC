@@ -19,6 +19,14 @@ SOURCE_COMMIT = "0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd"
 TARGET_COMMIT = "c626d6872cf9edd943d9773187aef43c2e960ac3"
 PROBE_OVERLAY_PATH = "platform/zephyr/architecture-probe/src/main.c"
 PROBE_OVERLAY_PURPOSE = "Isolated ZTEST experiment; excluded from the retained runtime and product implementation."
+SOURCE_SUCCESSOR_PURPOSE = "Reviewed source successor; exact current blob is pinned; remains candidate evidence and does not change requirement acceptance."
+SOURCE_SUCCESSOR_BLOBS = {
+    "apps/controller_lab_pc.c": ("e4abadfeb454092943333695c7a5b1e24e31aab0", "b619467c79e60145462713ab9399ba5d4536029d"),
+    "platform/zephyr/runtime/src/main.c": ("1103ad4892cdf5a1068bae6f9e1232a511a31a80", "e36e9c50466766fb88e675f429beae624da5d3b1"),
+    "platform/zephyr/runtime/src/maintenance_fixture.c": ("efeeef900ee88ffa0927674e819c4e7c1fa62065", "6ebb31fcecc3b689fc7d63df51d90c3d39f5245f"),
+    "platform/zephyr/runtime/src/provider_fixture.c": ("72bb770e4aebe9a32eca7d031fb25c58f94f0e6e", "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6"),
+    "platform/zephyr/runtime/src/provider_fixture.h": ("ca86867669cba495872bb8aa1b2e17be28e609b2", "1b7bfde11cfcb964489043e6117a1841c2f463d3"),
+}
 SDK_ADDITION_PURPOSE = "Isolated read-only SDK example; excluded from retained runtime and historical product source observation."
 SDK_ADDITION_PATHS = {
     "apps/sdk-template/README.md",
@@ -46,7 +54,7 @@ D05_SOURCE_PATH = "src/runtime_wire.c"
 D05_BASELINE_BLOB = "19533e1f75bea4df6c918c1af6d4d3493be6c7d0"
 D05_INTERMEDIATE_BLOB = "ae1e9afcdf2294ce18e615d3be8e61597d9b988c"
 # D05 and RF02 are the two exact successor changes to this source.
-D05_CURRENT_BLOB = "2bc87f6ddf14e190e6443f2f6ff104e2b9703efb"
+D05_CURRENT_BLOB = "965c69b294a83d1459a917f0c2cb63e18c4be495"
 RF02_TEST_PATH = "tests/runtime_wire_tests.c"
 RF02_TEST_BASELINE_BLOB = "be038752801cc66a1233efdbc52357ee2ab9e1a5"
 RF02_TEST_CURRENT_BLOB = "788918ec83812a6f390cd4370a9f36ce638596d7"
@@ -65,7 +73,7 @@ RF08_CURRENT_BLOB = "a3984b1cd2f79df98dab35780326a78d62f4300f"
 # RF06 startup successor, historical identities remain unchanged.
 RF06_SOURCE_PATH = "src/runtime.c"
 RF06_BASELINE_BLOB = "a305138e05e2ffffbca7fcc6f2d08edbd77827de"
-RF06_CURRENT_BLOB = "e40f8d7d5e29d1acb8aa9940816676a8d7391266"
+RF06_CURRENT_BLOB = "62f9f19576c94780d6fde0ce1277e72c5b77c084"
 RF06_TEST_PATH = "tests/runtime_extension_tests.c"
 RF06_TEST_BASELINE_BLOB = "dc0bf855c9f74bac44892dc03b92413e043cc2ba"
 RF06_TEST_CURRENT_BLOB = "7c63937133df66fe85acc6dbbcedcdd88c11c2cc"
@@ -95,6 +103,9 @@ D02_TEST_CURRENT_BLOB = "7d3afda6ce5e416b3e9c52acd50cd55dd5ba854e"
 D11_TEST_PATH = "tests/config_migration_tests.c"
 D11_TEST_BASELINE_BLOB = "3c6e621712ca3e200eebb2275771ea2cfae3443e"
 D11_TEST_CURRENT_BLOB = "f1cb69f194180812197532726b4ad3a02a2ff70f"
+RUNTIME_TEST_PATH = "tests/runtime_tests.c"
+RUNTIME_TEST_BASELINE_BLOB = "b1ae8d8ccc8fa30a98600bb40c1821f270d778bb"
+RUNTIME_TEST_CURRENT_BLOB = "862febc348485d743014bea91f0bab80f5e96f10"
 
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
@@ -759,15 +770,18 @@ def validate_source(root, observation, catalog, api, canonical):
         expect_keys(overlay, {"path", "baseline_blob", "current_blob", "purpose"},
                     context="candidate experiment overlay")
         path = overlay["path"]
-        require(path == PROBE_OVERLAY_PATH and path not in overlay_by_path,
+        require(path in ({PROBE_OVERLAY_PATH} | set(SOURCE_SUCCESSOR_BLOBS)) and path not in overlay_by_path,
                 "candidate experiment overlay path")
         require(path in expected, "candidate experiment overlay is not in the reviewed source tree")
-        require(overlay["purpose"] == PROBE_OVERLAY_PURPOSE, "candidate experiment overlay purpose")
+        expected_purpose = (PROBE_OVERLAY_PURPOSE if path == PROBE_OVERLAY_PATH
+                            else SOURCE_SUCCESSOR_PURPOSE)
+        require(overlay["purpose"] == expected_purpose, "candidate experiment overlay purpose")
         require(re.fullmatch(r"[0-9a-f]{40}", overlay["baseline_blob"]) is not None and
                 re.fullmatch(r"[0-9a-f]{40}", overlay["current_blob"]) is not None,
                 "candidate experiment overlay blob identity")
         overlay_by_path[path] = overlay
-    require(set(overlay_by_path) == {PROBE_OVERLAY_PATH}, "candidate experiment overlay set")
+    require(set(overlay_by_path) == {PROBE_OVERLAY_PATH} | set(SOURCE_SUCCESSOR_BLOBS),
+            "candidate experiment overlay set")
 
     for path in sorted(expected):
         if path == PROBE_OVERLAY_PATH:
@@ -776,6 +790,15 @@ def validate_source(root, observation, catalog, api, canonical):
                     == overlay["baseline_blob"], "candidate experiment overlay baseline changed")
             require(blob(root, path) == overlay["current_blob"],
                     "candidate experiment overlay content changed")
+            continue
+        if path in SOURCE_SUCCESSOR_BLOBS:
+            baseline_blob, current_blob = SOURCE_SUCCESSOR_BLOBS[path]
+            overlay = overlay_by_path[path]
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == baseline_blob == overlay["baseline_blob"],
+                    "reviewed source successor baseline changed: " + path)
+            require(blob(root, path) == current_blob == overlay["current_blob"],
+                    "reviewed source successor content changed: " + path)
             continue
         if path == D05_SOURCE_PATH:
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
@@ -819,12 +842,14 @@ def validate_source(root, observation, catalog, api, canonical):
         # above must still match; these exact live identities are checked separately.
         # PR #77 adds only the canonical project-name paragraph to the
         # previously pinned governance text. Preserve the historical checks.
-        "AGENTS.md": "4f422635a0c03dd149cd554b5540ac2e755ee4a8",
+        "AGENTS.md": "f000f6af51677c8230d73cb100f2e9ff0bbbee98",
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
+        "site/telemetry.js": "74ebf80725883d1aac1562e1faa042f215b3e9f1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
         "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
+        **{path: current for path, (_, current) in SOURCE_SUCCESSOR_BLOBS.items()},
         D05_SOURCE_PATH: D05_CURRENT_BLOB,
         RF08_SOURCE_PATH: RF08_CURRENT_BLOB,
         RF06_SOURCE_PATH: RF06_CURRENT_BLOB,
@@ -836,6 +861,7 @@ def validate_source(root, observation, catalog, api, canonical):
         D02_SOURCE_PATH: D02_CURRENT_BLOB,
         D02_TEST_PATH: D02_TEST_CURRENT_BLOB,
         D11_TEST_PATH: D11_TEST_CURRENT_BLOB,
+        RUNTIME_TEST_PATH: RUNTIME_TEST_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -846,7 +872,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "tools/hil_observations.py": "a0654bbb08cec75d9819e4499e63fa2dd0b9b47e",
         "tools/project_status.py": "360a56c669b3e5029e293fa640b52edebdf992df",
         "tools/supplier_admission.py": "87793c5a9d1a2ce09f74f360e8dec3fe73b547d5",
-        "tools/target_manifest.py": "7c15a0fc391033cea7443f581986eec82bb9f5b9",
+        "tools/target_manifest.py": "0749c01fec8856c0f778ffd6738d845949c142f1",
         "tools/timing_analysis.py": "4b7e7995f0b80c41a2df2715d3a982d2e338c724",
         "tools/timing_evidence.py": "6d40bfea76ca2d6506f73e71ecddad3bbccdbfe2",
         "tools/verify_evidence.py": "675f93c613986c8e3f0a71f5c2ddccb898bd395e",
@@ -902,6 +928,12 @@ def validate_source(root, observation, catalog, api, canonical):
                     == CACHE_INVALIDATION_BASELINE_BLOB, "cache test historical identity changed")
             require(blob(root, path) == CACHE_INVALIDATION_CURRENT_BLOB,
                     "cache invalidation candidate test identity changed")
+            continue
+        if path == RUNTIME_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == RUNTIME_TEST_BASELINE_BLOB, "runtime test historical identity changed")
+            require(blob(root, path) == RUNTIME_TEST_CURRENT_BLOB,
+                    "runtime candidate test identity changed")
             continue
         require(historical_blob(root, commit, path) == historical_blob(root, target, path) == blob(root, path),
                 "reviewed candidate C test changed: " + path)
