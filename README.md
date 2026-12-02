@@ -10,6 +10,7 @@ The [published requirements baseline 1.1.0](https://github.com/zarc-labs/ZARC/re
 
 - [System architecture](docs/architecture.md): responsibilities, boundaries and deployment patterns.
 - [Requirements and evidence allocation](requirements/README.md)
+- [Reference recording lab](docs/reference-lab.md): executable replay, offline view and optional MDF export.
 - [Composition model](docs/composition.md): typed contracts, exact package resolution and deterministic single-node plans.
 - [Interface rules](docs/contracts.md): semantics for data, authority, time and resources.
 - [Assurance and release](docs/assurance.md): evidence, safety, security and lifecycle obligations.

@@ -69,6 +69,31 @@ def validate_allocations(requirements, proposals):
         require(row["Work_package"] in work and row["Required_action"].strip()
                 and row["Review_status"] == "OPEN" and row["Evidence"] == "NOT RUN", key + " invalid port disposition")
 
+    current = unique(read("CURRENT-IMPLEMENTATION.csv"), "Requirement_ID")
+    require(set(current) == set(z), "current implementation inventory mismatch")
+    for key, row in current.items():
+        prior = alloc[key]
+        candidate = parts(row["Candidate_implementation_paths"])
+        require(row["Work_package"] == prior["Work_package"]
+                and row["Verification_ID"] == z[key]["Verification_ID"], key + " current trace mismatch")
+        require(set(parts(prior["Candidate_paths"])) <= set(candidate), key + " lost candidate paths")
+        require(len(candidate) == len(set(candidate)) and
+                row["Mapping_status"] == ("CANDIDATE_PARTIAL" if candidate else "UNMAPPED"),
+                key + " invalid candidate mapping")
+        require(row["Scope_and_remaining_gap"].strip() and row["Evidence"] == "NOT RUN"
+                and row["Independent_review"] == "OPEN", key + " unsupported current verdict")
+        paths(row["Candidate_implementation_paths"])
+    progress = unique(read("PORT-PROGRESS.csv"), "Incoming_path")
+    require(set(progress) == set(ports), "port progress inventory mismatch")
+    for key, row in progress.items():
+        require(row["Work_package"] == ports[key]["Work_package"] and row["Progress"] in {
+            "HISTORICAL_ONLY", "REPLACEMENT_CANDIDATE", "PARTIAL_FEATURE_PORT"},
+            key + " invalid progress disposition")
+        require(row["Current_replacement_paths"] and row["Remaining_gap"].strip()
+                and row["Independent_review"] == "OPEN" and row["Evidence"] == "NOT RUN",
+                key + " unsupported port verdict")
+        paths(row["Current_replacement_paths"])
+
 def main():
     tables, published, prior = load()
     result = validate(tables, published, prior)

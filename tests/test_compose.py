@@ -119,6 +119,17 @@ class CompositionTests(unittest.TestCase):
             with self.assertRaises(CompositionError):
                 validate(data)
 
+    def test_exact_budget_and_one_over(self):
+        plan = validate(self.data)
+        for field, measured in (("memory_bytes", "declared_memory_bytes"),
+                                ("cpu_permille", "declared_cpu_permille")):
+            data = copy.deepcopy(self.data)
+            data["node"][field] = plan[measured]
+            self.assertEqual(validate(data)[measured], plan[measured])
+            data["node"][field] -= 1
+            with self.assertRaises(CompositionError):
+                validate(data)
+
     def test_duplicate_instance(self):
         self.data["instances"].append(copy.deepcopy(self.data["instances"][0]))
         with self.assertRaises(CompositionError):

@@ -8,6 +8,8 @@ add_library(zarc STATIC src/control.c)
 target_include_directories(zarc PUBLIC include)
 add_executable(zarc_demo examples/thermal/main.c)
 target_link_libraries(zarc_demo PRIVATE zarc)
+add_executable(zarc_record examples/thermal/record.c)
+target_link_libraries(zarc_record PRIVATE zarc)
 
 include(CTest)
 if(BUILD_TESTING)
@@ -18,11 +20,13 @@ if(BUILD_TESTING)
   find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
   add_test(NAME composition_contract
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_compose.py)
+  add_test(NAME reference_recording
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reference_lab.py $<TARGET_FILE:zarc_record>)
   add_test(NAME requirements_structure
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_requirements.py)
 endif()
 
-foreach(target zarc zarc_demo zarc_tests)
+foreach(target zarc zarc_demo zarc_record zarc_tests)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /WX)

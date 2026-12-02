@@ -2,6 +2,18 @@ version = 1
 
 [[annotations]]
 path = [
+  "requirements/CURRENT-IMPLEMENTATION.csv",
+  "requirements/PORT-PROGRESS.csv",
+  "docs/remaining-work.md",
+  ".github/workflows/reference-lab.yml",
+  "examples/thermal/record.c",
+  "tools/lab_recording.py",
+  "tools/reference_lab.py",
+  "tools/recording_view.py",
+  "tools/mdf_recording.py",
+  "tests/test_reference_lab.py",
+  "tests/test_mdf_recording.py",
+  "docs/reference-lab.md",
   "requirements/WORK-PACKAGES.csv",
   "requirements/INCOMING-PORT-PLAN.csv",
   "requirements/IMPLEMENTATION-ALLOCATION.csv",
