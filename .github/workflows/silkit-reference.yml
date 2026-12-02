@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: SIL Kit recorded observation transport
+on:
+  pull_request:
+    branches: [main]
+    paths: ['lab/silkit/**','tools/silkit_reference.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build approved-version upstream source
+        run: |
+          git clone --depth 1 --branch v5.0.7 --recurse-submodules --shallow-submodules https://github.com/vectorgrp/sil-kit.git "$RUNNER_TEMP/silkit"
+          git -C "$RUNNER_TEMP/silkit" rev-parse HEAD > silkit-source-commit.txt
+          git -C "$RUNNER_TEMP/silkit" submodule status --recursive > silkit-submodules.txt
+          cmake -S "$RUNNER_TEMP/silkit" -B "$RUNNER_TEMP/silkit-build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/silkit-install" -DSILKIT_BUILD_TESTS=OFF -DSILKIT_BUILD_DEMOS=OFF
+          cmake --build "$RUNNER_TEMP/silkit-build" --parallel 2
+          cmake --install "$RUNNER_TEMP/silkit-build"
+      - name: Build ZARC reference and separate SIL Kit participants
+        run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          cmake -S lab/silkit -B build/silkit -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/silkit-install"
+          cmake --build build/silkit --parallel
+      - name: Compare actual data transfer
+        run: |
+          REGISTRY="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-registry -print -quit)"
+          test -x "$REGISTRY"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/silkit-install/lib:$RUNNER_TEMP/silkit-install/lib64"
+          mkdir build/silkit-evidence
+          for scenario in nominal stale invalid duplicate; do
+            python tools/reference_lab.py build/zarc_record "$scenario" "build/silkit-evidence/$scenario.json"
+            python tools/silkit_reference.py "$REGISTRY" build/silkit/zarc_silkit_recording "build/silkit-evidence/$scenario.json" "build/silkit-evidence/$scenario"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: silkit-reference
+          path: |
+            build/silkit-evidence/
+            silkit-source-commit.txt
+            silkit-submodules.txt
+          if-no-files-found: warn
