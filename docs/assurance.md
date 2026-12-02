@@ -18,7 +18,7 @@ Define assets, trust boundaries, threat analysis, least privilege, secure identi
 
 A release must bind artifact digests, dependencies, configuration, target identity, compatibility and acceptance decisions. Define interruption recovery, state migration, rollback restrictions and authorization before any update. Validate on representative hardware, including power interruption and loss of communication. Establish maintenance ownership, vulnerability response, spare and replacement policies, diagnostic access and end-of-support procedures.
 
-AI-generated code and advisory outputs are subject to the same engineering review as other inputs. An AI service cannot acquire physical command authority by default. A safety-related learned function needs its own lifecycle, data governance, performance envelope and independent assurance.
+AI-generated code and advisory outputs are subject to the same engineering review as other inputs. Under frozen Z12 ZARC-ADOPT-054, local or external advisory AI has no direct physical-resource authority. Independently allocated deterministic functions continue when inference is unavailable, expired or failed. A safety-related learned function needs its own lifecycle, data governance, performance envelope and independent assurance.
 
 ## Admission states
 

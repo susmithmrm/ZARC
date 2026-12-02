@@ -581,9 +581,9 @@
   {
     "id": "ZARC-ASS-009",
     "area": "ASS",
-    "statement": "An advisory AI service shall not receive physical command authority by default.",
-    "applicability": "AI-enabled configurations",
-    "verification": "Authority architecture review.",
+    "statement": "Local or external advisory AI shall have no direct physical-resource authority and shall preserve independently allocated deterministic operation when inference is unavailable, expired or failed.",
+    "applicability": "local or external advisory AI configurations",
+    "verification": "Apply frozen ZARC-ADOPT-054 and T-ADOPT-054 to the selected configuration.",
     "state": "proposed",
     "candidate": []
   },
