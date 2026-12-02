@@ -13,7 +13,7 @@ Public evidence retrieved 2026-12-02. D = documented problem or survey result, B
 | Source | Kind | Evidence / limitation |
 |---|---|---|
 | S01 [QNX developer survey, 2026-10-21](https://qnx.software/en/press-release/2026/qnx-research-finds-automotive-developers-spend-more-than-a-third-of-their-time-on-software-plumbing) | D | 1,100 developers; debugging/testing 44%, integration 39%, long cycles 37%; vendor-sponsored. |
-| S02 [Eclipse/Perforce 2026 survey](https://eclipsesdv.org/news/2026-state-of-automotive-software-development-key-insights-from-the-report/) | D | Security 56% as OSS/proprietary integration challenge; survey, not universal. |
+| S02 [Eclipse/Perforce 2026 survey](https://www.perforce.com/resources/sca/2026-state-automotive-software-development-report/open-source-automotive) | D | Security 56% as OSS/proprietary integration challenge; survey, not universal. |
 | S03 [European Commission Digital Vehicle Ecosystem](https://digital-strategy.ec.europa.eu/en/policies/digital-vehicle-ecosystem) | B | Shared open components, tooling, interfaces, portability; existing work including HAL4SDV is a reuse candidate. |
 | S04 [McKinsey OEM software development, 2025-07-15](https://www.mckinsey.com/industries/automotive-and-assembly/our-insights/winning-the-automotive-software-development-race) | D | Parallel platform maintenance, supplier collaboration, scaled testing, requirements coordination; consulting analysis. |
 | S05 [NXP CoreRide](https://www.nxp.com/applications/automotive/software-defined-vehicle%3ASOFTWARE-DEFINED-CARS) | D/B | Hardware/software integration, ECU consolidation, scalable architectures; vendor platform claims not independently tested. |

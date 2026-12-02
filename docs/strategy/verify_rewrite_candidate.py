@@ -75,9 +75,9 @@ def main():
                 review["Successor_ID"] == rid and
                 review["Statement_rewrite"] == "REWRITTEN" and
                 review["Metadata_preservation"] == "EXACT" and
-                review["Semantic_disposition"] == "OPEN" and
+                review["Semantic_disposition"] in {"INTERNAL_REVIEW_CORRECTED", "INTERNAL_REVIEW_RETAINED"} and
                 review["Independent_review"] == "OPEN" and
-                review["Review_disposition"] == "SEMANTIC_EQUIVALENCE_REVIEW_OPEN",
+                review["Review_disposition"] == "INTERNAL_COMPARISON_COMPLETE_EXTERNAL_REVIEW_OPEN",
                 f"{rid}: inconsistent review ledger")
         expected = "EXACT_PLUS_EXTENSION" if rid in EXTENSIONS else "EXACT"
         require(review["Acceptance_preservation"] == expected,
@@ -89,7 +89,7 @@ def main():
             "Unexpected need trace distribution")
     print("PASS: 267 rewritten IDs, 259 exact and 8 extended acceptance fields; "
           "all original acceptance text and preserved metadata intact.")
-    print("OPEN: semantic equivalence, independent review, formal freeze and implementation acceptance.")
+    print("OPEN: independent semantic review, formal freeze and implementation acceptance.")
 
 
 if __name__ == "__main__":

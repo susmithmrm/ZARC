@@ -3,6 +3,12 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/strategy/Z12-REWRITE-CANDIDATE.csv",
+  "docs/strategy/Z12-INDUSTRY-REVIEW-INVENTORY.csv",
+  "docs/strategy/INDUSTRY-NEEDS-FREEZE-REVIEW.md",
+  "docs/strategy/REQUIREMENTS-REWRITE-REVIEW.md",
+  "docs/strategy/verify_rewrite_candidate.py",
+  "docs/strategy/SEMANTIC-REVIEW.md",
   "tools/swe2_feasibility.py",
   "tests/swe2_feasibility_test.py",
   "tools/swe2_build_graph.py",
