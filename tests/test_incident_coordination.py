@@ -17,6 +17,8 @@ class Fixture(unittest.TestCase):
             self.assertEqual(report["scenario"],s)
             self.assertNotIn("private",str(report))
             self.assertEqual(reproduce(data,["now_ms"])["disposition"],"UNRESOLVED")
+            data["observations"][0]["now_ms"]="private text in numeric field"
+            with self.assertRaises(ValueError):reproduce(data,["now_ms"])
     def test_clock(self):
         a="a"*32;b="b"*32;c=Coordinator(["ecu","sensor"],10,a)
         c.report("sensor",a,0,"READY");c.report("ecu",a,0,"UNAVAILABLE")
