@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
 # SPDX-License-Identifier: MIT
 """Local deterministic lifecycle fixture; no real hardware or service activation."""
+from copy import deepcopy
 from graphlib import TopologicalSorter,CycleError
 from lab_recording import require
 from scoped_evidence import token,canonical,sha
@@ -23,6 +24,7 @@ def catalog(descriptors):
 
 class Lifecycle:
     def __init__(self,descriptors,epoch,memory_budget):
+        descriptors=deepcopy(descriptors)
         self.items,self.order=catalog(descriptors)
         require(type(memory_budget) is int and 0<=memory_budget<=2**63-1 and
                 sum(d["memory_bytes"] for d in self.items.values())<=memory_budget,"declared memory budget")
@@ -35,7 +37,7 @@ class Lifecycle:
         require(token(epoch) and epoch not in self.epochs and len(self.epochs)<64 and
                 cause in ("COLD_START","DECLARED_RESET","UNKNOWN") and type(retained_valid) is bool,"reset identity")
         self.clock(now);self.epochs.add(epoch);self.epoch=epoch
-        self.reset_cause=cause;self.retained_disposition="NOT_REUSED"
+        self.reset_cause=cause;self.retained_declared_valid=retained_valid;self.retained_disposition="NOT_REUSED"
         self.state="STOPPED";self.initialized=[];self.pending=None;self.released=[]
         self.configuration_valid=False;self.hardware_ready=False
     def startup(self,configuration_valid,hardware_ready,now):
@@ -78,6 +80,6 @@ class Lifecycle:
                 "epoch":self.epoch,"service":service,"qualification_asserted":False}
     def snapshot(self):
         return {"schema":1,"catalog_sha256":self.identity,"state":self.state,"epoch":self.epoch,
-                "reset_cause":self.reset_cause,"retained_state":self.retained_disposition,
+                "reset_cause":self.reset_cause,"retained_declared_valid":self.retained_declared_valid,"retained_state":self.retained_disposition,
                 "initialized":list(self.initialized),"released":list(self.released),
                 "pending":None if self.pending is None else list(self.pending),"qualification_asserted":False}
