@@ -115,7 +115,7 @@
  const benchSpecs=[["BENCH-001","Bench supply voltage",12.4,"V",0,16],["BENCH-002","Bench branch current",0.55,"A",0,5],["BENCH-003","Controller board temperature",34,"degC",-40,125],["BENCH-004","Ambient temperature",22.5,"degC",-40,85],["BENCH-005","Cabin humidity",47,"%",0,100],["BENCH-006","Ambient light",315,"lx",0,100000],["BENCH-007","Rain sensor level",4,"%",0,100],["BENCH-008","Front left time-of-flight distance",648,"mm",0,4000],["BENCH-009","Front right time-of-flight distance",652,"mm",0,4000],["BENCH-010","Rear left time-of-flight distance",1208,"mm",0,4000],["BENCH-011","Rear right time-of-flight distance",1192,"mm",0,4000],["BENCH-012","Front left ultrasonic distance",711,"mm",0,5000],["BENCH-013","Front right ultrasonic distance",704,"mm",0,5000],["BENCH-014","Rear left ultrasonic distance",1360,"mm",0,5000],["BENCH-015","Rear right ultrasonic distance",1373,"mm",0,5000],["BENCH-016","Front left wheel Hall pulses",1200,"count",0,65535],["BENCH-017","Front right wheel Hall pulses",1182,"count",0,65535],["BENCH-018","Rear left wheel Hall pulses",1213,"count",0,65535],["BENCH-019","Rear right wheel Hall pulses",1207,"count",0,65535],["BENCH-020","Steering encoder angle",2.5,"deg",-720,720],["BENCH-021","Driver door switch",0,"state",0,1],["BENCH-022","Passenger door switch",0,"state",0,1],["BENCH-023","Rear left door switch",1,"state",0,1],["BENCH-024","Rear right door switch",0,"state",0,1],["BENCH-025","Trunk switch",0,"state",0,1],["BENCH-026","Hood switch",0,"state",0,1],["BENCH-027","Front left window position",100,"%",0,100],["BENCH-028","Front right window position",100,"%",0,100],["BENCH-029","Rear left window position",40,"%",0,100],["BENCH-030","Rear right window position",40,"%",0,100],["BENCH-031","Seat load sensor",12,"kg",0,200],["BENCH-032","Cooling fan tachometer",840,"rpm",0,8000],["BENCH-033","Wiper position feedback",0,"deg",-90,90],["BENCH-034","Front left lamp feedback",1,"state",0,1],["BENCH-035","Front right lamp feedback",1,"state",0,1],["BENCH-036","Rear left lamp feedback",1,"state",0,1],["BENCH-037","Rear right lamp feedback",1,"state",0,1],["BENCH-038","Cabin lamp feedback",0,"state",0,1],["BENCH-039","Left indicator feedback",0,"state",0,1],["BENCH-040","Right indicator feedback",0,"state",0,1],["BENCH-041","Cooling fan output duty",28,"%",0,100],["BENCH-042","Wiper servo position",0,"deg",-90,90],["BENCH-043","Left window motor state",0,"state",0,1],["BENCH-044","Right window motor state",0,"state",0,1],["BENCH-045","Central lock feedback",1,"state",0,1],["BENCH-046","CAN link state",1,"state",0,1],["BENCH-047","UART link state",1,"state",0,1],["BENCH-048","IPC queue depth",0,"count",0,64],["BENCH-049","Controller health state",1,"state",0,1],["BENCH-050","Diagnostic fault count",0,"count",0,255]];
  const benchById=new Map(benchSpecs.map(s=>[s[0],s]));
  function inspectObservation(record,now,replay=false){
-  if(!record||record.schema!==2||record.provenance!=="external_bench_observation"||!Array.isArray(record.channels)||record.channels.length>50)return null;
+  if(!record||record.schema!==2||(record.provenance!=="external_bench_observation"&&!(replay&&record.provenance==="virtual_runtime_replay"))||!Array.isArray(record.channels)||record.channels.length>50)return null;
   const seen=new Set(),valid=[],reported=[];
   for(const c of record.channels){
    const s=c&&typeof c==="object"&&!Array.isArray(c)&&Object.keys(c).length===6&&benchById.get(c.id);
@@ -165,6 +165,28 @@
   if(kind==="fault"){auto[46]=auto[47]=auto[49]=0;auto[50]=1;}
   return benchSpecs.map(([id,name,value,unit,min,max])=>({id,name,unit,value:Math.min(max,Math.max(min,kind==="manual"?(manualValues.get(id)??value):(auto[Number(id.slice(-3))]??value))),quality:"SIMULATED",source:"synthetic browser scenario"}));
  }
+ /* Offline runtime observations are not external bench data. Only the
+  * explicit replay path may translate the single synthetic capability. */
+ function parseRuntimeReplay(text){
+  if(typeof text!=="string"||text.length>1048576)return null;
+  const lines=text.trim().split(/\r?\n/);if(!lines.length||lines.length>120)return null;
+  const frames=[];let previous=null;
+  const fields=["provenance","timebase","tick","boot","sequence","capability","value","quality","ready","generation","sample_tick","source_sequence"];
+  for(const line of lines){
+   let r;try{r=JSON.parse(line);}catch(_error){return null;}
+   if(!r||typeof r!=="object"||Object.keys(r).length!==fields.length||fields.some(k=>!Object.prototype.hasOwnProperty.call(r,k))||
+      r.provenance!=="virtual_lab_only"||r.timebase!=="logical_ms"||r.capability!==1||typeof r.ready!=="boolean"||
+      ["tick","boot","sequence","value","quality","generation","sample_tick","source_sequence"].some(k=>!Number.isSafeInteger(r[k])||r[k]<0)||
+      !r.boot||r.value>3||r.quality>3||r.sample_tick>r.tick||
+      (r.quality===1&&r.value!==1&&r.value!==2)||
+      (previous&&(r.boot!==previous.boot||r.tick<=previous.tick||r.sequence<previous.sequence||r.generation<previous.generation||r.source_sequence<previous.source_sequence||r.sample_tick<previous.sample_tick)))return null;
+   const source="Offline ZARC simulated indicator · boot "+r.boot+" · logical ms "+r.tick;
+   const channel={id:"BENCH-034",unit:"state",value:r.value===2?1:0,quality:["UNKNOWN","VALID","STALE","FAULT"][r.quality],captured_at_ms:r.sample_tick,source};
+   frames.push({schema:2,provenance:"virtual_runtime_replay",channels:[channel]});
+   previous=r;
+  }
+  return frames;
+ }
  function validateReplay(record){
   const frames=record?.schema===3&&record.provenance==="recorded_bench_observations"?record.frames:[record];
   if(!Array.isArray(frames)||!frames.length||frames.length>120||frames.some(frame=>validateObservation(frame,0,true)===null))return null;
@@ -197,7 +219,7 @@
   if(mode.value==="replay"){
    const inspected=inspectObservation(replayFrames[replayIndex],Date.now(),true);
    if(seek)seek.value=String(replayIndex);
-   showTwin(inspected?"REPLAY · frame "+(replayIndex+1)+"/"+replayFrames.length+" · historical, not live":"REPLAY · select valid recorded observations",inspected?.valid||[],inspected?.reported||[],playing||history.length===0);
+   showTwin(inspected?(replayFrames[replayIndex]?.provenance==="virtual_runtime_replay"?"SIMULATED RUNTIME REPLAY · frame ":"REPLAY · frame ")+(replayIndex+1)+"/"+replayFrames.length+" · historical, not live":"REPLAY · select valid recorded observations",inspected?.valid||[],inspected?.reported||[],playing||history.length===0);
    if(playing&&replayIndex+1<replayFrames.length)replayIndex++;else if(playing){playing=false;if(play){play.textContent="Play replay";play.setAttribute("aria-pressed","false");}}return;
   }
   if(!externalEnabled){showTwin("DISCONNECTED · select Connect external feed",[],[],false);return;}
@@ -226,7 +248,7 @@
   if(signalSearch)signalSearch.addEventListener("input",renderRows);
   if(recordButton)recordButton.addEventListener("click",()=>{if(mode.value!=="external"||!externalEnabled)return;if(!recording){recordedFrames=[];recordedKey="";recordedBytes=0;}recording=!recording;syncRecording();});
   if(exportButton)exportButton.addEventListener("click",()=>{if(!recordedFrames.length)return;const payload={schema:3,provenance:"recorded_bench_observations",frames:recordedFrames};const blob=new Blob([JSON.stringify(payload)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="zarc-bench-recording.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-  file.addEventListener("change",async()=>{const selected=file.files?.[0],generation=++fileGeneration;let parsed=null;try{if(selected&&selected.size<=1048576)parsed=JSON.parse(await selected.text());}catch(_error){}if(generation!==fileGeneration)return;replayFrames=validateReplay(parsed)||[];replayIndex=0;playing=false;history.length=0;if(play){play.textContent="Play replay";play.setAttribute("aria-pressed","false");}if(seek){seek.max=String(Math.max(0,replayFrames.length-1));seek.value="0";}if(mode.value==="replay")twinUpdate();});
+  file.addEventListener("change",async()=>{const selected=file.files?.[0],generation=++fileGeneration;let parsed=null,runtimeFrames=null;try{if(selected&&selected.size<=1048576){const raw=await selected.text();runtimeFrames=parseRuntimeReplay(raw);if(!runtimeFrames)parsed=JSON.parse(raw);}}catch(_error){}if(generation!==fileGeneration)return;replayFrames=runtimeFrames||validateReplay(parsed)||[];replayIndex=0;playing=false;history.length=0;if(play){play.textContent="Play replay";play.setAttribute("aria-pressed","false");}if(seek){seek.max=String(Math.max(0,replayFrames.length-1));seek.value="0";}if(mode.value==="replay")twinUpdate();});
   if(manualSignal&&manualValue&&apply&&scenario&&trend&&play&&seek){
    for(const [id,name] of benchSpecs)for(const select of [manualSignal,trend]){const option=document.createElement("option");option.value=id;option.textContent=name;select.append(option);}
    const bounds=()=>{const s=benchById.get(manualSignal.value);if(!s)return;manualValue.min=String(s[4]);manualValue.max=String(s[5]);manualValue.step=["state","count"].includes(s[3])?"1":"any";manualValue.value=String(manual.get(s[0])??s[2]);};bounds();manualSignal.addEventListener("change",bounds);
@@ -238,5 +260,5 @@
   }
   syncControls();twinUpdate();setInterval(twinUpdate,500);
  }
- globalThis.zarcTelemetry={render,poll,freshness,renderSimulatedCatalogue,loadSimulatedCatalogue,validateObservation,validateReplay,inspectObservation,simulatedChannelsAt};
+ globalThis.zarcTelemetry={render,poll,freshness,renderSimulatedCatalogue,loadSimulatedCatalogue,validateObservation,validateReplay,inspectObservation,simulatedChannelsAt,parseRuntimeReplay};
 })();
