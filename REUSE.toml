@@ -379,6 +379,8 @@ path = [
   "tools/hil_observations.py",
   "tools/patch_uart_emulator.py",
   "tools/project_status.py",
+  "tools/maintenance_observation.py",
+  "tests/maintenance_observation_test.py",
   "tools/supplier_admission.py",
   "tools/market_applicability.py",
   "tests/market_applicability_test.py",

@@ -34,6 +34,7 @@ jobs:
           python tests/lifecycle_comparison_test.py
           python tests/partner_package_evidence_test.py
           python tests/runtime_audits_test.py
+          python tests/maintenance_observation_test.py
           python tests/sdk_template_test.py
           python tests/m03_closure_plan_test.py
           python tests/assurance_work_product_test.py
