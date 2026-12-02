@@ -27,7 +27,7 @@ def compare(samples):
         t=float(time); x=float(state); expected=math.exp(-i*DT)
         require(math.isfinite(t) and math.isfinite(x) and abs(t-i*DT)<=1e-8,"communication grid")
         # A first-order integration reference is allowed a declared absolute error.
-        require(abs(x-expected)<=0.01,"Dahlquist reference mismatch")
+        require(abs(x-expected)<=0.01,"Dahlquist reference mismatch at "+repr((t,x,expected)))
         result.append({"time_s":t,"state":x,"analytic":expected,"error":x-expected})
     return result
 
@@ -59,7 +59,7 @@ def run(path,approved_sha):
     require("x" in variables and "k" in variables and variables["x"].type=="Real" and
             variables["k"].type=="Real","unexpected model variables")
     result=simulate_fmu(str(path),fmi_type="CoSimulation",start_time=0.0,stop_time=STEPS*DT,
-                        step_size=DT,output_interval=DT,start_values={"x":1.0,"k":-1.0},
+                        step_size=DT,output_interval=DT,start_values={"x":1.0,"k":1.0},
                         output=["x"],validate=True,timeout=30)
     require(digest(path)==approved_sha,"FMU identity changed")
     frames=compare(list(zip(result["time"],result["x"])))
