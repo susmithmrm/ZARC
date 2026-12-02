@@ -26,6 +26,23 @@ elements["sedan-filter"].onchange({target:{value:"zarc"}});elements["sedan-filte
 elements["sedan-wire"].onclick();assert.equal(elements["sedan-wire"].attributes["aria-pressed"],"true");
 elements["sedan-explode"].onclick();assert.equal(elements["sedan-explode"].attributes["aria-pressed"],"true");
 assert.ok(model.children.filter(e=>e.tagName==="polygon").length>300);
+// Pointer gestures belong to the pointer that started them. A second touch or
+// a late move after capture loss must not rotate the model accidentally.
+elements["sedan-pan"].onclick();
+const captureIds=[];model.setPointerCapture=id=>captureIds.push(id);
+const firstPolygon=()=>model.children.find(e=>e.tagName==="polygon").attributes.points;
+let points=firstPolygon();
+model.events.pointerdown({pointerId:1,button:0,clientX:10,clientY:10});
+assert.deepEqual(captureIds,[1]);
+model.events.pointerdown({pointerId:2,button:0,clientX:10,clientY:10});
+model.events.pointermove({pointerId:2,clientX:80,clientY:10});assert.equal(firstPolygon(),points);
+model.events.pointermove({pointerId:1,clientX:80,clientY:10});assert.notEqual(firstPolygon(),points);
+model.events.lostpointercapture({pointerId:1});points=firstPolygon();
+model.events.pointermove({pointerId:1,clientX:120,clientY:10});assert.equal(firstPolygon(),points);
+model.events.pointerdown({pointerId:3,button:0,clientX:10,clientY:10});
+model.events.pointermove({pointerId:3,clientX:60,clientY:10});points=firstPolygon();
+model.events.pointercancel({pointerId:3});
+model.events.pointermove({pointerId:3,clientX:100,clientY:10});assert.equal(firstPolygon(),points);
 for(const id of ["sedan-left","sedan-right","sedan-top","sedan-side","sedan-cabin","sedan-reset"])elements[id].onclick();
 elements["sedan-zoom"].oninput({target:{value:"160"}});
 elements["sedan-cutaway"].onchange({target:{checked:false}});
