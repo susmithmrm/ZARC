@@ -16,37 +16,42 @@
     {
       "id": "E02",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
       "anchor": "k_sleep(K_MSEC(1))",
-      "observation": "Existing owner uses polling sleep, not proof of periodic release."
+      "observation": "Existing owner uses polling sleep, not proof of periodic release.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E03",
       "path": "platform/zephyr/runtime/src/provider_fixture.c",
-      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "git_blob_sha": "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6",
       "anchor": "k_msgq_get(&replies,r,K_MSEC(4))",
-      "observation": "Blocking provider exchange invalidates no-self-suspension assumption."
+      "observation": "Effect and lifecycle exchanges wait up to 4 ms for a worker reply; periodic samples use a nonblocking one-slot latest-value mailbox. Full controller timing isolation remains unmeasured.",
+      "source_review_git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e"
     },
     {
       "id": "E04",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
       "anchor": "zarc_composition_required_ready(&runtime.composition)",
-      "observation": "Aggregate readiness checked by smoke application before provider start."
+      "observation": "Aggregate readiness checked by smoke application before provider start.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E05",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
-      "anchor": "!zarc_profile_observer_pump(&observer,&runtime.observations)",
-      "observation": "Observation error is treated as reference application failure."
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
+      "anchor": "if(observer.valid&&zarc_profile_observer_pump(&observer,&runtime.observations))return true;",
+      "observation": "Observer pump failure invalidates the cached read-only view; a fresh barrier may restore it, and the lab loop continues while observer_refresh failure is ignored. The smoke case checks barrier recovery.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E06",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
       "anchor": "if(!zarc_profile_maintenance_open(&boot,&restored))return 1;",
-      "observation": "NVS identity and diagnostic load gate fixture startup."
+      "observation": "NVS identity and diagnostic load gate fixture startup.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E07",
@@ -58,23 +63,26 @@
     {
       "id": "E08",
       "path": "platform/zephyr/runtime/src/provider_fixture.c",
-      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "git_blob_sha": "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6",
       "anchor": "K_MSGQ_DEFINE(commands,sizeof(struct command),2,8)",
-      "observation": "Two command slots."
+      "observation": "Two command slots.",
+      "source_review_git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e"
     },
     {
       "id": "E09",
       "path": "platform/zephyr/runtime/src/provider_fixture.c",
-      "git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e",
+      "git_blob_sha": "44dcd9cd8ac89d62b282b8fcd0f8057f572dafc6",
       "anchor": "K_MSGQ_DEFINE(replies,sizeof(struct reply),2,8)",
-      "observation": "Two reply slots."
+      "observation": "Two reply slots.",
+      "source_review_git_blob_sha": "72bb770e4aebe9a32eca7d031fb25c58f94f0e6e"
     },
     {
       "id": "E10",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
       "anchor": "K_MSGQ_DEFINE(lab_queue,sizeof(struct encoded),2,8)",
-      "observation": "Two lab-frame slots; same caller encodes, queues, dequeues and dispatches."
+      "observation": "Two lab-frame slots; same caller encodes, queues, dequeues and dispatches.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E11",
@@ -114,16 +122,18 @@
     {
       "id": "E16",
       "path": "platform/zephyr/runtime/src/main.c",
-      "git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80",
+      "git_blob_sha": "e36e9c50466766fb88e675f429beae624da5d3b1",
       "anchor": "return principal==1; /* fixed simulation identity only */",
-      "observation": "Fixture identity is not evidence of approved identity/role provider."
+      "observation": "Fixture identity is not evidence of approved identity/role provider.",
+      "source_review_git_blob_sha": "1103ad4892cdf5a1068bae6f9e1232a511a31a80"
     },
     {
       "id": "E17",
       "path": "src/runtime.c",
-      "git_blob_sha": "a305138e05e2ffffbca7fcc6f2d08edbd77827de",
+      "git_blob_sha": "62f9f19576c94780d6fde0ce1277e72c5b77c084",
       "anchor": "zarc_periodic_complete(&r->cycle,release.release,now,&on_time)",
-      "observation": "Runtime timestamp is caller-supplied; full actual runnable completion not demonstrated."
+      "observation": "Runtime timestamp is caller-supplied; full actual runnable completion not demonstrated.",
+      "source_review_git_blob_sha": "a305138e05e2ffffbca7fcc6f2d08edbd77827de"
     },
     {
       "id": "E18",
@@ -135,9 +145,10 @@
     {
       "id": "E19",
       "path": "tools/target_manifest.py",
-      "git_blob_sha": "bd988a3500d6d8d963578724f952141c863cdd29",
+      "git_blob_sha": "0749c01fec8856c0f778ffd6738d845949c142f1",
       "anchor": "raise ValueError(\"unsupported simulator profile feature\")",
-      "observation": "Current manifest checker restricts simulator features; general resolver not implemented."
+      "observation": "Current manifest checker enforces the declared simulator profile, service ordering, task/timing relationships, feature set and resource count; a general target-feature resolver is not implemented.",
+      "source_review_git_blob_sha": "bd988a3500d6d8d963578724f952141c863cdd29"
     }
   ],
   "declared": {

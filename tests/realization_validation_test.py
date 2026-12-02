@@ -368,7 +368,8 @@ class RealizationValidationTest(unittest.TestCase):
     def test_rf06_runtime_successor_retains_exact_e17_anchor_and_identity(self):
         item = next(item for item in self.companion["evidence"]
                     if item["path"] == "src/runtime.c")
-        self.assertEqual(item["git_blob_sha"], "a305138e05e2ffffbca7fcc6f2d08edbd77827de")
+        self.assertEqual(item["source_review_git_blob_sha"], "a305138e05e2ffffbca7fcc6f2d08edbd77827de")
+        self.assertEqual(item["git_blob_sha"], "62f9f19576c94780d6fde0ce1277e72c5b77c084")
         path = self.root / item["path"]
         original = path.read_bytes()
         anchor = item["anchor"].encode("utf-8")
