@@ -440,6 +440,15 @@ def generate(m):
         runtime_macros+=f'#define ZARC_RUNTIME_WORKER_STACK {m["tasks"][1]["stack_bytes"]}u\n'
         runtime_macros+=f'#define ZARC_RUNTIME_WORKER_PRIORITY {m["tasks"][1]["priority"]}u\n'
         runtime_macros+=f"#define ZARC_RUNTIME_CONFIG_DIGEST UINT64_C(0x{digest[:16]})\n"
+        by_id={s["id"]:s for s in m["services"]}
+        extensions=[]
+        for sid in ordered:
+            if sid in (1,2):continue
+            service=by_id[sid]
+            deps=service["dependencies"]
+            extensions.append("{.id="+str(sid)+"u,.required="+("true" if service["required"] else "false")+",.dependency_count="+str(len(deps))+"u,.dependencies={"+(",".join(str(d)+"u" for d in deps) or "0u")+"}}")
+        runtime_macros+=f"#define ZARC_MANIFEST_EXTENSION_COUNT {len(extensions)}u\n"
+        runtime_macros+="#define ZARC_MANIFEST_EXTENSIONS {"+(",".join(extensions) or "{0}")+"}\n"
     return ("#ifndef ZARC_GENERATED_MANIFEST_H\n#define ZARC_GENERATED_MANIFEST_H\n"
             "#include <stdint.h>\n"
             f'#define ZARC_MANIFEST_SHA256 "{digest}"\n'
