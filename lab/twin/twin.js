@@ -7,7 +7,7 @@ import {GLTFExporter} from "three/addons/exporters/GLTFExporter.js";
 import {inspectAsset,validateRecord,MAX_ASSET} from "./contracts.js";
 const el=id=>document.getElementById(id);
 let record=null, model=null, scene=null, renderer=null, camera=null, controls=null, indicator=null;
-let recordingEpoch=0, assetEpoch=0;
+let recordingEpoch=0, assetEpoch=0, connection=null, liveMode=false;
 function mesh(shape,color,x,y,z){
   const m=new THREE.Mesh(shape,new THREE.MeshStandardMaterial({color}));
   m.position.set(x,y,z);return m;
@@ -49,7 +49,7 @@ function show(){
   if(!record){el("status").textContent="UNAVAILABLE — no usable recording";el("identity").textContent="No provider identity";el("generation").disabled=true;
     if(indicator)indicator.material.color.setHex(0x888888);redraw();return;}
   const f=record.frames[Number(el("generation").value)];
-  el("status").textContent="RECORDED / SIMULATED — not live"+(f.fault!==0?" — fault "+f.fault:"");
+  el("status").textContent=(liveMode?"RUNNING SYNTHETIC — provisional until oracle completion":"RECORDED / SIMULATED — not live")+(f.fault!==0?" — fault "+f.fault:"");
   const values={"Generation":f.generation,"Logical time (ms)":f.now_ms,"Measured logical time (ms)":f.measured_ms,
     "Raw temperature (m°C)":f.temperature_mc,"Raw input quality":f.input_quality===1?"VALID flag":"INVALID flag",
     "Reference simulated demand (‰)":f.simulated_demand_permille,"Reference fault":f.fault,"Sequence":f.sequence};
@@ -63,7 +63,7 @@ function show(){
   redraw();
 }
 el("record").addEventListener("change",async e=>{
-  const id=++recordingEpoch;record=null;show();
+  disconnect();const id=++recordingEpoch;record=null;show();
   try{
     const file=e.target.files[0];if(!file||file.size>65536)throw Error("recording size");
     const candidate=validateRecord(JSON.parse(await file.text()));
@@ -104,4 +104,44 @@ async function save(binary){
 }
 el("export-glb").addEventListener("click",()=>save(true));
 el("export-gltf").addEventListener("click",()=>save(false));
+function disconnect(){
+  if(connection){connection.close();connection=null}
+  liveMode=false;el("live-stop").disabled=true;el("live-start").disabled=false;
+}
+function failLive(message){
+  disconnect();record=null;show();el("status").textContent="UNAVAILABLE — "+message;
+}
+el("live-stop").addEventListener("click",()=>failLive("execution disconnected"));
+el("live-start").addEventListener("click",()=>{
+  ++recordingEpoch;disconnect();record=null;show();liveMode=true;
+  el("live-start").disabled=true;el("live-stop").disabled=false;
+  el("status").textContent="WAITING — running synthetic reference";
+  let metadata=null,epoch=null,frames=[],done=false;
+  const source=new EventSource("/live-events");connection=source;
+  const receive=(name,fn)=>source.addEventListener(name,e=>{
+    if(connection!==source)return;
+    try{if(e.data.length>8192)throw Error("event size");fn(JSON.parse(e.data),e)}
+    catch(error){failLive(error.message)}
+  });
+  receive("execution",data=>{
+    if(metadata||data.mode!=="live-synthetic-execution"||data.frame_count!==5||
+       typeof data.execution_id!=="string"||!/^[a-f0-9]{32}$/.test(data.execution_id))throw Error("execution metadata");
+    const {execution_id,mode,frame_count,...meta}=data;metadata=meta;epoch=execution_id;
+  });
+  receive("frame",(data,e)=>{
+    if(!metadata||done||data.execution_id!==epoch||frames.length>=5||
+       e.lastEventId!==epoch+":"+frames.length)throw Error("execution identity or generation");
+    frames.push(data.frame);record=validateRecord({...metadata,frames:[...frames]});
+    el("generation").max=String(frames.length-1);el("generation").value=String(frames.length-1);
+    el("generation").disabled=true;show();
+  });
+  receive("complete",data=>{
+    if(done||!metadata||data.execution_id!==epoch||frames.length!==5||data.frame_count!==5||
+       data.oracle!=="exact"||data.live!==false)throw Error("completion mismatch");
+    done=true;disconnect();el("generation").disabled=false;show();
+    el("status").textContent="COMPLETE — synthetic execution oracle passed"+(frames[4].fault?" — fault "+frames[4].fault:"");
+  });
+  receive("execution-error",()=>failLive("producer or oracle failed"));
+  source.onerror=()=>{if(connection===source&&!done)failLive("execution stream interrupted")};
+});
 init();show();

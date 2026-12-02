@@ -1,3 +1,8 @@
+#ifdef ZARC_PACED_REFERENCE
+#define _POSIX_C_SOURCE 200809L
+#include <time.h>
+#include <errno.h>
+#endif
 /* Benign logical-time experiment. No physical I/O or vehicle commands. */
 #include "zarc/control.h"
 #include "reference_scenario.h"
@@ -32,6 +37,13 @@ int main(int argc, char **argv)
                    (unsigned)result.simulated_demand_permille, (int)result.fault) < 0) {
             return EXIT_FAILURE;
         }
+#ifdef ZARC_PACED_REFERENCE
+        if (fflush(stdout) != 0) return EXIT_FAILURE;
+        struct timespec delay = {0, 200000000L};
+        while (nanosleep(&delay, &delay) != 0) {
+            if (errno != EINTR) return EXIT_FAILURE;
+        }
+#endif
     }
     return fflush(stdout) == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
