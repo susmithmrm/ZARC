@@ -26,6 +26,7 @@ jobs:
           python tests/project_status_test.py
           python docs/verify_documentation.py
           python docs/verify_publication.py --renderers
+          python tests/run_virtual_lab_test.py
           python tests/prototype_publication_test.py
       - name: Capture all public pages at desktop, tablet and mobile widths
         shell: bash

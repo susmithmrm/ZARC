@@ -12,6 +12,7 @@ import threading
 import time
 
 from zarc_host.lab_backend import LabBackend
+from virtual_subscription import Subscription
 
 
 # Deterministic, simulation-only reference bench signals. This catalogue is
@@ -124,7 +125,7 @@ class TelemetrySource:
     allowed. Stop never invalidates the backend until the worker and any
     in-flight manual poll have exited.
     """
-    def __init__(self, backend, capability=1, poll_seconds=0.2, clock_ms=None):
+    def __init__(self, backend, capability=1, poll_seconds=0.2, clock_ms=None, *, persistent=False):
         if type(capability) is not int or capability <= 0:
             raise ValueError("capability must be positive")
         if (type(poll_seconds) not in (int, float) or
@@ -133,6 +134,7 @@ class TelemetrySource:
         if clock_ms is not None and not callable(clock_ms):
             raise ValueError("clock must be callable")
         self.backend = backend
+        self._subscription = Subscription(backend, (capability,)) if persistent else None
         self.capability = capability
         self.poll_seconds = poll_seconds
         self.clock_ms = clock_ms or (lambda: int(time.time() * 1000))
@@ -187,6 +189,8 @@ class TelemetrySource:
             if not self._poll_lock.acquire(timeout=max(0.0, deadline - time.monotonic())):
                 raise TimeoutError("telemetry poll did not stop")
             try:
+                if self._subscription is not None:
+                    self._subscription.close()
                 self.backend.invalidate()
                 with self._lifecycle_lock:
                     self._closed = True
@@ -198,6 +202,8 @@ class TelemetrySource:
     def snapshot(self):
         with self._lock:
             result = dict(self._state)
+            if "subscription_metrics" in result:
+                result["subscription_metrics"] = dict(result["subscription_metrics"])
             if self._last_good is not None:
                 result["last_good"] = dict(self._last_good)
         return result
@@ -207,6 +213,28 @@ class TelemetrySource:
                 "provenance": "simulated_controller",
                 "captured_at_ms": now,
                 "capability": self.capability}
+
+    def _poll_subscription(self):
+        # Receive timing is monotonic and separate from the display wall clock.
+        sub = self._subscription
+        tick = time.monotonic_ns() // 1_000_000
+        if sub.state == "ACTIVE":
+            events = sub.poll(tick)
+            event = events[-1] if events and sub.state == "ACTIVE" else None
+        else:
+            event = sub.open(self.capability, tick)
+        if sub.state != "ACTIVE":
+            if sub.state in ("INVALID", "UNAVAILABLE"):
+                self.backend.invalidate()
+            return {"status": {"GAP": "UNKNOWN_OUTCOME", "REFUSED": "DENIED",
+                               "INVALID": "INVALID"}.get(sub.state, "UNAVAILABLE")}
+        if event is None:
+            # Empty poll is not a new sample and must not extend freshness.
+            return None
+        return dict(status="COMPLETED", value=event.value, quality=event.quality,
+                    boot=event.boot, generation=event.generation,
+                    source_sequence=event.source_sequence, sample_tick=event.sample_tick,
+                    sequence=event.sequence, session=event.session, ready=event.ready)
 
     def poll_once(self):
         with self._lifecycle_lock:
@@ -219,7 +247,14 @@ class TelemetrySource:
             now = self.clock_ms()
             last_good = None
             try:
-                observation = self.backend.snapshot(self.capability)
+                observation = (self._poll_subscription() if self._subscription is not None
+                               else self.backend.snapshot(self.capability))
+                if observation is None and self._subscription is not None:
+                    with self._lifecycle_lock:
+                        if not self._stop_requested:
+                            with self._lock:
+                                self._state["subscription_metrics"] = self._subscription.metrics()
+                    return self.snapshot()
                 if not isinstance(observation, dict):
                     raise ValueError("observation must be an object")
                 if observation.get("status") == "COMPLETED":
@@ -236,6 +271,8 @@ class TelemetrySource:
                     last_good = {"value": value, "quality": quality,
                                  "generation": generation, "boot": boot,
                                  "captured_at_ms": now}
+                    if self._subscription is not None:
+                        last_good.update({k: observation[k] for k in ("source_sequence", "sample_tick", "sequence", "session", "ready")})
                     state = {"schema": 1, "status": "COMPLETED",
                              "provenance": "simulated_controller",
                              "captured_at_ms": now,
@@ -244,8 +281,12 @@ class TelemetrySource:
                 else:
                     state = self._unavailable(observation.get("status", "UNAVAILABLE"), now)
             except (OSError, ValueError, KeyError, TypeError):
+                if self._subscription is not None:
+                    self._subscription.close()
                 self.backend.invalidate()
                 state = self._unavailable("UNAVAILABLE", now)
+            if self._subscription is not None:
+                state["subscription_metrics"] = self._subscription.metrics()
             with self._lifecycle_lock:
                 if not self._stop_requested:
                     with self._lock:
@@ -366,7 +407,7 @@ def make_handler(source, allowed_origins, signal_file=None):
 
 
 def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None, signal_file=None):
-    source = (TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000)
+    source = (TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000, persistent=True)
               if controller_port is not None else None)
     origins = set(allowed_origins or ("https://zarc-labs.github.io",))
     if source is not None:

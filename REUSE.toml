@@ -115,6 +115,7 @@ path = [
   "docs/realization/component-catalog.json",
   "docs/verify_realization.py",
   "AGENTS.md",
+  ".github/FUNDING.yml",
   ".github/copilot-instructions.md",
   ".github/prompts/zarc-engineering.prompt.md",
   ".github/ISSUE_TEMPLATE/requirements-change.md",
@@ -125,6 +126,7 @@ path = [
   ".gitattributes",
   ".github/CODEOWNERS",
   ".github/PULL_REQUEST_TEMPLATE.md",
+  ".github/FUNDING.yml",
   ".github/dependabot.yml",
   ".github/workflows/ci.yml",
   ".github/workflows/design.yml",
@@ -356,6 +358,7 @@ path = [
   "tests/observation_tests.c",
   "tests/project_status_test.py",
   "tests/release_engineering_test.py",
+  "tests/run_virtual_lab_test.py",
   "tests/runtime_extension_tests.c",
   "tests/runtime_multi_tests.c",
   "tests/runtime_tests.c",
@@ -392,6 +395,7 @@ path = [
   "tools/lab/virtual_subscription.py",
   "tests/virtual_subscription_test.py",
   "tools/lab/telemetry_bridge.py",
+  "tools/lab/run_virtual_lab.py",
   "tools/timing_analysis.py",
   "tools/timing_evidence.py",
   "tools/verify_evidence.py",
@@ -414,6 +418,12 @@ SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = ["SECURITY.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["docs/guides/ZERO-BUDGET-STACK.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"

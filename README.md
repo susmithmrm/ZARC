@@ -14,12 +14,25 @@ ZARC is an open engineering project built around the Zephyr real-time operating 
 
 | Your interest | Start here |
 |---|---|
-| Investors, sponsors and partners | [Partnerships and sponsorships](https://zarc-labs.github.io/ZARC/partnerships.html) · [Proposed prototype](https://zarc-labs.github.io/ZARC/prototype.html) |
+| Sponsors and partners | [Partnerships and sponsorships](https://zarc-labs.github.io/ZARC/partnerships.html) · [Proposed prototype](https://zarc-labs.github.io/ZARC/prototype.html) |
 | Vehicle manufacturers and system architects | [Interactive vehicle architecture](https://zarc-labs.github.io/ZARC/modern-architecture.html) |
 | Tier 1/2 suppliers and semiconductor vendors | [Partner adoption and candidate configurations](https://zarc-labs.github.io/ZARC/platform-adoption.html) |
 | Embedded software developers | [Quick start](#quick-start) · [Native Zephyr setup](platform/zephyr/README.md) |
 | Quality, safety and verification teams | [Evidence and verification](docs/HIL-AND-EVIDENCE.md) · [Process preparation](docs/process/README.md) |
 | Researchers, students and first-time readers | [Architecture index](docs/architecture/00-README.md) · [Diagram atlas](docs/architecture/diagrams/README.md) |
+| Zero-cost local virtual lab | [One-command desktop simulation and interactive view](docs/guides/ZERO-BUDGET-STACK.md) |
+
+## Support independent open-source engineering
+
+Voluntary sponsorship helps sustain ZARC's founder and maintainers, research, implementation, documentation, testing and laboratory infrastructure. The aspirational annual funding objective is **€120,000**, including **€84,000 gross maintainer compensation**; no funding or income is guaranteed. ZARC is an independent MIT-licensed project, not a company or commercial services offering. Sponsors do not purchase exclusive access, feature commitments, paid influence or technical acceptance.
+
+[Funding goals, voluntary tiers and transparency policy](https://zarc-labs.github.io/ZARC/partnerships.html#sustainability) · [Hardware and prototype plan](https://zarc-labs.github.io/ZARC/prototype.html#hardware)
+
+## Support independent open-source engineering
+
+Voluntary sponsorship helps sustain ZARC's founder and maintainers, research, implementation, documentation, testing and laboratory infrastructure. The aspirational annual funding objective is **€120,000**, including **€84,000 gross maintainer compensation**; no funding or income is guaranteed. ZARC is an independent MIT-licensed project, not a company or commercial services offering. Sponsors do not purchase exclusive access, feature commitments, paid influence or technical acceptance.
+
+[Funding goals, voluntary tiers and transparency policy](https://zarc-labs.github.io/ZARC/partnerships.html#sustainability) · [Hardware and prototype plan](https://zarc-labs.github.io/ZARC/prototype.html#hardware)
 
 <a id="architecture-principles"></a>
 

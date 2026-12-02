@@ -77,3 +77,70 @@ class LinearFixture:
                 and integer(advice.evaluated_tick,0,now)
                 and integer(advice.expires_tick,now+1,MAX_TICK)
                 and integer(advice.score,-BOUND*BOUND*LIMIT-BOUND,BOUND*BOUND*LIMIT+BOUND))
+
+
+# The offline runtime CLI emits this exact synthetic record shape. Do not
+# accept external observations, physical units, or an arbitrary model file.
+_RUNTIME_FIELDS = {"provenance", "timebase", "tick", "boot", "sequence",
+                   "capability", "value", "quality", "ready", "generation",
+                   "sample_tick", "source_sequence"}
+
+
+def evaluate_runtime_record(record):
+    if (type(record) is not dict or set(record) != _RUNTIME_FIELDS
+            or record["provenance"] != "virtual_lab_only"
+            or record["timebase"] != "logical_ms"
+            or not integer(record["capability"], 1, 1)
+            or not integer(record["boot"], 1, MAX_TICK)
+            or not integer(record["value"], 0, 3)
+            or not integer(record["quality"], 0, 3)
+            or type(record["ready"]) is not bool
+            or any(not integer(record[k], 0, MAX_TICK) for k in
+                   ("tick", "sequence", "generation", "sample_tick", "source_sequence"))
+            or record["sample_tick"] > record["tick"]):
+        raise ValueError("invalid simulated runtime observation")
+    model = LinearFixture((1,), 0, ((0, 1),), 1, 100)
+    valid = (record["quality"] == 1 and record["ready"]
+             and record["value"] in (1, 2))
+    advice = model.evaluate((int(record["value"] == 2),), profile=PROFILE,
+                            quality="SYNTHETIC_VALID" if valid else "UNAVAILABLE",
+                            sample_tick=record["sample_tick"], now=record["tick"])
+    return advice
+
+
+def main():
+    """Bounded stdin/stdout-only advisory replay. No command or hardware API."""
+    import sys
+    from dataclasses import asdict
+    previous = None
+    outputs = []
+    for _ in range(121):
+        raw = sys.stdin.buffer.readline(4097)
+        if not raw:
+            break
+        if len(raw) > 4096 or len(outputs) == 120:
+            raise ValueError("runtime replay exceeds fixture bounds")
+        row = json.loads(raw)
+        advice = evaluate_runtime_record(row)
+        if previous is not None and (row["boot"] != previous["boot"]
+                or row["tick"] <= previous["tick"]
+                or any(row[k] < previous[k] for k in
+                       ("sequence", "generation", "sample_tick", "source_sequence"))):
+            raise ValueError("regressing or mixed-epoch runtime replay")
+        outputs.append(dict(boot=row["boot"], sequence=row["sequence"],
+                            capability=row["capability"], **asdict(advice)))
+        previous = row
+    if not outputs:
+        raise ValueError("empty runtime replay")
+    for result in outputs:
+        print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (ValueError, TypeError, OSError) as exc:
+        import sys
+        print("Advisory replay rejected: " + str(exc), file=sys.stderr)
+        raise SystemExit(1)

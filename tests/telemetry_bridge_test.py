@@ -55,6 +55,35 @@ class BlockingBackend:
 
 
 class TelemetryBridgeTests(unittest.TestCase):
+    def test_persistent_bridge_does_not_refresh_empty_poll_and_rebarriers(self):
+        def row(sequence, boot=7):
+            return dict(status="COMPLETED", sequence=sequence, capability=1,
+                        value=1, quality=1, ready=True, generation=sequence,
+                        sample_tick=sequence, source_sequence=sequence, boot=boot, session=1)
+        class Source(Backend):
+            def subscribe(self, capability):
+                return self.result
+            def event(self, cursor, **_epoch):
+                return self.next_event
+        backend = Source(row(0))
+        backend.next_event = {"status": "BUSY"}
+        ticks = iter(range(100, 200))
+        source = TelemetrySource(backend, clock_ms=lambda: next(ticks), persistent=True)
+        first = source.poll_once()
+        self.assertEqual(first["status"], "COMPLETED")
+        empty = source.poll_once()
+        self.assertEqual(empty["captured_at_ms"], first["captured_at_ms"])
+        self.assertEqual(empty["subscription_metrics"]["empty"], 1)
+        backend.next_event = row(2)
+        gap = source.poll_once()
+        self.assertEqual(gap["status"], "UNKNOWN_OUTCOME")
+        self.assertEqual(gap["subscription_metrics"]["gaps"], 1)
+        backend.result = row(3, boot=8)
+        recovered = source.poll_once()
+        self.assertEqual(recovered["boot"], 8)
+        self.assertEqual(recovered["subscription_metrics"]["barriers"], 2)
+        source.stop()
+
     def test_external_snapshot_contract_and_rejections(self):
         record = {"schema": 2, "provenance": "external_bench_observation",
                   "channels": [{"id": "BENCH-021", "unit": "state", "value": 1,
@@ -395,7 +424,7 @@ def test_controller_integration(binary):
     controller = start_controller([binary, "71"])
     source = None
     try:
-        source = TelemetrySource(LabBackend(controller.port))
+        source = TelemetrySource(LabBackend(controller.port), persistent=True)
         state = source.poll_once()
         if state["status"] != "COMPLETED" or state["provenance"] != "simulated_controller":
             raise AssertionError(f"unexpected controller observation: {state}")

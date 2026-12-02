@@ -1,4 +1,5 @@
 #include "zarc/runtime_wire.h"
+#include "zarc/update_journal.h"
 #include "loopback.h"
 #include "lab_wire.h"
 #include <stdio.h>
@@ -63,9 +64,60 @@ static int virtual_replay(void){
  if(device.pending||!zarc_runtime_stop(&r,701,710))return 1;
  return fflush(stdout)==0?0:1;
 }
+/* Offline deployment fixture. Identities and boot confirmation are explicit
+ * simulator inputs, not verified firmware, physical storage or boot trust. */
+static bool persist_update(zarc_config_store *store,const zarc_update *u,uint64_t revision){
+ size_t slot;
+ return zarc_update_journal_stage(store,revision,u,&slot)==ZARC_CONFIG_OK&&
+        zarc_update_journal_commit(store,slot,revision)==ZARC_CONFIG_OK;
+}
+static int virtual_deployment(void){
+ const zarc_update_policy policy={1,1,1,1};
+ const zarc_image previous={11,1,1,1,1},candidate={12,2,1,1,1};
+ zarc_config_store store={0};
+ zarc_update update,recovered;uint64_t revision,tick;size_t slot;
+ const zarc_runtime_config config={.endpoint={1,100},.period=10,.deadline=8,
+  .health_limit=30,.max_validity=50,.update_status_max_age=20};
+ zarc_runtime runtime={0};
+ if(!zarc_update_init(&update,&policy,&previous,true)||
+    !persist_update(&store,&update,1)||
+    zarc_update_stage(&update,&candidate,true,true,true)!=ZARC_UPDATE_OK||
+    !persist_update(&store,&update,2)||
+    zarc_update_trial_request(&update,true)!=ZARC_UPDATE_OK||
+    !persist_update(&store,&update,3))return 1;
+ /* Reboot scenario: prior confirmed identity remains a valid rollback. */
+ if(zarc_update_journal_load(&store,&policy,&recovered,&revision)!=ZARC_CONFIG_OK||
+    revision!=3||zarc_update_recover_boot(&recovered,&previous,true,true)!=ZARC_UPDATE_OK||
+    recovered.active.image_id!=previous.image_id||recovered.phase!=ZARC_UPDATE_ACTIVE)return 1;
+ /* The actual simulated trial observation is supplied separately. */
+ if(zarc_update_journal_load(&store,&policy,&recovered,&revision)!=ZARC_CONFIG_OK||
+    zarc_update_recover_boot(&recovered,&candidate,true,false)!=ZARC_UPDATE_OK||
+    !zarc_runtime_init(&runtime,&config,2,0)||
+    !zarc_runtime_step(&runtime,0,true,1,0,ZARC_OFF)||
+    !runtime.healthy||zarc_update_prepare_confirmation(&recovered,true,true,true)!=ZARC_UPDATE_OK||
+    zarc_update_journal_stage(&store,4,&recovered,&slot)!=ZARC_CONFIG_OK)return 1;
+ /* Interrupted journal write: do not infer completion from staged bytes. */
+ if(zarc_update_journal_load(&store,&policy,&update,&revision)!=ZARC_CONFIG_OK||
+    revision!=3||update.phase!=ZARC_UPDATE_TRIAL_REQUESTED||
+    zarc_update_journal_commit(&store,slot,4)!=ZARC_CONFIG_OK||
+    zarc_update_journal_load(&store,&policy,&recovered,&revision)!=ZARC_CONFIG_OK||
+    revision!=4||recovered.phase!=ZARC_UPDATE_CONFIRMING||
+    zarc_update_recover_boot(&recovered,&candidate,true,true)!=ZARC_UPDATE_OK||
+    !persist_update(&store,&recovered,5))return 1;
+ if(zarc_update_journal_load(&store,&policy,&recovered,&revision)!=ZARC_CONFIG_OK||
+    revision!=5||recovered.active.image_id!=candidate.image_id||
+    !zarc_runtime_publish_update(&runtime,&recovered,revision,0,true)||
+    !zarc_runtime_read_update(&runtime,0,&update,&revision,&tick)||
+    update.phase!=ZARC_UPDATE_ACTIVE||update.active.image_id!=candidate.image_id||
+    zarc_runtime_read_update(&runtime,20,&update,&revision,&tick)||
+    !zarc_runtime_stop(&runtime,1,9))return 1;
+ puts("ZARC virtual deployment reconciliation: synthetic trial, rollback, journal interruption and expiry verified by scenario");
+ return fflush(stdout)==0?0:1;
+}
 int main(int argc,char **argv){
  if(argc!=2)return 2;
  if(strcmp(argv[1],"--virtual-replay")==0)return virtual_replay();
+ if(strcmp(argv[1],"--virtual-deployment")==0)return virtual_deployment();
  char *end;unsigned long long boot=strtoull(argv[1],&end,10);
  if(!boot||*end)return 2;
  if(!zarc_net_init())return 1;

@@ -30,23 +30,31 @@ static bool open_partition(void){
  fs=(struct nvs_fs){.offset=area->fa_off,.sector_size=(uint16_t)page.size,.sector_count=2,.flash_device=dev};
  return nvs_mount(&fs)==0;
 }
+static void close_partition(void){
+ if(area)flash_area_close(area);
+ area=NULL;epoch=0;
+}
 bool zarc_profile_maintenance_open(uint64_t *boot,zarc_diagnostics *restored){
- if(!boot||!restored||area||!open_partition())return false;
+ if(!boot||!restored||area)return false;
+ *boot=0;*restored=(zarc_diagnostics){0};
+ if(!open_partition())goto fail;
  uint64_t previous=0;int result=read_epoch(&fs,&previous);
- if(result!=0&&result!=-ENOENT)return false;
- if(previous==UINT64_MAX)return false;
+ if(result!=0&&result!=-ENOENT)goto fail;
+ if(previous==UINT64_MAX)goto fail;
  epoch=previous+1u;
  journal=(struct zarc_native_diag_store){.fs=&fs,.key=DIAG_KEY};
  zarc_diagnostics loaded={0};
  result=zarc_native_diag_load(&journal,&loaded);
  if(result==-ENOENT)journal.writable=true;
- else if(result!=0||!previous)return false;
- for(size_t i=0;i<loaded.count;++i)if(loaded.records[i].epoch>previous)return false;
+ else if(result!=0||!previous)goto fail;
+ for(size_t i=0;i<loaded.count;++i)if(loaded.records[i].epoch>previous)goto fail;
  uint8_t bytes[8];
  for(size_t i=0;i<8;++i)bytes[i]=(uint8_t)(epoch>>(8u*i));
  ssize_t written=nvs_write(&fs,BOOT_KEY,bytes,sizeof bytes);
- if(written!=(ssize_t)sizeof bytes||read_epoch(&fs,boot)!=0||*boot!=epoch)return false;
+ if(written!=(ssize_t)sizeof bytes||read_epoch(&fs,boot)!=0||*boot!=epoch)goto fail;
  *restored=loaded;return true;
+fail:
+ *boot=0;close_partition();return false;
 }
 bool zarc_profile_maintenance_close(const zarc_diagnostics *snapshot){
  if(!area||!snapshot||!epoch)return false;
@@ -64,5 +72,5 @@ bool zarc_profile_maintenance_close(const zarc_diagnostics *snapshot){
      zarc_diag_store_encode(&loaded,check.revision,actual,sizeof actual)&&
      memcmp(expected,actual,sizeof expected)==0;
  }
- flash_area_close(area);area=NULL;epoch=0;return ok;
+ close_partition();return ok;
 }

@@ -14,6 +14,8 @@ Vision: become the preferred open-source real-time platform for automotive OEMs,
 
 Current project owner and maintainer: Drisya Chandrika Surendran. MIT first-party work; respect contributor rights and third-party licenses.
 
+Project funding may support founder and maintainer compensation, open-source development, research, testing and infrastructure. ZARC remains an independent MIT-licensed project; do not present sponsorship as commercial services, equity, exclusive access, guaranteed development, paid influence or technical acceptance. Publish only verified funding channels and clearly distinguish proposed budgets, pledges, actual receipts and disbursements. Do not accept financial commitments without applicable authorization and legal/reporting checks. The public partnership page is the informational funding policy; it does not change Z12 or acceptance gates.
+
 Authoritative inputs, in order of scope:
 - Latest explicitly approved requirements baseline; initial immutable tag `requirements-v1.0.0`, commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`.
 - Z12: `docs/architecture/12-Requirements-Verification.csv`; Z01 strategy; Z02–Z11 design and decisions; Z09 applicability and evidence; Z14/Z15 admission and open findings; Z16/Z17 realization; `docs/architecture/BASELINE.md` and `BASELINE.json`.
