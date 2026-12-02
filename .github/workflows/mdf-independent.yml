@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Independent MDF consumer
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/mdf*', 'tools/lab_recording.py', 'src/**', 'examples/thermal/**', 'include/**', '.github/workflows/mdf-independent.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          python -m venv "$RUNNER_TEMP/writer"
+          python -m venv "$RUNNER_TEMP/reader"
+          "$RUNNER_TEMP/writer/bin/pip" install asammdf==8.8.26
+          "$RUNNER_TEMP/reader/bin/pip" install mdfreader==4.5
+          mkdir build/mdf-independent
+          "$RUNNER_TEMP/writer/bin/pip" freeze > build/mdf-independent/writer-dependencies.txt
+          "$RUNNER_TEMP/reader/bin/pip" freeze > build/mdf-independent/reader-dependencies.txt
+          for scenario in nominal stale invalid duplicate; do
+            python tools/reference_lab.py build/zarc_record "$scenario" "build/mdf-independent/$scenario.json"
+            "$RUNNER_TEMP/writer/bin/python" tools/mdf_recording.py "build/mdf-independent/$scenario.json" "build/mdf-independent/$scenario.mf4"
+            "$RUNNER_TEMP/reader/bin/python" tools/mdf_independent.py "build/mdf-independent/$scenario.json" "build/mdf-independent/$scenario.mf4" > "build/mdf-independent/$scenario-report.json"
+          done
+          if "$RUNNER_TEMP/reader/bin/python" tools/mdf_independent.py build/mdf-independent/nominal.json build/mdf-independent/invalid.mf4; then
+            echo "Mismatched recording accepted" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-mdf-reference
+          path: build/mdf-independent/
+          if-no-files-found: error
