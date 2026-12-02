@@ -254,7 +254,7 @@
       "interfaces": ["I05"],
       "gates": ["A06"],
       "owner_role": "Platform/Lifecycle",
-      "disposition": "Approve transition/state mapping and deadlines before claiming lifecycle conformance or changing the ABI."
+      "disposition": "Candidate successor makes successful quiesce idempotent by recording only newly transitioning READY services, retaining reverse callbacks and closing admission before callbacks. Direct regression checks repeat calls, existing deadline boundary and resume then quiesce. Partial-failure recovery, full transition/state mapping and deadlines still require approval; no ABI or admission change."
     },
     {
       "id": "D03",

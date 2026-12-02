@@ -1205,9 +1205,17 @@ For CON-022, CON-030, CON-031 and NET-010, the [graph contract tool](../../tools
 
 Two path identities have independent restart epochs, separate from the logical source epoch and sequence. A bounded drop-new queue rejects old identities, deduplicates matching latest-sequence observations, invalidates conflicting latest-sequence observations and clears retained observations on total path loss or source reset. Expired samples are removed before delivery. Only synthetic observation values are delivered; no encoding, sending, command path or physical authority exists. Actual mapping authorization, native provider integration, real concurrent paths, timing allocations, independent golden vectors and peer measurements remain OPEN.
 
+### Normalized semantic mapping preparation
+
+For SUP-006, ADOPT-019 and ADOPT-021, the [offline normalized catalog audit](../../tools/semantic_mapping_evidence.py) validates pinned versioned source and target snapshots, explicit one-to-one identifier mappings, signal/event/diagnostic kinds, INT32/BOOL type, unit, exact rational scale/offset, direction, explicit validity, observation-only authority and initial/invalid encodings. Ambiguous identities, unallocated authority and malformed fields are rejected; missing, unsupported and incompatible mappings are reported separately and never admitted. [Synthetic regression tests](../../tests/semantic_mapping_evidence_test.py) check equivalent rational encodings, changed semantics and unsupported fields. This is an off-target metadata fixture, not a DBC/LDF/ARXML parser, COVESA VSS implementation, native configuration generator or protocol gateway. Lawful selected format/provider, approved mapping, independent peer and physical interoperability evidence remain OPEN.
+
 ### Synthetic scoped export (HOST-014)
 
 The [offline export replay](../../tools/supplier_admission.py) and [regressions](../../tests/release_engineering_test.py) bind declared reader/purpose to a fixed nonsecret controller/field scope, reject delayed or duplicate identities, separate reported installed/configuration identities from unknown, bound queue capacity, remove expired entries and omit stale values. This fixture has no actual host transport, identity authentication or external interoperability; data approval, evidence and acceptance remain OPEN. Privacy disposition follows ADOPT-029.
+
+### Read-only maintenance and diagnostic evidence preparation
+
+For ADOPT-018 and ADOPT-077, [candidate maintenance observation comparison](../../tools/maintenance_observation.py) binds supplied pre/post snapshots to a declared revision, configuration, client profile, catalog version and benign event. It reconciles allocated discovery records, units, availability and value provenance; detects missing or changed history, backdated records and missing event provenance. [Synthetic regression tests](../../tests/maintenance_observation_test.py) cover missing, inconsistent and malformed records. It never connects to services or executes maintenance; actual authorized client integration, selected SOVD version, supported mapping, provenance and independent review remain OPEN.
 
 ### RF08 candidate cache reconciliation correction
 
@@ -1216,3 +1224,7 @@ The [cache implementation](../../src/connect.c) retains generation, sequence and
 ### RF02 successor request-status authorization consistency
 
 The historical observations above remain evidence of the inspected source. The [candidate runtime dispatch](../../src/runtime_wire.c) applies endpoint scope to a retained result, operation-wide scope to an unknown result, and refuses zero request identity. The [direct regression](../../tests/runtime_wire_tests.c) checks permitted and refused outcomes under the existing scope callback. No new transport, authentication mechanism, wire format, command permission or physical behavior is introduced. Trusted principal provenance, independent authorization review and acceptance remain OPEN. Mutation-before-refusal policy remains a separate unresolved finding.
+
+### D04 virtual-lab persistent consumer experiment
+
+The [subscription consumer](../../tools/lab/virtual_subscription.py) keeps a bounded local cursor over the existing pre-authorized virtual barrier/event source. It explicitly requires a new barrier after gap, producer epoch change, denial, invalid input or source failure. It does not open a socket, issue commands, change wire SUBSCRIBE semantics or skip a denied event. Typed immutable observations retain original quality, generation, source sequence and tick; desired state and clock uncertainty are explicitly unavailable. Caller logical receive ticks cannot regress. Per-consumer counters measure deliveries, empty polls, gaps, refusals and returned batch high-water; CPU, RAM, flash and energy are not measured. [Synthetic tests](../../tests/virtual_subscription_test.py) cover bounded polling, fresh barriers, refusal, malformed records and logical time. This is a read-only virtual experiment, not a production subscription ABI, independent provider integration or an approved resource/timebase allocation. D04/D06/D07/D09/D14 remain OPEN.
