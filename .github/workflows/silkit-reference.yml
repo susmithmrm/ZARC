@@ -4,14 +4,14 @@ name: SIL Kit recorded observation transport
 on:
   pull_request:
     branches: [main]
-    paths: ['lab/silkit/**','tools/silkit_reference.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
+    paths: ['lab/silkit/**','tools/silkit_reference.py','tools/silkit_coordinated.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   transfer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -41,12 +41,20 @@ jobs:
             python tools/reference_lab.py build/zarc_record "$scenario" "build/silkit-evidence/$scenario.json"
             python tools/silkit_reference.py "$REGISTRY" build/silkit/zarc_silkit_recording "build/silkit-evidence/$scenario.json" "build/silkit-evidence/$scenario"
           done
+      - name: Execute coordinated sensor and ECU twice per scenario
+        run: |
+          REGISTRY="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-registry -print -quit)"
+          CONTROLLER="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-system-controller -print -quit)"
+          test -x "$REGISTRY" && test -x "$CONTROLLER"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/silkit-install/lib:$RUNNER_TEMP/silkit-install/lib64"
+          python tools/silkit_coordinated.py "$REGISTRY" "$CONTROLLER" build/silkit/zarc_silkit_coordinated build/zarc_record build/silkit-coordinated-evidence
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: silkit-reference
           path: |
             build/silkit-evidence/
+            build/silkit-coordinated-evidence/
             silkit-source-commit.txt
             silkit-submodules.txt
           if-no-files-found: warn
