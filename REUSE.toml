@@ -3,6 +3,8 @@ version = 1
 # First-party files: annotations preserve source bytes and strict data formats.
 [[annotations]]
 path = [
+  "docs/requirements-v2/RECONCILIATION.csv",
+  "docs/requirements-v2/PROPOSAL-DISPOSITIONS.csv",
   "docs/requirements-v2/SOURCES.csv",
   "docs/requirements-v2/NEEDS.csv",
   "docs/requirements-v2/Z12.csv",
