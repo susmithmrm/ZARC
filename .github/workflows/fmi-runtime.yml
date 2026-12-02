@@ -36,7 +36,7 @@ jobs:
           mkdir build/fmi-runtime/results
           SHA="$(cut -d' ' -f1 build/fmi-runtime/fmu.sha256)"
           for iteration in 1 2; do
-            timeout 90 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 1g --cpus 1 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=128m --mount type=bind,src="$PWD/build/fmi-runtime/Dahlquist.fmu",dst=/input/Dahlquist.fmu,readonly --mount type=bind,src="$PWD/build/fmi-runtime/results",dst=/output zarc-fmi-reference /input/Dahlquist.fmu "$SHA" "/output/run-$iteration.json"
+            timeout 90 docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 1g --cpus 1 --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,exec,nosuid,nodev,size=128m --mount type=bind,src="$PWD/build/fmi-runtime/Dahlquist.fmu",dst=/input/Dahlquist.fmu,readonly --mount type=bind,src="$PWD/build/fmi-runtime/results",dst=/output zarc-fmi-reference /input/Dahlquist.fmu "$SHA" "/output/run-$iteration.json"
           done
           cmp build/fmi-runtime/results/run-1.json build/fmi-runtime/results/run-2.json
           docker run --rm --network none --entrypoint python zarc-fmi-reference -m pip freeze > build/fmi-runtime/consumer-dependencies.txt
