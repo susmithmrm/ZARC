@@ -26,6 +26,12 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_replay.py $<TARGET_FILE:zarc_record>)
   add_test(NAME review_readiness
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_review_readiness.py)
+  add_test(NAME engineering_facts
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_engineering_facts.py)
+  add_test(NAME change_impact
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_change_impact.py)
+  add_test(NAME observation_topology
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_observation_topology.py)
   add_test(NAME requirements_structure
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_requirements.py)
 endif()

@@ -2,6 +2,13 @@ version = 1
 
 [[annotations]]
 path = [
+  "tools/engineering_facts.py",
+  "tests/test_engineering_facts.py",
+  "tools/change_impact.py",
+  "tests/test_change_impact.py",
+  "tools/observation_topology.py",
+  "tests/test_observation_topology.py",
+  "docs/parallel-engineering.md",
   "tools/review_readiness.py",
   "tests/test_review_readiness.py",
   "docs/review-readiness.md",
