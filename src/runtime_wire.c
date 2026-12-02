@@ -42,7 +42,8 @@ bool zarc_runtime_dispatch(zarc_runtime *r,const zarc_wire_peer *p,const zarc_fr
   /* Refresh expiry/readiness before exposing a snapshot. No periodic sample
    * is fabricated here; the independent provider owns batch sampling. */
   if(!zarc_runtime_refresh(r,now))return false;
-  if(q->operation==ZARC_OP_CAPABILITIES&&q->length==0){
+  if(!zarc_runtime_remote_ready(r))status=ZARC_CONN_UNAVAILABLE;
+  else if(q->operation==ZARC_OP_CAPABILITIES&&q->length==0){
    if(!allowed(p,ZARC_OP_CAPABILITIES,0))status=ZARC_CONN_DENIED;
    else{
     size_t count=0;
