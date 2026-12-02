@@ -17,8 +17,10 @@ from lab_recording import require,digest
 
 PROVIDER_VERSION="0.3.26"
 REFERENCE_VERSION="0.0.39"
-DT=0.01
-STEPS=100
+DT=0.1
+STEPS=10
+ANALYTIC_TOLERANCE=0.02
+DISCRETE_TOLERANCE=1e-10
 
 def compare(samples):
     require(len(samples)==STEPS+1,"unexpected output count")
@@ -26,9 +28,12 @@ def compare(samples):
     for i,(time,state) in enumerate(samples):
         t=float(time); x=float(state); expected=math.exp(-i*DT)
         require(math.isfinite(t) and math.isfinite(x) and abs(t-i*DT)<=1e-8,"communication grid")
-        # A first-order integration reference is allowed a declared absolute error.
-        require(abs(x-expected)<=0.01,"Dahlquist reference mismatch at "+repr((t,x,expected)))
-        result.append({"time_s":t,"state":x,"analytic":expected,"error":x-expected})
+        # The pinned upstream model declares FIXED_SOLVER_STEP=0.1 and forward Euler.
+        discrete=(1-DT)**i
+        require(abs(x-discrete)<=DISCRETE_TOLERANCE,"Dahlquist discrete mismatch at "+repr((t,x,discrete)))
+        require(abs(x-expected)<=ANALYTIC_TOLERANCE,"Dahlquist analytic mismatch at "+repr((t,x,expected)))
+        result.append({"time_s":t,"state":x,"analytic":expected,"error":x-expected,
+                       "discrete_oracle":discrete,"discrete_error":x-discrete})
     return result
 
 def review_archive(path,sha):
@@ -65,7 +70,8 @@ def run(path,approved_sha):
     frames=compare(list(zip(result["time"],result["x"])))
     return {"schema":1,"provider":"FMPy","provider_version":PROVIDER_VERSION,
             "reference_release":REFERENCE_VERSION,"fmi_version":"2.0","fmu_sha256":approved_sha,
-            "communication_step_s":DT,"absolute_tolerance":0.01,"frames":frames,
+            "communication_step_s":DT,"internal_fixed_solver_step_s":DT,
+            "analytic_absolute_tolerance":ANALYTIC_TOLERANCE,"discrete_absolute_tolerance":DISCRETE_TOLERANCE,"frames":frames,
             "qualification_asserted":False,
             "limitations":"Scalar decay reference; no vehicle plant, coupled ECU or production FMU admission."}
 
