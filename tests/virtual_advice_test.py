@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"/"lab"))
-from virtual_advice import LinearFixture, PROFILE, MAX_TICK
+from virtual_advice import LinearFixture, PROFILE, MAX_TICK, evaluate_runtime_record
 
 
 def model(weights=(2,-3)):
@@ -46,6 +46,20 @@ class VirtualAdviceTests(unittest.TestCase):
             self.assertEqual(a.status,status)
             self.assertIsNone(a.score)
             self.assertFalse(m.usable(a,14))
+
+    def test_runtime_record_advisory_only(self):
+        row=dict(provenance="virtual_lab_only",timebase="logical_ms",tick=50,
+                 boot=1,sequence=2,capability=1,value=2,quality=1,ready=True,
+                 generation=2,sample_tick=50,source_sequence=2)
+        advice=evaluate_runtime_record(row)
+        self.assertEqual(advice.score,1)
+        self.assertEqual(advice.authority,"NONE")
+        self.assertEqual(evaluate_runtime_record({**row,"ready":False}).status,"UNAVAILABLE")
+        self.assertEqual(evaluate_runtime_record({**row,"tick":150}).status,"EXPIRED")
+        for changed in ({"capability":2},{"provenance":"physical"},{"sample_tick":51},
+                        {"value":True},{"timebase":"wall"}):
+            with self.assertRaises(ValueError):
+                evaluate_runtime_record({**row,**changed})
 
     def test_bounded_model_construction(self):
         for weights in ((),(1,)*9,(True,2),(10001,1)):
