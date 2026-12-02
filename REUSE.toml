@@ -115,6 +115,7 @@ path = [
   "docs/realization/component-catalog.json",
   "docs/verify_realization.py",
   "AGENTS.md",
+  ".github/FUNDING.yml",
   ".github/copilot-instructions.md",
   ".github/prompts/zarc-engineering.prompt.md",
   ".github/ISSUE_TEMPLATE/requirements-change.md",
@@ -392,6 +393,7 @@ path = [
   "tools/lab/virtual_subscription.py",
   "tests/virtual_subscription_test.py",
   "tools/lab/telemetry_bridge.py",
+  "tools/lab/run_virtual_lab.py",
   "tools/timing_analysis.py",
   "tools/timing_evidence.py",
   "tools/verify_evidence.py",
@@ -414,6 +416,12 @@ SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = ["SECURITY.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["docs/guides/ZERO-BUDGET-STACK.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan"
 SPDX-License-Identifier = "MIT"
