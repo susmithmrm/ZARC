@@ -1,7 +1,24 @@
-# Requirements and evidence allocation
+# Requirements and evidence
 
-The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains the sole approved requirements baseline until a reviewed 2.0.0 freeze. The integrated [2.0.0 candidate](../docs/requirements-v2/Z12.csv) is the development direction, not an accepted parallel specification. See its [model](../docs/requirements-v2/REQUIREMENTS-MODEL.md), [freeze gates](../docs/requirements-v2/FREEZE-GATES.md) and [predecessor reconciliation](../docs/requirements-v2/RECONCILIATION.csv).
+ZARC maintains one approved requirements baseline: [1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0). The integrated [2.0.0 candidate](../docs/requirements-v2/Z12.csv) is a development proposal pending [review and freeze](../docs/requirements-v2/FREEZE-GATES.md).
 
-[Proposal reconciliation](proposal-reconciliation.json) preserves all 64 proposals from the rewrite branch, including their original verification descriptions and current candidate file links. This is a review and allocation record, not a normative register. A partial mapping requires follow-up. Thermal experiment policies remain reference tests, not universal product obligations. No acceptance is inferred.
+| Register | Role |
+|---|---|
+| [Candidate model](../docs/requirements-v2/REQUIREMENTS-MODEL.md) | Hierarchy, applicability and verification model |
+| [Predecessor reconciliation](../docs/requirements-v2/RECONCILIATION.csv) | Preserved obligations and dispositions |
+| [Work packages](WORK-PACKAGES.csv) | Design allocation |
+| [Implementation allocation](IMPLEMENTATION-ALLOCATION.csv) | Proposed design/evidence links |
+| [Current implementation](CURRENT-IMPLEMENTATION.csv) | Scoped executable or verification candidates and unmapped rows |
+| [Proposal reconciliation](proposal-reconciliation.json) | Earlier proposal mapping, including unresolved obligations |
+| [Review plan](../docs/requirements-v2/REVIEW-PLAN.csv) | Independent review inventory |
 
-Run `python tools/check_requirements.py` from a full checkout to verify the candidate and source-to-proposal links. All implementation acceptance remains NOT RUN.
+From the repository root:
+
+```sh
+python tools/check_requirements.py
+python docs/requirements-v2/verify_candidate.py
+python docs/requirements-v2/test_verify_candidate.py
+python tools/review_readiness.py
+```
+
+Structural checks do not approve a requirement, evidence or release. At the documentation baseline there are 329 candidate rows, 65 scoped mappings, 264 unmapped rows, no accepted implementation results and no independent sign-off. Use the CSV for current counts and the [status guide](../docs/remaining-work.md) for interpretation. Preserve the published baseline and acceptance criteria until the formal change process authorizes promotion.

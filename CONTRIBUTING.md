@@ -1,11 +1,9 @@
-# Engineering contributions
+# Contributing to ZARC
 
-Propose a change with a problem statement, affected requirement identifiers, alternatives, assumptions and a verification plan. Keep functional logic separate from operating-system and device ownership. Prefer bounded interfaces, explicit units and deterministic failure handling.
+Start with a documented engineering problem, affected requirement IDs, alternatives, assumptions and proposed verification. Keep portable behavior separate from operating-system and physical-resource ownership. Prefer bounded interfaces, native facilities and explicit failure semantics.
 
-Trace implementation and evidence to frozen Z12 IDs and exact configurations. Use the [published baseline change process](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/BASELINE.md) for normative changes and a reviewed pull request for integration.
+Before opening a pull request, build the reference, run CTest and the requirements checker as described in [README.md](README.md). Provide nominal, boundary, invalid-input and applicable failure coverage. Retain source, toolchain, dependencies, configuration and raw evidence for any execution claim. Changes to requirements and allocations must follow the [approved baseline change process](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/BASELINE.md) and preserve review history.
 
-Every implementation change needs tests for nominal behavior, invalid inputs, boundary values and relevant failures. Document the configuration and environment used to collect evidence. A passing test is not a safety approval.
+Review semantic compatibility, timing, concurrency, resource bounds, dependency licenses and failure propagation. Update the [documentation](docs/index.md) whenever the implementation or supported evidence changes. Build the public site with python tools/build_pages.py --output build/pages; inspect the result locally.
 
-Reviewers must examine semantics, concurrency, resource bounds, dependency changes and failure propagation. Changes to requirements, interfaces or deployment policies need a corresponding impact analysis. Preserve third-party notices and do not submit proprietary supplier material without permission.
-
-No release may claim a capability that lacks applicable evidence and an accountable acceptance decision. Report suspected security issues privately through the repository's available reporting channel; do not include sensitive vehicle data in public issues.
+Never infer independent acceptance from test results or promote a configuration without accountable review. Respect third-party rights; avoid confidential supplier or vehicle data. Follow [SECURITY.md](SECURITY.md) for suspected vulnerabilities.
