@@ -99,6 +99,13 @@ static bool profile_setup(void){
  for(size_t i=0;i<expected;++i)if(zarc_manifest_service_order[i]!=i+1u)return false;
  return true;
 }
+/* The observer is a copied, read-only view. A gap or consumer failure
+ * invalidates that view; only a fresh barrier may restore it. */
+static bool observer_refresh(void){
+ if(observer.valid&&zarc_profile_observer_pump(&observer,&runtime.observations))return true;
+ observer.valid=false;
+ return zarc_profile_observer_barrier(&observer,&runtime.observations);
+}
 int main(void){
  zarc_service_descriptor extensions[2]={0};
  const size_t extension_count=profile_services(extensions);
@@ -114,16 +121,22 @@ int main(void){
  if(!profile_setup()||!zarc_runtime_init(&runtime,&config,boot,now))return 1;
  runtime.diagnostics=restored;
  if(!zarc_composition_required_ready(&runtime.composition))return 1;
- if(!zarc_profile_provider_start(config.endpoints,config.count,boot)||
-    !zarc_profile_observer_barrier(&observer,&runtime.observations))return 1;
+ if(!zarc_profile_provider_start(config.endpoints,config.count,boot))return 1;
+ (void)observer_refresh();
+ if(IS_ENABLED(CONFIG_ZARC_RUNTIME_SMOKE)){
+  if(!observer.valid)return 1;
+  /* An impossible cursor models a lost consumer position, not a new producer. */
+  observer.cursor=UINT64_MAX;
+  if(!observer_refresh()||!observer.valid||observer.cursor!=runtime.observations.sequence)return 1;
+ }
  printk("ZARC reference %s manifest %s\n",ZARC_PROFILE_NAME,ZARC_MANIFEST_SHA256);
  bool issued=false;
  for(;;){
   zarc_runtime_sample samples[ZARC_PROFILE_ENDPOINT_COUNT];
   if(!zarc_profile_provider_sample(samples,config.count))return 1;
   now=ticks();
-  if(!zarc_runtime_step_batch(&runtime,now,samples,config.count)||
-     !zarc_profile_observer_pump(&observer,&runtime.observations))return 1;
+  if(!zarc_runtime_step_batch(&runtime,now,samples,config.count))return 1;
+  (void)observer_refresh();
   if(ZARC_PROFILE_KIND==1u&&!zarc_power_tick(&power,now))return 1;
   if(IS_ENABLED(CONFIG_ZARC_RUNTIME_SMOKE)&&!issued&&runtime.healthy){
    if(ZARC_PROFILE_KIND==1u){
@@ -151,7 +164,7 @@ int main(void){
     now=ticks();
    }
    zarc_runtime_disconnect(&runtime);issued=true;
-   if(!zarc_profile_observer_pump(&observer,&runtime.observations))return 1;
+   (void)observer_refresh();
   }
   if(IS_ENABLED(CONFIG_ZARC_RUNTIME_SMOKE)&&issued){
    bool observed=true;
