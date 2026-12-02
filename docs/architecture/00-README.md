@@ -1,4 +1,4 @@
-# ZARC architecture — Requirements baseline 1.0.0
+# ZARC architecture — Requirements baseline 1.1.0 candidate
 
 **Mission:** ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.
 

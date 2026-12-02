@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCH = ROOT / "docs/architecture"
 BASELINE_TAG = "requirements-v1.0.0"
 BASELINE_COMMIT = "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd"
+SUCCESSOR_VERSION = "1.1.0"
+SUCCESSOR_TAG = f"requirements-v{SUCCESSOR_VERSION}"
+SUCCESSOR_Z12_BLOB = "3ebd800832cac2aeadb9ca9cf850669ecf15ebb2"
 REQUIREMENT_FIELDS = [
     "ID", "Parent", "Profiles", "Requirement", "Design_ref", "Verification_ID", "Method",
     "Acceptance", "Gate", "Owner", "Status", "Evidence",
@@ -200,11 +203,23 @@ def git_blob(root, commit, path):
         raise ValueError("historical file missing: " + commit + ":" + path) from error
 
 
+def validate_canonical_identity(root, manifest):
+    path = "docs/architecture/12-Requirements-Verification.csv"
+    expected = (SUCCESSOR_Z12_BLOB if manifest["baseline"] == SUCCESSOR_TAG
+                else git_blob(root, BASELINE_COMMIT, path))
+    data = safe_path(root, path).read_bytes()
+    actual = hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
+    require(actual == expected, "canonical requirements differ from approved scope: " + path)
+
+
 def validate_manifest(root, manifest, requirement_count, predicate_count, diagram_count, open_trace_count):
     expect_keys(manifest, MANIFEST_FIELDS, "baseline manifest")
+    successor = manifest["baseline"] == SUCCESSOR_TAG
     expected_metadata = {
-        "schema": 1, "baseline": BASELINE_TAG, "version": "1.0.0", "release_type": "requirements_only",
-        "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT", "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
+        "schema": 1, "baseline": SUCCESSOR_TAG if successor else BASELINE_TAG,
+        "version": SUCCESSOR_VERSION if successor else "1.0.0", "release_type": "requirements_only",
+        "decision": "CANDIDATE_FOR_INTERNAL_FREEZE" if successor else "FROZEN_FOR_INTERNAL_DEVELOPMENT",
+        "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
         "requirements": requirement_count, "acceptance_not_run": requirement_count,
         "initial_open_trace": open_trace_count, "applicability_expressions": predicate_count,
         "diagrams": diagram_count, "external_admission": "OPEN",
@@ -278,6 +293,7 @@ def validate(root=ROOT):
     manifest = load_json(safe_path(root, "docs/architecture/BASELINE.json"))
     controlled_count = validate_manifest(
         root, manifest, len(requirements), predicate_count, diagram_count, open_trace_count)
+    validate_canonical_identity(root, manifest)
     validate_configuration_json(root)
     return {
         "requirements": len(requirements), "allocations": allocation_count, "open_traces": open_trace_count,

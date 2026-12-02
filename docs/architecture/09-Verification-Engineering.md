@@ -11,7 +11,7 @@ Unit and contract → desktop/native simulation → physical target and HIL → 
 ## Architecture evidence
 Verify independent component exchange, graph consistency, allocated resource visibility, actual versus intended deployment, trace correlation, authorized access, update/recovery and native control deadlines under observation pressure. Test architectural diagrams and catalogs against the resolved graph (VER-024). AI benchmark evidence reports model, precision, accuracy, latency, memory and energy; AI-assisted work receives accountable review.
 ## Gates
-G0 allocation and architecture; G1 native/portable lab behavior; G2 physical portability, lifecycle and SDK; G3 independent protocol and host integration; G4 allocated safety/security and partner review; G5 portfolio-level adoption-readiness review and release-scope decision. A gate is the planned evidence stage, not acceptance or a mandatory dependency for unrelated configurations. Benchmark equivalent workloads, scope, assurance, licensing and staffing; publish limitations. No blanket certification.
+G0 allocation and architecture; G1 native/portable lab behavior; G2 physical portability, lifecycle and SDK; G3 independent protocol and host integration; G4 allocated safety/security and partner review; G5 portfolio-level adoption-readiness review and release-scope decision. A gate is the planned evidence stage, not acceptance or a mandatory dependency for unrelated configurations. Benchmark equivalent workloads, scope, assurance, licensing and staffing. Under VER-017, pin the native Zephyr and AUTOSAR Classic workflows, distinguish the two comparisons and leave missing inputs open. No blanket certification.
 
 ## Applicability dictionary — 2035 baseline selection guidance
 

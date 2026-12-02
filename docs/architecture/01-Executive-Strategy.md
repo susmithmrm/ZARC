@@ -34,7 +34,7 @@ This is the overarching stakeholder need, not a second normative requirement reg
 Cost improvement is evaluated only against equivalent functionality, reliability, assurance and support scope. Cost targets never justify reducing allocated safety, cybersecurity, timing or reliability obligations. Product lifetime, maintenance responsibilities and supported migration paths are agreed for each release; vendor neutrality means portable contracts and replaceable admitted providers, not universal hardware support. All outcomes require configuration-specific evidence.
 
 ## Competitive approach
-Compete on necessary engineering outcomes, not copying AUTOSAR layers. Respect licensed specifications; complement S-CORE, AAOS, Linux and QNX. Target 30% reusable platform effort and 25% lifecycle cost reductions as hypotheses (ADOPT-042); report negative results. No vendor endorsement or universal compliance.
+Compete on necessary engineering outcomes, not copying AUTOSAR layers. Respect licensed specifications; complement S-CORE, AAOS, Linux and QNX. Target 30% reusable platform effort and 25% lifecycle cost reductions as hypotheses (ADOPT-042); report negative results. VER-017 separates ZARC integration and repeat-verification effort against native Zephyr from the equivalent automotive workflow against a legally accessible AUTOSAR Classic reference. No vendor endorsement or universal compliance.
 ## Architecture principles
 One codebase, one Z12, native Zephyr first. Independently maintained micro-components are not mandatory dynamically loaded microservices. Every selected capability has resource, authority, lifecycle and evidence allocations. Hardware control stays local; management and AI are bounded. Preserve customer IP and avoid mandatory core forks.
 
