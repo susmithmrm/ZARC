@@ -20,6 +20,7 @@ ZARC is an open engineering project built around the Zephyr real-time operating 
 | Embedded software developers | [Quick start](#quick-start) · [Native Zephyr setup](platform/zephyr/README.md) |
 | Quality, safety and verification teams | [Evidence and verification](docs/HIL-AND-EVIDENCE.md) · [Process preparation](docs/process/README.md) |
 | Researchers, students and first-time readers | [Architecture index](docs/architecture/00-README.md) · [Diagram atlas](docs/architecture/diagrams/README.md) |
+| Zero-cost local virtual lab | [One-command desktop simulation and interactive view](docs/guides/ZERO-BUDGET-STACK.md) |
 
 <a id="architecture-principles"></a>
 
