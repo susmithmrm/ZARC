@@ -3,7 +3,7 @@
 """Purpose-limited synthetic incident to fixed regression mapping."""
 from lab_recording import require,validate_frames,SCENARIOS
 from reference_lab import verify_oracle
-import hashlib,json,re
+import re
 ALLOWED={"generation","now_ms","sequence","measured_ms","temperature_mc","input_quality","simulated_demand_permille","fault"}
 
 def reproduce(incident,approved_fields):
@@ -15,7 +15,14 @@ def reproduce(incident,approved_fields):
     selected=[]
     for row in incident["observations"]:
         require(type(row) is dict,"observation")
-        selected.append({k:row[k] for k in approved_fields if k in row})
+        # Only bounded integer observations may leave this synthetic fixture.
+        allowed={}
+        for k in approved_fields:
+            if k not in row:continue
+            v=row[k]
+            require(type(v) is int and -2**31<=v<=2**64-1,"invalid approved observation value")
+            allowed[k]=v
+        selected.append(allowed)
     missing=sorted(ALLOWED-set(approved_fields)|{k for k in approved_fields if any(k not in r for r in selected)})
     matches=[]
     if not missing and selected:
