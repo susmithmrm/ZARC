@@ -60,16 +60,22 @@ zarc_composition_status zarc_composition_start(zarc_composition *c) {
  * Admission closes for every service before callbacks begin. */
 zarc_composition_status zarc_composition_quiesce(zarc_composition *c,uint64_t now,uint64_t deadline) {
  if(!c||!c->active||now>=deadline) return ZARC_COMPOSITION_INVALID;
- for(size_t i=0;i<c->count;++i)
-  if(c->states[i]==ZARC_SERVICE_READY) c->states[i]=ZARC_SERVICE_QUIESCED;
+ /* Track only services transitioning in this invocation. Previously
+  * quiesced services have already drained and must not be called again. */
+ bool pending[ZARC_SERVICE_LIMIT]={0};
+ for(size_t i=0;i<c->count;++i) {
+  if(c->states[i]==ZARC_SERVICE_READY) {
+   pending[i]=true;c->states[i]=ZARC_SERVICE_QUIESCED;
+  }
+ }
  for(size_t p=c->count;p>0;--p) {
   size_t i=c->order[p-1];
-  if(c->states[i]==ZARC_SERVICE_QUIESCED && !c->services[i].quiesce(c->services[i].context,deadline)) {
+  if(pending[i] && !c->services[i].quiesce(c->services[i].context,deadline)) {
    c->states[i]=ZARC_SERVICE_FAILED;
    /* Remaining callbacks must not be skipped on a retry and mistaken for
     * drained work. Mark unprocessed services failed as well. */
    for(size_t q=0;q<p-1;++q) {
-    size_t j=c->order[q];if(c->states[j]==ZARC_SERVICE_QUIESCED)c->states[j]=ZARC_SERVICE_FAILED;
+    size_t j=c->order[q];if(pending[j])c->states[j]=ZARC_SERVICE_FAILED;
    }
    return ZARC_COMPOSITION_DEGRADED;
   }
