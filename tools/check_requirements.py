@@ -16,6 +16,59 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
+def validate_allocations(requirements, proposals):
+    def read(name):
+        with (ROOT / "requirements" / name).open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+    def unique(rows, key):
+        result = {r[key]: r for r in rows}
+        require(len(result) == len(rows) and all(result), "duplicate " + key)
+        return result
+    def parts(value):
+        return value.split(";") if value else []
+    def paths(value):
+        for name in parts(value):
+            path = (ROOT / name).resolve()
+            require(path.is_relative_to(ROOT) and path.is_file(), "missing allocation path " + name)
+    z = unique(requirements, "ID")
+    alloc = unique(read("IMPLEMENTATION-ALLOCATION.csv"), "Requirement_ID")
+    work = unique(read("WORK-PACKAGES.csv"), "ID")
+    require(set(alloc) == set(z), "implementation allocation inventory mismatch")
+    for key, row in alloc.items():
+        req = z[key]
+        require(row["Parent"] == req["Parent"] and row["Scope"] == req["Scope"]
+                and row["Owner"] == req["Owner"] and row["Verification_ID"] == req["Verification_ID"]
+                and row["Planned_gate"] == req["Planned_evidence_gate"], key + " allocation metadata mismatch")
+        require(row["Evidence"] == "NOT RUN" and row["Independent_review"] == "OPEN"
+                and row["Design_allocation_status"] == "DESIGN_ALLOCATION_CANDIDATE", key + " unsupported evidence")
+        related = [p for p in proposals if key in p["requirements"]]
+        expected = {p["proposal_id"] for p in related}
+        candidate = {name for p in related for name in p["candidate_paths"]}
+        require(set(parts(row["Proposal_links"])) == expected and set(parts(row["Candidate_paths"])) == candidate,
+                key + " proposal/candidate mapping mismatch")
+        require(row["Allocation_status"] == ("CANDIDATE_PATHS_REVIEW_REQUIRED" if candidate else "ALLOCATION_OPEN"),
+                key + " unsupported allocation promotion")
+        package = work.get(row["Work_package"])
+        require(package is not None and package["Domain"] == req["Domain"]
+                and row["Design_documents"] == package["Design_documents"], key + " work package mismatch")
+        paths(row["Candidate_paths"])
+        paths(row["Design_documents"])
+    for key, row in work.items():
+        expected = {i for i,a in alloc.items() if a["Work_package"] == key}
+        require(expected and set(parts(row["Requirement_IDs"])) == expected, key + " reverse allocation mismatch")
+        require(row["Review_status"] == "OPEN" and row["Evidence"] == "NOT RUN" and row["Exit_evidence"].strip(),
+                key + " unsupported work package")
+    with (ROOT / "docs/integration-disposition.csv").open(encoding="utf-8", newline="") as stream:
+        incoming = {r["Path"]: r for r in csv.DictReader(stream) if r["Disposition"] == "PORT_OR_REVIEW_OPEN"}
+    ports = unique(read("INCOMING-PORT-PLAN.csv"), "Path")
+    require(set(incoming) == set(ports), "incoming port inventory mismatch")
+    for key,row in ports.items():
+        old = incoming[key]
+        require(row["Main_blob"] == old["Main_blob"] and row["Prior_candidate_blob"] == old["Prior_candidate_blob"],
+                key + " source identity mismatch")
+        require(row["Work_package"] in work and row["Required_action"].strip()
+                and row["Review_status"] == "OPEN" and row["Evidence"] == "NOT RUN", key + " invalid port disposition")
+
 def main():
     tables, published, prior = load()
     result = validate(tables, published, prior)
@@ -40,6 +93,7 @@ def main():
         for name in r["candidate_paths"]:
             path = (ROOT / name).resolve()
             require(path.is_relative_to(ROOT) and path.is_file(), "missing candidate source " + name)
+    validate_allocations(tables["Z12.csv"], records)
     print(f"{result['requirements']} candidate requirements; {len(records)} historical proposals reconciled; no acceptance inferred")
     return 0
 

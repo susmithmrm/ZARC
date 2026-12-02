@@ -1,5 +1,7 @@
 # System architecture
 
+The [2.0.0 requirements candidate](requirements-v2/Z12.csv) is the proposed development direction. The [work packages](../requirements/WORK-PACKAGES.csv) and [implementation allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) link it to these design documents. This design is not an accepted realization of the candidate. Published 1.1.0 remains approved until a reviewed successor freeze.
+
 ## Purpose and constraints
 
 ZARC shall enable vehicle functions to be assembled, placed, verified and maintained through explicit contracts rather than assumptions about one supplier's stack. The architecture must support both resource-constrained controllers and high-performance computing without requiring identical execution environments.

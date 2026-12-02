@@ -20,9 +20,9 @@ Schema 1 produces a structural validation summary. Schema 2 adds a contract cata
 
 The thermal model describes a sample source, thermal function and observer. Its demand is simulated data. The example uses logical roles within the host experiment and includes no physical resources. Declaration checks cover named exclusive ownership and aggregate budgets. CPU permille is an accounting allocation. All budgets and timing metadata are author declarations. The plan carries `admission: none`. Runtime authorization, execution schedules, code identity, queue capacity, physical timing, multi-node routing and hardware isolation require separate evidence and admission.
 
-## Frozen requirements trace
+## Requirements trace
 
-The links below identify candidate host verification against the Z12 baseline at `requirements-v1.0.0`. The branch-local proposed register retains its existing dispositions.
+The links below identify candidate host verification against the published 1.1.0 requirements and the integrated [2.0.0 candidate](requirements-v2/Z12.csv). The [implementation allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) retains proposed links. No host fixture closes physical or independent acceptance.
 
 | Z12 requirement and measure | Candidate evidence and open scope |
 |---|---|
@@ -31,4 +31,4 @@ The links below identify candidate host verification against the Z12 baseline at
 | ZARC-SVC-002 / T-SVC-002 | Host fixtures reject a cycle and a cataloged dependency version without an instance. Release admission remains open. |
 | ZARC-PL-003 / T-PL-003 | Host fixtures reject unsupported placement and conflicting logical ownership. Target capabilities, execution modes and physical conflicts remain open. |
 
-Independent review and Z12 acceptance are open for these measures.
+Candidate PL-003 additionally requires exact and over-budget aggregate fixtures; SYS-017 includes explicit port units, bounds and clock contracts. TEC-012 and TEC-013 govern allocated sample admission and ordered-stream semantics. Independent review, cross-node/runtime evidence and Z12 acceptance remain open.

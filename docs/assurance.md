@@ -27,4 +27,4 @@ Implemented: reviewed implementation exists.
 Verified: applicable evidence supports the specified behavior.
 Admitted: accountable configuration-specific acceptance exists.
 
-The branch-local proposals remain proposed. The published Z12 baseline and configuration-specific evidence govern requirement verification and admission.
+The [2.0.0 candidate](requirements-v2/Z12.csv) and [current allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) are proposed, with evidence NOT RUN. Published 1.1.0 and configuration-specific evidence govern acceptance until a successor freeze. Evidence offered across organizations requires provenance, scope, applicable assumptions and a separate recipient decision; unknown impact remains OPEN.

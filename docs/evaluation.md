@@ -14,6 +14,8 @@ Use identical functional behavior, comparable compiler settings, hardware, traff
 
 For the first public portfolio benchmark under ZARC-VER-017, use a pinned native Zephyr workflow to isolate ZARC integration and repeat-verification effort. Separately compare the selected automotive workflow against a pinned, legally accessible AUTOSAR Classic reference at equivalent functionality, workload and assurance scope. Record exact versions, configuration, participant roles, manual steps, effort, uncertainty, and unavailable or negative results. Leave a comparison open when equivalence or lawful access is unresolved and identify the missing inputs.
 
+The [2.0.0 candidate](requirements-v2/Z12.csv) TEC-002, TEC-006, ENG-008 and ENG-027 additionally distinguish alternatives, manual diagnosis/reverification effort, change-impact selection correctness and effort attributable to ZARC versus external providers. Initial improvement targets below are research hypotheses, not a normative release threshold. Keep missing or non-equivalent data open.
+
 ## Experiment portfolio
 
 - Portable function: move one reviewed component between two MCU families; count changed source, integration hours, memory and verification work.

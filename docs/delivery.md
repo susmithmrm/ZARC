@@ -9,7 +9,7 @@
 | G4 | Scoped assurance and partner review | Applicable safety, cybersecurity and partner review evidence. |
 | G5 | Portfolio adoption readiness | Independent adoption evidence and an exact release and support decision. |
 
-Use the [frozen Z09 gate guidance](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/09-Verification-Engineering.md) and each requirement's applicability and verification measure. Evidence and accountable review determine configuration-specific acceptance.
+The [16 work packages](../requirements/WORK-PACKAGES.csv) allocate every current candidate ID to a design responsibility; see [implementation allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) for existing candidate paths and open implementation. [Incoming port plan](../requirements/INCOMING-PORT-PLAN.csv) records source changes that need current architecture review. Use the [frozen Z09 gate guidance](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/09-Verification-Engineering.md) and each requirement's applicability and verification measure. Evidence and accountable review determine configuration-specific acceptance.
 
 ## Workstreams
 
