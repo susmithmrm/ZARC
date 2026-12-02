@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Diagnostic observation policy fixture
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/diagnostic_observation.py','tests/test_diagnostic_observation.py','src/**','include/**','examples/thermal/**','.github/workflows/diagnostic-observation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          python tests/test_diagnostic_observation.py build/zarc_record
