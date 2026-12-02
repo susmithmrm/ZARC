@@ -40,6 +40,16 @@ class Tests(unittest.TestCase):
             "power":{"status":"DECLARED","limits":{"average":{"maximum":1.5,"unit":"W"}},
                      "verification_method":"measure current at declared operating mode"}}}
 
+    def test_native_extension_descriptors_follow_manifest(self):
+        for profile in ("edge","companion","zonal","integrated"):
+            m=json.loads((ROOT/"config/targets"/f"native-sim-{profile}.json").read_text())
+            extensions=[s for s in m["services"] if s["id"] not in (1,2)]
+            header=generate(m)
+            self.assertIn(f"#define ZARC_MANIFEST_EXTENSION_COUNT {len(extensions)}u",header)
+            for service in extensions:
+                self.assertIn(".id="+str(service["id"])+"u,.required=true,.dependency_count="+str(len(service["dependencies"]))+"u",header)
+                self.assertIn(".dependencies={"+",".join(str(d)+"u" for d in service["dependencies"])+"}",header)
+
     def test_profile_budget_declarations_require_all_categories_and_do_not_approve(self):
         record=self.profile_budgets()
         record["categories"]["resource"]["limits"]["accelerator"]={
