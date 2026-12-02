@@ -396,6 +396,8 @@ path = [
   "tests/virtual_subscription_test.py",
   "tools/lab/telemetry_bridge.py",
   "tools/lab/run_virtual_lab.py",
+  "tools/lab/mdf_export.py",
+  "tests/mdf_export_test.py",
   "tools/timing_analysis.py",
   "tools/timing_evidence.py",
   "tools/verify_evidence.py",
