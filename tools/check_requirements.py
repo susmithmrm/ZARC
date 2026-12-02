@@ -10,8 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = {"id", "area", "statement", "applicability", "verification", "state", "candidate"}
 STATES = {"proposed", "implemented", "verified", "admitted"}
-Z12_TAG = "requirements-v1.0.0"
-Z12_COMMIT = "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd"
+Z12_TAG = "requirements-v1.1.0"
+Z12_COMMIT = "c0bd2c392af986df052a8f0bfbf2a965702c7801"
 Z12_PATH = "docs/architecture/12-Requirements-Verification.csv"
 
 

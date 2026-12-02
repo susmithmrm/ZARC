@@ -1,6 +1,6 @@
 # System requirements
 
-The [frozen Z12 register](https://github.com/zarc-labs/ZARC/blob/f0ba658a7eab25bd46f705deddf9e4dcb538dbbd/docs/architecture/12-Requirements-Verification.csv) is the requirements authority for this work. Its identity is tag `requirements-v1.0.0` at commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`.
+The [frozen Z12 register](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/12-Requirements-Verification.csv) is the requirements authority for this work. Its identity is tag `requirements-v1.1.0` at commit `c0bd2c392af986df052a8f0bfbf2a965702c7801`. The ID reconciliation below was reviewed against the immutable `requirements-v1.0.0` predecessor. Version 1.1.0 changes only VER-017 acceptance and preserves all requirement IDs.
 
 [`system.json`](system.json) preserves branch-local proposals. Its applicability and verification fields describe draft scope and methods. Candidate paths identify material for review. Review a proposal against Z12 before allocation, and route any normative change through SUP.10. Run `python tools/check_requirements.py` from a Git checkout with the frozen tag available to check draft structure and ID collisions.
 
