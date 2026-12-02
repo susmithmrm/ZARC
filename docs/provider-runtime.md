@@ -1,7 +1,15 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Provider runtime candidates
+# Upstream numerical provider runtime
 
-The FMI runtime workflow fetches the exact upstream Reference-FMUs v0.0.39 commit c8d4e6d90fa14be49d7622badf30e38eebea5e0a and builds only Dahlquist FMI 2.0 from source; no arbitrary downloaded native model is accepted. The fixed locally built artifact digest is supplied to FMPy 0.3.26 in a bounded non-root network-disabled container, with only the model and results mounted. The digest is observed build integrity, not independent review or production approval. Retain the source commit, compiler config, dependency and image identity, fixed 100 ms Euler grid, exact discrete oracle and bounded analytic error, and repeated runs. Base-image digest and transitive lock remain review items; no arbitrary FMU loading or license admission. See https://github.com/modelica/Reference-FMUs/tree/v0.0.39.
+These experiments evaluate bounded upstream model execution without claiming a general simulation engine or a calibrated vehicle.
 
-The Chrono runtime candidate installs the exact official 9.0.0 linux-64 py310_4853 build and retains package and environment metadata. The mechanical rigid body receives force minus drag evaluated at the prior step; actual provider position and velocity feed the lumped synthetic thermal and battery balance. Compare the trajectory to the analytic model at 10 ms with declared 0.01 m/s, 0.1 m and 10 J residual limits. Keep numerical residual visible. Repeat nominal; exercise rest and drag cases. See https://api.projectchrono.org/9.0.0/classchrono_1_1_ch_body.html and https://api.projectchrono.org/9.0.0/pychrono_installation.html. This is a narrow software-only reference, not a calibrated vehicle or actual FMI-to-Chrono closed-loop system. Provider run and independent review remain required.
+## FMI
+
+The workflow builds only Dahlquist FMI 2.0 from the exact Reference-FMUs v0.0.39 source commit c8d4e6d90fa14be49d7622badf30e38eebea5e0a. The locally built artifact digest is passed to FMPy 0.3.26 in a bounded non-root network-disabled container with only model/results mounted. Retain source, compiler configuration, dependencies, image identity, digest and repeated fixed 100 ms Euler grid results. Observed digest is not independent integrity approval. Base-image digest and transitive lock remain review items; see [FMI contract](fmi-reference.md) and [runtime workflow](../.github/workflows/fmi-runtime.yml).
+
+## Chrono
+
+The selected official package is Chrono 9.0.0 linux-64 py310_4853. Force minus drag evaluated at the prior step drives a rigid body; actual position and velocity feed the lumped synthetic thermal and battery balance. Compare to the analytic reference at 10 ms using declared residual limits of 0.01 m/s, 0.1 m and 10 J. Repeat nominal; exercise rest and drag cases. Retain package/environment metadata and numerical residuals. See [Chrono body API](https://api.projectchrono.org/9.0.0/classchrono_1_1_ch_body.html), [installation](https://api.projectchrono.org/9.0.0/pychrono_installation.html) and [runtime workflow](../.github/workflows/chrono-runtime.yml).
+
+The two experiments do not establish an integrated FMI-to-Chrono closed-loop system. Provider run artifacts, independent review, dependency/license decisions and calibrated physical correlation remain necessary.

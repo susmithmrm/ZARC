@@ -1,17 +1,24 @@
-# Remaining work: evidence-based progress
+# Implementation status and open gates
 
-Current reference candidates include host and upstream virtual ECU execution, recorded 3D observation, VSS signal mapping and distinct MDF readback. [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv) accounts for every current requirement: 67 have at least one scoped executable or verification candidate path (previously 65); 262 have no established implementation mapping. The count includes partial paths, not completed requirements. The historical proposal links remain unchanged in IMPLEMENTATION-ALLOCATION.csv. Every acceptance remains NOT RUN and independent review OPEN.
+The authoritative development inventory is [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv). At the source revision 15efabb9709f1a926394f1ae5d592027aa6af9f8 (2026-12-02), it records 329 candidate obligations: 67 with scoped executable or verification candidate paths and 262 unmapped. Every acceptance is NOT RUN; independent review is OPEN. A partial mapping is not a completed requirement.
 
-[PORT-PROGRESS.csv](../requirements/PORT-PROGRESS.csv) records a proposed replacement or historical-only disposition for every one of the 25 deferred incoming paths. Ten feature paths have scoped replacements; recorded 3D visualization, finite SSE replay, coordinated two-participant SIL Kit and distinct MDF reader now have scoped paths. Running synthetic C-to-browser observation, source-built FMI and coupled Chrono now have verified scoped paths; full coupled simulation across providers, calibrated geometry binding and public site deployment remain open. Historical-only means preserve provenance and re-evaluate relevant obligations, not automatically discard their requirements. Replacement candidates do not prove equivalence.
+The [port progress ledger](../requirements/PORT-PROGRESS.csv) records a proposed replacement or historical-only disposition for all 25 deferred paths; ten feature paths have scoped replacements. The source ledger, not the label, determines remaining obligations.
 
-## Physical verification and independent freeze
+## What can be demonstrated
 
-- ST Nucleo F446RE and NXP FRDM-K64F are build-only candidates; establish fixture, benign loads, instruments, calibration, safe test boundaries, configuration and source identity. Obtain responsible lab review before connecting to hardware; no vehicle actuator or safety decision is part of the current experiment.
-- For each selected physical test, record expected behavior, allocated numeric limits, actual traces, uncertainty, deviations and reviewer decision. Host execution does not meet HIL acceptance.
-- Independent industry confirmation: prioritize representative OEM, Tier 1/2, semiconductor, commercial/off-highway, tools, repair and assurance stakeholders. Use existing stakeholder coverage and source registers, not invented partner statements.
-- Independent semantic review: for each row confirm necessity, atomicity, conflict/overlap, scope and measurable acceptance; preserve predecessor dispositions. Use the existing REVIEW-PLAN.csv. Qualified reviewers must check the applicable licensed standards and product allocation. An internal model review is not an independent verdict.
-- Requirements 2.0.0 stays PREPARATION_NOT_FROZEN; keep the published tag unchanged. Run the existing candidate and allocation checks. No release may imply acceptance merely because code or tests are present.
+Portable C logic, single-node composition, host and Zephyr virtual replay, QEMU and Renode candidate execution, SIL Kit recording exchange and coordinated participants, recorded and running local observation, finite SSE replay, seeded host scenario variation, ordered observation epoch contract, MDF cross-reader comparison, narrow VSS mapping, synthetic plant and upstream FMI/Chrono reference candidates, engineering facts, change impact, offline topology, host endurance/structural coverage, scoped supplier evidence, conservative correlation, incident reproduction and logical coordination. These have distinct scopes and evidence maturity. Compare exact-revision artifacts through [provider inventory](provider-inventory.md).
 
-The host, Zephyr native_sim, QEMU, Renode and coordinated SIL Kit CI candidates compare the same four logical scenarios; see [provider inventory](provider-inventory.md) for same-revision reconciliation. Two physical target builds are build-only, not physical execution. Public evidence expanded to 63/69 stakeholder entries. See [review readiness](review-readiness.md) for the physical and independent review entry package and fail-closed preparation preflight.
+The combined virtual provider workflow, running synthetic C-to-browser observation, source-built FMI and coupled Chrono have scoped verification paths. Consult their exact workflow artifacts; this does not establish a fully coupled vehicle model or physical validation.
 
-See [parallel engineering increments](parallel-engineering.md) for executable engineering fact conflict detection, conservative change impact and offline topology reconciliation. All acceptance and independent review remain OPEN.
+## Priorities
+
+| Priority | Work | Evidence needed |
+|---|---|---|
+| 1 | Same-revision provider evidence | Actual artifacts, source and configuration identity, oracle comparison; cross-provider seeded execution remains open |
+| 1 | Requirements coverage and review | Resolve unmapped and partial paths, independent necessity and applicability decisions |
+| 1 | Physical verification | Approved benign fixtures, board execution, calibrated measurements, comparison with virtual reference |
+| 2 | Integrated vehicle experiment | Actual component-to-geometry allocation, coupled models, representative signals and feedback |
+| 2 | Engineering lifecycle | Explicit multi-node allocation, communication, authority, recovery, security and evidence reuse |
+| 2 | Comparative evaluation | Equivalent workload, exact baselines, measured effort, uncertainty and independent review |
+
+The proposed ST and NXP boards are build-only candidates. No HIL or qualified timing claim exists. Public stakeholder evidence covers 63 of 69 entries, not customer endorsement. Requirements 2.0.0 remains not frozen. See [review readiness](review-readiness.md), [freeze gates](requirements-v2/FREEZE-GATES.md) and [physical targets](physical-build-candidates.md).

@@ -1,10 +1,12 @@
-# Zephyr experiment
+# Native Zephyr execution
 
-Use a Zephyr 4.2.0 workspace with its documented host tools and native simulator prerequisites. From that workspace, with ZARC available at an absolute path:
+ZARC uses native Zephyr scheduling and timing facilities; the portable thermal function has no kernel dependency. Use a Zephyr 4.2.0 workspace and its supported host tools.
 
 ```sh
 west build -b native_sim/native/64 /path/to/ZARC/ports/zephyr
 west build -t run
 ```
 
-The application uses Zephyr uptime and thread sleep. It does not establish a periodic deadline, measure worst-case execution time, use a physical driver or implement a hardware safety mechanism. The native simulator run may require termination after the application thread finishes. Record the resolved Zephyr commit, toolchain and board configuration for each experiment. No physical target is admitted.
+The basic application uses uptime and thread sleep. It may require termination after the application thread finishes. The separate replay application in replay/ exercises the common logical fixture under Ztest. See the [native workflow](../../.github/workflows/native-replay.yml) and [reference laboratory](../../docs/reference-lab.md) for exact comparison and retained artifacts.
+
+QEMU and Renode run provider-specific Zephyr builds. The [physical target matrix](../../docs/physical-build-candidates.md) establishes build candidates only. Record the resolved west manifest, board, toolchain, configuration and executable identity. Neither virtual execution nor compilation establishes WCET, physical I/O, hardware safety or production admission.

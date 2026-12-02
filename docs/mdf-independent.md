@@ -1,4 +1,9 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Independent MDF reader candidate
-ZARC-CON-033: use asammdf 8.8.26 to write existing reference records and mdfreader 4.5 as a distinct parser in a separate environment. Compare all eight exact integer channels, widths, signedness, units and common relative logical time. The CI fixture produces actual C records in four scenarios and rejects an incorrect source/measurement pairing. Record both resolved Python environments and raw files. Use only locally generated reference files, not unknown input. The consumer license and its dependencies require review before redistribution; no vendoring or runtime dependency. See https://pypi.org/project/mdfreader/4.5/ and https://www.asam.net/standards/detail/mdf/. Successful CI is scoped cross-reader evidence, not formal MDF conformance or independent human acceptance. Metadata-comment semantic review and broader MDF layouts remain open.
+# MDF exchange and distinct-reader comparison
+
+Candidate ZARC-CON-033 compares locally generated MDF recordings through two separate implementations: asammdf 8.8.26 writes the reference file; mdfreader 4.5 reads it in a separate environment. Compare all eight integer channels, widths, signedness, units and common relative logical time.
+
+The [reference laboratory](reference-lab.md) describes the writer. The [independent-reader workflow](../.github/workflows/mdf-independent.yml) produces real C records for four scenarios and rejects incorrect source/measurement pairing. Retain raw files, resolved environments and comparison reports. Use only locally generated reference files, not unknown input.
+
+See [ASAM MDF](https://www.asam.net/standards/detail/mdf/) and [mdfreader](https://pypi.org/project/mdfreader/4.5/). Review the reader's license and dependencies before redistribution. No embedded dependency or vendored provider is introduced. Passing this fixture is scoped distinct-reader evidence, not formal MDF conformance or independent human acceptance. Metadata-comment semantic review and broader MDF layouts remain open.

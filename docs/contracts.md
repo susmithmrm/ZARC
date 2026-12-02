@@ -1,23 +1,29 @@
-# Interface and composition contracts
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Interface contracts and local authority
 
-## Semantic identity
+A function interface specifies immutable identity, schema version, owner, direction, unit, range, quality, clock, freshness, ordering, error response and resource bound. Changed semantics require explicit compatibility decisions; matching names do not prove compatibility. Bind logical identities to concrete instances, keep identifiers unique within their namespace and create a new session before sequence reuse. Comparing distinct clocks requires a synchronization and uncertainty model.
 
-A published interface must declare an immutable identifier, schema version, owner, direction, unit, range, quality model, time domain, maximum age, ordering rule, error behavior and resource bound. A schema change requires an explicit compatibility decision; matching field names alone do not establish compatibility.
+## Authority and execution
 
-A deployment binds logical identities to concrete instances. Numeric identifiers must be unique within their declared namespace. A producer restart establishes a new session before sequence numbers can be reused. Clocks from distinct domains cannot be compared without a documented synchronization and uncertainty model.
+A publication is not a command, and authentication alone is not permission. Requests require allocated capability, scope, validity interval, state preconditions and a local decision. Each physical output has one accountable owner; requested and observed behavior remain separate. Link loss requires a specified response.
 
-## Authority
+State has a single owner or reviewed synchronization. The native OS owns threads, priorities, interrupts and scheduling. Define bounds for activation, execution demand, jitter, memory, stack, queues, blocking and overload; justify dynamic allocation or unbounded operations in timing-sensitive paths.
 
-A data publication is not a command. An authenticated identity is not automatically authorized. A request requires a declared capability, scope, validity interval, state preconditions and local acceptance decision. A physical output has a single accountable owner. Feedback reports observed behavior separately from requested behavior. Loss of communication must trigger the response defined by the function's hazard and availability analysis.
+The [ordered observation candidate](seeded-epoch.md) implements explicit local epoch admission and rejects unadmitted/retired epochs, duplicate/decreasing sequence, decreasing logical time and wrap within a session. This is not authenticated session establishment, persistent replay protection or vehicle authorization.
 
-## Execution
+## Executable thermal contract
 
-Function state has an explicit owner. Concurrent access requires a reviewed synchronization model. Periodic activation, priority, interrupt handling and scheduling belong to the native execution environment. Define maximum execution demand, activation jitter, memory, stack, queue depth, blocking and overload response per configuration. Dynamic allocation and unbounded queues in timing-sensitive paths require explicit justification.
+The caller initializes and serializes access to the state. Each invocation supplies a sample on the same monotonic millisecond clock as invocation time.
 
-## Thermal experiment contract
+| Property | Behavior |
+|---|---|
+| Temperature | Integer millidegrees Celsius, inclusive -40000 to 125000 |
+| Sequence and time | Strictly increasing sequence within session; nondecreasing measured time |
+| Age | Future and over-age samples rejected; configured maximum age is inclusive |
+| Demand | 0 or 1000 permille; on threshold inclusive, off threshold inclusive; hysteresis between |
+| Initialization and detected faults | Demand 1000; faults latch until explicit reinitialization |
 
-The caller initializes a state object before use and serializes all access. Every step consumes a new temperature sample. The sample and invocation time share a monotonic millisecond clock. Temperature is in milli-degrees Celsius and accepted in [-40000, 125000]. Sequence numbers must increase strictly within the session; measured time must not decrease. Samples dated in the future or older than the configured maximum age are rejected. The maximum age itself is inclusive.
+The response is a reference policy, not a vehicle safe-state decision. A missed invocation cannot generate a new output; independent supervision is outside this function. The C structure layout is in-process only, not a wire format, persistence format or ABI guarantee. Reinitialization is a trusted caller action, not an authorization service.
 
-Demand is 0 or 1000 permille. At or above the on threshold it becomes 1000; at or below the off threshold it becomes 0; between thresholds it retains its previous value. Initial demand is 1000. Any detected fault latches demand at 1000 until explicit reinitialization by the caller. This is a chosen simulation response, not a vehicle safe state. No output is produced when the caller fails to invoke the function; a real deployment needs independent supervision.
-
-The C structure layout is an in-process interface only. It is not a wire format, persistent format, ABI guarantee or proof of isolation. Do not expose the state object to untrusted writers. Reinitialization is a trusted caller action, not an authorization service.
+See the [public interface](../include/zarc/control.h), [implementation](../src/control.c), [control tests](../tests/control_test.c) and [composition model](composition.md).

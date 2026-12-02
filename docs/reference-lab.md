@@ -1,31 +1,47 @@
-# Native reference lab: recorded execution and offline observation
+# Reference laboratory
 
-The first provider is the actual portable C thermal reference compiled for a host. It is not a new simulation engine. The fixed nominal, stale, invalid-quality and duplicate-sequence scenarios run the same domain function, with logical milliseconds and independent expected outputs. No physical plant, network transport, actuator, security service or hardware timing is modeled. No independent simulator or physical bench is admitted yet.
+The laboratory provides comparable experiments around the same portable C thermal function. It uses existing execution environments instead of implementing another simulator. The shared fixture in [reference_scenario.h](../examples/thermal/reference_scenario.h) defines nominal, stale, invalid-quality and duplicate-sequence scenarios with logical timestamps.
 
-From a clean full checkout:
+## Host baseline
 
-    cmake -S . -B build
-    cmake --build build
-    ctest --test-dir build --output-on-failure
-    python tools/reference_lab.py build/zarc_record nominal build/record.json
-    python tools/recording_view.py build/record.json build/record.html
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+python tools/reference_lab.py build/zarc_record nominal build/record.json
+python tools/recording_view.py build/record.json build/record.html
+```
 
-On Windows use the appropriate executable path (for multi-config generators, e.g. build/Debug/zarc_record.exe). Open the generated HTML locally. It shows actual recorded C output, raw sample metadata, quality, demand and fault, with no interpolation or physical vehicle claim.
+Use the actual executable path on Windows (for example build/Debug/zarc_record.exe). The viewer shows recorded raw values, quality, demand and fault without interpolation. Recorded binary and source identities do not by themselves prove build provenance.
 
-Optional MDF: use a separate Python environment with the previously selected asammdf 8.8.26 provider and its dependencies, subject to license review. No embedded dependency is added. See [ASAM MDF](https://www.asam.net/standards/detail/mdf/) and [provider API](https://asammdf.readthedocs.io/en/stable/api.html).
+## Native and virtual ECU execution
 
-    python -m pip install asammdf==8.8.26
-    python tools/mdf_recording.py build/record.json build/record.mf4
-    python tests/test_mdf_recording.py build/zarc_record
+| Provider | Reference path | Scope |
+|---|---|---|
+| Host C | [recording tool](../tools/reference_lab.py) | Portable domain logic and oracle |
+| Zephyr native_sim | [native replay workflow](../.github/workflows/native-replay.yml) | Zephyr 4.2.0, native_sim/native/64, common Ztest |
+| QEMU | [QEMU workflow](../.github/workflows/qemu-reference.yml) | Zephyr v4.2.0, SDK 0.17.2, qemu_cortex_m3, executed Twister suite |
+| Renode | [Renode reference](renode-reference.md) | STM32F4 Discovery virtual platform |
+| SIL Kit | [coordinated reference](silkit-coordinated.md) | Separate virtual participants and explicit logical-time consumption |
 
-MDF 4.10 contains exact integer raw inputs, logical time, generation, input quality, simulated demand and fault; the writer checks a same-provider round trip before exclusive output publication. This is not independent-reader conformance. The recorded binary digest and checkout commit are observations, not proof the binary was built from that commit; use a controlled clean build and retain build configuration. Input values are raw observations, not necessarily valid or physically meaningful. The format is offline only; no live telemetry, multi-node simulator, 3D vehicle twin, independent MDF reader or physical acceptance is claimed.
+Each execution retains its own identity and actual frames. Native and QEMU compare the common scenarios to host frames and the independent oracle; QEMU requires passing execution, project marker and complete logs. Compare only artifacts from the same checkout using the [provider inventory](provider-inventory.md). Physical timing and device fidelity remain unproven.
 
-Next admission: select maintained Renode/QEMU/SIL Kit providers using the same logical scenario, record their exact versions and fidelity, and demonstrate independent execution and physical comparison. Do not invent a competing engine.
+The [combined workflow](combined-provider.md) runs all four upstream virtual providers on one revision. Separate [host measurements](host-measurement.md) record repeated subprocess workloads and structural coverage; they are not MCU timing evidence.
 
-## Native Zephyr replay
+## Deterministic scenario variation
 
-The shared logical inputs live in examples/thermal/reference_scenario.h. The separate Zephyr Ztest application in ports/zephyr/replay uses the same portable C control function and input fixture; it sleeps via native kernel APIs but uses explicitly logical input times for comparison. The CI job builds against Zephyr 4.2.0, records the resolved revision and frozen manifest, executes native_sim/native/64 and checks all four scenarios against the independent oracle and host frames. The native output is stored as schema 2 with provider identity, not relabeled host data. It can be rendered by the same offline view and exported by the optional MDF writer. See [Zephyr native_sim documentation](https://docs.zephyrproject.org/4.2.0/boards/native/native_sim/doc/index.html). This is not a second MCU emulator, vehicle plant, measured WCET or physical acceptance. Renode, QEMU, SIL Kit and independent physical benches remain open.
+The [seeded scenario candidate](seeded-epoch.md) varies host inputs with a versioned uint32 generator, checks the stimulus and fixed oracle, and retains seed identity. It is not yet a cross-provider seeded experiment. The same guide describes a separate local ordered-observation epoch contract.
 
-## QEMU provider candidate
+## Observation and exchange
 
-The same Zephyr replay Ztest is selected by upstream Twister on qemu_cortex_m3, using the upstream Zephyr v4.2.0 workspace and SDK 0.17.2 Arm toolchain. The comparison tool requires a passing executed Twister suite, successful project marker, complete actual execution log and exact host/oracle frame agreement. It records the ELF, manifest, log and report digests and keeps emulator evidence separate. The workflow is a candidate until actual CI execution passes. This does not establish physical timing, full device fidelity, independent admission, Renode, SIL Kit or HIL. No emulator engine is implemented in ZARC.
+Use the [recorded 3D twin](twin-reference.md), [running reference](live-reference.md) or [finite SSE](recording-stream.md) depending on the observation mode. These are local read-only reference facilities.
+
+Optional MDF 4.10 export uses a separate environment with asammdf 8.8.26, subject to dependency review.
+
+```sh
+python -m pip install asammdf==8.8.26
+python tools/mdf_recording.py build/record.json build/record.mf4
+python tests/test_mdf_recording.py build/zarc_record
+```
+
+The writer verifies its own round trip; [distinct-reader comparison](mdf-independent.md) is a separate scope. No formal MDF conformity, HIL, actual vehicle signals or accepted production configuration is claimed.
