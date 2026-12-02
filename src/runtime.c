@@ -86,7 +86,10 @@ static bool update_health(zarc_runtime *r,uint64_t now){
   if(!zarc_controller_ready(&r->controller,id,ready))return false;
  }
  highwater(r);
- return zarc_observation_stream_sync(&r->observations,&r->controller);
+ /* Export failure must not change local readiness or prevent effect release.
+  * Keep the stream unavailable until a new boot initializes its identity. */
+ if(!zarc_observation_stream_sync(&r->observations,&r->controller))r->observations.valid=false;
+ return true;
 }
 bool zarc_runtime_refresh(zarc_runtime *r,uint64_t now){
  return r&&r->running&&!r->suspended&&zarc_controller_tick(&r->controller,now)&&update_health(r,now);
@@ -176,13 +179,14 @@ bool zarc_runtime_read_update(const zarc_runtime *r,uint64_t now,zarc_update *u,
  *u=r->update_status;*rev=r->update_revision;*tick=r->update_tick;return true;
 }
 bool zarc_runtime_remote_ready(const zarc_runtime *r){
- return r&&r->running&&!r->suspended&&r->config.remote_enabled&&
+ return r&&r->running&&!r->suspended&&r->config.remote_enabled&&r->observations.valid&&
   zarc_composition_admits(&r->composition,1)&&zarc_composition_admits(&r->composition,2)&&
   (!r->config.remote_service||zarc_composition_admits(&r->composition,r->config.remote_service));
 }
 zarc_conn_status zarc_runtime_open(zarc_runtime *r,uint64_t session,uint64_t principal,uint8_t major,uint8_t minor,uint64_t now){
  if(!zarc_runtime_remote_ready(r))return ZARC_CONN_UNAVAILABLE;
  if(!zarc_controller_tick(&r->controller,now)||!update_health(r,now))return ZARC_CONN_INVALID;
+ if(!zarc_runtime_remote_ready(r))return ZARC_CONN_UNAVAILABLE;
  return zarc_controller_open(&r->controller,session,principal,major,minor,now);
 }
 void zarc_runtime_disconnect(zarc_runtime *r){if(r)zarc_controller_disconnect(&r->controller);}
@@ -191,6 +195,7 @@ zarc_conn_status zarc_runtime_remote(zarc_runtime *r,const zarc_intent *q,bool a
  *effect=(zarc_controller_effect){0};
  if(!zarc_runtime_remote_ready(r))return ZARC_CONN_UNAVAILABLE;
  if(!zarc_controller_tick(&r->controller,now)||!update_health(r,now))return ZARC_CONN_INVALID;
+ if(!zarc_runtime_remote_ready(r))return ZARC_CONN_UNAVAILABLE;
  zarc_conn_status status=zarc_controller_request(&r->controller,q,authorized,known,age,now,reserved,effect);
  highwater(r);return status;
 }
