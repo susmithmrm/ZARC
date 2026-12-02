@@ -4,6 +4,7 @@
 
 No native configuration generation or physical authority. Native inventory extraction remains external.
 """
+from copy import deepcopy
 from graphlib import TopologicalSorter,CycleError
 from lab_recording import require
 from scoped_evidence import token,hexid,canonical,sha
@@ -62,7 +63,7 @@ def resolve(native,allocation):
                 (a["contract"],a["version"])==(z["contract"],z["version"]),"incompatible contract")
         local=components[src[0]]["node"]==components[sink[0]]["node"]
         require(route["transport"]==("LOCAL" if local else "OBSERVATION_LINK"),"transport placement")
-        connected.add(sink);routes.append(route)
+        connected.add(sink);routes.append({**route,"contract":{"id":a["contract"],"version":a["version"]}})
     require(required<=connected,"required input missing")
     graph={key:set() for key in domains}
     require(type(allocation["wake_dependencies"]) is list and len(allocation["wake_dependencies"])<=128,"wake inventory")
@@ -74,13 +75,13 @@ def resolve(native,allocation):
         require(a in graph and z in graph and z not in graph[a],"unknown or duplicate wake dependency");graph[a].add(z)
     try:order=list(TopologicalSorter({k:sorted(graph[k]) for k in sorted(graph)}).static_order())
     except CycleError as e:raise ValueError("wake dependency cycle") from e
-    return {"schema":1,"id":allocation["id"],"native_sha256":allocation["native_sha256"],
+    return deepcopy({"schema":1,"id":allocation["id"],"native_sha256":allocation["native_sha256"],
             "allocation_sha256":sha(canonical(allocation)),"source_commit":native["source_commit"],
             "native_source_sha256":native["source_sha256"],
             "nodes":[nodes[k] for k in sorted(nodes)],"components":[components[k] for k in sorted(components)],
             "resource_owners":[{"node":k[0],"resource":k[1],"component":v} for k,v in sorted(resources.items())],
             "routes":sorted(routes,key=lambda x:(x["source"],x["sink"])),
-            "wake_order":[list(k) for k in order],"qualification_asserted":False,"admission":"none"}
+            "wake_order":[list(k) for k in order],"qualification_asserted":False,"admission":"none"})
 
 def render(graph):
     """Deterministic plain-text architecture inventory from the resolved graph."""
@@ -88,7 +89,7 @@ def render(graph):
            "## Components"]
     for c in graph["components"]:lines.append("- "+c["id"]+"@"+c["version"]+" on "+c["node"]+" / "+c["power_domain"])
     lines.extend(["","## Routes"])
-    for r in graph["routes"]:lines.append("- "+".".join(r["source"])+" -> "+".".join(r["sink"])+" ("+r["transport"]+")")
+    for r in graph["routes"]:lines.append("- "+".".join(r["source"])+" -> "+".".join(r["sink"])+" ("+r["transport"]+", "+r["contract"]["id"]+"@"+r["contract"]["version"]+")")
     lines.extend(["","## Ownership"])
     for r in graph["resource_owners"]:lines.append("- "+r["node"]+"/"+r["resource"]+": "+r["component"])
     lines.extend(["","## Wake order","- "+" -> ".join("/".join(x) for x in graph["wake_order"]),"","Declared inventory only; no physical validation.",""])
