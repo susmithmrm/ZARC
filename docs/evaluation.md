@@ -12,6 +12,8 @@ The objective is measurable improvement in lifecycle engineering, not a universa
 
 Use identical functional behavior, comparable compiler settings, hardware, traffic, instrumentation and safety assumptions. Include integration work, not only microbenchmarks. Publish revisions, scripts, raw measurements, variance, failed trials and limitations. Do not treat simulated timing as hardware timing.
 
+For the first public portfolio benchmark under ZARC-VER-017, use a pinned native Zephyr workflow to isolate ZARC integration and repeat-verification effort. Separately compare the selected automotive workflow against a pinned, legally accessible AUTOSAR Classic reference at equivalent functionality, workload and assurance scope. Record exact versions, configuration, participant roles, manual steps, effort, uncertainty, and unavailable or negative results. Leave a comparison open when equivalence or lawful access is unresolved and identify the missing inputs.
+
 ## Experiment portfolio
 
 - Portable function: move one reviewed component between two MCU families; count changed source, integration hours, memory and verification work.

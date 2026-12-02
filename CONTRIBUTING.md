@@ -2,7 +2,7 @@
 
 Propose a change with a problem statement, affected requirement identifiers, alternatives, assumptions and a verification plan. Keep functional logic separate from operating-system and device ownership. Prefer bounded interfaces, explicit units and deterministic failure handling.
 
-Trace implementation and evidence to frozen Z12 IDs and exact configurations. Use the [published baseline change process](https://github.com/zarc-labs/ZARC/blob/f0ba658a7eab25bd46f705deddf9e4dcb538dbbd/docs/architecture/BASELINE.md) for normative changes and a reviewed pull request for integration.
+Trace implementation and evidence to frozen Z12 IDs and exact configurations. Use the [published baseline change process](https://github.com/zarc-labs/ZARC/blob/c0bd2c392af986df052a8f0bfbf2a965702c7801/docs/architecture/BASELINE.md) for normative changes and a reviewed pull request for integration.
 
 Every implementation change needs tests for nominal behavior, invalid inputs, boundary values and relevant failures. Document the configuration and environment used to collect evidence. A passing test is not a safety approval.
 

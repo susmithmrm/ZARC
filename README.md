@@ -4,7 +4,7 @@ ZARC is an open engineering foundation for vehicle software that must remain dep
 
 The engineering objective is to reduce lifecycle costs while preserving timing, isolation, local authority and recoverability. ZARC uses native Zephyr for embedded real-time execution and keeps portable function logic and typed contracts independent of the runtime.
 
-The [published Z12 requirements baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) governs this implementation. The [branch-local proposals](requirements/README.md) record design ideas and candidate evidence.
+The [published Z12 requirements baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) governs this implementation. The [branch-local proposals](requirements/README.md) record design ideas and candidate evidence.
 
 ## Engineering entry points
 
