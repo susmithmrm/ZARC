@@ -34,7 +34,7 @@ def replay(executable,elf,host,zephyr_commit,manifest,output):
     require(0<elf.stat().st_size<=32*1024*1024 and 0<manifest.stat().st_size<=1024*1024,"input size")
     version=subprocess.run([str(executable),"--version"],capture_output=True,text=True,timeout=10,check=True)
     identity=(version.stdout+version.stderr).strip()
-    require(re.search(r"\b1\.16\.0(?:\.|\b)",identity) is not None,"Renode version mismatch")
+    require(re.search(r"\b1\.16\.0(?:\.|\b)",identity) is not None,"Renode version mismatch: "+repr(identity[:1000]))
     elf_hash=digest(elf); manifest_hash=digest(manifest)
     with tempfile.TemporaryDirectory(prefix="zarc-renode-") as directory:
         root=Path(directory)
@@ -50,10 +50,10 @@ def replay(executable,elf,host,zephyr_commit,manifest,output):
             'emulation RunFor "2.0"\n'
             'quit\n',encoding="utf-8")
         with (root/"monitor.log").open("wb") as stream:
-            subprocess.run([str(executable),"--disable-xwt","--plain","--console",str(script)],
+            subprocess.run([str(executable),"--disable-xwt","--plain","--console","--execute",f"include @{script}"],
                            cwd=root,stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT,
                            timeout=120,check=True)
-        require(uart.is_file() and 0<uart.stat().st_size<=65536,"missing or oversized UART log")
+        require(uart.is_file() and 0<uart.stat().st_size<=65536,"missing or oversized UART log; monitor tail: "+(root/"monitor.log").read_text(encoding="utf-8",errors="replace")[-2000:])
         raw=uart.read_text(encoding="utf-8")
         require(digest(elf)==elf_hash and digest(root/"reference.elf")==elf_hash and
                 digest(manifest)==manifest_hash,"input identity changed")
