@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['lab/silkit/**','tools/silkit_reference.py','tools/silkit_coordinated.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      combined:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -58,3 +63,11 @@ jobs:
             silkit-source-commit.txt
             silkit-submodules.txt
           if-no-files-found: warn
+
+      - name: Retain same-run comparison input
+        if: ${{ inputs.combined == true }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: combined-silkit
+          path: build/silkit-coordinated-evidence/
+          if-no-files-found: error

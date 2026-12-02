@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Scoped evidence and correlation contract
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/scoped_evidence.py', 'tools/physical_correlation.py', 'tests/test_scoped_evidence.py', 'tools/lab_recording.py', '.github/workflows/scoped-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python tests/test_scoped_evidence.py

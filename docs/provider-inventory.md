@@ -10,4 +10,6 @@ python tools/provider_evidence.py HOST_DIRECTORY --native NATIVE_DIRECTORY --qem
 
 The host directory contains the four SCENARIO-host.json files from native replay or equivalent validated host runs. Each other directory is optional; missing evidence is reported MISSING. Obtain original artifacts from trusted execution workflows on the same checkout. Do not mix PR revisions.
 
+For concurrent native_sim, QEMU, Renode and coordinated SIL Kit execution on one checkout, use the [combined workflow](combined-provider.md). Its reconciliation fails if a required provider is missing.
+
 Retain the report hashes together with raw artifacts, configuration and source identity. Hashes document identity, not authenticated origin. The regression test uses synthetic provider reports with actual host records; it is not an independent provider execution. Consult the [provider inventory workflow](../.github/workflows/provider-inventory.yml) and [reference laboratory](reference-lab.md). A complete inventory does not imply hardware validation or requirement acceptance.

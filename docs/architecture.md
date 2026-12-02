@@ -27,6 +27,8 @@ flowchart TD
 | Seeded scenarios and epochs | [seeded reference](seeded-epoch.md) | Deterministic host stimuli and explicitly admitted local observation sessions |
 | Observation | [recording](recording-stream.md), [3D](twin-reference.md), [running reference](live-reference.md) | Read-only local synthetic observations |
 | Plant and semantics | [plant](plant-reference.md), [VSS](vss-mapping.md), [provider runtime](provider-runtime.md) | Narrow numerical and semantic reference candidates |
+| Logical coordination | [incident and coordination](incident-coordination.md) | Explicit readiness and epoch contracts; synthetic participants |
+| Evidence exchange | [scoped evidence](scoped-evidence.md) | Digest/scope checks, declared decisions and synthetic correlation |
 | Evidence | [provider inventory](provider-inventory.md), [engineering tools](parallel-engineering.md) | Comparable scoped artifacts, not automatic acceptance |
 
 ## Deployment patterns and design rules

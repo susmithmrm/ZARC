@@ -23,3 +23,5 @@ For ZARC-ENG-008 and ZARC-VER-021 reference cases:
 Each case declares id, paths, changed_requirements, affected_checks, unaffected_checks and unknown_checks. The three check sets must completely and disjointly partition the verification ID inventory; unknown is not unaffected. Each case must identify a change. Reports identify known misses, unnecessary known-unaffected selections, uncertain checks, unresolved triage and unknown paths; totals are counts across cases, not unique checks or effort savings.
 
 Synthetic labels test misses, false inclusions and malformed partitions. They do not prove a reviewed real corpus or authorize skipping CI. Compare with [evaluation strategy](evaluation.md) and [assurance](assurance.md).
+
+Related candidate contracts: [incident reproduction and logical coordination](incident-coordination.md), [scoped evidence and correlation](scoped-evidence.md), and [host measurement](host-measurement.md).

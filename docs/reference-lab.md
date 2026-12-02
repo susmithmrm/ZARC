@@ -26,6 +26,8 @@ Use the actual executable path on Windows (for example build/Debug/zarc_record.e
 
 Each execution retains its own identity and actual frames. Native and QEMU compare the common scenarios to host frames and the independent oracle; QEMU requires passing execution, project marker and complete logs. Compare only artifacts from the same checkout using the [provider inventory](provider-inventory.md). Physical timing and device fidelity remain unproven.
 
+The [combined workflow](combined-provider.md) runs all four upstream virtual providers on one revision. Separate [host measurements](host-measurement.md) record repeated subprocess workloads and structural coverage; they are not MCU timing evidence.
+
 ## Deterministic scenario variation
 
 The [seeded scenario candidate](seeded-epoch.md) varies host inputs with a versioned uint32 generator, checks the stimulus and fixed oracle, and retains seed identity. It is not yet a cross-provider seeded experiment. The same guide describes a separate local ordered-observation epoch contract.

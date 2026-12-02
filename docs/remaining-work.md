@@ -1,12 +1,14 @@
 # Implementation status and open gates
 
-The authoritative development inventory is [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv). At the source revision e136d7ae8f07bd54a1a2e7d532636e80c3909537 (2026-12-02), it records 329 candidate obligations: 65 with scoped executable or verification candidate paths and 264 unmapped. Every acceptance is NOT RUN; independent review is OPEN. A partial mapping is not a completed requirement.
+The authoritative development inventory is [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv). At the source revision 15efabb9709f1a926394f1ae5d592027aa6af9f8 (2026-12-02), it records 329 candidate obligations: 67 with scoped executable or verification candidate paths and 262 unmapped. Every acceptance is NOT RUN; independent review is OPEN. A partial mapping is not a completed requirement.
 
 The [port progress ledger](../requirements/PORT-PROGRESS.csv) records a proposed replacement or historical-only disposition for all 25 deferred paths; ten feature paths have scoped replacements. The source ledger, not the label, determines remaining obligations.
 
 ## What can be demonstrated
 
-Portable C logic, single-node composition, host and Zephyr virtual replay, QEMU and Renode candidate execution, SIL Kit recording exchange and coordinated participants, recorded and running local observation, finite SSE replay, seeded host scenario variation, ordered observation epoch contract, MDF cross-reader comparison, narrow VSS mapping, synthetic plant and upstream FMI/Chrono reference candidates, engineering facts, change impact and offline topology. These have distinct scopes and evidence maturity. Compare exact-revision artifacts through [provider inventory](provider-inventory.md).
+Portable C logic, single-node composition, host and Zephyr virtual replay, QEMU and Renode candidate execution, SIL Kit recording exchange and coordinated participants, recorded and running local observation, finite SSE replay, seeded host scenario variation, ordered observation epoch contract, MDF cross-reader comparison, narrow VSS mapping, synthetic plant and upstream FMI/Chrono reference candidates, engineering facts, change impact, offline topology, host endurance/structural coverage, scoped supplier evidence, conservative correlation, incident reproduction and logical coordination. These have distinct scopes and evidence maturity. Compare exact-revision artifacts through [provider inventory](provider-inventory.md).
+
+The combined virtual provider workflow, running synthetic C-to-browser observation, source-built FMI and coupled Chrono have scoped verification paths. Consult their exact workflow artifacts; this does not establish a fully coupled vehicle model or physical validation.
 
 ## Priorities
 

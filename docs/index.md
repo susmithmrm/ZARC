@@ -10,6 +10,7 @@ ZARC is an engineering platform for assembling, executing and verifying automoti
 - [Contracts](contracts.md): identities, data, time, local authority and resources.
 - [Composition](composition.md): deterministic resolution of a single-node plan.
 - [Engineering facts, change impact and topology](parallel-engineering.md): scoped engineering tools.
+- [Scoped evidence and correlation](scoped-evidence.md), [incident reproduction and logical coordination](incident-coordination.md), and [host measurement and coverage](host-measurement.md).
 - [Delivery sequence](delivery.md) and [comparative evaluation](evaluation.md): proposed development and assessment.
 
 ## Run and observe
@@ -17,6 +18,7 @@ ZARC is an engineering platform for assembling, executing and verifying automoti
 - [Demonstration](demo.md) and [reference laboratory](reference-lab.md).
 - [Zephyr](../ports/zephyr/README.md), [Renode](renode-reference.md), [SIL Kit recording exchange](silkit-reference.md), [coordinated SIL Kit](silkit-coordinated.md).
 - [Seeded scenarios and ordered observation epochs](seeded-epoch.md): reproducible input variation and local session semantics.
+- [Combined provider execution](combined-provider.md): one workflow, four virtual providers and same-run reconciliation.
 - [Provider evidence inventory](provider-inventory.md): same-revision comparisons.
 - [Recorded 3D observation](twin-reference.md), [running observation](live-reference.md), [finite recording stream](recording-stream.md), [independent MDF reader](mdf-independent.md).
 - [Synthetic plant](plant-reference.md), [FMI](fmi-reference.md), [provider runtime](provider-runtime.md), [VSS mapping](vss-mapping.md) and [VSS plant](vss-plant.md).
