@@ -11,8 +11,9 @@ from fmi_reference import compare,review_archive,DT,STEPS
 from lab_recording import digest
 class Reference(unittest.TestCase):
     def test_grid(self):
-        good=[(i*DT,math.exp(-i*DT)) for i in range(STEPS+1)]
+        good=[(i*DT,(1-DT)**i) for i in range(STEPS+1)]
         self.assertEqual(len(compare(good)),STEPS+1)
+        with self.assertRaises(ValueError):compare([(i*DT,math.exp(-i*DT)) for i in range(STEPS+1)])
         for bad in (good[:-1],good[:2]+[(1,0)]+good[3:],good[:10]+[(.1,100)]+good[11:]):
             with self.assertRaises(ValueError):compare(bad)
     def test_archive(self):
