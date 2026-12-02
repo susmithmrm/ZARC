@@ -2,6 +2,8 @@ version = 1
 
 [[annotations]]
 path = [
+  ".github/workflows/physical-build-matrix.yml",
+  "docs/physical-build-candidates.md",
   "tools/engineering_facts.py",
   "tests/test_engineering_facts.py",
   "tools/change_impact.py",
