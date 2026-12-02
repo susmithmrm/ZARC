@@ -21,14 +21,16 @@ class Exchange(unittest.TestCase):
         with self.assertRaises(ValueError):metadata_view(p,"supplier-b",[g,g])
     def test_conformance_and_record(self):
         data=json.loads(FIXTURE.read_text())
-        r=conformance(data,sha(canonical(data)))
+        r=conformance(data,sha(canonical(data)),"sample","1.0.0")
         self.assertEqual(r["status"],"COMPATIBLE_WITH_FIXTURE")
         bad=copy.deepcopy(data);bad["node"]["memory_bytes"]=1
-        f=conformance(bad,sha(canonical(bad)))
+        f=conformance(bad,sha(canonical(bad)),"sample","1.0.0")
         self.assertEqual(f["status"],"INCOMPATIBLE_WITH_FIXTURE")
         for disposition,report in (("FIXTURE_COMPATIBLE",r),("FIXTURE_INCOMPATIBLE",f),("WITHDRAWN",None),("UNREVIEWED",None)):
-            e=ecosystem_record("module","1.0.0","composition-v2-local",disposition,report)
+            e=ecosystem_record("sample","1.0.0","composition-v2-local",disposition,report)
             self.assertFalse(e["endorsement"]);self.assertFalse(e["qualification_asserted"])
-        with self.assertRaises(ValueError):ecosystem_record("module","1.0.0","composition-v2-local","FIXTURE_COMPATIBLE",f)
-        with self.assertRaises(ValueError):conformance(data,"0"*64)
+        with self.assertRaises(ValueError):ecosystem_record("sample","1.0.0","composition-v2-local","FIXTURE_COMPATIBLE",f)
+        with self.assertRaises(ValueError):conformance(data,"0"*64,"sample","1.0.0")
+        with self.assertRaises(ValueError):conformance(data,sha(canonical(data)),"other","1.0.0")
+        with self.assertRaises(ValueError):ecosystem_record("sample","2.0.0","composition-v2-local","FIXTURE_COMPATIBLE",r)
 if __name__=="__main__":unittest.main()
