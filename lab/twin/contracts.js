@@ -25,7 +25,21 @@ export function validateRecord(r){
 
 const list=(v,max)=>{check(Array.isArray(v)&&v.length<=max,"geometry array bounds");return v};
 const idx=(i,n)=>int(i,0,n-1);
-const noExtra=(o,keys)=>check(o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)),"unsupported geometry property: "+(o&&typeof o==="object"?Object.keys(o).filter(k=>!keys.includes(k)).join(","):"not object"));
+// glTF extras are inert metadata; bound their shape and exclude special object keys.
+function checkExtras(value,depth=0){
+  check(depth<=4,"geometry extras depth");
+  if(value===null||typeof value==="boolean")return;
+  if(typeof value==="number"){check(Number.isFinite(value),"geometry extras number");return}
+  if(typeof value==="string"){check(value.length<=512,"geometry extras string");return}
+  check(typeof value==="object","geometry extras type");
+  if(Array.isArray(value)){check(value.length<=32,"geometry extras count");for(const v of value)checkExtras(v,depth+1);return}
+  const keys=Object.keys(value);check(keys.length<=32&&keys.every(k=>/^[A-Za-z0-9_.-]{1,64}$/.test(k)&&!["__proto__","prototype","constructor"].includes(k)),"geometry extras keys");
+  for(const k of keys)checkExtras(value[k],depth+1);
+}
+const noExtra=(o,keys)=>{
+  check(o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)||k==="extras"),"unsupported geometry property: "+(o&&typeof o==="object"?Object.keys(o).filter(k=>!keys.includes(k)&&k!=="extras").join(","):"not object"));
+  if(Object.hasOwn(o,"extras"))checkExtras(o.extras);
+};
 export function inspectAsset(buffer){
   check(buffer instanceof ArrayBuffer&&buffer.byteLength>0&&buffer.byteLength<=MAX_ASSET,"asset size");
   const view=new DataView(buffer);
