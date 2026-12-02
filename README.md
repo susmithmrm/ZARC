@@ -32,7 +32,7 @@ The reference thermal controller consumes temperature samples, validates time, s
 
 ## Engineering scope
 
-The repository includes executable composition, virtual ECU, recording, 3D observation, semantic signal mapping, plant-model and engineering evidence candidates. Their scope and dependencies differ; the presence of code or a passing workflow is not requirement acceptance, physical qualification or regulatory compliance.
+The repository includes executable composition, virtual ECU, recording, 3D observation, seeded scenario variation, ordered observation epochs, semantic signal mapping, plant-model and engineering evidence candidates. Their scope and dependencies differ; the presence of code or a passing workflow is not requirement acceptance, physical qualification or regulatory compliance.
 
 The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains authoritative. The [2.0.0 candidate](docs/requirements-v2/Z12.csv) is under review. Its [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) distinguishes scoped implementation paths from unmapped obligations. See [remaining work](docs/remaining-work.md) for the next gates.
 

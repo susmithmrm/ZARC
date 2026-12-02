@@ -26,6 +26,10 @@ Use the actual executable path on Windows (for example build/Debug/zarc_record.e
 
 Each execution retains its own identity and actual frames. Native and QEMU compare the common scenarios to host frames and the independent oracle; QEMU requires passing execution, project marker and complete logs. Compare only artifacts from the same checkout using the [provider inventory](provider-inventory.md). Physical timing and device fidelity remain unproven.
 
+## Deterministic scenario variation
+
+The [seeded scenario candidate](seeded-epoch.md) varies host inputs with a versioned uint32 generator, checks the stimulus and fixed oracle, and retains seed identity. It is not yet a cross-provider seeded experiment. The same guide describes a separate local ordered-observation epoch contract.
+
 ## Observation and exchange
 
 Use the [recorded 3D twin](twin-reference.md), [running reference](live-reference.md) or [finite SSE](recording-stream.md) depending on the observation mode. These are local read-only reference facilities.

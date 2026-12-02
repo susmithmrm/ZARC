@@ -24,6 +24,7 @@ flowchart TD
 | Portable function | [src/control.c](../src/control.c), [public header](../include/zarc/control.h) | Single-owner thermal reference, no physical output |
 | Composition | [tools/compose.py](../tools/compose.py) | Typed, exact-version, single-node plan; admission none |
 | Native and virtual execution | [ports/zephyr](../ports/zephyr/README.md), [reference laboratory](reference-lab.md) | Shared logical fixture; provider-specific identity retained |
+| Seeded scenarios and epochs | [seeded reference](seeded-epoch.md) | Deterministic host stimuli and explicitly admitted local observation sessions |
 | Observation | [recording](recording-stream.md), [3D](twin-reference.md), [running reference](live-reference.md) | Read-only local synthetic observations |
 | Plant and semantics | [plant](plant-reference.md), [VSS](vss-mapping.md), [provider runtime](provider-runtime.md) | Narrow numerical and semantic reference candidates |
 | Evidence | [provider inventory](provider-inventory.md), [engineering tools](parallel-engineering.md) | Comparable scoped artifacts, not automatic acceptance |

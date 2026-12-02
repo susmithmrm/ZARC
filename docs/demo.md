@@ -27,6 +27,8 @@ python tools/recording_view.py build/record.json build/record.html
 
 On Windows use the actual executable location, for example build/Debug/zarc_record.exe. Repeat with stale, invalid and duplicate scenarios, selecting distinct output filenames. Open the generated HTML locally. Explain the raw sample, logical time, quality, demand and fault; the demand is simulated.
 
+For reproducible seeded stimulus variation, follow the [seeded scenario guide](seeded-epoch.md). The seeded host fixture is separate from the fixed cross-provider comparison.
+
 ## 3. Observe in 3D or stream
 
 Follow [recorded 3D observation](twin-reference.md) for the local browser lab, [running reference](live-reference.md) for paced actual C execution on Linux, and [finite SSE replay](recording-stream.md) for immutable recorded frames. Replay completion and live execution completion are different events. The geometry is illustrative, not calibrated; no control route exists.

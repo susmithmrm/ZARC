@@ -10,6 +10,8 @@ A publication is not a command, and authentication alone is not permission. Requ
 
 State has a single owner or reviewed synchronization. The native OS owns threads, priorities, interrupts and scheduling. Define bounds for activation, execution demand, jitter, memory, stack, queues, blocking and overload; justify dynamic allocation or unbounded operations in timing-sensitive paths.
 
+The [ordered observation candidate](seeded-epoch.md) implements explicit local epoch admission and rejects unadmitted/retired epochs, duplicate/decreasing sequence, decreasing logical time and wrap within a session. This is not authenticated session establishment, persistent replay protection or vehicle authorization.
+
 ## Executable thermal contract
 
 The caller initializes and serializes access to the state. Each invocation supplies a sample on the same monotonic millisecond clock as invocation time.
