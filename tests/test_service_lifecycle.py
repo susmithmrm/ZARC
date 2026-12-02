@@ -30,10 +30,15 @@ class Fixture(unittest.TestCase):
         s.stop(27);s.startup(True,True,28);self.assertEqual(s.state,"STARTING")
         s.reset("epoch-b","DECLARED_RESET",True,29)
         self.assertEqual(s.snapshot()["retained_state"],"NOT_REUSED")
+        self.assertTrue(s.snapshot()["retained_declared_valid"])
         s.startup(True,True,30)
         with self.assertRaises(ValueError):s.initialization("epoch-a","sensor","OK",30)
         with self.assertRaises(ValueError):s.reset("epoch-a","UNKNOWN",False,31)
     def test_catalog(self):
+        items=[desc("a",[])];s=Lifecycle(items,"epoch-a",20)
+        items[0]["deadline_ms"]=100
+        s.startup(True,True,0);s.tick(11)
+        self.assertEqual(s.state,"UNAVAILABLE")
         for items in ([desc("a",["b"])],[desc("a",["b"]),desc("b",["a"])]):
             with self.assertRaises(ValueError):Lifecycle(items,"epoch-a",20)
         with self.assertRaises(ValueError):Lifecycle([desc("a",[])],"epoch-a",9)
