@@ -373,6 +373,8 @@ path = [
   "tools/project_status.py",
   "tools/supplier_admission.py",
   "tools/target_manifest.py",
+  "tools/lab/virtual_subscription.py",
+  "tests/virtual_subscription_test.py",
   "tools/lab/telemetry_bridge.py",
   "tools/timing_analysis.py",
   "tools/timing_evidence.py",
