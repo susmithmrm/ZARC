@@ -43,6 +43,8 @@ path = [
   "tests/m03_gap_inventory_test.py",
   "tools/cosimulation_evidence.py",
   "tests/cosimulation_evidence_test.py",
+  "tools/lab/virtual_advice.py",
+  "tests/virtual_advice_test.py",
   "tools/resource_headroom.py",
   "tests/resource_headroom_test.py",
   "tools/verification_categories.py",
