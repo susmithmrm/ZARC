@@ -1,0 +1,67 @@
+name: QEMU reference replay
+on:
+  push:
+    branches: [main, work/qemu-reference]
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'ports/zephyr/replay/**'
+      - 'examples/thermal/**'
+      - 'src/**'
+      - 'include/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/qemu-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qemu-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install host prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build device-tree-compiler gperf python3-venv xz-utils
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          echo "$RUNNER_TEMP/zephyr-venv/bin" >> "$GITHUB_PATH"
+      - name: Resolve upstream Zephyr and SDK
+        run: |
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update --narrow
+          west zephyr-export
+          pip install -r zephyr/scripts/requirements.txt
+          west sdk install --version 0.17.2 --toolchains arm-zephyr-eabi --install-dir "$RUNNER_TEMP/zephyr-sdk"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          echo "ZEPHYR_TOOLCHAIN_VARIANT=zephyr" >> "$GITHUB_ENV"
+          git -C zephyr rev-parse HEAD > "$RUNNER_TEMP/zephyr-commit.txt"
+          west manifest --freeze --active-only > "$RUNNER_TEMP/zephyr-frozen.yml"
+      - name: Execute common fixture using upstream Twister and QEMU
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: west twister -T "$GITHUB_WORKSPACE/ports/zephyr/replay" -p qemu_cortex_m3 --inline-logs -O "$RUNNER_TEMP/qemu-twister"
+      - name: Build host oracle reference
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Compare raw execution logs
+        run: python tools/qemu_replay.py "$RUNNER_TEMP/qemu-twister" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/qemu-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qemu-reference-evidence
+          path: |
+            build/qemu-evidence/
+            ${{ runner.temp }}/qemu-twister/twister.json
+            ${{ runner.temp }}/qemu-twister/**/handler.log
+            ${{ runner.temp }}/qemu-twister/**/build.log
+            ${{ runner.temp }}/qemu-twister/**/zephyr/.config
+          if-no-files-found: warn
