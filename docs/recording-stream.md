@@ -1,16 +1,16 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Read-only reference recording stream
+# Finite read-only recording stream
 
-Candidate scope for ZARC-ADOPT-046: finite SSE transfer of actual recorded host or native_sim reference output. This does not execute a simulator in real time, synchronize clocks, establish physical signal identity, or provide vehicle control. It complements the offline viewer; browser integration remains open.
+A finite server-sent events (SSE) stream transfers immutable host or native_sim reference frames. It does not start a simulator, synchronize clocks or establish a fresh live observation. For paced actual C execution use [running observation](live-reference.md).
 
-From a clean full checkout, build the existing reference executable, then:
+Build the host reference, then run:
 
     python tools/reference_lab.py build/zarc_record nominal build/record.json
     python tools/recording_stream.py build/record.json --port 8765
 
-A local HTTP client can GET http://127.0.0.1:8765/events. The immutable recording metadata includes the provider, source and binary identity, logical clock, limitations and recording digest. Each frame carries the original logical timestamp and generation. The final complete event means the finite replay ended; it does not establish a fresh live observation. A valid Last-Event-ID resumes after that exact recording digest and generation. Reject mismatched or invalid cursors rather than substituting observations.
+A local HTTP client can read http://127.0.0.1:8765/events. Metadata includes provider, source and binary identity, logical clock, limitations and recording digest. Frames retain original logical timestamp and generation. Completion means replay ended. Last-Event-ID can resume after the exact recording digest and generation; invalid or mismatched cursors are rejected.
 
-The service binds IPv4 loopback only, allows no write routes or cross-origin requests, checks the exact Host, limits each output to 256 KiB and uses a serial server and three-second socket-operation timeouts. It is not designed for remote, untrusted or production deployment; no authentication or transport-security claim. A same-machine process is not an independently authenticated identity. Replay is not paced and wall-clock delivery time is not a controller timebase. Browser disconnect/freshness semantics and live producer scheduling remain open.
+The reference server is IPv4-loopback-only, serial, validates the exact Host, disallows write routes and cross-origin requests, bounds each output to 256 KiB and uses three-second socket-operation timeouts. No production service, authentication or transport-security claim exists. Delivery wall time is not a controller timebase.
 
-Regression cases exercise actual C output, cursor boundaries, immutable snapshots, unknown routes, disallowed origins and methods. All independent review and acceptance remain OPEN / NOT RUN.
+Regression coverage includes actual C output, cursor boundaries, immutable snapshots, unknown routes, disallowed origins and methods. Browser integration of this finite replay mode is separate from the running reference browser path. Candidate ZARC-ADOPT-046; independent review and acceptance remain open.

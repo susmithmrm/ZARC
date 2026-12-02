@@ -1,5 +1,13 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# FMI 2.0 candidate
+# FMI 2.0 reference contract
 
-Use FMPy 0.3.26 (https://pypi.org/project/FMPy/0.3.26/) and the official Modelica Association Reference-FMUs v0.0.39 Dahlquist FMI 2.0 co-simulation artifact (https://github.com/modelica/Reference-FMUs/releases/tag/v0.0.39). Independently review provenance, license and the specific platform artifact hash. Execute only in an authorized disposable environment without secrets, network access or production mounts. Do not execute arbitrary third-party FMUs: native model binaries can execute code and archive checks are not a sandbox. Install the pinned provider in an isolated environment, then `python tools/fmi_reference.py Dahlquist.fmu APPROVED_SHA256 result.json` under an external 60-second timeout. The fixture solves x'=-x, x(0)=1, from 0 to 1 s at 100 ms communication intervals, matching the pinned model internal fixed Euler step. Require <=1e-10 against the discrete (0.9)^n oracle and <=0.02 against exp(-t); the latter bound follows the maximum absolute discretization error over the 11 specified samples. A 10 ms interval is not a supported fidelity claim for this model. The reference contract CI exercises grid, oracle and archive checks without loading native code. Actual upstream FMU execution, state reset/error behavior and coupled ECU integration remain open; no conformity or qualification claim.
+The bounded co-simulation fixture uses [FMPy 0.3.26](https://pypi.org/project/FMPy/0.3.26/) and the official [Reference-FMUs v0.0.39](https://github.com/modelica/Reference-FMUs/releases/tag/v0.0.39) Dahlquist model. It solves x' = -x, x(0) = 1 over 0–1 s at fixed 100 ms communication intervals matching the model's Euler step.
+
+Require error at most 1e-10 against (0.9)^n and at most 0.02 against exp(-t) over the 11 samples. A 10 ms fidelity claim is not supported. The contract test exercises archive, grid and oracle checks without loading native code.
+
+Execute only a specifically reviewed model with approved source, license and artifact hash in an authorized disposable environment without secrets, network or production mounts. Native FMUs can execute code; archive checks are not a sandbox. The bounded runner interface is:
+
+    python tools/fmi_reference.py Dahlquist.fmu APPROVED_SHA256 result.json
+
+Use an external 60-second timeout. The [runtime workflow](../.github/workflows/fmi-runtime.yml) and [provider runtime guide](provider-runtime.md) describe the separate from-source execution candidate. Review actual workflow evidence, reset/error behavior, dependencies and coupled ECU integration separately. No conformity or qualification claim is made.

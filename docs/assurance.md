@@ -1,30 +1,23 @@
-# Assurance, security and release
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Assurance and release boundaries
 
-## Evidence model
+ZARC keeps four distinct decisions: proposed design, reviewed implementation, applicable verification and accountable configuration-specific admission. A source mapping is not a test result; a test result is not release approval. The [approved requirements](../requirements/README.md) govern obligations, and the 2.0.0 candidate remains under review.
 
-Each claim must identify its requirement, exact source revision, resolved dependencies, build configuration, hardware identity where relevant, assumptions, method, raw results, reviewer and decision. Keep results immutable and distinguish observed data from conclusions. A source mapping is not a passed test. A passed test is not a release authorization.
+## Evidence contract
 
-A change-impact analysis follows dependencies across interfaces, resource budgets, timing, toolchain, hardware, network, safety assumptions and security controls. Evidence may be reused only when applicability is established and accepted by the responsible assessor. Otherwise repeat or replace the affected verification.
+Record requirement ID, exact source revision, dependencies, configuration, target identity, assumptions, method, raw results, uncertainty, reviewer and decision. Retain immutable evidence and distinguish observation from inference. Reuse requires a reviewed applicability decision across interfaces, resource bounds, timing, tools, hardware, networks, safety and security assumptions. Unknown impact remains open.
 
-## Safety and availability
+## Safety and security responsibilities
 
-The vehicle program determines hazards, safety goals, integrity allocations and operating conditions. Evaluate freedom from interference, timing, independent supervision, failure detection, common-cause failures, power and reset behavior, communication loss and safe or degraded states. ISO 26262 and ISO 21448 applicability is assessed by the responsible program; ZARC makes no compliance or certification claim.
+The vehicle program owns hazards, safety goals, integrity allocations and operating conditions, including interference, supervision, common-cause failures, power/reset, communication loss and degraded states. ISO 26262 and ISO 21448 applicability is program-specific.
 
-## Security and privacy
+Allocate assets, trust boundaries, identity, least privilege, key lifecycle, secure boot/update, isolation, diagnostics, vulnerability management and data minimization. Prefer reviewed platform cryptography. Separate observation, development, service and control permissions. ISO/SAE 21434 and UNECE R155/R156 applicability is assessed by the responsible program. ZARC claims no certification or regulatory conformity.
 
-Define assets, trust boundaries, threat analysis, least privilege, secure identity, key lifecycle, authenticated updates, isolation, diagnostic access, vulnerability handling and data minimization. Use reviewed platform cryptography and boot facilities rather than inventing cryptographic primitives. Treat observation, development and service channels as distinct permissions. Assess ISO/SAE 21434 and applicable UNECE R155/R156 obligations at the vehicle-program level.
+## Lifecycle admission
 
-## Release and service
+Bind artifacts to digest, configuration, dependencies, target, compatibility and decisions; verify interruption recovery, migration and rollback constraints on representative hardware. Define maintenance, diagnostics, vulnerability response, replacement and end-of-support ownership.
 
-A release must bind artifact digests, dependencies, configuration, target identity, compatibility and acceptance decisions. Define interruption recovery, state migration, rollback restrictions and authorization before any update. Validate on representative hardware, including power interruption and loss of communication. Establish maintenance ownership, vulnerability response, spare and replacement policies, diagnostic access and end-of-support procedures.
+AI-generated contributions follow the same review obligations. Advisory AI has no direct physical-resource authority (ZARC-ADOPT-054); deterministic allocated behavior remains independent of inference availability. Learned safety-related functions require their own lifecycle and independent assessment.
 
-AI-generated code and advisory outputs are subject to the same engineering review as other inputs. Under frozen Z12 ZARC-ADOPT-054, local or external advisory AI has no direct physical-resource authority. Independently allocated deterministic functions continue when inference is unavailable, expired or failed. A safety-related learned function needs its own lifecycle, data governance, performance envelope and independent assurance.
-
-## Admission states
-
-Proposed: requirement or design exists.
-Implemented: reviewed implementation exists.
-Verified: applicable evidence supports the specified behavior.
-Admitted: accountable configuration-specific acceptance exists.
-
-The [2.0.0 candidate](requirements-v2/Z12.csv) and [current allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) are proposed, with evidence NOT RUN. Published 1.1.0 and configuration-specific evidence govern acceptance until a successor freeze. Evidence offered across organizations requires provenance, scope, applicable assumptions and a separate recipient decision; unknown impact remains OPEN.
+[Current mapping](../requirements/CURRENT-IMPLEMENTATION.csv) and [review readiness](review-readiness.md) distinguish candidate paths from acceptance. Cross-organization evidence needs provenance, scope and recipient review.

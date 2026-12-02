@@ -1,7 +1,17 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Candidate multiphysics reference
+# Synthetic plant and mechanical reference
 
-Run `python tools/reference_plant.py --steps 1000 --force-n 500`. Mechanical motion solves m dv/dt = F-bv; motor electrical draw is mechanical work divided by efficiency; drag and efficiency loss heat a lumped thermal mass, which exchanges heat with a fixed ambient. The explicit 10 ms thermal step is within the declared reference stability bound. The sum of battery energy, kinetic energy, excess thermal energy and accumulated ambient heat is checked against initial energy. All parameters are illustrative SI values. This is not a calibrated vehicle or an alternative general simulator; no tire, battery chemistry, power electronics, actuator or physical fidelity.
+Run the software-only plant:
 
-Optional upstream Project Chrono 9.0.0 Python bindings: install the approved upstream build in a separate environment, then `python tools/chrono_reference.py build/chrono.json`. The fixture has zero gravity and a single free body; compare position and velocity with the analytic trajectory. Provider API: https://api.projectchrono.org/9.0.0/simulation_system.html. Keep exact package and platform identity with evidence. Actual Chrono installation/run and coupling to the thermal/energy reference remain OPEN. No additional embedded dependency or acceptance promotion.
+    python tools/reference_plant.py --steps 1000 --force-n 500
+
+The mechanical equation is m dv/dt = F - bv. Motor electrical draw derives from mechanical work and efficiency; drag and efficiency losses heat a lumped thermal mass exchanging heat with fixed ambient. A 10 ms explicit thermal step is within the declared reference stability bound. The balance tracks battery energy, kinetic energy, excess thermal energy and accumulated ambient heat against initial energy.
+
+These illustrative SI parameters are not a calibrated vehicle, tire, battery chemistry, power electronics or actuator model.
+
+The optional upstream Project Chrono 9.0.0 Python reference uses a zero-gravity free body and compares position/velocity to the analytic trajectory:
+
+    python tools/chrono_reference.py build/chrono.json
+
+Use a reviewed upstream environment; see [Chrono system API](https://api.projectchrono.org/9.0.0/simulation_system.html). The separate [provider runtime candidate](provider-runtime.md) implements a mechanical-to-synthetic-energy coupling, with numerical residuals and explicit scope. The [VSS plant mapping](vss-plant.md) covers a single speed signal. Full coupled ECU/FMI/Chrono simulation and physical calibration remain open. Review actual CI artifacts and dependency identities; no physical acceptance is inferred.

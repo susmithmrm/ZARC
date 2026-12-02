@@ -1,32 +1,23 @@
-# Comparative evaluation
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Evaluation strategy
 
-The objective is measurable improvement in lifecycle engineering, not a universal ranking of unrelated products.
+ZARC's objective is measurable reduction of engineering effort without reducing functional, timing, safety, security or recovery obligations. Compare equivalent work, not unrelated product feature counts.
 
-| Baseline family | Comparable experiment |
+| Baseline | Workload |
 |---|---|
-| Zephyr alone; OpenBSW; AUTOSAR Classic | Equivalent bounded MCU function, communication and integration effort. |
-| AUTOSAR Adaptive; S-CORE; SOAFEE-based systems | Equivalent service deployment and coordination workload on comparable compute. |
-| COVESA VSS; KUKSA; DDS; SOME/IP | Equivalent semantic mapping and transport workload with the same quality and authorization assumptions. |
-| SIL Kit; Renode; openDuT | Equivalent virtual experiment setup, fidelity and repeatability. |
-| OEM and supplier platforms | Publicly reproducible or partner-authorized workloads only; unknown proprietary measurements remain unknown. |
+| Zephyr alone, OpenBSW, AUTOSAR Classic | Equivalent bounded MCU function and integration |
+| AUTOSAR Adaptive, S-CORE, SOAFEE-based systems | Equivalent service deployment and coordination |
+| COVESA VSS, KUKSA, DDS, SOME/IP | Equivalent semantic/transport workload and quality/authority assumptions |
+| SIL Kit, Renode, openDuT | Equivalent virtual experiment setup, repeatability and fidelity |
+| OEM/supplier platforms | Public reproducible or explicitly authorized workloads |
 
-Use identical functional behavior, comparable compiler settings, hardware, traffic, instrumentation and safety assumptions. Include integration work, not only microbenchmarks. Publish revisions, scripts, raw measurements, variance, failed trials and limitations. Do not treat simulated timing as hardware timing.
-
-For the first public portfolio benchmark under ZARC-VER-017, use a pinned native Zephyr workflow to isolate ZARC integration and repeat-verification effort. Separately compare the selected automotive workflow against a pinned, legally accessible AUTOSAR Classic reference at equivalent functionality, workload and assurance scope. Record exact versions, configuration, participant roles, manual steps, effort, uncertainty, and unavailable or negative results. Leave a comparison open when equivalence or lawful access is unresolved and identify the missing inputs.
-
-The [2.0.0 candidate](requirements-v2/Z12.csv) TEC-002, TEC-006, ENG-008 and ENG-027 additionally distinguish alternatives, manual diagnosis/reverification effort, change-impact selection correctness and effort attributable to ZARC versus external providers. Initial improvement targets below are research hypotheses, not a normative release threshold. Keep missing or non-equivalent data open.
+For ZARC-VER-017, establish a pinned native Zephyr baseline and separately a lawful equivalent AUTOSAR Classic reference. Match functionality, compiler settings, hardware, traffic, instrumentation, roles and assurance scope. Record revisions, scripts, effort, raw results, failed trials, variance, uncertainty and unavailable comparisons. The candidate TEC-002, TEC-006, ENG-008 and ENG-027 distinguish alternatives, diagnosis/reverification effort, impact-selection correctness and ZARC-attributable versus provider-attributable effort.
 
 ## Experiment portfolio
 
-- Portable function: move one reviewed component between two MCU families; count changed source, integration hours, memory and verification work.
-- Local authority: measure deadline and response distributions under link loss and competing workloads on physical hardware.
-- Composition: integrate independently supplied functions; measure incompatibilities detected before execution and engineering time.
-- Lifecycle: change one function and one platform dependency; measure justified evidence reuse and required regression work.
-- Recovery: evaluate interruption and incompatible release scenarios using a controlled laboratory setup.
-- Fleet maintenance: compare diagnostic effort and release preparation with equivalent access and privacy constraints.
+Measure component portability across MCU families, deadline behavior during link loss and competing workloads, independent supplier integration, lifecycle changes and justified evidence reuse, controlled recovery, and fleet diagnostic/release effort. The physical and lifecycle experiments remain open.
 
-## Initial research targets
+Earlier research hypotheses were 30% less integration effort, 50% less function-specific porting effort and 30% less repeated verification effort where reuse is justified; for a nominated workload, zero observed misses over 24 hours and at least 20% RAM/flash headroom with suitable worst-case analysis. These are exploratory targets, not results or normative thresholds. Zero observed misses does not prove a hard bound.
 
-The following are proposed targets, not results: 30% less integration effort, 50% less function-specific porting effort and 30% less repeated verification effort where reuse is justified. On the nominated laboratory workload, require zero observed deadline misses during a 24-hour run, at least 20% RAM and flash headroom, and documented worst-case analysis appropriate to the configuration. Zero observed misses does not prove a hard bound.
-
-Record baseline measurements before declaring improvement. Reject any optimization that violates the agreed functional, safety, security or recovery constraints. Where comparison data are unavailable, report the gap rather than assigning a score.
+Publish only comparable evidence. Missing or non-equivalent results remain open; no competitive ranking or qualification is implied.

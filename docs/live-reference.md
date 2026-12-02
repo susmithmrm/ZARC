@@ -1,5 +1,19 @@
 <!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
 <!-- SPDX-License-Identifier: MIT -->
-# Running reference observation twin (candidate)
+# Running reference observation
 
-On Linux, build the existing C reference with the optional paced flag: `cc -std=c17 -DZARC_PACED_REFERENCE -Iinclude src/control.c examples/thermal/record.c -o build/zarc_record_paced`. Install the selected local browser dependencies in `lab/twin`. From the clean checkout run `python tools/live_reference.py build/zarc_record_paced --scenario invalid`, then open http://127.0.0.1:8766/. Start the running synthetic reference via the observation button. The original controller executes once per emitted generation; a wall-clock 200 ms delay is for demonstration only. Logical time remains 10 ms per step. No physical timing or actual vehicle input. The stream validates successive observed frames and emits successful completion only after process exit, stable executable digest and exact fixed oracle. The browser labels incomplete execution as provisional, rejects bad identity/order, and marks data unavailable on interruption. A new execution gets a new identity and no resume. Loopback-only, one client at a time, fixed scenario chosen by local operator, bounded process and output. No authentication or production service; use a trusted disposable local lab. CI must demonstrate end-to-end rendering and retained completion. Physical feedback and calibrated component binding remain open.
+The local running observation mode executes the original C thermal function and publishes the resulting frames to the browser. It is different from replaying a completed recording. The input is still synthetic; there is no physical plant or vehicle authority.
+
+On Linux, build the paced reference from a clean checkout after creating build/:
+
+    cc -std=c17 -DZARC_PACED_REFERENCE -Iinclude src/control.c examples/thermal/record.c -o build/zarc_record_paced
+
+Install the browser dependencies in lab/twin as described in [recorded observation](twin-reference.md), then from the repository root:
+
+    python tools/live_reference.py build/zarc_record_paced --scenario invalid
+
+Open http://127.0.0.1:8766/ and start the experiment using the observation control. The original controller executes once per emitted generation; a 200 ms wall-clock delay is for demonstration while logical time advances 10 ms per step.
+
+Success is emitted only after process exit, stable executable digest, frame validation and exact oracle comparison. Incomplete runs are provisional; interruption marks data unavailable. A new execution creates a new identity and cannot resume an earlier one.
+
+The service is loopback-only, bounded to one client at a time, fixed operator-selected scenario and bounded process/output. It is not authenticated or suitable for remote or production use. The [browser CI](../.github/workflows/twin-browser.yml) includes end-to-end rendering and retained completion tests. Physical feedback, calibrated geometry and independent acceptance remain open.

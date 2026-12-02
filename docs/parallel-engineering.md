@@ -1,23 +1,25 @@
-# Parallel engineering increments
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Engineering collaboration and change assessment
 
-Three independent increments are integrated against the current requirements candidate.
+Three candidate tools support engineering decisions without automatically approving them.
 
-| Increment | Executable scope | Deliberate limit |
+| Tool | Executable scope | Deliberate limit |
 |---|---|---|
-| Engineering facts | Versioned benign fact revisions, exact base digest, equal value provenance, conflicting values and units block resolution | No external supplier authority or approved change decision |
-| Change impact | Existing requirement and path links, parent/child review candidates, explicit unresolved paths and unmapped IDs | No accepted evidence reuse, no mandatory test waiver, no complete dependency graph |
-| Observation topology | Compare expected source/binary/provider identities against bounded offline reference recordings, report missing, unexpected, stale receipt and mismatched observations | No authenticated live telemetry, clock synchronization, 3D vehicle twin or physical state |
+| [Engineering facts](../tools/engineering_facts.py) | Versioned benign fact revisions, exact base digest, equal value provenance and conflict blocking | No external supplier authority or approved change decision |
+| [Change impact](../tools/change_impact.py) | Requirement/path links, parent/child review candidates, unresolved and unmapped items | No complete dependency graph or evidence/test waiver |
+| [Observation topology](../tools/observation_topology.py) | Compare declared source, binary and provider identities to offline recordings; flag missing, unexpected, stale and mismatched observations | No authenticated discovery, time synchronization or actual vehicle state |
 
-Run the CTest suite from a clean full checkout. The individual Python tests can also run directly. These are candidate implementation and verification paths, not closed normative obligations.
+The fact tool preserves submitted/base revisions even when no resolution exists. Unit conversion, deletion, external identity validation and reviewed resolution are open. The topology inventory is caller-declared, with receipt age measured on a separate caller-controlled logical clock; missing or stale reports do not yield usable observations. Retain raw quality and fault.
 
-`python tools/change_impact.py --path src/control.c` reports review candidates for a proposed change, not the complete affected verification scope. Never use its output to skip CI.
+Run CTest or the individual Python tests. To assess a source change:
 
-The topology manifest is a declared offline reference inventory, not discovered or authenticated vehicle configuration. Receipt age uses a caller-controlled logical clock distinct from the recording's logical sample time. Missing or stale reports do not yield a usable value. The matching simulated result retains fault and raw input quality fields.
+    python tools/change_impact.py --path src/control.c
 
-The engineering-fact tool preserves base and submitted revisions even when no resolution is possible. Its proposed result has no admission authority. Unit conversion, deletion, external identity validation and reviewed resolution are not implemented.
+For ZARC-ENG-008 and ZARC-VER-021 reference cases:
 
-## Reference impact evaluation
+    python tools/change_impact.py --reference-cases cases.json
 
-ZARC-ENG-008 and ZARC-VER-021 candidate scope: `python tools/change_impact.py --reference-cases cases.json` compares the proposed review-check selection with explicit caller-supplied reference labels. The JSON input is an array of cases; each has `id`, `paths`, `changed_requirements`, `affected_checks`, `unaffected_checks` and `unknown_checks`. The latter three arrays must be a complete, disjoint partition of the current verification ID inventory; unknowns must not be silently classified as unaffected. Each case must identify a change. The report lists missed known-affected checks, unnecessary selected known-unaffected checks, uncertain checks, unresolved triage and unknown paths; totals are counts across cases, not unique checks or effort savings.
+Each case declares id, paths, changed_requirements, affected_checks, unaffected_checks and unknown_checks. The three check sets must completely and disjointly partition the verification ID inventory; unknown is not unaffected. Each case must identify a change. Reports identify known misses, unnecessary known-unaffected selections, uncertain checks, unresolved triage and unknown paths; totals are counts across cases, not unique checks or effort savings.
 
-The existing tests exercise manually declared synthetic reference labels, including known misses, false inclusions and malformed partitions. They do not establish an independently approved reference corpus, complete dependencies, or permission to omit tests. Even a perfect fixture result leaves acceptance and independent approval OPEN.
+Synthetic labels test misses, false inclusions and malformed partitions. They do not prove a reviewed real corpus or authorize skipping CI. Compare with [evaluation strategy](evaluation.md) and [assurance](assurance.md).

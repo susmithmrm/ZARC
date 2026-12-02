@@ -1,55 +1,42 @@
-# Independent review and physical evidence entry package
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Independent review and physical verification preparation
 
-Status: preparation; no independent signature, hardware run or publication authorization exists.
-The candidate Z12 register remains the normative proposal. This package does not change a requirement, threshold or accepted scope.
+This guide prepares evidence; it does not change Z12 requirements, thresholds or approval scope. No independent signature, hardware run or publication authorization is asserted.
 
-## Review evidence required
+## Review decisions
 
-| Gate | Accountable action | Evidence to return |
-|---|---|---|
-| F0 | Project governance and legal reviewer check original and successor sources | Exact revision, lawful access, rights and source disposition |
-| F1 | Independent industry participants assess needs | Role, organization, agreed disclosure, scoped need or rejection, evidence, current alternative, pilot conditions |
-| F2 | Independent domain reviewer examines every candidate ID | Necessity, atomicity, conflict/overlap, allocation, applicability, acceptance measurability, predecessor disposition, proposed change and rationale |
-| F3 | Responsible engineers and qualified assurance reviewers assess feasibility | Target/configuration, approved constraints, uncertainty, applicable licensed standard and edition, clause references under allowed access, allocations, test plan and reviewer |
-| F4 | Architecture/verification owners review integrated canonical migration | Exact revisions, reference inventory, resolved scope rules, reconciled trace, design allocation, release-validator decision |
-| F5 | Owner and accountable independent reviewers decide the exact candidate | Reviewed scope, unresolved dispositions, evidence IDs, dated decision and required CI |
-| F6 | Release manager publishes only approved immutable candidate | Tag, archive hash, release notes, manifest, verification and change control |
+| Gate | Evidence to return |
+|---|---|
+| F0 | Source revisions, lawful access, rights and source disposition |
+| F1 | Independent role/organization, disclosure agreement, scoped need or rejection, evidence, alternatives and pilot conditions |
+| F2 | Per-ID necessity, atomicity, conflict/overlap, allocation, applicability, measurable acceptance, predecessor disposition and rationale |
+| F3 | Target/configuration, approved constraints, uncertainty, applicable licensed standard/edition, permitted clause references, allocations, test plan and reviewer |
+| F4 | Exact revisions, scope, reconciled trace, design allocation and release-validator decision |
+| F5 | Owner and independent reviewer decision, scope, unresolved dispositions, evidence IDs and required CI |
+| F6 | Approved immutable publication, tag, archive hash, release notes, manifest and change control |
 
-Record reviewer identity and independence (including conflicts), date, scope, source revision,
-accepted/rejected/needs-revision decision, and evidence locator for each decision. Never fill
-a reviewer or result field from an automated check. Use REVIEW-PLAN.csv for per-ID inventory.
-Public benchmarks are discovery evidence, not customer interviews or independent confirmation.
-Prioritize the six uncovered stakeholder groups: Tier2/Tier3 SMEs, fleet/independent repair,
-manufacturing/EOL, bodybuilders/retrofitters, laboratories/assessors, and regional manufacturers
-and integrators in Latin America/Africa/Middle East. Ask about current workflow, unmet need,
-existing alternatives, cost/effort baseline, integration constraints, and acceptance criteria.
-No outreach is claimed.
+Record reviewer identity, independence/conflicts, date, scope, revision, accepted/rejected/needs-revision decision and evidence locator. Use [REVIEW-PLAN.csv](requirements-v2/REVIEW-PLAN.csv). Never synthesize reviewer results. Public benchmarks are not independent customer validation. Prioritize uncovered Tier2/3 SMEs, fleet/independent repair, manufacturing/EOL, bodybuilders/retrofitters, laboratories/assessors and regional manufacturers/integrators in Latin America, Africa and the Middle East. Ask about unmet needs, workflow, alternatives, cost/effort, constraints and acceptance criteria; no outreach is claimed.
 
-## Physical reference experiment
+## Physical portability experiment
 
-For ZARC-PL-006 nominate a second independent MCU vendor in addition to the first, using
-upstream-supported boards, pinned Zephyr/toolchain, reviewed fixture and benign test loads.
-No vehicle actuators or real safety decisions. The following test stages are proposed; all
-physical results are NOT RUN.
+For ZARC-PL-006 use two independently sourced vendor boards, pinned Zephyr/toolchain, reviewed fixtures and benign loads, no vehicle actuator or safety decision.
 
 | Stage | Required evidence |
 |---|---|
-| Bench admission | Vendor, exact board/MCU revision, serial alias, power limits, lab owner, fixture drawing, instrument calibration and safe operating procedure |
-| Build identity | Source/tree hash, resolved west manifest, board config, binary digest, compiler and build flags; common core/domain source diff |
-| Logical reference | Execute the shared nominal, stale, invalid and duplicate fixtures on both targets; capture raw outputs and compare with fixed oracle and native_sim |
-| Physical behavior | Record actual timing, resource footprint and applicable interface behavior with calibrated instruments; approved tolerance and uncertainty before measurement |
-| Portability | Independent report, changes confined to approved target integration, elapsed engineering effort and uncovered behavior |
-| Correlation | ZARC-ENG-012 and VER-005: compare same logical stimulus, model limits, physical measurement and deviations; no simulation-only closure |
-| Decision | Reviewer, exact evidence, failures, exclusions and scoped acceptance; no general product or vehicle qualification |
+| Bench | Board/MCU revision, serial alias, power limits, lab owner, fixture drawing, calibrated instruments and procedure |
+| Build | Source/tree identity, resolved west manifest, configuration, binary digest, compiler flags and common-source diff |
+| Logical execution | Four shared fixtures on both physical targets with raw outputs compared against oracle and native_sim |
+| Measurements | Actual timing, footprint and applicable interface behavior; preapproved tolerance and uncertainty |
+| Portability | Independent report, confined target-specific changes, elapsed effort and gaps |
+| Correlation | ZARC-ENG-012 and VER-005: equivalent stimuli, model limits, physical measurements and deviations |
+| Decision | Reviewer, exact evidence, failures, exclusions and scoped acceptance |
 
-ZARC-ADOPT-045's 50 representative signal contracts, approved physical fixtures and BOM
-remain a separate portfolio obligation. The thermal reference has not satisfied them.
-Feasibility review for requirements freeze is distinct from later physical product acceptance.
+ZARC-ADOPT-045 separately requires a portfolio of 50 representative signal contracts, approved fixtures and BOM. The thermal reference has not satisfied it. Requirements feasibility is distinct from product acceptance.
 
 ## Automated preflight
 
-`python tools/review_readiness.py` reports current counts and lexical overlap candidates for
-human triage. `python tools/review_readiness.py --require-ready` intentionally returns failure
-in this preparation increment: no machine-generated release authorization. The current tool
-is not a future release publisher. The independent approval process must be implemented and
-reviewed before any freeze. Structural verification remains a separate CI check.
+    python tools/review_readiness.py
+    python tools/review_readiness.py --require-ready
+
+The first command reports counts and lexical overlap candidates for human triage. The second intentionally fails in the preparation state. No automated release authorization is generated. See [freeze gates](requirements-v2/FREEZE-GATES.md) and [physical candidates](physical-build-candidates.md).
