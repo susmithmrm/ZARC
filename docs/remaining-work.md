@@ -1,6 +1,6 @@
 # Remaining work: evidence-based progress
 
-This development increment adds the current executable reference recording and optional MDF path. [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv) accounts for every current requirement: 56 have at least one scoped executable or verification candidate path (previously 30); 273 have no established implementation mapping. The count includes partial paths, not completed requirements. The historical proposal links remain unchanged in IMPLEMENTATION-ALLOCATION.csv. Every acceptance remains NOT RUN and independent review OPEN.
+This development increment adds the current executable reference recording and optional MDF path. [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv) accounts for every current requirement: 63 have at least one scoped executable or verification candidate path (previously 30); 266 have no established implementation mapping. The count includes partial paths, not completed requirements. The historical proposal links remain unchanged in IMPLEMENTATION-ALLOCATION.csv. Every acceptance remains NOT RUN and independent review OPEN.
 
 [PORT-PROGRESS.csv](../requirements/PORT-PROGRESS.csv) records a proposed replacement or historical-only disposition for every one of the 25 deferred incoming paths. Ten feature paths have scoped replacements; live telemetry, multi-node simulation, 3D visualization, independent MDF consumer and public site deployment are still open. Historical-only means preserve provenance and re-evaluate relevant obligations, not automatically discard their requirements. Replacement candidates do not prove equivalence.
 
@@ -13,3 +13,5 @@ This development increment adds the current executable reference recording and o
 - Requirements 2.0.0 stays PREPARATION_NOT_FROZEN; keep the published tag unchanged. Run the existing candidate and allocation checks. No release may imply acceptance merely because code or tests are present.
 
 The native replay CI now verifies actual Zephyr native_sim logical output against the host reference. Public evidence expanded to 63/69 stakeholder entries. See [review readiness](review-readiness.md) for the physical and independent review entry package and fail-closed preparation preflight.
+
+See [parallel engineering increments](parallel-engineering.md) for executable engineering fact conflict detection, conservative change impact and offline topology reconciliation. All acceptance and independent review remain OPEN.
