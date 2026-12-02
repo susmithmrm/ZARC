@@ -8,6 +8,6 @@ The [incoming file disposition](integration-disposition.csv) records main and su
 
 ## Remaining work
 
-1. Resolve partial proposal allocations (typed sample admission, sequence and clock contracts, declared resource refusal, application state concurrency, independent supervision and topology proof).
-2. Reconcile all candidate rows to the current architecture and implementation; define native physical portability, transport and host integration, lifecycle, service, virtual-provider and evidence-reuse verification. Port prior changes only where current needs and dependency audit justify them.
+1. The ten partial proposal mappings now have explicit candidate requirements and acceptance additions; see the proposal reconciliation and current candidate. Implementation, physical and independent evidence remain open.
+2. The initial [implementation allocation](../requirements/IMPLEMENTATION-ALLOCATION.csv) covers every candidate row and marks missing mappings OPEN. Review and complete allocations against the current architecture and implementation; define native physical portability, transport and host integration, lifecycle, service, virtual-provider and evidence-reuse verification. Port prior changes only where current needs and dependency audit justify them.
 3. Complete independent company/sector, licensed-standard, necessity, feasibility and evidence review. Promote the single approved canonical requirements register only after reviewed migration and exact-commit checks. No independent sign-off, physical acceptance, or market leadership is asserted.

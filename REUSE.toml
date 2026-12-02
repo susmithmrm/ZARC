@@ -2,6 +2,7 @@ version = 1
 
 [[annotations]]
 path = [
+  "requirements/IMPLEMENTATION-ALLOCATION.csv",
   ".github/FUNDING.yml",
   ".github/workflows/requirements-v2-candidate.yml",
   ".github/workflows/verify.yml",

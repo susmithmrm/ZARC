@@ -33,3 +33,7 @@ The internal overlap screen compared normalized L3 statements with content-token
 ## Admission
 
 See FREEZE-GATES.md. A requirement count may rise or fall until independent necessity, overlap, scope, feasibility and evidence review is satisfied. Do not merge this directory into main as a competing baseline. Promotion must be a reviewed atomic replacement of the current canonical register, its traceability, architecture and tooling, with immutable historical tags and an approved release workflow.
+
+## Rewrite branch reconciliation
+
+The integrated rewrite's 64 local proposals were reconciled against this candidate. Five existing requirements were strengthened (ADOPT-022, PL-003, SYS-017, RT-034, RT-006) and two distinct sample admission and ordered-stream obligations added (TEC-012, TEC-013). All prior acceptance text remains intact. These allocations are candidate-only; independent semantic review, physical proof and product admission remain OPEN. See ../../requirements/proposal-reconciliation.json and ../../requirements/IMPLEMENTATION-ALLOCATION.csv. No fixed requirement count.

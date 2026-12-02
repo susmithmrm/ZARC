@@ -326,3 +326,5 @@
 "ZARC-ENG-036","Necessity; single obligation; scope and parent; overlap; feasible allocation; exact acceptance; lawful provider and assurance constraints","Assurance","OPEN","NOT RUN"
 "ZARC-ENG-037","Necessity; single obligation; scope and parent; overlap; feasible allocation; exact acceptance; lawful provider and assurance constraints","System engineering","OPEN","NOT RUN"
 "ZARC-ENG-038","Necessity; single obligation; scope and parent; overlap; feasible allocation; exact acceptance; lawful provider and assurance constraints","Real-time engineering","OPEN","NOT RUN"
+"ZARC-TEC-012","Necessity; sample/stream scope; atomicity; allocated validity semantics; independent acceptance and feasibility","Interface engineering","OPEN","NOT RUN"
+"ZARC-TEC-013","Necessity; sample/stream scope; atomicity; allocated validity semantics; independent acceptance and feasibility","Interface engineering","OPEN","NOT RUN"

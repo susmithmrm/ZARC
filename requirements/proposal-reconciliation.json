@@ -11,8 +11,8 @@
       "ZARC-SYS-012",
       "ZARC-ADOPT-022"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "All placement labels remain proposed; independent topology demonstrations needed.",
+    "disposition": "ALLOCATED",
+    "rationale": "Explicit placement matrix now in ADOPT-022; proposed placements remain OPEN until individually demonstrated.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -124,8 +124,8 @@
       "ZARC-RT-026",
       "ZARC-PL-003"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Declared aggregate resource refusal needs explicit acceptance distinct from actual enforcement.",
+    "disposition": "ALLOCATED",
+    "rationale": "Added aggregate exact/over-budget admission tests; runtime enforcement remains separate.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -146,8 +146,8 @@
       "ZARC-CON-001",
       "ZARC-ADOPT-002"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "General typed data port ranges and units need explicit allocation, beyond external operations.",
+    "disposition": "ALLOCATED",
+    "rationale": "Typed port units, bounds and clock contracts explicitly included.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -165,10 +165,11 @@
     "requirements": [
       "ZARC-ADOPT-002",
       "ZARC-SVC-021",
-      "ZARC-CON-009"
+      "ZARC-CON-009",
+      "ZARC-TEC-012"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Consumer response to invalid quality requires explicit allocated acceptance.",
+    "disposition": "ALLOCATED",
+    "rationale": "Sample admission and allocated invalid-quality response explicit.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -186,10 +187,11 @@
     "requirements": [
       "ZARC-CON-001",
       "ZARC-ADOPT-002",
-      "ZARC-ADOPT-003"
+      "ZARC-ADOPT-003",
+      "ZARC-TEC-012"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "General selected sample-range validation needs explicit allocation.",
+    "disposition": "ALLOCATED",
+    "rationale": "Value-domain admission and boundary fixtures explicit.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -228,10 +230,11 @@
     "requirements": [
       "ZARC-CON-014",
       "ZARC-ADOPT-002",
-      "ZARC-ENG-038"
+      "ZARC-ENG-038",
+      "ZARC-TEC-012"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Allocated maximum sample age and consumer disposition need explicit acceptance.",
+    "disposition": "ALLOCATED",
+    "rationale": "Allocated age boundary and stale-input response explicit.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -249,10 +252,11 @@
     "requirements": [
       "ZARC-CON-009",
       "ZARC-CON-015",
-      "ZARC-CON-018"
+      "ZARC-CON-018",
+      "ZARC-TEC-013"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Sequence order policy and scope need explicit allocation; not universal for unordered streams.",
+    "disposition": "ALLOCATED",
+    "rationale": "Selected ordered stream duplicate/sequence/epoch handling explicit.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -325,10 +329,11 @@
     "requirements": [
       "ZARC-CON-002",
       "ZARC-CON-009",
-      "ZARC-CON-015"
+      "ZARC-CON-015",
+      "ZARC-TEC-013"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Producer epoch and sequence reuse semantics need explicit acceptance.",
+    "disposition": "ALLOCATED",
+    "rationale": "Approved sequence reuse and producer epoch/session distinction explicit.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -497,8 +502,8 @@
       "ZARC-RT-016",
       "ZARC-RT-034"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Independent supervision needs selected product allocation and timing evidence.",
+    "disposition": "ALLOCATED",
+    "rationale": "Added supervision allocation and independent missed-activation evidence where required.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },
@@ -581,8 +586,8 @@
       "ZARC-SYS-002",
       "ZARC-SYS-011"
     ],
-    "disposition": "PARTIAL_REVIEW",
-    "rationale": "Application state concurrency ownership is broader than physical device state.",
+    "disposition": "ALLOCATED",
+    "rationale": "Added application-state concurrency ownership and selected consistency evidence.",
     "independent_review": "OPEN",
     "acceptance": "NOT RUN"
   },

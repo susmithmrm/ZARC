@@ -26,3 +26,7 @@ Run from the repository root:
     python docs/requirements-v2/test_verify_candidate.py
 
 The checks verify candidate identity, trace consistency, unique IDs, exact source acceptance conservation, no missing need coverage at either level, declared scopes, and open evidence/review state. Negative tests deliberately remove or corrupt records. Counts are calculated from the data. A structural pass is not semantic approval. Prior source commits must remain available (full checkout); never replace missing evidence with a fabricated pass.
+
+## Integrated development branch migration note
+
+The rewrite branch no longer contains the predecessor architecture tree. Preserve the published baseline through its immutable tag, use the candidate as the only proposed successor, and migrate the approved register to a single canonical current path. Update the actual rewrite-branch CMake and verification workflow, current composition/contract/assurance documents and the implementation allocation. Do not recreate removed predecessor paths solely to satisfy obsolete tooling. Historical port/review records remain explicitly open until justified by the admitted current architecture.
