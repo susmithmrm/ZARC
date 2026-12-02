@@ -40,6 +40,7 @@
 |---|---|
 | Recorded 3D view and geometry | [Recorded observation](twin-reference.md) |
 | Actual paced C execution | [Running reference](live-reference.md) |
+| Coherent observation groups, sessions and logical deadlines | [Observation links](observation-link.md) |
 | Finite immutable transfer | [Recording stream](recording-stream.md) |
 | Data exchange and distinct reader | [MDF](mdf-independent.md) |
 | Mechanical, thermal and energy model | [Synthetic plant](plant-reference.md) |
@@ -53,6 +54,8 @@
 | Facts, change impact and topology | [Engineering tools](parallel-engineering.md) |
 | Incident reproduction and logical coordination | [Incident and coordination](incident-coordination.md) |
 | Supplier evidence, recipient decisions and correlation | [Scoped evidence](scoped-evidence.md) |
+| Component metadata and fixture compatibility | [Component exchange](component-exchange.md) |
+| Release-review declarations and dependency transition | [Release review inputs](release-review-inputs.md) |
 | Requirements and source trace | [Registers](../requirements/README.md) · [Candidate model](requirements-v2/REQUIREMENTS-MODEL.md) |
 | Baseline and acceptance decisions | [Freeze gates](requirements-v2/FREEZE-GATES.md) · [Assurance](assurance.md) |
 | Provenance and review preparation | [Integration](integration.md) · [Review readiness](review-readiness.md) |

@@ -33,7 +33,7 @@ python tools/check_requirements.py
 python tools/compose.py examples/thermal/composition.json
 ```
 
-The dependency-free host suite covers thermal behavior, typed composition, recorded scenarios, provider report ingestion, seeded input variation, observation epochs, incident and coordination contracts, scoped evidence, synthetic plant and signal mapping, and requirements consistency. Optional external provider execution and browser validation use separate workflows.
+The dependency-free host suite covers thermal behavior, typed composition, recorded scenarios, provider report ingestion, seeded input variation, observation epochs, incident and coordination contracts, scoped evidence, observation links, component exchange, release-review inputs, synthetic plant and signal mapping, and requirements consistency. Optional external provider execution and browser validation use separate workflows.
 
 The controller validates temperature, time, sequence and quality and emits a simulated demand. Four logical scenarios exercise nominal behavior and invalid observations. No physical actuator is connected. The [Zephyr port](ports/zephyr/README.md) runs the portable logic using native execution facilities.
 
@@ -43,9 +43,9 @@ The controller validates temperature, time, sequence and quality and emits a sim
 |---|---|
 | Composition | Single-node typed contracts and deterministic exact-version plans |
 | Execution | Host C, Zephyr native_sim, QEMU, Renode, coordinated SIL Kit |
-| Observation | Local recorded/actual running C reference, 3D view, finite SSE and MDF |
+| Observation | Local recorded/actual running C reference, 3D view, finite SSE, MDF and [coherent observation groups](docs/observation-link.md) |
 | Models and semantics | Synthetic plant, bounded FMI and Chrono experiments, VSS mapping |
-| Engineering lifecycle | Facts, change impact, offline topology, incident reproduction, logical coordination and scoped evidence |
+| Engineering lifecycle | Facts, change impact, offline topology, incident reproduction, logical coordination, scoped evidence, [component exchange](docs/component-exchange.md) and [release review inputs](docs/release-review-inputs.md) |
 | Verification | Fixed and seeded fixtures, same-revision comparisons, host timing samples and structural coverage candidates |
 
 These are scoped development and verification candidates, not production admission. The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains authoritative; the [2.0.0 candidate](docs/requirements-v2/Z12.csv) is not frozen. The [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) identifies partial implementation paths and unmapped obligations. Passing CI does not close independent acceptance.

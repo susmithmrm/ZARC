@@ -45,7 +45,7 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_seeded_epoch.py $<TARGET_FILE:zarc_seeded>)
   add_test(NAME incident_coordination
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_incident_coordination.py $<TARGET_FILE:zarc_record>)
-  foreach(contract scoped_evidence reference_plant vss_mapping vss_plant fmi_reference)
+  foreach(contract scoped_evidence reference_plant vss_mapping vss_plant fmi_reference observation_link component_exchange release_review_inputs)
     add_test(NAME ${contract}_contract
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_${contract}.py)
   endforeach()
