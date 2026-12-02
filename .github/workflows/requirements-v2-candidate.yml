@@ -1,0 +1,21 @@
+name: Requirements 2.0 candidate validation
+on:
+  push:
+    branches: [requirements/2.0.0-clean-sheet]
+  pull_request:
+    paths:
+      - 'docs/requirements-v2/**'
+      - '.github/workflows/requirements-v2-candidate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  structural:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python docs/requirements-v2/verify_candidate.py
+      - run: python docs/requirements-v2/test_verify_candidate.py

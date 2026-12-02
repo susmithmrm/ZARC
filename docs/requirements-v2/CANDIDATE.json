@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "status": "PREPARATION_NOT_FROZEN",
+  "published_predecessor": "c0bd2c392af986df052a8f0bfbf2a965702c7801",
+  "prior_candidate": "8dffc36cd7d1453dbbcb7b5aea5a2b372dc6a308",
+  "counts": {
+    "requirements": 327,
+    "L2": 16,
+    "L3": 311,
+    "predecessors": 267,
+    "new_ids": 62,
+    "retired_ids": 2,
+    "needs": 54,
+    "sources": 70,
+    "scopes": 122,
+    "stakeholder_entries": 69,
+    "public_evidence_entries": 41,
+    "alternatives": 12
+  },
+  "git_blobs": {
+    "ALTERNATIVES.csv": "314389fb4a0e56bbbd8306eee9ece956ec31a55d",
+    "FREEZE-GATES.md": "4fc6470a2c6a45b6c481c4296ce911cd26ebd460",
+    "NEED-TRACE.csv": "3d4821bfb7b3e1a04b634d9812115a6d1da2cc95",
+    "NEEDS.csv": "9c9e2bf31b42569a7fee84b339f296af70781e72",
+    "PROPOSAL-DISPOSITIONS.csv": "b6bce1aba5fff098ea1120635c5b1b6b677d1fe5",
+    "RECONCILIATION.csv": "b295622e2d1bd4131130cf7b2707df7adb60c4d9",
+    "REQUIREMENTS-MODEL.md": "d0a47b974079cd36e86293e2dec28b7fc66548e1",
+    "REVIEW-PLAN.csv": "72b50e65322b5ae087df5f211791acea2ee3ff8a",
+    "SCOPE-DICTIONARY.csv": "a4576a4a3324cd785ffa7bed91b1f6d8bde0633d",
+    "SOURCES.csv": "a9de2e55f459db256c58b0400d6764fbfd872393",
+    "STAKEHOLDER-COVERAGE.csv": "9d241a8eb5e5fc27f8fb8f104f16bd889d503500",
+    "Z12.csv": "20b7021f52c73c95d95e26f2768d4c29121ca5f6",
+    "test_verify_candidate.py": "74dd6ba830c13523123b317aa50e08658dfcce50",
+    "verify_candidate.py": "8dd43273f2549ae5adfb0d9fe9e0435cef84580b"
+  }
+}
