@@ -3,8 +3,8 @@
   "baseline": "requirements-v1.1.0",
   "version": "1.1.0",
   "release_type": "requirements_only",
-  "decision": "CANDIDATE_FOR_INTERNAL_FREEZE",
-  "approval_scope": "Maintainer approved VER-017 acceptance change; independent review and release checks pending",
+  "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT",
+  "approval_scope": "Maintainer approved VER-017 acceptance and internal freeze; no external or independent sign-off asserted",
   "author": "Susmith Manalil Radhakrishnan",
   "date": "2026-12-02",
   "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
@@ -16,7 +16,7 @@
   "controlled_files": [
     {
       "path": "docs/architecture/00-README.md",
-      "git_blob_sha": "738ce45816f3dec6f840048069866b329ed2f9c6"
+      "git_blob_sha": "077cc82001483a8c7d5e57432effeff510180221"
     },
     {
       "path": "docs/architecture/01-Executive-Strategy.md",
@@ -100,11 +100,11 @@
     },
     {
       "path": "docs/architecture/BASELINE.md",
-      "git_blob_sha": "c920581844f88d92b8133b3251ce0a8a7d26be12"
+      "git_blob_sha": "2a59ff8de2043c450c22927d8b1e2bd89f03092f"
     },
     {
       "path": "docs/architecture/RELEASE-NOTES.md",
-      "git_blob_sha": "566f2c3b5850e35eba3afae2b70dfd992a0f016e"
+      "git_blob_sha": "407dda08a41efc4dc078b4eefb0da9334fd6762c"
     },
     {
       "path": "docs/architecture/diagrams/D01.mmd",

@@ -218,7 +218,7 @@ def validate_manifest(root, manifest, requirement_count, predicate_count, diagra
     expected_metadata = {
         "schema": 1, "baseline": SUCCESSOR_TAG if successor else BASELINE_TAG,
         "version": SUCCESSOR_VERSION if successor else "1.0.0", "release_type": "requirements_only",
-        "decision": "CANDIDATE_FOR_INTERNAL_FREEZE" if successor else "FROZEN_FOR_INTERNAL_DEVELOPMENT",
+        "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT",
         "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
         "requirements": requirement_count, "acceptance_not_run": requirement_count,
         "initial_open_trace": open_trace_count, "applicability_expressions": predicate_count,

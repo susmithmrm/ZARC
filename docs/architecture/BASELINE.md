@@ -1,10 +1,10 @@
-# ZARC Requirements 1.1.0 candidate — baseline and change control
+# ZARC Requirements 1.1.0 — baseline and change control
 
-**Candidate baseline identifier:** requirements-v1.1.0
+**Baseline identifier:** requirements-v1.1.0
 **Configuration authority:** Z12  
 **Project author and maintainer:** Susmith Manalil Radhakrishnan  
 **Scope:** internal development requirements baseline; no software/product qualification  
-**Baseline decision:** prepare a successor internal freeze. The maintainer approved the SUP.10 change to VER-017 acceptance. Requirement IDs, normative statements, profiles and gates are unchanged. Independent review and exact-commit release checks remain pending. The published predecessor is requirements-v1.0.0 at f0ba658a7eab25bd46f705deddf9e4dcb538dbbd. Project-owner release instruction authorizes internal development; no independent signature or external stakeholder agreement is asserted.
+**Baseline decision:** the maintainer approved the internal freeze and the SUP.10 change to VER-017 acceptance. Requirement IDs, normative statements, profiles and gates are unchanged. Publication requires a reviewed integration, applicable release checks and the exact approved main commit. The published predecessor is requirements-v1.0.0 at f0ba658a7eab25bd46f705deddf9e4dcb538dbbd. Project-owner release instruction authorizes internal development; no independent signature or external stakeholder agreement is asserted.
 **Release identity:** the Git tag and release, once published, identify the exact reviewed commit.
 
 ## Configuration items

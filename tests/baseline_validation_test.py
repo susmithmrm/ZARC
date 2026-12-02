@@ -33,7 +33,7 @@ class BaselineValidationTests(unittest.TestCase):
             "applicability_expressions": 101, "diagrams": 26, "controlled_files": 54,
             "initial_snapshot_files": 4,
         })
-        self.assertEqual(self.manifest["decision"], "CANDIDATE_FOR_INTERNAL_FREEZE")
+        self.assertEqual(self.manifest["decision"], "FROZEN_FOR_INTERNAL_DEVELOPMENT")
         self.assertEqual(self.manifest["external_admission"], "OPEN")
 
     def test_candidate_canonical_cannot_use_predecessor_identity(self):

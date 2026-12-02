@@ -1,6 +1,6 @@
-# ZARC Requirements 1.1.0 candidate
+# ZARC Requirements 1.1.0
 
-Proposed successor to the published requirements-v1.0.0 internal-development baseline. VER-017 separates native Zephyr integration and repeat-verification effort from comparison with a legally accessible AUTOSAR Classic workflow. This is **not a firmware or production software release**.
+Successor to the requirements-v1.0.0 internal-development baseline. VER-017 separates native Zephyr integration and repeat-verification effort from comparison with a legally accessible AUTOSAR Classic workflow. This is **not a firmware or production software release**.
 
 - 267 frozen requirements in Z12, 101 applicability expressions, 26 architecture diagrams.
 - Native Zephyr, vendor-neutral and modular real-time foundation, authorized observability, controlled updates, legacy and future vehicle topologies, optional AI and lifecycle economics.

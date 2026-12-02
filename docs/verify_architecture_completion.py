@@ -846,7 +846,7 @@ def validate_source(root, observation, catalog, api, canonical):
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
         "site/telemetry.js": "74ebf80725883d1aac1562e1faa042f215b3e9f1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
-        "docs/verify_baseline.py": "dc1dd5811c0880c626e67ec09933a5745ec31917",
+        "docs/verify_baseline.py": "e127ffad3e4fa5f66c9e204eea1eb87fa06c140b",
         "docs/architecture/10-Supplier-Ecosystem-Roadmap.md": "a7ea7cf8b0c237977a8bda263dc4a51e6350864d",
         "docs/architecture/19-Platform-Capabilities-and-Partner-Adoption.md": "99a9f1dcba4eefed09739e52a3b8cbe58aff0eff",
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",

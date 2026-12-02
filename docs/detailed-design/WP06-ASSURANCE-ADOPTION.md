@@ -328,7 +328,7 @@ Reverse queries support impact analysis, audit and correction: reviewer/evidence
 
 `PROPOSED_DESIGN`: every measurement carries metric ID, symbol/channel, unit, aggregation, sample window/count, timebase/epoch, source method, instrument/calibration, uncertainty, workload, configuration/binary identity, instrumentation state, raw hash and reviewer. Use SI prefixes explicitly; `us` means microseconds, `ms` milliseconds, `bytes` octets, `permille` thousandths and `mW`/`mJ` milliwatts/millijoules. No unitless or unlabeled resource value is admissible.
 
-The procedure is planned before acquisition, with expected limits and uncertainty treatment. Report distributions, sample count, misses, anomalies and unavailable values; do not replace missing data with zero. Compare equivalent baselines on matched hardware/compiler/instrumentation or disclose justified differences under VER-017. The 1.1.0 candidate distinguishes native Zephyr integration and repeat-verification effort from the legally accessible AUTOSAR Classic workflow comparison. Both measurements remain open.
+The procedure is planned before acquisition, with expected limits and uncertainty treatment. Report distributions, sample count, misses, anomalies and unavailable values; do not replace missing data with zero. Compare equivalent baselines on matched hardware/compiler/instrumentation or disclose justified differences under VER-017. Requirements 1.1.0 distinguishes native Zephyr integration and repeat-verification effort from the legally accessible AUTOSAR Classic workflow comparison. Both measurements remain open.
 
 ### 11.2 Required measures, methods and limitations
 
