@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+from pathlib import Path
+import sys
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
+from incident_regression import reproduce,ALLOWED
+from logical_coordinator import Coordinator
+from reference_lab import run
+BINARY=Path(sys.argv.pop(1))
+class Fixture(unittest.TestCase):
+    def test_incident(self):
+        for s in ("nominal","invalid","stale","duplicate"):
+            frames=run(BINARY,s)["frames"]
+            data={"incident_id":"synthetic","private":"never export","observations":[dict(f,private="not approved") for f in frames]}
+            report=reproduce(data,sorted(ALLOWED))
+            self.assertEqual(report["scenario"],s)
+            self.assertNotIn("private",str(report))
+            self.assertEqual(reproduce(data,["now_ms"])["disposition"],"UNRESOLVED")
+    def test_clock(self):
+        a="a"*32;b="b"*32;c=Coordinator(["ecu","sensor"],10,a)
+        c.report("sensor",a,0,"READY");c.report("ecu",a,0,"UNAVAILABLE")
+        with self.assertRaises(ValueError):c.advance()
+        c.report("ecu",a,0,"READY");self.assertEqual(c.advance()["logical_ms"],10)
+        with self.assertRaises(ValueError):c.report("ecu",a,0,"READY")
+        c.reset(b);self.assertEqual(c.snapshot()["logical_ms"],0)
+        with self.assertRaises(ValueError):c.reset(a)
+        with self.assertRaises(ValueError):c.report("ecu",a,0,"READY")
+if __name__=="__main__":unittest.main()
