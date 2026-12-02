@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: FMI reference contract
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/fmi_reference.py','tests/test_fmi_reference.py','tools/lab_recording.py','.github/workflows/fmi-reference.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python tests/test_fmi_reference.py
