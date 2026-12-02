@@ -36,6 +36,11 @@ def require_port(port, name):
         raise ValueError(f"{name} {port} is already in use on 127.0.0.1")
 
 
+def require_distinct_service_ports(http_port, site_port):
+    if http_port == site_port:
+        raise ValueError("--http-port and --site-port must use different ports")
+
+
 def run_build(preset):
     subprocess.run(["cmake", "--preset", preset], cwd=ROOT, check=True)
     subprocess.run(["cmake", "--build", "--preset", preset, "--target",
@@ -125,6 +130,7 @@ def main(argv=None):
     try:
         require_port(args.http_port, "--http-port")
         require_port(args.site_port, "--site-port")
+        require_distinct_service_ports(args.http_port, args.site_port)
     except ValueError as exc:
         parser.error(str(exc))
     if args.signal_file is not None and not args.signal_file.is_file():
