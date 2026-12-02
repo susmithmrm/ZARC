@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'lab/twin/**'
       - 'examples/thermal/**'
       - 'ports/zephyr/**'
       - 'src/**'
@@ -59,6 +60,20 @@ jobs:
         run: |
           python tools/native_replay.py "$RUNNER_TEMP/native-build/zephyr/zephyr.exe" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/native-replay
           python tools/recording_view.py build/native-replay/nominal.json build/native-replay/nominal.html
+      - name: Verify native execution in the observation-only browser twin
+        if: ${{ inputs.combined != true }}
+        working-directory: lab/twin
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python ../../tools/live_reference.py "$RUNNER_TEMP/native-build/zephyr/zephyr.exe" --native "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" --scenario invalid > "$RUNNER_TEMP/native-twin.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8766/ >/dev/null; then break; fi
+            sleep 0.5
+          done
+          node native-browser-test.js
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: native-replay-evidence
