@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs"))
-from verify_publication import Page, PublicationError, validate_page_branding, validate_prototype_tables
+from verify_publication import Page, PublicationError, validate_page_branding, validate_prototype_tables, validate_sponsorship_budget
 from verify_documentation import DocumentationError, scan_repository_hygiene
 
 
@@ -63,6 +63,31 @@ class PrototypePublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "prototype BOM"):
             validate_prototype_tables(self.root)
 
+
+
+class SponsorshipPublicationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.page = self.root / "site/partnerships.html"
+        self.page.parent.mkdir()
+        shutil.copyfile(ROOT / "site/partnerships.html", self.page)
+
+    def test_approved_funding_proposal(self):
+        validate_sponsorship_budget(self.root)
+
+    def test_changed_compensation_is_rejected(self):
+        body = self.page.read_text(encoding="utf-8").replace("€84,000", "€85,000", 1)
+        self.page.write_text(body, encoding="utf-8")
+        with self.assertRaisesRegex(PublicationError, "sponsorship budget"):
+            validate_sponsorship_budget(self.root)
+
+    def test_missing_disclosure_is_rejected(self):
+        body = self.page.read_text(encoding="utf-8").replace("not secured income", "secured income", 1)
+        self.page.write_text(body, encoding="utf-8")
+        with self.assertRaisesRegex(PublicationError, "sponsorship disclosure"):
+            validate_sponsorship_budget(self.root)
 
 
 class PublicationBrandingTests(unittest.TestCase):

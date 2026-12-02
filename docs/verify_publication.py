@@ -636,6 +636,43 @@ def validate_prototype_tables(root):
     return {"requirements": len(actual_requirements), "bom": len(actual_bom)}
 
 
+def validate_sponsorship_budget(root):
+    """Protect the approved public funding proposal against silent amount drift."""
+    path = _repository_path(root, "site/partnerships.html", label="sponsorship page")
+    rows = _PrototypeTableRows(path).rows
+    expected = [
+        ("Allocation", "Annual target"),
+        ("Founder and maintainer compensation", "€84,000"),
+        ("Hardware and laboratory equipment", "€12,000"),
+        ("Independent testing and verification", "€12,000"),
+        ("Infrastructure and administration", "€6,000"),
+        ("Project reserves", "€6,000"),
+        ("Total annual target", "€120,000"),
+        ("Recognition tier", "Suggested monthly contribution"),
+        ("Community Supporter", "€10"),
+        ("Developer Supporter", "€50"),
+        ("Project Patron", "€100"),
+        ("Bronze Sponsor", "€500"),
+        ("Silver Sponsor", "€1,000"),
+        ("Gold Sponsor", "€2,500"),
+        ("Platinum Sponsor", "€5,000"),
+        ("Principal Sponsor", "€10,000+"),
+        ("Planning milestone", "Monthly funding target"),
+        ("Initial maintainer support", "€1,000"),
+        ("Meaningful living-expense support", "€3,000"),
+        ("Sustainable maintainer funding", "€5,000"),
+        ("Full-time maintainer funding", "€7,000"),
+        ("Complete project sustainability", "€10,000"),
+    ]
+    _require(rows == expected, "sponsorship budget, tiers or milestones differ from proposal")
+    body = _read_text(path)
+    for marker in ('id="sustainability"', "€120,000 annual sponsorship objective",
+                   "€7,000 monthly gross maintainer compensation target",
+                   "not secured income", "No verified funding total is published here",
+                   "No tier purchases commercial services"):
+        _require(marker in body, f"sponsorship disclosure missing: {marker}")
+
+
 def validate(root=ROOT, renderers=False):
     """Validate publication artifacts and return deterministic counts."""
     root = Path(root).resolve()
@@ -646,6 +683,7 @@ def validate(root=ROOT, renderers=False):
     requirements = requirement_count(root)
     pages = validate_pages(root, missions[0], requirements)
     validate_prototype_tables(root)
+    validate_sponsorship_budget(root)
     validate_svg(root)
     validate_css(root)
     validate_licenses(root)
