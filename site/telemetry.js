@@ -5,6 +5,19 @@
  const sample=$("telemetry-sample"),quality=$("telemetry-quality"),epoch=$("telemetry-epoch");
  const simulatedState=$("telemetry-simulated-state"),simulatedChannels=$("telemetry-simulated-channels");
  if(!endpoint||!button||!state||!simulatedState||!simulatedChannels)return;
+ const launchParams=typeof URLSearchParams==="function"
+  ?new URLSearchParams(globalThis.location?.search||""):{get:()=>null};
+ const configuredEndpoint=launchParams.get("telemetry");
+ let localEndpointConfigured=false;
+ if(configuredEndpoint){
+  try{
+   const url=new URL(configuredEndpoint);
+   if(url.protocol==="http:"&&(url.hostname==="127.0.0.1"||url.hostname==="localhost")&&url.pathname==="/snapshot"){
+    endpoint.value=url.href;
+    localEndpointConfigured=true;
+   }
+  }catch(_error){}
+ }
  const staleAfterMs=1500;
  let timer=null,lastGood=null,inFlight=false,connectionEpoch=0;
  const qualities=["UNKNOWN","VALID","STALE","FAULT"];
@@ -129,7 +142,9 @@
  }
  function validateObservation(record,now,replay=false){return inspectObservation(record,now,replay)?.valid??null;}
  const mode=$("twin-mode"),file=$("twin-file"),twinStatus=$("twin-status"),signals=$("twin-signals");
- let twinGeneration=0,twinBusy=false,twinTick=0,replayFrames=[],replayIndex=0,playing=false,fileGeneration=0,externalEnabled=false,externalAbort=null,lastRows=[];
+ const launchExternal=localEndpointConfigured&&launchParams.get("twin")==="external";
+ if(launchExternal&&mode)mode.value="external";
+ let twinGeneration=0,twinBusy=false,twinTick=0,replayFrames=[],replayIndex=0,playing=false,fileGeneration=0,externalEnabled=launchExternal,externalAbort=null,lastRows=[];
  const scenario=$("twin-scenario"),manualSignal=$("twin-manual-signal"),manualValue=$("twin-manual-value"),apply=$("twin-apply"),play=$("twin-play"),seek=$("twin-seek"),trend=$("twin-trend"),chart=$("twin-chart");
  const manual=new Map(),history=[];
  const connect=$("twin-connect"),signalSearch=$("twin-search"),recordButton=$("twin-record"),exportButton=$("twin-export");
@@ -238,5 +253,6 @@
   }
   syncControls();twinUpdate();setInterval(twinUpdate,500);
  }
+ if(localEndpointConfigured&&launchParams.get("connect")==="1")button.click();
  globalThis.zarcTelemetry={render,poll,freshness,renderSimulatedCatalogue,loadSimulatedCatalogue,validateObservation,validateReplay,inspectObservation,simulatedChannelsAt};
 })();
