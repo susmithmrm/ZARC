@@ -63,3 +63,17 @@ For native RTOS development, use the repository's pinned Zephyr v4.2.0 workflow 
 ## Limits
 
 The desktop controller is a software fixture with synthetic feedback. The channel catalogue is deterministic reference data. Neither represents signals sampled from a real car. The runner itself does not connect to CAN, vehicle Ethernet, USB devices, a development board or an actuator. An optional file may be supplied by an independently operated bench producer, but this path does not authenticate that producer or qualify its source and mapping. The browser visualization is an engineering concept, not manufacturer CAD, a calibrated digital twin, a physical topology reconciliation or a production interface. Host timing and simulation output cannot establish real-time performance, safety, security, physical conformance or automotive qualification.
+
+## Optional offline measurement exchange (CON-033 candidate)
+
+Export the existing browser's schema-3 recorded bench JSON to an MDF 4.10 file using the separately installed open-source asammdf provider. This is a host-only engineering candidate; the default lab and embedded runtime remain unchanged.
+
+```sh
+python -m venv .venv-mdf
+# Activate the virtual environment before installing the optional provider.
+python -m pip install asammdf==8.8.26
+python tools/lab/mdf_export.py zarc-bench-recording.json recording.mf4
+python tests/mdf_export_test.py --mdf-roundtrip
+```
+
+The adapter preserves BENCH identifiers, catalogue units, original numeric values, producer-declared source, exact capture epoch milliseconds and all four quality states. Relative time is seconds from the earliest capture; repeated identical samples are deduplicated and gaps are not interpolated. Unknown fields, inconsistent units/ranges, conflicting or regressing sample times and source changes are refused rather than silently converted. The input is limited to 1 MiB, 120 frames, 50 channels and a 24-hour capture span; output must be a new local .mf4 path on a filesystem supporting hard links. Source labels and values remain producer declarations, not authenticated measurements. Only recorded bench schema-3 data is supported; runtime replay, bus frames, diagnostic exchange, raw sensor data and vehicle signal transformations are not supported. The provider is separately licensed and the direct dependency is pinned; exact transitive dependencies and independent consumer interoperability remain open. No MDF conformity, physical signal binding or product acceptance is claimed. See [ASAM MDF](https://www.asam.net/standards/detail/mdf/) and the [provider documentation](https://asammdf.readthedocs.io/).

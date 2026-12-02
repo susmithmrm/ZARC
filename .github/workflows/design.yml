@@ -27,6 +27,7 @@ jobs:
           python docs/verify_documentation.py
           python docs/verify_publication.py --renderers
           python tests/run_virtual_lab_test.py
+          python tests/mdf_export_test.py
           python tests/prototype_publication_test.py
       - name: Capture all public pages at desktop, tablet and mobile widths
         shell: bash
@@ -143,3 +144,17 @@ jobs:
           name: advisory-reverse-trace-report
           path: ${{ runner.temp }}/trace-orphan-report.json
           if-no-files-found: warn
+
+  mdf-export-candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Exercise optional pinned MDF writer and same-provider reader
+        run: |
+          python -m venv "$RUNNER_TEMP/mdf-venv"
+          "$RUNNER_TEMP/mdf-venv/bin/python" -m pip install --only-binary=:all: asammdf==8.8.26
+          "$RUNNER_TEMP/mdf-venv/bin/python" -m pip freeze
+          "$RUNNER_TEMP/mdf-venv/bin/python" tests/mdf_export_test.py --mdf-roundtrip

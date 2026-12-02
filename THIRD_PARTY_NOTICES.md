@@ -9,3 +9,5 @@ Earlier versions of the public site bundled Three.js r180 and OrbitControls. Cop
 ## External dependencies
 
 Zephyr, COVESA vsomeip, gRPC, Protocol Buffers, build tooling and their transitive dependencies are obtained separately by selected development configurations. Their own license terms, copyright notices and applicable obligations remain in force. A product distribution requires review of its exact dependency versions, artifacts, licenses and notices; this document is not a complete product SBOM or legal clearance.
+
+The optional host-only MDF recording exporter uses separately installed [asammdf 8.8.26](https://pypi.org/project/asammdf/8.8.26/) (LGPL-3.0-or-later) and its external dependencies, including NumPy. None is bundled or required by the embedded core, default lab or static site. Review the exact resolved dependency set and its licenses before distribution; no ASAM standard text is included.
