@@ -410,16 +410,17 @@ def serve(controller_port, http_port=8765, poll_ms=200, allowed_origins=None, si
     source = (TelemetrySource(LabBackend(controller_port), poll_seconds=poll_ms / 1000, persistent=True)
               if controller_port is not None else None)
     origins = set(allowed_origins or ("https://zarc-labs.github.io",))
-    if source is not None:
-        source.start()
     server = ThreadingHTTPServer(("127.0.0.1", http_port), make_handler(source, origins, signal_file))
     try:
+        # Bind first: if the port is unavailable, no background telemetry
+        # worker should be left polling after server construction fails.
+        if source is not None:
+            source.start()
         print(f"Read-only ZARC telemetry at http://127.0.0.1:{server.server_port}/snapshot", flush=True)
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
-        server.shutdown()
         server.server_close()
         if source is not None:
             source.stop()

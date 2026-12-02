@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import unittest
 from unittest import mock
+from urllib.error import HTTPError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "lab"))
@@ -36,6 +37,31 @@ class VirtualLabRunnerTests(unittest.TestCase):
         self.assertEqual(result.exception.code, 2)
         self.assertIn("must use different ports", stderr.getvalue())
         popen.assert_not_called()
+
+    def test_external_observation_readiness_reports_bridge_validation_failure(self):
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+
+        calls = 0
+        def request(url, timeout):
+            nonlocal calls
+            calls += 1
+            if url.endswith("/observations"):
+                raise HTTPError(url, 503, "unavailable", None, None)
+            return Response()
+
+        clock = iter((0.0, 0.1, 0.2, 0.3))
+        with mock.patch.object(run_virtual_lab, "urlopen", side_effect=request), \
+             mock.patch.object(run_virtual_lab.time, "monotonic", side_effect=lambda: next(clock)), \
+             mock.patch.object(run_virtual_lab.time, "sleep"):
+            with self.assertRaisesRegex(TimeoutError, "external observation file is not valid.*HTTP 503"):
+                run_virtual_lab.wait_for_http(8765, 8000, [], expect_observations=True,
+                                              timeout=0.25)
+        self.assertGreaterEqual(calls, 3)
 
 
 if __name__ == "__main__":

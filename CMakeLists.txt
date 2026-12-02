@@ -197,6 +197,8 @@ if(BUILD_TESTING)
   add_test(NAME native_evidence_hardening_contract COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/native_evidence_hardening_test.py)
   add_test(NAME telemetry_bridge_contract COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py)
+  add_test(NAME virtual_lab_runner_contract COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/run_virtual_lab_test.py)
   add_test(NAME telemetry_controller_integration COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/telemetry_bridge_test.py $<TARGET_FILE:zarc_controller_lab_pc>)
   set_tests_properties(telemetry_controller_integration PROPERTIES TIMEOUT 20)
   add_test(NAME session_renewal_process COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/host/session_renewal_test.py $<TARGET_FILE:zarc_controller_lab_pc>)

@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "host"))
@@ -16,7 +17,7 @@ sys.path.insert(0, str(ROOT / "tools" / "lab"))
 sys.path.insert(0, str(ROOT / "tests" / "host"))
 from telemetry_bridge import (TelemetrySource, make_handler,
                               simulated_channel_catalogue, validate_simulated_channels,
-                              external_observation_snapshot)
+                              external_observation_snapshot, serve)
 from process_readiness import start_controller
 from zarc_host.lab_backend import LabBackend
 
@@ -55,6 +56,27 @@ class BlockingBackend:
 
 
 class TelemetryBridgeTests(unittest.TestCase):
+    def test_server_bind_failure_does_not_start_telemetry_worker(self):
+        class TrackingSource:
+            def __init__(self):
+                self.started = False
+                self.stopped = False
+
+            def start(self):
+                self.started = True
+
+            def stop(self):
+                self.stopped = True
+
+        source = TrackingSource()
+        with patch("telemetry_bridge.TelemetrySource", return_value=source), \
+             patch("telemetry_bridge.ThreadingHTTPServer",
+                   side_effect=OSError("address already in use")):
+            with self.assertRaisesRegex(OSError, "address already in use"):
+                serve(1234, http_port=8765)
+        self.assertFalse(source.started)
+        self.assertFalse(source.stopped)
+
     def test_persistent_bridge_does_not_refresh_empty_poll_and_rebarriers(self):
         def row(sequence, boot=7):
             return dict(status="COMPLETED", sequence=sequence, capability=1,

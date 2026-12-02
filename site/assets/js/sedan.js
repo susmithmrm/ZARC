@@ -433,5 +433,28 @@ const full=$("sedan-fullscreen");if(full)full.onclick=async()=>{try{if(document.
 let lastObservationKey="";globalThis.zarcSedan={exportMesh,observe:(mode,channels,reported=channels)=>{const key=JSON.stringify([mode,channels.map(c=>[c.id,c.value]),reported.map(c=>[c.id,c.value,c.displayQuality||c.quality,c.source])]);if(key===lastObservationKey)return;lastObservationKey=key;observationMode=mode;observations=Object.fromEntries(channels.map(c=>[c.id,c]));reportedObservations=Object.fromEntries(reported.map(c=>[c.id,c]));updateRelated();if(!showroom)render();}};
 svg.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-","="].includes(e.key))return;e.preventDefault();if(e.key==="ArrowLeft")yaw-=.15;else if(e.key==="ArrowRight")yaw+=.15;else if(e.key==="ArrowUp")pitch=Math.min(1.56,pitch+.12);else if(e.key==="ArrowDown")pitch=Math.max(.08,pitch-.12);else zoom=Math.max(.75,Math.min(1.8,zoom+(e.key==="-"?-.10:.10)));$("sedan-zoom").value=Math.round(zoom*100);render();});
 svg.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.8,zoom-e.deltaY*.001));$("sedan-zoom").value=Math.round(zoom*100);render();},{passive:false});
-svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,moved:false};});svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2){drag.moved=true;svg.setPointerCapture(e.pointerId);if(panMode){const rect=svg.getBoundingClientRect();const scale=960/Math.max(1,rect.width);panX=Math.max(-480,Math.min(480,panX+dx*scale));panY=Math.max(-270,Math.min(270,panY+dy*scale));}else{yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));}drag.x=e.clientX;drag.y=e.clientY;render();}});svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});svg.addEventListener("pointerleave",()=>{if(!drag?.moved)drag=null;});select("host");
+svg.addEventListener("pointerdown",e=>{
+ if(drag||e.button!==0)return;
+ drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,moved:false,captured:false};
+ // Capture on press so a quick drag continues even when the pointer leaves
+ // the viewport before its first move event. Keep the fallback for older
+ // browsers and release a non-captured gesture on pointerleave below.
+ try{svg.setPointerCapture(e.pointerId);drag.captured=true;}catch(_error){}
+});
+svg.addEventListener("pointermove",e=>{
+ if(!drag||drag.pointerId!==e.pointerId)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(Math.abs(dx)+Math.abs(dy)>2){
+  drag.moved=true;
+  if(panMode){const rect=svg.getBoundingClientRect();const scale=960/Math.max(1,rect.width);panX=Math.max(-480,Math.min(480,panX+dx*scale));panY=Math.max(-270,Math.min(270,panY+dy*scale));}
+  else{yaw+=dx*.008;pitch=Math.max(.08,Math.min(1.56,pitch+dy*.008));}
+  drag.x=e.clientX;drag.y=e.clientY;render();
+ }
+});
+const finishPointer=e=>{if(drag&&(!e||drag.pointerId===e.pointerId))drag=null;};
+svg.addEventListener("pointerup",finishPointer);
+svg.addEventListener("pointercancel",finishPointer);
+svg.addEventListener("lostpointercapture",finishPointer);
+svg.addEventListener("pointerleave",()=>{if(drag&&!drag.captured)drag=null;});
+select("host");
 })();

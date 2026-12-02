@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import urlopen
 import webbrowser
 
@@ -93,6 +94,7 @@ def stop_process(process):
 
 def wait_for_http(bridge_port, site_port, processes, expect_observations=False, timeout=5.0):
     deadline = time.monotonic() + timeout
+    last_error = None
     while time.monotonic() < deadline:
         failed = [p for p in processes if p.poll() is not None]
         if failed:
@@ -109,9 +111,21 @@ def wait_for_http(bridge_port, site_port, processes, expect_observations=False, 
                     if response.status != 200:
                         raise RuntimeError("external observation file is not valid for the bridge")
             return
+        except HTTPError as exc:
+            # urllib raises HTTPError for non-2xx responses before the status
+            # check above can run. Keep retrying during startup (a producer may
+            # still be replacing its snapshot), then report the actual route
+            # status instead of hiding it behind a generic readiness timeout.
+            route = "/observations" if expect_observations and exc.code == 503 else "local service"
+            if route == "/observations":
+                last_error = "external observation file is not valid for the bridge (HTTP 503)"
+            else:
+                last_error = f"{route} returned HTTP {exc.code}"
+            time.sleep(0.1)
         except OSError:
             time.sleep(0.1)
-    raise TimeoutError("local telemetry bridge or site preview did not become ready")
+    detail = f": {last_error}" if last_error else ""
+    raise TimeoutError(f"local telemetry bridge or site preview did not become ready{detail}")
 
 
 def main(argv=None):
