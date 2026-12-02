@@ -132,9 +132,9 @@ int main(void){
  bool issued=false;
  for(;;){
   zarc_runtime_sample samples[ZARC_PROFILE_ENDPOINT_COUNT];
-  if(!zarc_profile_provider_sample(samples,config.count))return 1;
+  const size_t available=zarc_profile_provider_sample(samples,config.count)?config.count:0u;
   now=ticks();
-  if(!zarc_runtime_step_batch(&runtime,now,samples,config.count))return 1;
+  if(!zarc_runtime_step_batch(&runtime,now,samples,available))return 1;
   (void)observer_refresh();
   if(ZARC_PROFILE_KIND==1u&&!zarc_power_tick(&power,now))return 1;
   if(IS_ENABLED(CONFIG_ZARC_RUNTIME_SMOKE)&&!issued&&runtime.healthy){
