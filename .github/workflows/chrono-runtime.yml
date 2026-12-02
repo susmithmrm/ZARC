@@ -4,7 +4,7 @@ name: Project Chrono coupled reference runtime
 on:
   pull_request:
     branches: [main]
-    paths: ['tools/chrono*','tools/reference_plant.py','.github/workflows/chrono-runtime.yml']
+    paths: ['tools/chrono*','tools/reference_plant.py','lab/closed-loop/**','src/**','include/**','.github/workflows/chrono-runtime.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,15 @@ jobs:
           cmp build/chrono-evidence/nominal.json build/chrono-evidence/nominal-repeat.json
           timeout 90 "$PY" tools/chrono_coupled.py build/chrono-evidence/rest.json --force-n 0
           timeout 90 "$PY" tools/chrono_coupled.py build/chrono-evidence/drag.json --force-n 0 --initial-speed 10 --steps 100
+      - name: Execute actual C controller in closed-loop Chrono plant
+        run: |
+          cc -std=c17 -Wall -Wextra -Wpedantic -Werror -fPIC -shared -Iinclude src/control.c lab/closed-loop/controller_bridge.c -o build/chrono-evidence/controller.so
+          PY="$RUNNER_TEMP/chrono/bin/python"
+          timeout 90 "$PY" tools/chrono_controller_loop.py build/chrono-evidence/controller.so nominal build/chrono-evidence/closed-loop-nominal.json
+          timeout 90 "$PY" tools/chrono_controller_loop.py build/chrono-evidence/controller.so nominal build/chrono-evidence/closed-loop-repeat.json
+          cmp build/chrono-evidence/closed-loop-nominal.json build/chrono-evidence/closed-loop-repeat.json
+          timeout 90 "$PY" tools/chrono_controller_loop.py build/chrono-evidence/controller.so invalid build/chrono-evidence/closed-loop-invalid.json
+          rm build/chrono-evidence/controller.so
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
