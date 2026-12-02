@@ -57,6 +57,18 @@ class ArchitectureCompletionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "D02 candidate (source|test) identity changed|reviewed catalog candidate changed|reviewed API unit blob changed"):
                     gate.validate(self.model)
 
+    def test_d11_simulated_interruption_test_identity(self):
+        path = gate.D11_TEST_PATH
+        self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.D11_TEST_BASELINE_BLOB)
+        self.assertEqual(gate.historical_blob(ROOT, gate.TARGET_COMMIT, path), gate.D11_TEST_BASELINE_BLOB)
+        self.assertEqual(gate.blob(ROOT, path), gate.D11_TEST_CURRENT_BLOB)
+        original = gate.blob
+        def changed(root, name):
+            return "0" * 40 if name == path else original(root, name)
+        with mock.patch.object(gate, "blob", side_effect=changed):
+            with self.assertRaisesRegex(ValueError, "D11 candidate test identity changed|reviewed catalog candidate changed"):
+                gate.validate(self.model)
+
     def test_complete_review_record(self):
         result = gate.validate(self.model)
         self.assertEqual(result["packages"], 6)
