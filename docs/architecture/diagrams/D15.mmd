@@ -1,7 +1,0 @@
-flowchart TD
-  V[Vehicle mode intent] --> C[Local eligibility]
-  C --> H[Host guest coordination]
-  H --> R{Readiness confirmed?}
-  R -->|Yes| P[Revalidate local conditions]
-  R -->|No| D[Allocated degraded response]
-  P --> O[Observed outcome]

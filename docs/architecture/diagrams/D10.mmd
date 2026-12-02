@@ -1,8 +1,0 @@
-flowchart TD
-  I[Authorized typed intent] --> A{Eligible and permitted?}
-  A -->|No| R[Refusal]
-  A -->|Yes| P[Accepted pending]
-  P --> L[Local transition]
-  L --> F[Measured feedback]
-  F --> O[Observed outcome]
-  P -. timeout .-> U[Unknown outcome; reconcile]

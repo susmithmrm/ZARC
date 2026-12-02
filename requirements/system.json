@@ -1,0 +1,624 @@
+[
+  {
+    "id": "ZARC-SYS-001",
+    "area": "SYS",
+    "statement": "ZARC shall support composition across distributed, domain, zonal, central and real-time island placements.",
+    "applicability": "vehicle composition",
+    "verification": "Review and demonstrate representative configurations.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-002",
+    "area": "SYS",
+    "statement": "ZARC shall delegate scheduling and interrupt management to the selected native operating environment.",
+    "applicability": "each execution environment",
+    "verification": "Architecture review and dependency inspection.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-003",
+    "area": "SYS",
+    "statement": "ZARC shall identify the owner of every physical resource in a deployment.",
+    "applicability": "physical configurations",
+    "verification": "Reject ambiguous ownership in composition tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-004",
+    "area": "SYS",
+    "statement": "ZARC shall preserve function semantics across supported platform placements within declared assumptions.",
+    "applicability": "portable functions",
+    "verification": "Cross-platform conformance tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-005",
+    "area": "SYS",
+    "statement": "ZARC shall declare unsupported configurations explicitly.",
+    "applicability": "all releases",
+    "verification": "Inspect support matrix and admission records.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-006",
+    "area": "SYS",
+    "statement": "ZARC shall resolve function dependencies before deployment.",
+    "applicability": "composed configurations",
+    "verification": "Test missing and incompatible dependencies.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SYS-007",
+    "area": "SYS",
+    "statement": "ZARC shall reject a composition exceeding its declared resource budgets.",
+    "applicability": "composed configurations",
+    "verification": "Boundary and over-budget composition tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-DAT-001",
+    "area": "DAT",
+    "statement": "A function interface shall declare data units and valid ranges.",
+    "applicability": "all typed interfaces",
+    "verification": "Schema review and range tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-DAT-002",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject samples whose quality is not valid.",
+    "applicability": "thermal experiment",
+    "verification": "Invalid-quality test.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-003",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject measurements outside its declared range.",
+    "applicability": "thermal experiment",
+    "verification": "Range boundary tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-004",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject a sample dated after its invocation time.",
+    "applicability": "thermal experiment",
+    "verification": "Future timestamp test.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-005",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject a sample older than its configured maximum age.",
+    "applicability": "thermal experiment",
+    "verification": "Age boundary tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-006",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject non-increasing sequence numbers within a session.",
+    "applicability": "thermal experiment",
+    "verification": "Duplicate and wrap boundary tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-007",
+    "area": "DAT",
+    "statement": "A sample consumer shall reject decreasing measurement timestamps within a session.",
+    "applicability": "thermal experiment",
+    "verification": "Timestamp regression test.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-DAT-008",
+    "area": "DAT",
+    "statement": "A function interface shall define the clock domain of each timestamp.",
+    "applicability": "timed interfaces",
+    "verification": "Contract review and clock-domain integration tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-DAT-009",
+    "area": "DAT",
+    "statement": "A wire interface shall define serialization independently of in-process structure layout.",
+    "applicability": "network interfaces",
+    "verification": "Cross-compiler encoding conformance.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-DAT-010",
+    "area": "DAT",
+    "statement": "A deployment shall establish a new session before a producer reuses sequence numbers.",
+    "applicability": "networked producers",
+    "verification": "Restart and session tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-CTL-001",
+    "area": "CTL",
+    "statement": "The thermal function shall reject invalid threshold configurations.",
+    "applicability": "thermal experiment",
+    "verification": "Initialization boundary tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-CTL-002",
+    "area": "CTL",
+    "statement": "The thermal function shall produce its configured hysteresis behavior.",
+    "applicability": "thermal experiment",
+    "verification": "Threshold and intermediate-value tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-CTL-003",
+    "area": "CTL",
+    "statement": "The thermal function shall latch the simulated fault response until reinitialization.",
+    "applicability": "thermal experiment",
+    "verification": "Fault and recovery tests.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-CTL-004",
+    "area": "CTL",
+    "statement": "The thermal function shall reject a missing sample.",
+    "applicability": "thermal experiment",
+    "verification": "Null input test.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-CTL-005",
+    "area": "CTL",
+    "statement": "The thermal function shall reject a decreasing invocation clock.",
+    "applicability": "thermal experiment",
+    "verification": "Clock regression test.",
+    "state": "proposed",
+    "candidate": [
+      "include/zarc/control.h",
+      "src/control.c",
+      "tests/control_test.c"
+    ]
+  },
+  {
+    "id": "ZARC-CTL-006",
+    "area": "CTL",
+    "statement": "A physical control function shall validate requests against its local authority policy.",
+    "applicability": "physical control",
+    "verification": "Policy conformance and rejection tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-CTL-007",
+    "area": "CTL",
+    "statement": "A physical control function shall define its behavior on loss of coordination.",
+    "applicability": "physical control",
+    "verification": "Controlled communication-loss tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-CTL-008",
+    "area": "CTL",
+    "statement": "A physical control function shall distinguish requested action from measured feedback.",
+    "applicability": "physical control",
+    "verification": "Feedback discrepancy tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-CTL-009",
+    "area": "CTL",
+    "statement": "A timing-sensitive function shall have an independent supervision strategy for missed activation.",
+    "applicability": "timing-sensitive configurations",
+    "verification": "Supervision analysis and laboratory tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-RES-001",
+    "area": "RES",
+    "statement": "A deployment shall declare execution budgets for each timing-sensitive function.",
+    "applicability": "timing-sensitive configurations",
+    "verification": "Timing analysis and representative measurements.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-RES-002",
+    "area": "RES",
+    "statement": "A deployment shall declare stack and memory budgets for each function.",
+    "applicability": "all executable configurations",
+    "verification": "Map review and high-water measurements.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-RES-003",
+    "area": "RES",
+    "statement": "A communication queue shall have a finite capacity and defined overload behavior.",
+    "applicability": "queued communication",
+    "verification": "Saturation tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-RES-004",
+    "area": "RES",
+    "statement": "A mixed-criticality deployment shall demonstrate interference containment.",
+    "applicability": "mixed-criticality configurations",
+    "verification": "Isolation analysis and physical stress tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-RES-005",
+    "area": "RES",
+    "statement": "A function state object shall have a declared concurrency ownership model.",
+    "applicability": "stateful functions",
+    "verification": "Interface and concurrency review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-NET-001",
+    "area": "NET",
+    "statement": "A network binding shall preserve declared signal semantics.",
+    "applicability": "networked functions",
+    "verification": "Cross-node conformance tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-NET-002",
+    "area": "NET",
+    "statement": "A network binding shall declare delivery and ordering assumptions.",
+    "applicability": "networked functions",
+    "verification": "Protocol review and controlled loss tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-NET-003",
+    "area": "NET",
+    "statement": "A networked function shall bound its behavior when communication is unavailable.",
+    "applicability": "networked functions",
+    "verification": "Partition and recovery experiments.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-NET-004",
+    "area": "NET",
+    "statement": "A network binding shall identify its trust boundary.",
+    "applicability": "networked functions",
+    "verification": "Security architecture review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-NET-005",
+    "area": "NET",
+    "statement": "A deployment shall document clock synchronization uncertainty where time domains differ.",
+    "applicability": "distributed timed functions",
+    "verification": "Clock measurement and uncertainty analysis.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-001",
+    "area": "SEC",
+    "statement": "A privileged operation shall require an explicit authorization decision.",
+    "applicability": "privileged interfaces",
+    "verification": "Authorization review and rejection tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-002",
+    "area": "SEC",
+    "statement": "A release mechanism shall verify artifact authenticity before activation.",
+    "applicability": "updatable configurations",
+    "verification": "Signed-release verification tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-003",
+    "area": "SEC",
+    "statement": "A deployment shall define key provisioning and revocation responsibilities.",
+    "applicability": "cryptographic identities",
+    "verification": "Lifecycle review and controlled revocation tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-004",
+    "area": "SEC",
+    "statement": "A diagnostic interface shall separate read permissions from command permissions.",
+    "applicability": "diagnostic configurations",
+    "verification": "Permission conformance tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-005",
+    "area": "SEC",
+    "statement": "A deployment shall minimize collected personal data to its declared purpose.",
+    "applicability": "data processing configurations",
+    "verification": "Privacy assessment and data inventory.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-SEC-006",
+    "area": "SEC",
+    "statement": "A maintained release shall have a vulnerability response owner.",
+    "applicability": "maintained releases",
+    "verification": "Governance review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-001",
+    "area": "LIF",
+    "statement": "A release shall bind artifacts to their resolved dependency identities.",
+    "applicability": "all releases",
+    "verification": "Manifest and digest verification.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-002",
+    "area": "LIF",
+    "statement": "A release shall declare target compatibility before activation.",
+    "applicability": "updatable configurations",
+    "verification": "Compatibility rejection tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-003",
+    "area": "LIF",
+    "statement": "An update mechanism shall define interruption recovery.",
+    "applicability": "updatable configurations",
+    "verification": "Controlled power-interruption experiments.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-004",
+    "area": "LIF",
+    "statement": "An update mechanism shall define persistent state migration rules.",
+    "applicability": "persistent configurations",
+    "verification": "Migration and recovery tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-005",
+    "area": "LIF",
+    "statement": "A release shall define rollback eligibility.",
+    "applicability": "updatable configurations",
+    "verification": "Version-policy conformance tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-006",
+    "area": "LIF",
+    "statement": "A maintained deployment shall identify service and end-of-support responsibilities.",
+    "applicability": "maintained deployments",
+    "verification": "Lifecycle plan review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-LIF-007",
+    "area": "LIF",
+    "statement": "A diagnostic record shall identify its originating configuration.",
+    "applicability": "diagnostic configurations",
+    "verification": "Record correlation tests.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-001",
+    "area": "ASS",
+    "statement": "A safety-related configuration shall identify its applicable hazard analysis.",
+    "applicability": "safety-related configurations",
+    "verification": "Independent program review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-002",
+    "area": "ASS",
+    "statement": "A safety-related configuration shall identify its allocated safety requirements.",
+    "applicability": "safety-related configurations",
+    "verification": "Traceability and allocation review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-003",
+    "area": "ASS",
+    "statement": "An evidence record shall identify the source revision and configuration under test.",
+    "applicability": "all verification evidence",
+    "verification": "Manifest inspection.",
+    "state": "proposed",
+    "candidate": [
+      "tools/evidence_manifest.py"
+    ]
+  },
+  {
+    "id": "ZARC-ASS-004",
+    "area": "ASS",
+    "statement": "An evidence reuse decision shall document why the evidence remains applicable.",
+    "applicability": "changed configurations",
+    "verification": "Change-impact review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-005",
+    "area": "ASS",
+    "statement": "A configuration admission shall identify its accountable reviewer.",
+    "applicability": "all admitted configurations",
+    "verification": "Admission record review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-006",
+    "area": "ASS",
+    "statement": "A virtual experiment shall declare the limits of its fidelity.",
+    "applicability": "virtual experiments",
+    "verification": "Experiment design review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-007",
+    "area": "ASS",
+    "statement": "A physical timing claim shall be supported by applicable physical evidence.",
+    "applicability": "physical timing claims",
+    "verification": "Hardware measurement and analysis review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-008",
+    "area": "ASS",
+    "statement": "A learned function shall declare its operating envelope and assurance obligations.",
+    "applicability": "learned functions",
+    "verification": "Program-specific review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ASS-009",
+    "area": "ASS",
+    "statement": "An advisory AI service shall not receive physical command authority by default.",
+    "applicability": "AI-enabled configurations",
+    "verification": "Authority architecture review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-001",
+    "area": "ECO",
+    "statement": "A comparative experiment shall use equivalent functional workloads.",
+    "applicability": "comparative claims",
+    "verification": "Protocol and workload review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-002",
+    "area": "ECO",
+    "statement": "A comparative experiment shall publish baseline configuration identity.",
+    "applicability": "comparative claims",
+    "verification": "Reproducibility review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-003",
+    "area": "ECO",
+    "statement": "A comparative experiment shall report uncertainty and limitations.",
+    "applicability": "comparative claims",
+    "verification": "Raw results and statistical review.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-004",
+    "area": "ECO",
+    "statement": "A portability experiment shall measure function-specific integration effort.",
+    "applicability": "portability claims",
+    "verification": "Recorded engineering effort comparison.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-005",
+    "area": "ECO",
+    "statement": "A lifecycle experiment shall measure justified repeated verification effort.",
+    "applicability": "lifecycle cost claims",
+    "verification": "Change-impact and effort comparison.",
+    "state": "proposed",
+    "candidate": []
+  },
+  {
+    "id": "ZARC-ECO-006",
+    "area": "ECO",
+    "statement": "A dependency selection shall document licensing and maintenance obligations.",
+    "applicability": "third-party dependencies",
+    "verification": "License and ownership review.",
+    "state": "proposed",
+    "candidate": []
+  }
+]

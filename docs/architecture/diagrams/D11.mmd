@@ -1,6 +1,0 @@
-flowchart TD
-  R[Peer restart] --> I[Invalidate link session and cache]
-  I --> N[Negotiate supported contract]
-  N --> S[Snapshot and event reconciliation]
-  S --> E[Validate producer epoch and freshness]
-  E --> A[Admit eligible new intent]

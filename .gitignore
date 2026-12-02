@@ -1,45 +1,5 @@
-# Local build and generated release outputs
 /build/
-/dist/
-/twister-out/
-/render-check/
-/candidate-graphs/
-
-# Python bytecode and local test caches
+/build-*/
 __pycache__/
-*.py[cod]
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Local editors and operating system files
-/.vscode/ipch/
-*.user
-*.swp
-*.swo
-*~
-.DS_Store
-Thumbs.db
-
-# Generated CI evidence (archive through the existing workflows)
-/build-evidence.json
-/native-build-evidence.json
-/companion-build-inventory.json
-/companion-selection-candidate.json
-/swe2-native-reconciliation.json
-/swe2-build-graph.json
-/swe2-scope-review.json
-/swe2-link-inventory.json
-/swe2-feasibility-review.json
-/native-run-identity.txt
-/corrected-native-run-identity.txt
-/prior-native-evidence/
-/corrected-native-evidence/
-/zephyr-revision.txt
-/zephyr-manifest-frozen.yml
-/zephyr-simulator.patch
-/grpc-dependencies.txt
-/grpc-test.log
-/someip-python-dependencies.txt
-/someip-revision.txt
-/someip-test.log
+*.pyc
+.venv/

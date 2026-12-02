@@ -1,6 +1,0 @@
-flowchart TD
-  H[Application CPU or guest VMs] <--> I[Approved IPC]
-  I <--> R[ZARC real-time domain]
-  R --> D[Owned devices]
-  P[Independent protection] --> D
-  B[Clock reset memory DMA allocation] -. bounds .-> R

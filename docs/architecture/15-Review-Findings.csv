@@ -1,6 +1,0 @@
-"ID","Severity","Area","Finding","Basis","Disposition_ref","Requirement_suffixes","Document_status","Residual_evidence"
-"F01","High","Architecture","Component exchange and system graph require verification","Z12","Z02;Z10","SYS-011;SYS-018;SUP-018","Open","Independent component exchange and graph evidence"
-"F02","High","Lifecycle","Deployment-unit update and state compatibility require verification","Z12","Z04;Z08","PL-025;ASR-030;HOST-015","Open","Physical recovery and coordinator integration"
-"F03","High","Visibility","Architecture identity and observation require verification","Z12","Z04;Z05;Z06;Z09","PL-024;SVC-028;SVC-029;CON-032;VER-024","Open","Runtime introspection and physical evidence"
-"F04","High","Access","Customer-specific requirements and object visibility require review","Z12","Z08;Z10","ASR-029;SUP-017","Open","Role and customer acceptance review"
-"F05","High","Assurance","Independent industry adoption and qualification required","Z12","Z08;Z10","SUP-015;ADOPT-082","Open","Independent evaluation and assessment"

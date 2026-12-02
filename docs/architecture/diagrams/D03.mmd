@@ -1,7 +1,0 @@
-flowchart TD
-  I[Interrupt acquisition] --> R[Local deterministic control]
-  R --> H[Policy and health]
-  H --> C[Bounded communication]
-  R -. snapshots .-> O[Observation worker]
-  H -. eligibility .-> M[Maintenance worker]
-  AI[Optional advisory inference] -. bounded advice .-> H
