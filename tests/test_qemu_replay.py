@@ -15,6 +15,8 @@ class QemuReplay(unittest.TestCase):
         suite={"name":TEST,"platform":BOARD,"status":"passed",
                "testcases":[{"status":"passed"}]}
         self.assertEqual(select_run({"testsuites":[suite]}),suite)
+        qualified=dict(suite,platform="qemu_cortex_m3/ti_lm3s6965")
+        self.assertEqual(select_run({"testsuites":[qualified]}),qualified)
         for bad in (dict(suite,status="notrun"),dict(suite,platform="native_sim"),
                     dict(suite,testcases=[{"status":"failed"}]),dict(suite,testcases=[])):
             with self.assertRaises(ValueError):
