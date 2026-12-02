@@ -22,6 +22,8 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_compose.py)
   add_test(NAME reference_recording
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reference_lab.py $<TARGET_FILE:zarc_record>)
+  add_test(NAME native_replay_ingestion
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_native_replay.py $<TARGET_FILE:zarc_record>)
   add_test(NAME requirements_structure
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_requirements.py)
 endif()
