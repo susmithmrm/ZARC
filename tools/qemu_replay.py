@@ -12,6 +12,7 @@ from native_replay import parse_output
 from reference_lab import run
 
 BOARD = "qemu_cortex_m3"
+BOARD_IDENTITIES = (BOARD, "qemu_cortex_m3/ti_lm3s6965")
 TEST = "zarc.reference.replay"
 
 def select_run(report):
@@ -19,8 +20,8 @@ def select_run(report):
     suites = [r for r in report["testsuites"] if r.get("name") == TEST]
     require(len(suites) == 1, "expected exactly one reference suite")
     suite = suites[0]
-    require(suite.get("platform") == BOARD and suite.get("status") == "passed",
-            "expected executed passing QEMU reference suite")
+    require(suite.get("platform") in BOARD_IDENTITIES and suite.get("status") == "passed",
+            "expected executed passing QEMU reference suite: "+repr((suite.get("platform"),suite.get("status"))))
     cases = suite.get("testcases")
     require(type(cases) is list and cases and all(c.get("status") == "passed" for c in cases),
             "missing or failed executed test cases")
@@ -56,7 +57,7 @@ def compare_directory(twister_dir, host, zephyr_commit, manifest, output):
     raw=read_log(log)
     host_records={scenario:run(host,scenario) for scenario in SCENARIOS}
     frames=compare_log(raw,host_records)
-    result={"schema":1,"provider":"upstream-qemu-zephyr","board":BOARD,
+    result={"schema":1,"provider":"upstream-qemu-zephyr","board":suite["platform"],
             "source_commit":host_records["nominal"]["source_commit"],
             "zephyr_commit":zephyr_commit,"manifest_sha256":digest(manifest),
             "elf_sha256":digest(elf),"raw_log_sha256":digest(log),
