@@ -1,7 +1,7 @@
 name: Requirements 2.0 candidate validation
 on:
   push:
-    branches: [requirements/2.0.0-clean-sheet]
+    branches: [main, zarc_ng, requirements/2.0.0-clean-sheet]
   pull_request:
     paths:
       - 'docs/requirements-v2/**'
@@ -13,7 +13,7 @@ jobs:
   structural:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
           persist-credentials: false
