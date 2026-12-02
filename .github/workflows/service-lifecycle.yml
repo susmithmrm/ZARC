@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Service lifecycle contract
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/service_lifecycle.py','tools/scoped_evidence.py','tests/test_service_lifecycle.py','.github/workflows/service-lifecycle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python tests/test_service_lifecycle.py
