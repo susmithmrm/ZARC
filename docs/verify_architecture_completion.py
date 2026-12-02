@@ -83,6 +83,11 @@ RF13_TEST_PATH = "tests/observation_tests.c"
 RF13_TEST_BASELINE_BLOB = "6aef10013ef1318ebc0e7b65f1bef8b9a8b43e50"
 RF13_TEST_CURRENT_BLOB = "151f02cfd084a001939d33f31d6d5d6d045b960b"
 
+# D11 simulated configuration interruption regression only.
+D11_TEST_PATH = "tests/config_migration_tests.c"
+D11_TEST_BASELINE_BLOB = "3c6e621712ca3e200eebb2275771ea2cfae3443e"
+D11_TEST_CURRENT_BLOB = "f1cb69f194180812197532726b4ad3a02a2ff70f"
+
 EXPECTED_GATES = {
     "A01": "OPEN", "A02": "BLOCKED", "A03": "BLOCKED", "A04": "BLOCKED",
     "A05": "BLOCKED", "A06": "OPEN", "A07": "OPEN",
@@ -815,6 +820,7 @@ def validate_source(root, observation, catalog, api, canonical):
         RF09_TEST_PATH: RF09_TEST_CURRENT_BLOB,
         RF13_SOURCE_PATH: RF13_CURRENT_BLOB,
         RF13_TEST_PATH: RF13_TEST_CURRENT_BLOB,
+        D11_TEST_PATH: D11_TEST_CURRENT_BLOB,
         CACHE_INVALIDATION_TEST_PATH: CACHE_INVALIDATION_CURRENT_BLOB,
         "tests/loopback_test.py": "5c607d7096fbd378f26f8f1c455db4d7880cfef5",
         "tests/measurement_tools_test.py": "b669c4266086a4f6c762fa706171e406ac8b843f",
@@ -846,6 +852,11 @@ def validate_source(root, observation, catalog, api, canonical):
     require("architecture-probe" not in runtime_cmake and "sdk-template" not in runtime_cmake,
             "candidate experiment linked into retained runtime")
     for path in sorted(candidate_tests):
+        if path == D11_TEST_PATH:
+            require(historical_blob(root, commit, path) == historical_blob(root, target, path)
+                    == D11_TEST_BASELINE_BLOB, "D11 historical test identity changed")
+            require(blob(root, path) == D11_TEST_CURRENT_BLOB, "D11 candidate test identity changed")
+            continue
         if path == RF13_TEST_PATH:
             require(historical_blob(root, commit, path) == historical_blob(root, target, path)
                     == RF13_TEST_BASELINE_BLOB, "RF13 historical test identity changed")
