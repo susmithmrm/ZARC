@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs"))
-from verify_publication import Page, PublicationError, validate_page_branding, validate_prototype_tables, validate_sponsorship_budget
+from verify_publication import Page, PublicationError, validate_page_branding, validate_prototype_tables, validate_sponsorship_budget, validate_current_project_footer
 from verify_documentation import DocumentationError, scan_repository_hygiene
 
 
@@ -88,6 +88,21 @@ class SponsorshipPublicationTests(unittest.TestCase):
         self.page.write_text(body, encoding="utf-8")
         with self.assertRaisesRegex(PublicationError, "sponsorship disclosure"):
             validate_sponsorship_budget(self.root)
+
+
+class CurrentProjectFooterTests(unittest.TestCase):
+    def test_all_current_public_pages(self):
+        for path in sorted((ROOT / "site").glob("*.html")):
+            with self.subTest(path=path):
+                validate_current_project_footer(path, path.read_text(encoding="utf-8"))
+
+    def test_incorrect_current_owner_is_rejected(self):
+        path = ROOT / "site/index.html"
+        body = path.read_text(encoding="utf-8").replace(
+            "Founder, project owner and maintainer: Drisya Chandrika Surendran",
+            "Founder, project owner and maintainer: Incorrect owner")
+        with self.assertRaisesRegex(PublicationError, "current project owner"):
+            validate_current_project_footer(path, body)
 
 
 class PublicationBrandingTests(unittest.TestCase):

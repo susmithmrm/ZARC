@@ -214,6 +214,19 @@ def validate_page_branding(path, page, body):
              f"{path}: canonical ZARC header/footer branding differs")
 
 
+def validate_current_project_footer(path, body):
+    """Distinguish current governance from preserved copyright notices."""
+    footers = re.findall(r"<footer\b[^>]*>.*?</footer>", body, flags=re.DOTALL)
+    _require(len(footers) == 1, f"{path}: expected one project footer")
+    footer = footers[0]
+    _require(f"Founder, project owner and maintainer: {AUTHOR}<br>" in footer,
+             f"{path}: current project owner attribution differs")
+    _require("Open-source project · MIT licensed" in footer,
+             f"{path}: missing project license summary")
+    _require(COPYRIGHT.split(" ", 1)[1] not in footer,
+             f"{path}: historical copyright belongs in linked notices")
+
+
 def _github_path(target):
     if target.scheme.lower() != "https" or target.netloc.lower() != "github.com":
         return None
@@ -322,6 +335,7 @@ def validate_pages(root, mission, count):
     for path, page in pages.items():
         body = _read_text(path)
         validate_page_branding(path, page, body)
+        validate_current_project_footer(path, body)
         _require(page.authors == [AUTHOR], f"{path}: parsed author metadata differs")
         _require(mission in body, f"{path}: mission statement missing")
         _require(f"{count}-requirement Z12 specification" in body,
