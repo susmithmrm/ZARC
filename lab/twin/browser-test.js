@@ -46,6 +46,15 @@ try{
   await page.waitForFunction(()=>document.querySelector("#geometry-status").textContent.startsWith("Rejected geometry"));
   await page.locator("#record").setInputFiles({name:"bad.json",mimeType:"application/json",buffer:Buffer.from("{}")});
   await page.waitForFunction(()=>document.querySelector("#status").textContent.startsWith("UNAVAILABLE"));
+  await page.locator("#live-start").click();
+  await page.waitForFunction(()=>document.querySelector("#status").textContent.startsWith("RUNNING SYNTHETIC"));
+  await page.waitForFunction(()=>document.querySelector("#status").textContent.startsWith("COMPLETE"));
+  assert.match(await page.locator("#status").textContent(),/oracle passed.*fault 3/);
+  assert.match(await page.locator("#data").textContent(),/25000/);
+  await page.locator("#live-start").click();
+  await page.waitForFunction(()=>document.querySelector("#status").textContent.startsWith("RUNNING SYNTHETIC"));
+  await page.locator("#live-stop").click();
+  assert.match(await page.locator("#status").textContent(),/^UNAVAILABLE/);
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
   console.log("Browser replay, 3D rendering, glTF and GLB validator roundtrip passed");
 }finally{await browser.close()}
