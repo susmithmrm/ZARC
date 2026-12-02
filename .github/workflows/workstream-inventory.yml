@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Thirty-lane engineering inventory
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/workstream_inventory.py','tests/test_workstream_inventory.py','requirements/**','docs/requirements-v2/**','.github/workflows/workstream-inventory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_workstream_inventory.py
+          mkdir -p build/engineering-plan
+          python tools/workstream_inventory.py --lanes 30 > build/engineering-plan/assignments.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: engineering-assignment-inventory
+          path: build/engineering-plan/assignments.json
+          if-no-files-found: error
