@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import platform
 import resource
+from statistics import median
 import subprocess
 import time
 from lab_recording import SCENARIOS,digest,require
@@ -33,7 +34,7 @@ def measure(binary,repetitions=20,budget_ms=1000):
     return {"schema":1,"profile":"linux-host-process-reference","source_commit":baseline["nominal"]["source_commit"],
             "binary_sha256":sha,"platform":platform.platform(),"python":platform.python_version(),
             "workload":"reference_lab.run including subprocess startup, git and validation",
-            "repetitions":n,"samples_ns":times,"min_ns":ordered[0],"median_ns":ordered[(n-1)//2],
+            "repetitions":n,"samples_ns":times,"min_ns":ordered[0],"median_ns":median(times),
             "p95_nearest_rank_ns":ordered[(95*n+99)//100-1],"max_observed_ns":ordered[-1],
             "observed_range_ns":ordered[-1]-ordered[0],"exploratory_budget_ms":budget_ms,"misses":misses,
             "elapsed_ns":time.perf_counter_ns()-start,

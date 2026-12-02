@@ -15,6 +15,11 @@ class Evidence(unittest.TestCase):
             m=manifest("supplier","a"*40,"bench","method-v1",["synthetic only"],[e])
             raw=canonical(m);r=verify(raw,sha(raw),root,"bench")
             decision=recipient_record(r,"recipient","ACCEPT","scope only","role-1")
+            for invalid in (dict(r,entries=[]),dict(r,schema=True),dict(r,origin_authenticated=True),
+                            dict(r,entries=r["entries"]*2)):
+                with self.assertRaises(ValueError):recipient_record(invalid,"recipient","ACCEPT","invalid","role-1")
+            malformed=canonical(dict(m,schema=True))
+            with self.assertRaises(ValueError):verify(malformed,sha(malformed),root,"bench")
             self.assertFalse(decision["authority_verified"]);self.assertEqual(m["source_decision"],"none")
             for bad in ("other",):
                 with self.assertRaises(ValueError):verify(raw,sha(raw),root,bad)
@@ -31,4 +36,5 @@ class Evidence(unittest.TestCase):
         self.assertEqual([x["status"] for x in r["rows"]],["WITHIN_GUARD_BAND","INDETERMINATE","OUTSIDE_TOLERANCE"])
         self.assertFalse(r["all_within"])
         with self.assertRaises(ValueError):compare(p,[row(0,"100")],[row(1,"100")])
+        with self.assertRaises(ValueError):compare(dict(p,schema=True),[row(0,"100")],[row(0,"100")])
 if __name__=="__main__":unittest.main()

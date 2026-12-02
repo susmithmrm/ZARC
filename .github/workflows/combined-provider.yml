@@ -11,6 +11,18 @@ on:
       - '.github/workflows/renode-reference.yml'
       - '.github/workflows/silkit-reference.yml'
       - 'tools/provider_evidence.py'
+      - 'src/**'
+      - 'include/**'
+      - 'examples/thermal/**'
+      - 'ports/zephyr/**'
+      - 'lab/silkit/**'
+      - 'CMakeLists.txt'
+      - 'tools/native_replay.py'
+      - 'tools/qemu_replay.py'
+      - 'tools/renode_reference.py'
+      - 'tools/silkit_coordinated.py'
+      - 'tools/reference_lab.py'
+      - 'tools/lab_recording.py'
   push:
     branches: [main]
     paths:
@@ -20,6 +32,18 @@ on:
       - '.github/workflows/renode-reference.yml'
       - '.github/workflows/silkit-reference.yml'
       - 'tools/provider_evidence.py'
+      - 'src/**'
+      - 'include/**'
+      - 'examples/thermal/**'
+      - 'ports/zephyr/**'
+      - 'lab/silkit/**'
+      - 'CMakeLists.txt'
+      - 'tools/native_replay.py'
+      - 'tools/qemu_replay.py'
+      - 'tools/renode_reference.py'
+      - 'tools/silkit_coordinated.py'
+      - 'tools/reference_lab.py'
+      - 'tools/lab_recording.py'
   workflow_dispatch:
 permissions:
   contents: read

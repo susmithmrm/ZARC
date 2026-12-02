@@ -39,6 +39,7 @@ def verify(raw,expected_sha,directory,scope):
             "manifest digest")
     m=loads(raw.decode("utf-8"))
     require(type(m) is dict and set(m)=={"schema","owner","revision","scope","method","assumptions","entries","source_decision"},"manifest fields")
+    require(type(m["schema"]) is int and m["schema"]==1,"manifest schema")
     require(m==manifest(m["owner"],m["revision"],m["scope"],m["method"],m["assumptions"],m["entries"])
             and m["scope"]==scope,"unsupported scope")
     root=Path(directory).resolve();results=[]
@@ -57,8 +58,17 @@ def verify(raw,expected_sha,directory,scope):
 def recipient_record(report,recipient,decision,reason,authority_ref):
     require(token(recipient) and token(authority_ref) and decision in ("ACCEPT","REJECT","DEFER")
             and type(reason) is str and 0<len(reason)<=1000,"recipient declaration")
-    require(type(report) is dict and report.get("qualification_asserted") is False and
-            hexid(report.get("manifest_sha256"),64),"report identity")
+    fields={"schema","manifest_sha256","owner","revision","scope","entries","origin_authenticated","qualification_asserted"}
+    require(type(report) is dict and set(report)==fields and type(report["schema"]) is int and report["schema"]==1
+            and report["qualification_asserted"] is False and report["origin_authenticated"] is False
+            and hexid(report["manifest_sha256"],64) and hexid(report["revision"],40)
+            and token(report["owner"]) and token(report["scope"]),"report identity")
+    require(type(report["entries"]) is list and 0<len(report["entries"])<=32,"report entry inventory")
+    seen=set()
+    for entry in report["entries"]:
+        require(type(entry) is dict and set(entry)=={"name","status"} and token(entry["name"])
+                and entry["name"] not in seen and entry["status"] in ("INTEGRITY_MATCH","UNAVAILABLE"),"report entry")
+        seen.add(entry["name"])
     if decision=="ACCEPT":
         require(all(e["status"]=="INTEGRITY_MATCH" for e in report["entries"]),"unavailable material blocks scoped accept declaration")
     return {"schema":1,"recipient":recipient,"declared_authority_ref":authority_ref,

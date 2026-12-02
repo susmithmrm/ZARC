@@ -14,6 +14,8 @@ target_link_libraries(zarc_record PRIVATE zarc)
 include(CTest)
 if(BUILD_TESTING)
   add_executable(zarc_tests tests/control_test.c)
+  add_executable(zarc_seeded examples/thermal/seeded.c)
+  target_link_libraries(zarc_seeded PRIVATE zarc)
   target_link_libraries(zarc_tests PRIVATE zarc)
   add_test(NAME control_contract COMMAND zarc_tests)
   add_test(NAME reference_experiment COMMAND zarc_demo)
@@ -34,11 +36,28 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_observation_topology.py)
   add_test(NAME qemu_replay_ingestion
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qemu_replay.py $<TARGET_FILE:zarc_record>)
+  # Dependency-free candidate regressions belong in the default host suite.
+  add_test(NAME provider_evidence_ingestion
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_provider_evidence.py $<TARGET_FILE:zarc_record>)
+  add_test(NAME renode_replay_ingestion
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_renode_reference.py $<TARGET_FILE:zarc_record>)
+  add_test(NAME seeded_observation_epoch
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_seeded_epoch.py $<TARGET_FILE:zarc_seeded>)
+  add_test(NAME incident_coordination
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_incident_coordination.py $<TARGET_FILE:zarc_record>)
+  foreach(contract scoped_evidence reference_plant vss_mapping vss_plant fmi_reference)
+    add_test(NAME ${contract}_contract
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_${contract}.py)
+  endforeach()
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    add_test(NAME host_measurement_contract
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_host_measurement.py $<TARGET_FILE:zarc_record>)
+  endif()
   add_test(NAME requirements_structure
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_requirements.py)
 endif()
 
-foreach(target zarc zarc_demo zarc_record zarc_tests)
+foreach(target zarc zarc_demo zarc_record zarc_tests zarc_seeded)
   if(TARGET ${target})
     if(MSVC)
       target_compile_options(${target} PRIVATE /W4 /WX)

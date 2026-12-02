@@ -3,6 +3,7 @@
 from pathlib import Path
 import sys
 import unittest
+from statistics import median
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
 from host_measurement import measure
 BINARY=Path(sys.argv.pop(1))
@@ -11,6 +12,7 @@ class Measurement(unittest.TestCase):
         r=measure(BINARY,4)
         self.assertEqual(len(r["samples_ns"]),4)
         self.assertEqual(r["max_observed_ns"],max(r["samples_ns"]))
+        self.assertEqual(r["median_ns"],median(r["samples_ns"]))
         self.assertEqual(r["misses"],sum(x>1000000000 for x in r["samples_ns"]))
         self.assertFalse(r["qualification_asserted"])
         self.assertIn("power",r["unmeasured"])
