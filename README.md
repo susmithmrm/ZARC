@@ -1,8 +1,10 @@
-# ZARC — Zephyr Automotive Real-Time Control
+# Zephyr Automotive Real-Time Control (ZARC)
 
 ZARC is an open engineering foundation for vehicle software that must remain dependable across different processors, suppliers, operating environments and vehicle lifetimes. It uses native operating-system services rather than introducing another kernel.
 
-The engineering objective is to reduce the cost of integrating, verifying, changing and maintaining vehicle functions without trading away timing, isolation, local authority or recoverability.
+The engineering objective is to reduce lifecycle costs while preserving timing, isolation, local authority and recoverability. ZARC uses native Zephyr for embedded real-time execution and keeps portable function logic and typed contracts independent of the runtime.
+
+The [published Z12 requirements baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) governs this implementation. The [branch-local proposals](requirements/README.md) record design ideas and candidate evidence.
 
 ## Engineering entry points
 
@@ -31,6 +33,6 @@ The reference program models a temperature-controlled fan in memory. It does not
 
 ## Scope of evidence
 
-This repository contains a system design and an initial executable experiment. The requirements register identifies the intended scope, not achieved coverage. No hardware configuration, functional safety classification, production release, regulatory approval, independent assessment or comparative superiority is established by this repository alone.
+This branch contains a system design, deployment compiler and initial executable experiment. Current evidence covers host composition and thermal behavior. Hardware admission, independent assessment and competitive measurements remain open.
 
 ZARC is licensed under MIT. See [LICENSE](LICENSE).

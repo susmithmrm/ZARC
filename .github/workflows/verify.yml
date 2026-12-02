@@ -1,9 +1,9 @@
 name: Host verification
 on:
   push:
-    branches: [foundation]
+    branches: [foundation, zarc_ng]
   pull_request:
-    branches: [foundation]
+    branches: [foundation, zarc_ng]
   workflow_dispatch:
 permissions:
   contents: read

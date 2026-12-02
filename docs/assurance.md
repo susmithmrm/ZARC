@@ -27,4 +27,4 @@ Implemented: reviewed implementation exists.
 Verified: applicable evidence supports the specified behavior.
 Admitted: accountable configuration-specific acceptance exists.
 
-These are separate decisions. The initial register marks every requirement proposed until evidence and review establish a stronger state.
+The branch-local proposals remain proposed. The published Z12 baseline and configuration-specific evidence govern requirement verification and admission.

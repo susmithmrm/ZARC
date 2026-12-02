@@ -2,15 +2,14 @@
 
 | Gate | Deliverable | Exit evidence |
 |---|---|---|
-| G0 | System scope and first executable function | Reviewed requirements, interface and reproducible host tests. |
-| G1 | Composition and native execution | Versioned package model, resource validation, native simulator and two physical MCU configurations. |
-| G2 | Distributed functions | Defined data and authority contracts, bounded communication, loss behavior, independent integration exercise. |
-| G3 | Heterogeneous deployment | Central compute, zone and real-time island integration with demonstrated isolation and resource behavior. |
-| G4 | Lifecycle services | Diagnostic access, artifact identity, compatibility, recovery and change-impact evidence. |
-| G5 | Comparative research | Matched baselines, raw results, independent review and published limitations. |
-| G6 | Configuration admission | Program-specific safety and security obligations, physical evidence, accountable acceptance and maintenance ownership. |
+| G0 | Allocation and architecture | Approved scope, feasibility, allocations, architecture and risk. |
+| G1 | Portable and native lab behavior | Benign execution and allocated lab budget evidence. |
+| G2 | Physical portability, lifecycle and SDK | Exact-target portability, recovery and reproducible developer workflow evidence. |
+| G3 | Selected host, peer and heterogeneous integration | Applicable protocol, host, isolation and resource evidence. |
+| G4 | Scoped assurance and partner review | Applicable safety, cybersecurity and partner review evidence. |
+| G5 | Portfolio adoption readiness | Independent adoption evidence and an exact release and support decision. |
 
-Gates are cumulative obligations, not calendar promises. A gate cannot be closed by documentation volume or test count alone.
+Use the [frozen Z09 gate guidance](https://github.com/zarc-labs/ZARC/blob/f0ba658a7eab25bd46f705deddf9e4dcb538dbbd/docs/architecture/09-Verification-Engineering.md) and each requirement's applicability and verification measure. Evidence and accountable review determine configuration-specific acceptance.
 
 ## Workstreams
 
