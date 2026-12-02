@@ -34,7 +34,8 @@ jobs:
           cmake --build build/coverage --parallel
           ctest --test-dir build/coverage --output-on-failure
           gcov -b -c -j -o build/coverage/CMakeFiles/zarc.dir/src/control.c.gcno src/control.c
-          mv control.c.gcov.json.gz build/host-evidence/
+          mv control.gcov.json.gz build/host-evidence/
+          gzip -t build/host-evidence/control.gcov.json.gz
           gcov --version > build/host-evidence/gcov.txt
           sha256sum build/coverage/zarc_tests > build/host-evidence/coverage-binary.sha256
           cp build/coverage/CMakeCache.txt build/host-evidence/coverage-CMakeCache.txt
