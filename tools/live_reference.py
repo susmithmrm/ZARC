@@ -11,7 +11,8 @@ import selectors
 import subprocess
 import time
 import uuid
-from lab_recording import SCHEMA, PROVIDER, LIMITATIONS, SCENARIOS, digest, loads, require, validate, validate_frames
+from lab_recording import SCHEMA, PROVIDER, LIMITATIONS, NATIVE_PROVIDER, NATIVE_LIMITATIONS, SCENARIOS, digest, loads, require, validate, validate_frames
+from native_replay import parse_output
 from reference_lab import ROOT, verify_oracle
 from recording_stream import event
 
@@ -20,23 +21,31 @@ TWIN=ROOT/"lab/twin"
 STATIC={"/":"index.html","/twin.js":"twin.js","/contracts.js":"contracts.js"}
 MODULE=re.compile(r"/node_modules/three/(?:build/[A-Za-z0-9_.-]+\.js|(?:examples/jsm|src)/[A-Za-z0-9_/-]+\.js)")
 
-def identity(binary,scenario):
+def identity(binary,scenario,native=None):
     require(scenario in SCENARIOS,"scenario")
     revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     require(not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"],cwd=ROOT,text=True).strip(),"tracked source modifications")
-    return {"schema":SCHEMA,"provider":PROVIDER,"scenario":scenario,"binary_sha256":digest(binary),
+    meta={"schema":SCHEMA,"provider":PROVIDER,"scenario":scenario,"binary_sha256":digest(binary),
             "source_commit":revision,"controller":"thermal-reference","clock":"logical-ms",
             "limitations":LIMITATIONS,"qualification_asserted":False}
+    if native is not None:
+        commit,manifest=native
+        require(re.fullmatch(r"[a-f0-9]{40}",commit) is not None,"Zephyr commit")
+        meta.update(schema=2,provider=NATIVE_PROVIDER,limitations=NATIVE_LIMITATIONS,
+                    provider_details={"zephyr_commit":commit,"manifest_sha256":digest(manifest),"board":"native_sim/native/64"})
+    return meta
 
-def stream(binary,scenario):
-    meta=identity(binary,scenario)
+def stream(binary,scenario,native=None):
+    meta=identity(binary,scenario,native)
     epoch=uuid.uuid4().hex
-    frames=[];pending=b"";size=0
-    with subprocess.Popen([str(binary),scenario],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+    frames=[];pending=b"";size=0;native_lines=[]
+    command=[str(binary)] if native is not None else [str(binary),scenario]
+    limit=65536 if native is not None else MAX_BYTES
+    with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                           stdin=subprocess.DEVNULL) as child:
         try:
             yield event("execution",{**meta,"execution_id":epoch,"mode":"live-synthetic-execution","frame_count":5})
-            deadline=time.monotonic()+8
+            deadline=time.monotonic()+(30 if native is not None else 8)
             with selectors.DefaultSelector() as selector:
                 selector.register(child.stdout,selectors.EVENT_READ)
                 while True:
@@ -44,16 +53,25 @@ def stream(binary,scenario):
                     require(remain>0 and selector.select(remain),"producer timeout")
                     raw=os.read(child.stdout.fileno(),4096)
                     if not raw:break
-                    size+=len(raw);require(size<=MAX_BYTES,"producer output limit")
+                    size+=len(raw);require(size<=limit,"producer output limit")
                     pending+=raw
                     while b"\n" in pending:
                         line,pending=pending.split(b"\n",1)
-                        require(len(frames)<5 and 0<len(line)<=1024,"producer frame count or size")
-                        frames.append(loads(line.decode("utf-8")))
+                        text=line.rstrip(b"\r").decode("utf-8")
+                        if native is not None:
+                            native_lines.append(text)
+                            prefix="ZARC_FRAME "+scenario+" "
+                            if not text.startswith(prefix):continue
+                            text=text[len(prefix):]
+                        require(len(frames)<5 and 0<len(text)<=1024,"producer frame count or size")
+                        frames.append(loads(text))
                         validate_frames(frames)
                         yield event("frame",{"execution_id":epoch,"frame":frames[-1]},epoch+":"+str(len(frames)-1))
             require(not pending and child.wait(timeout=max(.1,deadline-time.monotonic()))==0,"producer termination")
             require(digest(binary)==meta["binary_sha256"],"binary changed")
+            if native is not None:
+                require(digest(native[1])==meta["provider_details"]["manifest_sha256"],"native manifest changed")
+                require(parse_output("\n".join(native_lines))[scenario]==frames,"native run mismatch")
             validate({**meta,"frames":frames})
             verify_oracle(frames,scenario)
             yield event("complete",{"execution_id":epoch,"frame_count":len(frames),"oracle":"exact","live":False})
@@ -65,9 +83,9 @@ class LocalServer(HTTPServer):
     def get_request(self):
         sock,addr=super().get_request();sock.settimeout(3);return sock,addr
 
-def make_server(binary,scenario="invalid",port=8766):
+def make_server(binary,scenario="invalid",port=8766,native=None):
     binary=Path(binary).resolve()
-    identity(binary,scenario)
+    identity(binary,scenario,native)
     require(type(port) is int and 0<=port<=65535,"port")
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,fmt,*args):pass
@@ -98,7 +116,7 @@ def make_server(binary,scenario="invalid",port=8766):
                 if self.headers.get("Last-Event-ID") is not None:
                     return self.send_bytes(400,b"live execution cannot resume")
                 self.headers_for(200,"text/event-stream; charset=utf-8")
-                generator=stream(binary,scenario)
+                generator=stream(binary,scenario,native)
                 try:
                     for part in generator:self.wfile.write(part);self.wfile.flush()
                 except (BrokenPipeError,ConnectionResetError,TimeoutError):pass
@@ -124,8 +142,10 @@ def main():
     p.add_argument("binary",type=Path)
     p.add_argument("--scenario",choices=SCENARIOS,default="invalid")
     p.add_argument("--port",type=int,default=8766)
+    p.add_argument("--native",nargs=2,metavar=("ZEPHYR_COMMIT","FROZEN_MANIFEST"))
     a=p.parse_args()
-    with make_server(a.binary,a.scenario,a.port) as server:
+    native=None if a.native is None else (a.native[0],Path(a.native[1]).resolve())
+    with make_server(a.binary,a.scenario,a.port,native) as server:
         print(f"Reference twin: http://127.0.0.1:{server.server_port}/",flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
