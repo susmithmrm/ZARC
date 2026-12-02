@@ -8,6 +8,7 @@ The engineering objective is to reduce the cost of integrating, verifying, chang
 
 - [System architecture](docs/architecture.md): responsibilities, boundaries and deployment patterns.
 - [Requirements](requirements/system.json): normative objectives and their verification methods.
+- [Composition model](docs/composition.md): static package, binding and resource validation.
 - [Interface rules](docs/contracts.md): semantics for data, authority, time and resources.
 - [Assurance and release](docs/assurance.md): evidence, safety, security and lifecycle obligations.
 - [Comparative evaluation](docs/evaluation.md): reproducible experiments and decision criteria.
@@ -23,6 +24,7 @@ cmake -S . -B build
 cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
 python3 tools/check_requirements.py
+python3 tools/compose.py examples/thermal/composition.json
 ```
 
 The reference program models a temperature-controlled fan in memory. It does not communicate with a vehicle or drive a physical output. Its tests exercise bounded data handling, hysteresis, time validation and fault containment. The Zephyr application in [ports/zephyr](ports/zephyr/README.md) runs the same experiment using native thread timing.

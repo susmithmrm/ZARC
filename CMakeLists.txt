@@ -16,6 +16,8 @@ if(BUILD_TESTING)
   add_test(NAME control_contract COMMAND zarc_tests)
   add_test(NAME reference_experiment COMMAND zarc_demo)
   find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME composition_contract
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_compose.py)
   add_test(NAME requirements_structure
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_requirements.py)
 endif()

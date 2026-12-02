@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "node": {
+    "id": "laboratory",
+    "placement": "distributed",
+    "memory_bytes": 8192,
+    "cpu_permille": 200,
+    "resources": []
+  },
+  "packages": [
+    {
+      "id": "sample_source",
+      "version": "1.0.0",
+      "memory_bytes": 128,
+      "cpu_permille": 10,
+      "ports": [
+        {
+          "id": "temperature",
+          "direction": "output",
+          "contract": "temperature_sample",
+          "version": "1.0.0",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "thermal",
+      "version": "1.0.0",
+      "memory_bytes": 256,
+      "cpu_permille": 20,
+      "ports": [
+        {
+          "id": "temperature",
+          "direction": "input",
+          "contract": "temperature_sample",
+          "version": "1.0.0",
+          "required": true
+        },
+        {
+          "id": "demand",
+          "direction": "output",
+          "contract": "simulated_demand",
+          "version": "1.0.0",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "observer",
+      "version": "1.0.0",
+      "memory_bytes": 128,
+      "cpu_permille": 10,
+      "ports": [
+        {
+          "id": "demand",
+          "direction": "input",
+          "contract": "simulated_demand",
+          "version": "1.0.0",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "source",
+      "package": "sample_source",
+      "version": "1.0.0",
+      "owns": []
+    },
+    {
+      "id": "control",
+      "package": "thermal",
+      "version": "1.0.0",
+      "owns": []
+    },
+    {
+      "id": "view",
+      "package": "observer",
+      "version": "1.0.0",
+      "owns": []
+    }
+  ],
+  "bindings": [
+    {
+      "source": {
+        "instance": "source",
+        "port": "temperature"
+      },
+      "sink": {
+        "instance": "control",
+        "port": "temperature"
+      }
+    },
+    {
+      "source": {
+        "instance": "control",
+        "port": "demand"
+      },
+      "sink": {
+        "instance": "view",
+        "port": "demand"
+      }
+    }
+  ]
+}
