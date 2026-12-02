@@ -53,6 +53,18 @@ assert.equal(context.zarcTelemetry.validateReplay(record).length,1);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,record]}).length,2);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:Array(121).fill(record)}),null);
 assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,{}]}),null);
+const rt={provenance:"virtual_lab_only",timebase:"logical_ms",tick:0,boot:1,sequence:1,capability:1,value:1,quality:1,ready:true,generation:1,sample_tick:0,source_sequence:1};
+const jsonl=rows=>rows.map(r=>JSON.stringify(r)).join("\n");
+const frames=context.zarcTelemetry.parseRuntimeReplay(jsonl([rt,{...rt,tick:50,sample_tick:50,sequence:2,value:2,source_sequence:2}]));
+assert.equal(frames.length,2);
+assert.equal(frames[1].provenance,"virtual_runtime_replay");
+assert.equal(context.zarcTelemetry.inspectObservation(frames[1],0,true).valid[0].value,1);
+assert.equal(context.zarcTelemetry.validateObservation(frames[1],0),null);
+assert.equal(context.zarcTelemetry.parseRuntimeReplay(jsonl([rt,rt])),null);
+assert.equal(context.zarcTelemetry.parseRuntimeReplay(jsonl([{...rt,quality:1,value:3}])),null);
+assert.equal(context.zarcTelemetry.parseRuntimeReplay(jsonl([{...rt,capability:2}])),null);
+assert.equal(context.zarcTelemetry.parseRuntimeReplay(jsonl([rt,{...rt,tick:50,boot:2}])),null);
+assert.equal(context.zarcTelemetry.parseRuntimeReplay(jsonl(Array(121).fill(rt))),null);
 for(const kind of ["automatic","parking","weather","body","fault","manual"]){
  const rows=context.zarcTelemetry.simulatedChannelsAt(17,kind);
  assert.equal(rows.length,50);assert.ok(rows.every(row=>row.quality==="SIMULATED"));
