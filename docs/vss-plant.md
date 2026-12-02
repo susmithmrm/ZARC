@@ -1,0 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Official VSS catalog / plant integration candidate
+
+ZARC-ADOPT-019: fetch the selected official COVESA v4.2 generated JSON catalog from the upstream release, record the release metadata and observed digest, validate Vehicle.Speed type and unit, and convert the synthetic plant trajectory with exact integer mm/s quantization. Record every quantization error (maximum 0.0005 m/s), logical time, authority and catalog digest. The same mapping must round-trip exactly and repeat deterministically. No imported catalog is committed or redistributed. The recorded digest documents the received artifact, not independently established integrity approval. The official catalog test covers only Vehicle.Speed, not every VSS signal or real vehicle binding. Actual CI and independently reviewed catalog identity remain required. See https://github.com/COVESA/vehicle_signal_specification/releases/tag/v4.2.
