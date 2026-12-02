@@ -50,3 +50,14 @@ Original next step: review remaining rows in bounded batches by WP01–WP06; pri
 
 See [companion engineering increment](COMPANION-INCREMENT.md) for additional candidate mappings, evidence integrity changes and the pending real-time implementation slice. The 22-row count above describes the initial increment, not the current total.
 
+## Project-owner requirements acceptance and mapped-requirement review — 2026-12-02
+
+The requesting project owner explicitly declared “i am formally accepting all 267 requirements fully” and confirmed having reviewed “Complete review of all 233 mapped requirements”. This entry records those declarations on the owner's behalf.
+
+- **Requirements specification acceptance:** 267/267 (100%), without exclusions, exceptions or reservations, for internal engineering under the existing immutable [requirements-v1.0.0 baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0). The complete scope is the [canonical Z12 register](https://github.com/zarc-labs/ZARC/blob/b466871a9e86e567b0120ed816e4db777629bbc9/docs/architecture/12-Requirements-Verification.csv), blob `974e7bf3a17cf380afe9da894465a60b12309b0d`.
+- **Owner-declared mapping review:** 233/233 mapped requirements (100% of the mapped subset), identified by nonempty Candidate_code and Candidate_tests in the [exact trace snapshot](https://github.com/zarc-labs/ZARC/blob/b466871a9e86e567b0120ed816e4db777629bbc9/docs/REQUIREMENT-TRACE.csv), blob `8fde64d937c3aee7c002b794a95e00eb0e865c41`. Mapping coverage is 233/267 (87.27%); 34 rows remain without complete candidate mappings. The owner has not asserted review of those 34 as mapped rows.
+- **Snapshot cross-check:** 267 unique canonical IDs, 267 trace rows, matching membership, 267 OPEN trace verdicts, and 267 NOT RUN canonical evidence entries. These are structural counts, not a reconstruction of individual review observations.
+- **Disposition:** the owner accepts the specification and declares completion of the mapped-requirement review; continue implementation, trace completion and exact-configuration verification under [baseline/change control](../architecture/BASELINE.md) and [engineering policy](../../AGENTS.md). Retain every open evidence gap. No independent review, test PASS, formal product acceptance, admission, safety/security qualification, regulatory conformity or production release is inferred. No canonical requirement, evidence verdict, controlled baseline file or immutable tag is changed.
+
+Management and trace follow-up: [#9](https://github.com/zarc-labs/ZARC/issues/9) and [#10](https://github.com/zarc-labs/ZARC/issues/10). Both retain their residual exit criteria.
+
