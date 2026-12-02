@@ -6,13 +6,18 @@ const int=(v,lo,hi)=>Number.isSafeInteger(v)&&v>=lo&&v<=hi;
 export const MAX_ASSET=4*1024*1024;
 const hash=(v,n)=>typeof v==="string"&&v.length===n&&/^[a-f0-9]+$/.test(v);
 export function validateRecord(r){
-  check(r&&[1,2].includes(r.schema),"record schema");
+  check(r&&typeof r==="object"&&!Array.isArray(r)&&[1,2].includes(r.schema),"record schema");
+  const metadata=["schema","provider","scenario","binary_sha256","source_commit","controller","clock","limitations","frames","qualification_asserted"];
+  if(r.schema===2)metadata.push("provider_details");
+  check(Object.keys(r).length===metadata.length&&metadata.every(k=>Object.hasOwn(r,k)),"record fields");
   check(r.provider===(r.schema===1?"native-host-c-reference":"zephyr-native-sim")&&
     ["nominal","stale","invalid","duplicate"].includes(r.scenario)&&r.controller==="thermal-reference"&&
     r.clock==="logical-ms"&&r.qualification_asserted===false&&hash(r.source_commit,40)&&hash(r.binary_sha256,64),"record identity");
   check(r.limitations===(r.schema===1?"Logical time; no plant, device, physical timing, or safety correlation.":
     "Zephyr native_sim logical inputs; no physical plant, MCU timing, or safety correlation."),"record limits");
-  if(r.schema===2)check(r.provider_details&&r.provider_details.board==="native_sim/native/64"&&
+  if(r.schema===2)check(r.provider_details&&typeof r.provider_details==="object"&&!Array.isArray(r.provider_details)&&
+    Object.keys(r.provider_details).length===3&&["board","zephyr_commit","manifest_sha256"].every(k=>Object.hasOwn(r.provider_details,k))&&
+    r.provider_details.board==="native_sim/native/64"&&
     hash(r.provider_details.zephyr_commit,40)&&hash(r.provider_details.manifest_sha256,64),"native identity");
   check(Array.isArray(r.frames)&&r.frames.length>0&&r.frames.length<=120,"frame count");
   r.frames.forEach((f,i)=>{

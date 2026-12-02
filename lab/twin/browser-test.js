@@ -4,7 +4,11 @@ import {chromium} from "playwright";
 import validator from "gltf-validator";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {inspectAsset} from "./contracts.js";
+import {inspectAsset,validateRecord} from "./contracts.js";
+const reference=JSON.parse(await readFile("record.json","utf8"));
+validateRecord(reference);
+assert.throws(()=>validateRecord({...reference,extra:true}),/record fields/);
+assert.throws(()=>validateRecord({...reference,provider_details:{}}),/record fields/);
 const browser=await chromium.launch({headless:true,args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 try{
   const page=await browser.newPage({acceptDownloads:true});

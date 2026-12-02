@@ -10,7 +10,7 @@ def number(x):
     return Decimal(x)
 
 def compare(plan,virtual,observed):
-    require(type(plan) is dict and set(plan)=={"schema","condition_id","unit","tolerance","uncertainty","fixture_id","instrument_id","stimulus_id"} and plan["schema"]==1,"plan schema")
+    require(type(plan) is dict and set(plan)=={"schema","condition_id","unit","tolerance","uncertainty","fixture_id","instrument_id","stimulus_id"} and type(plan["schema"]) is int and plan["schema"]==1,"plan schema")
     require(all(type(plan[k]) is str and 0<len(plan[k])<=128 for k in ("condition_id","unit","fixture_id","instrument_id","stimulus_id")),"declared identities")
     tol=number(plan["tolerance"]);u=number(plan["uncertainty"])
     require(tol>0 and 0<=u<=tol,"guard band")

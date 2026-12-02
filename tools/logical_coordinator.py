@@ -12,15 +12,22 @@ class Coordinator:
     def reset(self,epoch):
         require(type(epoch) is str and re.fullmatch("[a-f0-9]{32}",epoch) and epoch!=self.epoch and epoch not in self.retired and len(self.retired)<64,"epoch")
         if self.epoch is not None:self.retired.add(self.epoch)
-        self.epoch=epoch;self.now=0;self.received=set()
+        self.epoch=epoch;self.now=0;self.received=set();self.unavailable=set()
     def report(self,participant,epoch,t,status):
         require(participant in self.participants and epoch==self.epoch and type(t) is int and t==self.now and participant not in self.received,"step identity")
         require(status in ("READY","UNAVAILABLE"),"participant status")
-        if status=="READY":self.received.add(participant)
+        if status=="READY":
+            self.unavailable.discard(participant)
+            self.received.add(participant)
+        else:
+            self.unavailable.add(participant)
         return self.snapshot()
     def snapshot(self):
-        return {"epoch":self.epoch,"logical_ms":self.now,"missing":sorted(set(self.participants)-self.received),
-                "ready":len(self.received)==len(self.participants),"qualification_asserted":False}
+        # Keep missing as the historical set of all non-ready participants.
+        pending=set(self.participants)-self.received
+        return {"epoch":self.epoch,"logical_ms":self.now,"missing":sorted(pending),
+                "unavailable":sorted(self.unavailable),"not_reported":sorted(pending-self.unavailable),
+                "ready":not pending,"qualification_asserted":False}
     def advance(self):
         require(self.snapshot()["ready"] and self.now+self.step_ms<=86400000,"missing participant or time bound")
-        self.now+=self.step_ms;self.received.clear();return self.snapshot()
+        self.now+=self.step_ms;self.received.clear();self.unavailable.clear();return self.snapshot()

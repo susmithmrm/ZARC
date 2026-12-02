@@ -17,13 +17,20 @@ class Fixture(unittest.TestCase):
             self.assertEqual(report["scenario"],s)
             self.assertNotIn("private",str(report))
             self.assertEqual(reproduce(data,["now_ms"])["disposition"],"UNRESOLVED")
+            for fields in (["now_ms", []], ["now_ms", "now_ms"], [True]):
+                with self.assertRaises(ValueError):reproduce(data,fields)
             data["observations"][0]["now_ms"]="private text in numeric field"
             with self.assertRaises(ValueError):reproduce(data,["now_ms"])
     def test_clock(self):
         a="a"*32;b="b"*32;c=Coordinator(["ecu","sensor"],10,a)
+        self.assertEqual(c.snapshot()["not_reported"],["ecu","sensor"])
         c.report("sensor",a,0,"READY");c.report("ecu",a,0,"UNAVAILABLE")
+        self.assertEqual(c.snapshot()["unavailable"],["ecu"])
+        self.assertEqual(c.snapshot()["not_reported"],[])
         with self.assertRaises(ValueError):c.advance()
-        c.report("ecu",a,0,"READY");self.assertEqual(c.advance()["logical_ms"],10)
+        c.report("ecu",a,0,"READY");self.assertEqual(c.snapshot()["unavailable"],[])
+        self.assertEqual(c.advance()["logical_ms"],10)
+        self.assertEqual(c.snapshot()["not_reported"],["ecu","sensor"])
         with self.assertRaises(ValueError):c.report("ecu",a,0,"READY")
         c.reset(b);self.assertEqual(c.snapshot()["logical_ms"],0)
         with self.assertRaises(ValueError):c.reset(a)

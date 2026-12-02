@@ -2,31 +2,61 @@
 <!-- SPDX-License-Identifier: MIT -->
 # ZARC documentation
 
-ZARC is an engineering platform for assembling, executing and verifying automotive and off-highway software on explicitly admitted configurations. Start with the problem and constraints, then select the appropriate execution or verification path. The current reference is deliberately small; broader portfolio goals remain subject to evidence.
+**Choose a starting point.** ZARC connects automotive software engineering contracts, execution, observation and evidence. This library separates practical instructions from proposed architecture and assurance decisions.
 
-## Engineering and architecture
+## Start here
 
-- [Architecture](architecture.md): system boundaries and allocation.
-- [Contracts](contracts.md): identities, data, time, local authority and resources.
-- [Composition](composition.md): deterministic resolution of a single-node plan.
-- [Engineering facts, change impact and topology](parallel-engineering.md): scoped engineering tools.
-- [Scoped evidence and correlation](scoped-evidence.md), [incident reproduction and logical coordination](incident-coordination.md), and [host measurement and coverage](host-measurement.md).
-- [Delivery sequence](delivery.md) and [comparative evaluation](evaluation.md): proposed development and assessment.
+| Guide | Purpose |
+|---|---|
+| [Quick demonstration](demo.md) | Build, record, observe and compare the reference |
+| [Architecture](architecture.md) | System boundaries, responsibilities and placement |
+| [Quality and verification](quality.md) | Test layers, repeatability and evidence limits |
+| [Implementation status](remaining-work.md) | Candidate mappings, gaps and next priorities |
 
-## Run and observe
+## 01 · Design and composition
 
-- [Demonstration](demo.md) and [reference laboratory](reference-lab.md).
-- [Zephyr](../ports/zephyr/README.md), [Renode](renode-reference.md), [SIL Kit recording exchange](silkit-reference.md), [coordinated SIL Kit](silkit-coordinated.md).
-- [Seeded scenarios and ordered observation epochs](seeded-epoch.md): reproducible input variation and local session semantics.
-- [Combined provider execution](combined-provider.md): one workflow, four virtual providers and same-run reconciliation.
-- [Provider evidence inventory](provider-inventory.md): same-revision comparisons.
-- [Recorded 3D observation](twin-reference.md), [running observation](live-reference.md), [finite recording stream](recording-stream.md), [independent MDF reader](mdf-independent.md).
-- [Synthetic plant](plant-reference.md), [FMI](fmi-reference.md), [provider runtime](provider-runtime.md), [VSS mapping](vss-mapping.md) and [VSS plant](vss-plant.md).
+| Topic | Guide |
+|---|---|
+| Interface identity, local authority and time | [Contracts](contracts.md) |
+| Exact package and typed-port resolution | [Composition](composition.md) |
+| Development gates and allocation | [Delivery sequence](delivery.md) |
+| Comparative experiments | [Evaluation](evaluation.md) |
 
-## Evidence and decisions
+## 02 · Execute and compare
 
-- [Requirements](../requirements/README.md), [candidate model](requirements-v2/REQUIREMENTS-MODEL.md) and [freeze gates](requirements-v2/FREEZE-GATES.md).
-- [Current status](remaining-work.md), [integration provenance](integration.md) and [review readiness](review-readiness.md).
-- [Physical build candidates](physical-build-candidates.md), [assurance](assurance.md) and [contribution rules](../CONTRIBUTING.md).
+| Topic | Guide |
+|---|---|
+| Host, native simulation and QEMU | [Reference laboratory](reference-lab.md) |
+| Native operating-system execution | [Zephyr](../ports/zephyr/README.md) |
+| Virtual STM32 experiment | [Renode](renode-reference.md) |
+| Recording exchange and independent virtual participants | [SIL Kit exchange](silkit-reference.md) · [Coordinated SIL Kit](silkit-coordinated.md) |
+| Shared workflow and artifact reconciliation | [Combined provider execution](combined-provider.md) · [Provider inventory](provider-inventory.md) |
+| Deterministic input variation and local session semantics | [Seeded scenarios and epochs](seeded-epoch.md) |
+| Host timing samples and line/branch coverage | [Host measurement](host-measurement.md) |
 
-**Read evidence according to its scope.** A logical fixture match is not physical validation; a build is not execution; a mapping is not acceptance. Repository records and exact workflow artifacts take precedence over summaries.
+## 03 · Observe and model
+
+| Topic | Guide |
+|---|---|
+| Recorded 3D view and geometry | [Recorded observation](twin-reference.md) |
+| Actual paced C execution | [Running reference](live-reference.md) |
+| Finite immutable transfer | [Recording stream](recording-stream.md) |
+| Data exchange and distinct reader | [MDF](mdf-independent.md) |
+| Mechanical, thermal and energy model | [Synthetic plant](plant-reference.md) |
+| Upstream numerical models | [FMI](fmi-reference.md) · [Provider runtime](provider-runtime.md) |
+| Vehicle signal semantics | [VSS mapping](vss-mapping.md) · [VSS plant](vss-plant.md) |
+
+## 04 · Engineering lifecycle and evidence
+
+| Topic | Guide |
+|---|---|
+| Facts, change impact and topology | [Engineering tools](parallel-engineering.md) |
+| Incident reproduction and logical coordination | [Incident and coordination](incident-coordination.md) |
+| Supplier evidence, recipient decisions and correlation | [Scoped evidence](scoped-evidence.md) |
+| Requirements and source trace | [Registers](../requirements/README.md) · [Candidate model](requirements-v2/REQUIREMENTS-MODEL.md) |
+| Baseline and acceptance decisions | [Freeze gates](requirements-v2/FREEZE-GATES.md) · [Assurance](assurance.md) |
+| Provenance and review preparation | [Integration](integration.md) · [Review readiness](review-readiness.md) |
+| Physical target preparation | [Build candidates](physical-build-candidates.md) |
+| Contribution and disclosure | [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) |
+
+**Evidence boundary:** a logical fixture match is not physical validation; a build is not execution; a mapping is not acceptance. Repository records and exact workflow artifacts take precedence over summaries.

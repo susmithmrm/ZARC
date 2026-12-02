@@ -9,8 +9,9 @@ ALLOWED={"generation","now_ms","sequence","measured_ms","temperature_mc","input_
 def reproduce(incident,approved_fields):
     require(type(incident) is dict and type(incident.get("incident_id")) is str and
             re.fullmatch(r"[a-zA-Z0-9_-]{1,64}",incident["incident_id"]) is not None,"incident identity")
-    require(type(approved_fields) is list and len(set(approved_fields))==len(approved_fields)
-            and set(approved_fields)<=ALLOWED,"approved field set")
+    require(type(approved_fields) is list and len(approved_fields)<=len(ALLOWED)
+            and all(type(k) is str and k in ALLOWED for k in approved_fields)
+            and len(set(approved_fields))==len(approved_fields),"approved field set")
     require(type(incident.get("observations")) is list and len(incident["observations"])<=120,"observation inventory")
     selected=[]
     for row in incident["observations"]:
