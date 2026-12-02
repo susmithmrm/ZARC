@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Host measurement, endurance and coverage candidate
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/host_measurement.py','tests/test_host_measurement.py','src/**','include/**','examples/thermal/**','tests/control_test.c','.github/workflows/host-measurement.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          mkdir -p build/host-evidence
+          cmake -S . -B build/measure -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/measure --parallel
+          python tests/test_host_measurement.py build/measure/zarc_record
+          python tools/host_measurement.py build/measure/zarc_record --repetitions 100 > build/host-evidence/measurements.json
+          gcc --version > build/host-evidence/compiler.txt
+          cmake --version > build/host-evidence/cmake.txt
+          sha256sum build/measure/zarc_record > build/host-evidence/binary.sha256
+          git rev-parse HEAD > build/host-evidence/source.txt
+          cp build/measure/CMakeCache.txt build/host-evidence/
+      - name: Separate instrumented structural coverage build
+        run: |
+          cmake -S . -B build/coverage -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc -DCMAKE_C_FLAGS='--coverage -O0 -g'
+          cmake --build build/coverage --parallel
+          ctest --test-dir build/coverage --output-on-failure
+          gcov -b -c -j -o build/coverage/CMakeFiles/zarc.dir/src/control.c.gcno src/control.c
+          mv control.c.gcov.json.gz build/host-evidence/
+          gcov --version > build/host-evidence/gcov.txt
+          sha256sum build/coverage/zarc_tests > build/host-evidence/coverage-binary.sha256
+          cp build/coverage/CMakeCache.txt build/host-evidence/coverage-CMakeCache.txt
+          printf '%s\n' 'HOST LINE/BRANCH COUNTS ONLY; MC/DC, exclusions and independent review OPEN' > build/host-evidence/coverage-disposition.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: host-workload-and-coverage
+          path: build/host-evidence/
+          if-no-files-found: warn
