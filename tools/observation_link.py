@@ -46,9 +46,10 @@ class Link:
 class CyclicSchedule:
     def __init__(self,period_ms,start_ms=0):
         require(integer(period_ms,1,60000) and integer(start_ms,0,MAX),"schedule")
-        self.period=period_ms;self.next=start_ms
+        self.period=period_ms;self.next=start_ms;self.last=None
     def tick(self,now):
-        require(integer(now,0,MAX),"clock")
+        require(integer(now,0,MAX) and (self.last is None or now>=self.last),"clock")
+        self.last=now
         if now<self.next:return {"due":False,"missed_periods":0,"scheduled_ms":None}
         skipped=(now-self.next)//self.period
         due=self.next+skipped*self.period
