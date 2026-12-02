@@ -14,6 +14,11 @@ on:
   push:
     branches: [main, work/2.0.0-native-replay]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      combined:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -57,5 +62,13 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: native-replay-evidence
+          path: build/native-replay/
+          if-no-files-found: error
+
+      - name: Retain same-run comparison input
+        if: ${{ inputs.combined == true }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: combined-native
           path: build/native-replay/
           if-no-files-found: error

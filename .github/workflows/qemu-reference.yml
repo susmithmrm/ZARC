@@ -14,6 +14,11 @@ on:
       - 'CMakeLists.txt'
       - '.github/workflows/qemu-reference.yml'
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      combined:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -80,3 +85,11 @@ jobs:
             ${{ runner.temp }}/qemu-twister/**/build.log
             ${{ runner.temp }}/qemu-twister/**/zephyr/.config
           if-no-files-found: warn
+
+      - name: Retain same-run comparison input
+        if: ${{ inputs.combined == true }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: combined-qemu
+          path: build/qemu-evidence/
+          if-no-files-found: error

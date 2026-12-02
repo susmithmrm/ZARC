@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths: ['tools/renode_reference.py','tests/test_renode_reference.py','ports/zephyr/replay/**','examples/thermal/**','src/**','include/**','.github/workflows/renode-reference.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      combined:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -75,3 +80,11 @@ jobs:
             build/renode-evidence/
             build/renode-package.sha256
           if-no-files-found: warn
+
+      - name: Retain same-run comparison input
+        if: ${{ inputs.combined == true }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: combined-renode
+          path: build/renode-evidence/
+          if-no-files-found: error
