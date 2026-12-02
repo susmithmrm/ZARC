@@ -120,6 +120,8 @@ Compatibility is an approved semantic decision, not semantic-version inference. 
 
 This procedure does not establish supplier endorsement. A same-author fixture can test tooling, while independent authorship, customer integration and acceptance remain `OPEN_EXTERNAL`.
 
+For SUP-011 and SUP-017, the [offline partner-package audit](../../tools/partner_package_evidence.py) validates a public baseline snapshot and two declared package snapshots against their SHA-256 identities. It requires a shared core revision and matching common file inventories, distinct customer scopes and disjoint private path allocations, declared license references, and a bounded clause inventory linking Z12 or separate product allocations to owners, acceptance references and confidentiality. It records missing clauses, evidence and quality-topic dispositions (IATF customer-specific requirements, APQP, PPAP, VDA 2, FMEA, 8D and field change) without accepting proposed exclusions. [Synthetic regression tests](../../tests/partner_package_evidence_test.py) cover mismatched common files, cross-scope paths, invalid allocations and missing evidence. The audit compares supplied declarations only; actual independent builds, content isolation, license rights, customer acceptance and contractual quality review remain OPEN. Do not supply confidential customer data to public CI.
+
 ### 4.4 SDK contents and exchange boundaries
 
 `PROPOSED_DESIGN`: each supported profile SDK contains a pinned source/dependency manifest, native west/CMake/sysbuild workflow, package and service templates, target-admission checklist, interface/conformance fixtures, deterministic graph/manifest generator, evidence exporter, known limitations and support policy. The SDK must work without compulsory proprietary core tooling or ZARC-specific runtime royalties; selected vendor SDK and third-party restrictions are disclosed separately.
@@ -284,6 +286,21 @@ Adequacy review confirms:
 
 Missing or conflicted review cannot satisfy the affected gate. This design does not perform independent review.
 
+
+
+### 9.5 Provider/peer evidence intake for the remaining twenty gaps
+
+The reference trace at `00be22ae6f7b9cd6883e5b2b6d09b1be61c19907` contains twenty unmapped PROVIDER_PEER_REQUIRED allocations. The [offline intake tool](../../tools/provider_evidence_intake.py) groups them by independent evidence scope, checks complete reference membership and canonical consistency, and retains missing selections, scope/edition, ownership, independent peer/review references and case records. Each submitted observation binds the exact declared provider, version, configuration and allocation snapshot; supplied evidence bytes are checked against declared digests. The [synthetic regression suite](../../tests/provider_evidence_intake_test.py) covers each work group and mismatched, missing and malformed inputs.
+
+| Parallel work group | Z12 IDs (ZARC prefix omitted) | Count |
+|---|---|---:|
+| NETWORK AND SERVICE | `CON-019`, `CON-020`, `CON-021`, `CON-027`, `CON-029`, `NET-005`, `ADOPT-012`, `ADOPT-015` | 8 |
+| ENGINEERING EXCHANGE | `SVC-014`, `ADOPT-017`, `ADOPT-020`, `CON-033` | 4 |
+| HOST AND HARDWARE | `HOST-011`, `ASR-012`, `ASR-013` | 3 |
+| SECURITY AND MODEL ASSURANCE | `NET-011`, `ASR-005`, `ASR-014`, `ASR-026`, `ADOPT-061` | 5 |
+
+The categories in the tool are review prompts derived from the canonical acceptance criteria, not alternative test specifications or product allocations. The intake API accepts a group, baseline/trace snapshots, JSON allocation and observation snapshots, and a digest-to-bytes evidence dictionary. No selected provider, runtime integration, protocol operations, actual hardware, independent review or acceptance is supplied by the tool. A declared match is not a PASS; the canonical verdict stays NOT RUN. All twenty original candidate source/test gaps are retained until actual relevant implementation and test paths are reviewed. Keep restricted standards, credentials, confidential supplier/customer evidence and operational logs outside public CI. Only authorized nonconfidential snapshots or synthetic data are suitable here. Exact provider selection, scope review, independent execution and accountable disposition remain OPEN.
+
 ## 10. Bidirectional trace model
 
 `PROPOSED_DESIGN`: maintain a typed graph, not a list of hyperlinks:
@@ -359,6 +376,8 @@ RT-033 requires independently selectable profiling. Acquire matched trace-on/tra
 The [reference prototype](../architecture/22-Reference-Prototype.md) and [BOM](../architecture/24-Reference-Prototype-BOM.csv) contain planned candidates/allowances, not procured or admitted hardware. The initial three-controller demonstration is distinct from the mandatory four-controller portfolio acceptance. The planned second-vendor automotive target, LIN, automotive Ethernet and heterogeneous SoC remain separate admission scopes. Standard Ethernet is not automotive Ethernet evidence.
 
 The [demonstration plan](../architecture/23-Reference-Demonstration-Plan.md) supplies D01–D23 scenario inputs, including clean build, link loss/restart, queue/latency, 24 h load, second vendor and identity reconciliation. ADOPT-045 additionally requires independent reproduction of at least 50 configured representative signal contracts, with physically exercised and simulated channels counted separately. ADOPT-052 requires repeatable versioned stimuli, target fixture/calibration and exact identity; a second admitted physical bench verifies fixture portability where selected.
+
+For PL-006, ADOPT-001, ADOPT-022 and ADOPT-045, the [offline portfolio evidence audit](../../tools/portfolio_evidence.py) checks supplied snapshot identity, common application/core digests, declared source-difference scope, vendor/ISA/target-class inventory, standalone no-host references, distinct physical controller identities and failure-domain declarations, separate CAN/CAN FD/LIN peer references, kit reproduction references and distinct configured channel IDs. Simulated and declared physical channels are counted separately; missing, failed and unavailable evidence remains visible. [Synthetic regression tests](../../tests/portfolio_evidence_test.py) check these boundaries. The audit never acquires or authenticates measurements, verifies actual physical independence, or approves a target. All hardware and independent acceptance remain OPEN. No wiring or operating instructions are added.
 
 HIL plans use current-limited low-voltage supplies, fused branches, guarded benign actuators and an independent physical output disable. Electrical evidence and timing evidence are separate. [hil_observations.py](../../tools/hil_observations.py) only evaluates a supplied disconnected-feedback JSON trace and hashes it; it neither operates hardware nor proves instrument independence, watchdog response, flash interruption or a complete scenario suite.
 
