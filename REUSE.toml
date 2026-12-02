@@ -374,6 +374,8 @@ path = [
   "tools/change_impact.py",
   "tools/coding_audit.py",
   "tools/dependency_boundary.py",
+  "tools/portfolio_evidence.py",
+  "tests/portfolio_evidence_test.py",
   "tools/hil_observations.py",
   "tools/patch_uart_emulator.py",
   "tools/project_status.py",

@@ -23,6 +23,7 @@ jobs:
           python tests/wp01_graph_test.py
           python tests/wp01_components_test.py
           python tests/wp02_inventory_test.py
+          python tests/portfolio_evidence_test.py
           python tests/market_applicability_test.py
           python tests/resource_headroom_test.py
           python tests/accelerator_comparison_test.py
