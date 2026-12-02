@@ -34,7 +34,7 @@ def replay(executable,elf,host,zephyr_commit,manifest,output):
     require(0<elf.stat().st_size<=32*1024*1024 and 0<manifest.stat().st_size<=1024*1024,"input size")
     version=subprocess.run([str(executable),"--version"],capture_output=True,text=True,timeout=10,check=True)
     identity=(version.stdout+version.stderr).strip()
-    require(re.search(r"\b1\.16\.0(?:\.|\b)",identity) is not None,"Renode version mismatch: "+repr(identity[:1000]))
+    require(re.search(r"(?<![A-Za-z0-9])v?1\.16\.0(?:\.[0-9]+)?(?=\s|$)",identity) is not None,"Renode version mismatch: "+repr(identity[:1000]))
     elf_hash=digest(elf); manifest_hash=digest(manifest)
     with tempfile.TemporaryDirectory(prefix="zarc-renode-") as directory:
         root=Path(directory)
