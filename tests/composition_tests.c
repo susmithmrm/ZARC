@@ -1,11 +1,11 @@
 #include "zarc/composition.h"
 #include <stdio.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);return 1;}}while(0)
-typedef struct {bool fail_init,fail_start,fail_quiesce;unsigned inits,releases,resumes;uint32_t id;} fixture;
+typedef struct {bool fail_init,fail_start,fail_quiesce;unsigned inits,releases,resumes,quiesces;uint32_t id;} fixture;
 static unsigned order[32],count;
 static bool init(void *p){fixture *f=p;++f->inits;return !f->fail_init;}
 static bool start(void *p){return !((fixture *)p)->fail_start;}
-static bool quiesce(void *p,uint64_t deadline){(void)deadline;return !((fixture *)p)->fail_quiesce;}
+static bool quiesce(void *p,uint64_t deadline){(void)deadline;fixture *f=p;++f->quiesces;return !f->fail_quiesce;}
 static bool suspend_service(void *p){(void)p;return true;}
 static bool resume(void *p){++((fixture *)p)->resumes;return true;}
 static void release(void *p){fixture *f=p;++f->releases;order[count++]=f->id;}
@@ -20,9 +20,16 @@ int main(void){
  CHECK(zarc_composition_stop(&c)==ZARC_COMPOSITION_INVALID);
  CHECK(zarc_composition_quiesce(&c,1,2)==ZARC_COMPOSITION_OK);
  CHECK(!zarc_composition_admits(&c,2));
+ CHECK(a.quiesces==1&&b.quiesces==1&&d.quiesces==1);
+ CHECK(zarc_composition_quiesce(&c,2,2)==ZARC_COMPOSITION_INVALID);
+ CHECK(zarc_composition_quiesce(&c,2,3)==ZARC_COMPOSITION_OK);
+ CHECK(a.quiesces==1&&b.quiesces==1&&d.quiesces==1);
  CHECK(zarc_composition_suspend(&c)==ZARC_COMPOSITION_OK);
  CHECK(zarc_composition_resume(&c)==ZARC_COMPOSITION_OK&&a.resumes==1&&b.resumes==1);
  CHECK(zarc_composition_quiesce(&c,3,4)==ZARC_COMPOSITION_OK);
+ CHECK(a.quiesces==2&&b.quiesces==2&&d.quiesces==2);
+ CHECK(zarc_composition_quiesce(&c,4,5)==ZARC_COMPOSITION_OK);
+ CHECK(a.quiesces==2&&b.quiesces==2&&d.quiesces==2);
  CHECK(zarc_composition_stop(&c)==ZARC_COMPOSITION_OK);
  CHECK(count==3&&order[0]==3&&order[1]==2&&order[2]==1);
  CHECK(zarc_composition_resume(&c)==ZARC_COMPOSITION_INVALID);

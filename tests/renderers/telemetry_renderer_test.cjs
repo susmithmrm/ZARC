@@ -38,4 +38,90 @@ for(const row of table.children[1].children){
 }
 assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,provenance:"simulated_controller"}),false);
 assert.equal(context.zarcTelemetry.renderSimulatedCatalogue({...catalogue,channels:channels.slice(0,49)}),false);
-console.log("Sedan telemetry provenance and freshness contract passed");
+const record={schema:2,provenance:"external_bench_observation",channels:[{id:"BENCH-021",unit:"state",value:1,quality:"VALID",captured_at_ms:now,source:"fixture"}]};
+assert.equal(context.zarcTelemetry.validateObservation(record,now).length,1);
+assert.equal(context.zarcTelemetry.inspectObservation(record,now+2000).reported[0].displayQuality,"STALE");
+assert.equal(context.zarcTelemetry.inspectObservation(record,now-1).reported[0].displayQuality,"FUTURE");
+assert.equal(context.zarcTelemetry.inspectObservation({...record,channels:[{...record.channels[0],quality:"FAULT"}]},now).reported[0].displayQuality,"FAULT");
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:.5}]},now),null);
+assert.equal(context.zarcTelemetry.validateObservation(record,now+2000).length,0);
+assert.equal(context.zarcTelemetry.validateObservation(record,now-1).length,0);
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[{...record.channels[0],value:2}]},now),null);
+assert.equal(context.zarcTelemetry.validateObservation({...record,channels:[...record.channels,...record.channels]},now),null);
+assert.equal(context.zarcTelemetry.validateObservation(record,now+2000,true).length,1);
+assert.equal(context.zarcTelemetry.validateReplay(record).length,1);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,record]}).length,2);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:Array(121).fill(record)}),null);
+assert.equal(context.zarcTelemetry.validateReplay({schema:3,provenance:"recorded_bench_observations",frames:[record,{}]}),null);
+for(const kind of ["automatic","parking","weather","body","fault","manual"]){
+ const rows=context.zarcTelemetry.simulatedChannelsAt(17,kind);
+ assert.equal(rows.length,50);assert.ok(rows.every(row=>row.quality==="SIMULATED"));
+}
+assert.equal(context.zarcTelemetry.simulatedChannelsAt(17,"fault").find(c=>c.id==="BENCH-046").value,0);
+assert.equal(context.zarcTelemetry.simulatedChannelsAt(17,"manual",new Map([["BENCH-021",1]])).find(c=>c.id==="BENCH-021").value,1);
+console.log("Sedan telemetry provenance, freshness and scenario contracts passed");
+
+/* Real-browser integration against the actual local Python bridge.
+ * Synthetic CI fixture only, not hardware. */
+if(typeof process!=="undefined"&&process.argv.includes("--browser")){
+ async function browserIntegration(){
+  const {spawn}=require("node:child_process"),os=require("node:os");
+  const root=path.resolve(__dirname,"..",".."),directory=fs.mkdtempSync(path.join(os.tmpdir(),"zarc-studio-"));
+  const signalFile=path.join(directory,"snapshot.json"),origin="http://127.0.0.1:8000";
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  let bridge,chrome,ws,publisher,port=0,door=1;
+  const waitFor=async(fn,label,timeout=10000)=>{const end=Date.now()+timeout;let lastError;while(Date.now()<end){try{const result=await fn();if(result)return result;}catch(e){lastError=e;}await delay(100);}throw Error(label+" timed out"+(lastError?": "+lastError:""));};
+  const frame=(value,capture=Date.now())=>({schema:2,provenance:"external_bench_observation",channels:[
+   {id:"BENCH-021",unit:"state",value,quality:"VALID",captured_at_ms:capture,source:"CI synthetic fixture (not hardware)"},
+   {id:"BENCH-022",unit:"state",value:0,quality:"VALID",captured_at_ms:capture-5000,source:"CI stale fixture"},
+   {id:"BENCH-023",unit:"state",value:1,quality:"FAULT",captured_at_ms:capture,source:"CI fault fixture"}]});
+  const publish=()=>{fs.writeFileSync(signalFile+".tmp",JSON.stringify(frame(door)),"utf8");fs.renameSync(signalFile+".tmp",signalFile);};
+  try{
+   publish();
+   bridge=spawn("python",["tools/lab/telemetry_bridge.py","--signal-file",signalFile,"--http-port","0","--allow-origin",origin],{cwd:root,env:{...process.env,PYTHONPATH:path.join(root,"host")},stdio:["ignore","pipe","inherit"]});
+   let bridgeOutput="";bridge.stdout.on("data",chunk=>{bridgeOutput+=String(chunk);const match=/127\.0\.0\.1:(\d+)\/snapshot/.exec(bridgeOutput);if(match)port=Number(match[1]);});
+   await waitFor(()=>port,"bridge startup");
+   const profile=path.join(directory,"chrome");
+   const chromePath=process.argv[process.argv.indexOf("--browser")+1];assert.ok(chromePath);
+   chrome=spawn(chromePath,["--headless","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore"});
+   const debugPort=await waitFor(()=>{const p=path.join(profile,"DevToolsActivePort");return fs.existsSync(p)&&Number(fs.readFileSync(p,"utf8").split("\n")[0]);},"browser debugging port");
+   const target=await waitFor(async()=>{const tabs=await (await fetch("http://127.0.0.1:"+debugPort+"/json/list")).json();return tabs.find(t=>t.type==="page"&&t.webSocketDebuggerUrl);},"browser target");
+   ws=new WebSocket(target.webSocketDebuggerUrl);
+   await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error("DevTools socket timeout")),5000);ws.addEventListener("open",()=>{clearTimeout(timer);resolve();},{once:true});ws.addEventListener("error",()=>{clearTimeout(timer);reject(Error("DevTools socket error"));},{once:true});});
+   let next=0;const pending=new Map();
+   ws.addEventListener("message",e=>{const msg=JSON.parse(e.data),entry=pending.get(msg.id);if(!entry)return;pending.delete(msg.id);clearTimeout(entry.timer);if(msg.error)entry.reject(Error(msg.error.message));else entry.resolve(msg.result);});
+   const cdp=(method,params={})=>new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{pending.delete(id);reject(Error(method+" timed out"));},5000);pending.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));});
+   const evalPage=async expression=>{const reply=await cdp("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});if(reply.exceptionDetails)throw Error(reply.exceptionDetails.exception?.description||reply.exceptionDetails.text);return reply.result.value;};
+   await cdp("Page.enable");await cdp("Page.navigate",{url:origin+"/modern-architecture.html"});
+   await waitFor(()=>evalPage("Boolean(globalThis.zarcTelemetry && globalThis.zarcSedan && document.getElementById('twin-signals').children.length===50)"),"studio initialization");
+   const status="document.getElementById('twin-status').textContent",overlay="Boolean(document.querySelector('[data-signal=BENCH-021]'))";
+   await evalPage("document.getElementById('telemetry-endpoint').value="+JSON.stringify("http://127.0.0.1:"+port+"/snapshot")+";document.getElementById('twin-mode').value='external';document.getElementById('twin-mode').dispatchEvent(new Event('change'));");
+   assert.match(await evalPage(status),/DISCONNECTED/);assert.equal(await evalPage(overlay),false);
+   publisher=setInterval(publish,200);publish();
+   await evalPage("document.getElementById('twin-connect').click()");
+   await waitFor(()=>evalPage(status+".includes('EXTERNAL FEED') && "+overlay),"real HTTP observation and door overlay");
+   assert.equal(await evalPage("document.querySelectorAll('#twin-signals [data-quality=FAULT]').length"),1);
+   assert.equal(await evalPage("document.querySelectorAll('#twin-signals [data-quality=STALE]').length"),1);
+   await evalPage("document.getElementById('twin-record').click()");
+   await waitFor(()=>evalPage("!document.getElementById('twin-export').disabled"),"bounded recording");
+   door=0;publish();await waitFor(()=>evalPage("!"+overlay),"changed external observation");
+   clearInterval(publisher);publisher=null;
+   await waitFor(()=>evalPage(status+".includes('STALE')"),"stale observation");
+   assert.equal(await evalPage(overlay),false);
+   await evalPage("document.getElementById('twin-connect').click()");assert.match(await evalPage(status),/DISCONNECTED/);
+   const recording={schema:3,provenance:"recorded_bench_observations",frames:[frame(1,10000),frame(0,10500)]};
+   await evalPage("(()=>{const mode=document.getElementById('twin-mode');mode.value='replay';mode.dispatchEvent(new Event('change'));const f=new File(["+JSON.stringify(JSON.stringify(recording))+"],'fixture.json',{type:'application/json'}),dt=new DataTransfer();dt.items.add(f);const input=document.getElementById('twin-file');input.files=dt.files;input.dispatchEvent(new Event('change'));})()");
+   await waitFor(()=>evalPage(status+".includes('frame 1/2') && "+overlay),"replay file and first frame");
+   await evalPage("(()=>{const seek=document.getElementById('twin-seek');seek.value='1';seek.dispatchEvent(new Event('input'));})()");
+   await waitFor(()=>evalPage(status+".includes('frame 2/2') && !"+overlay),"replay scrub");
+   console.log("Real Chrome + loopback bridge integration passed (synthetic fixture only)");
+  }finally{
+   if(publisher)clearInterval(publisher);
+   if(ws)ws.close();
+   for(const child of [chrome,bridge])if(child&&!child.killed)child.kill();
+   await delay(350);
+   fs.rmSync(directory,{recursive:true,force:true,maxRetries:3,retryDelay:100});
+  }
+ }
+ browserIntegration().catch(error=>{console.error(error);process.exitCode=1;});
+}

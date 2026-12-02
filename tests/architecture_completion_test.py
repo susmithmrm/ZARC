@@ -43,6 +43,20 @@ class ArchitectureCompletionTests(unittest.TestCase):
                 ROOT, api_path, self.model["source_observation"]["commit"], self.components,
                 self.canonical, self.interfaces, self.model["observed_api"]["markdown"])
 
+    def test_d02_quiesce_candidate_identity(self):
+        for path, prior, successor in (
+                (gate.D02_SOURCE_PATH, gate.D02_BASELINE_BLOB, gate.D02_CURRENT_BLOB),
+                (gate.D02_TEST_PATH, gate.D02_TEST_BASELINE_BLOB, gate.D02_TEST_CURRENT_BLOB)):
+            self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), prior)
+            self.assertEqual(gate.historical_blob(ROOT, gate.TARGET_COMMIT, path), prior)
+            self.assertEqual(gate.blob(ROOT, path), successor)
+            original = gate.blob
+            def changed(root, name):
+                return "0" * 40 if name == path else original(root, name)
+            with mock.patch.object(gate, "blob", side_effect=changed):
+                with self.assertRaisesRegex(ValueError, "D02 candidate (source|test) identity changed|reviewed catalog candidate changed|reviewed API unit blob changed"):
+                    gate.validate(self.model)
+
     def test_d11_simulated_interruption_test_identity(self):
         path = gate.D11_TEST_PATH
         self.assertEqual(gate.historical_blob(ROOT, gate.SOURCE_COMMIT, path), gate.D11_TEST_BASELINE_BLOB)

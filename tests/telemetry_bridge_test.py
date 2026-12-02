@@ -2,6 +2,7 @@ import json
 import sys
 import threading
 import time
+import tempfile
 import unittest
 from copy import deepcopy
 from http.server import ThreadingHTTPServer
@@ -14,7 +15,8 @@ sys.path.insert(0, str(ROOT / "host"))
 sys.path.insert(0, str(ROOT / "tools" / "lab"))
 sys.path.insert(0, str(ROOT / "tests" / "host"))
 from telemetry_bridge import (TelemetrySource, make_handler,
-                              simulated_channel_catalogue, validate_simulated_channels)
+                              simulated_channel_catalogue, validate_simulated_channels,
+                              external_observation_snapshot)
 from process_readiness import start_controller
 from zarc_host.lab_backend import LabBackend
 
@@ -53,6 +55,31 @@ class BlockingBackend:
 
 
 class TelemetryBridgeTests(unittest.TestCase):
+    def test_external_snapshot_contract_and_rejections(self):
+        record = {"schema": 2, "provenance": "external_bench_observation",
+                  "channels": [{"id": "BENCH-021", "unit": "state", "value": 1,
+                                "quality": "VALID", "captured_at_ms": 1000,
+                                "source": "test fixture"}]}
+        self.assertIsNone(external_observation_snapshot(None))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            self.assertEqual(external_observation_snapshot(path), record)
+            for updates in ({"value": 2}, {"unit": "rpm"}, {"id": "unknown"},
+                            {"value": True}, {"captured_at_ms": -1},
+                            {"quality": "INVALID"}, {"source": ""}):
+                bad = deepcopy(record)
+                bad["channels"][0].update(updates)
+                path.write_text(json.dumps(bad), encoding="utf-8")
+                self.assertIsNone(external_observation_snapshot(path))
+            bad = deepcopy(record)
+            bad["channels"] *= 2
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            self.assertIsNone(external_observation_snapshot(path))
+            path.write_bytes(b" " * 65537)
+            self.assertIsNone(external_observation_snapshot(path))
+
+
     def test_simulated_catalogue_is_deterministic_typed_and_separate(self):
         first = simulated_channel_catalogue()
         second = simulated_channel_catalogue()
@@ -277,6 +304,46 @@ class TelemetryBridgeTests(unittest.TestCase):
         source.stop(timeout=1)
         self.assertEqual(backend.invalidations, 1)
         self.assertEqual(source.snapshot(), before)
+
+    def test_external_only_http_is_read_only_and_origin_scoped(self):
+        record = {"schema": 2, "provenance": "external_bench_observation",
+                  "channels": [{"id": "BENCH-021", "unit": "state", "value": 1,
+                                "quality": "VALID", "captured_at_ms": 1000,
+                                "source": "test fixture"}]}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.json"
+            path.write_text(json.dumps(record), encoding="utf-8")
+            origin = "http://127.0.0.1:8000"
+            server = ThreadingHTTPServer(("127.0.0.1", 0),
+                                         make_handler(None, {origin}, path))
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                url = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(Request(url + "/observations", headers={"Origin": origin}),
+                             timeout=2) as response:
+                    self.assertEqual(json.loads(response.read()), record)
+                    self.assertEqual(response.headers["Access-Control-Allow-Origin"], origin)
+                for route, method, request_origin, code in (
+                    ("/snapshot", "GET", origin, 503),
+                    ("/observations", "GET", "https://untrusted.example", 403),
+                    ("/observations", "POST", origin, 501),
+                    ("/control", "GET", origin, 404),
+                ):
+                    with self.assertRaises(HTTPError) as error:
+                        urlopen(Request(url + route, method=method,
+                                        headers={"Origin": request_origin}), timeout=2)
+                    self.assertEqual(error.exception.code, code)
+                    error.exception.close()
+                path.unlink()
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(url + "/observations", timeout=2)
+                self.assertEqual(error.exception.code, 503)
+                error.exception.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=2)
 
     def test_http_is_read_only_and_origin_scoped(self):
         source = TelemetrySource(Backend({"status": "UNAVAILABLE"}))
