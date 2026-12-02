@@ -28,12 +28,6 @@ Voluntary sponsorship helps sustain ZARC's founder and maintainers, research, im
 
 [Funding goals, voluntary tiers and transparency policy](https://zarc-labs.github.io/ZARC/partnerships.html#sustainability) · [Hardware and prototype plan](https://zarc-labs.github.io/ZARC/prototype.html#hardware)
 
-## Support independent open-source engineering
-
-Voluntary sponsorship helps sustain ZARC's founder and maintainers, research, implementation, documentation, testing and laboratory infrastructure. The aspirational annual funding objective is **€120,000**, including **€84,000 gross maintainer compensation**; no funding or income is guaranteed. ZARC is an independent MIT-licensed project, not a company or commercial services offering. Sponsors do not purchase exclusive access, feature commitments, paid influence or technical acceptance.
-
-[Funding goals, voluntary tiers and transparency policy](https://zarc-labs.github.io/ZARC/partnerships.html#sustainability) · [Hardware and prototype plan](https://zarc-labs.github.io/ZARC/prototype.html#hardware)
-
 <a id="architecture-principles"></a>
 
 ## What ZARC proposes
