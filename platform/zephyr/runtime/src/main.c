@@ -79,19 +79,17 @@ static void ipc_release(void *ctx){
  if(ipc_opened)(void)ipc_suspend(NULL);
 }
 static size_t profile_services(zarc_service_descriptor *ext){
- if(ZARC_PROFILE_KIND==0u)return 0;
- ext[0]=(zarc_service_descriptor){.id=3,.required=true,.dependency_count=2,.dependencies={1,2},
-  .init=simple_init,.start=simple_start,.quiesce=simple_quiesce,.suspend=simple_transition,
-  .resume=simple_transition,.release=simple_release};
- if(ZARC_PROFILE_KIND==1u){
-  ext[0].init=power_init;ext[0].quiesce=power_quiesce;
-  ext[1]=ext[0];ext[1].id=4;ext[1].init=simple_init;ext[1].quiesce=broker_quiesce;ext[1].release=broker_release;
-  return 2;
+ const size_t count=ZARC_MANIFEST_EXTENSION_COUNT;
+ for(size_t i=0;i<count;++i){
+  ext[i].init=simple_init;ext[i].start=simple_start;ext[i].quiesce=simple_quiesce;
+  ext[i].suspend=simple_transition;ext[i].resume=simple_transition;ext[i].release=simple_release;
+  if(ZARC_PROFILE_KIND==1u&&ext[i].id==3u){ext[i].init=power_init;ext[i].quiesce=power_quiesce;}
+  if(ZARC_PROFILE_KIND==1u&&ext[i].id==4u){ext[i].quiesce=broker_quiesce;ext[i].release=broker_release;}
+  if(ZARC_PROFILE_KIND==3u&&ext[i].id==3u){
+   ext[i].init=ipc_init;ext[i].suspend=ipc_suspend;ext[i].resume=ipc_init;ext[i].release=ipc_release;
+  }
  }
- if(ZARC_PROFILE_KIND==3u){
-  ext[0].init=ipc_init;ext[0].suspend=ipc_suspend;ext[0].resume=ipc_init;ext[0].release=ipc_release;
- }
- return 1;
+ return count;
 }
 static bool profile_setup(void){
  size_t expected=ZARC_PROFILE_KIND==1u?4u:ZARC_PROFILE_KIND==0u?2u:3u;
@@ -107,7 +105,8 @@ static bool observer_refresh(void){
  return zarc_profile_observer_barrier(&observer,&runtime.observations);
 }
 int main(void){
- zarc_service_descriptor extensions[2]={0};
+ BUILD_ASSERT(ZARC_MANIFEST_EXTENSION_COUNT<=ZARC_SERVICE_LIMIT-2u,"extension allocation");
+ zarc_service_descriptor extensions[ZARC_SERVICE_LIMIT-2u]=ZARC_MANIFEST_EXTENSIONS;
  const size_t extension_count=profile_services(extensions);
  const zarc_runtime_config config={.extensions=extensions,.extension_count=extension_count,
   .remote_service=ZARC_PROFILE_KIND==1u?4u:ZARC_PROFILE_KIND==0u?0u:3u,
