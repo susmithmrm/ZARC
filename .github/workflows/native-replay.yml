@@ -1,0 +1,61 @@
+name: Zephyr native reference replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/thermal/**'
+      - 'ports/zephyr/**'
+      - 'src/**'
+      - 'include/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/native-replay.yml'
+  push:
+    branches: [main, work/2.0.0-native-replay]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-multilib g++-multilib device-tree-compiler gperf python3-venv
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          echo "$RUNNER_TEMP/zephyr-venv/bin" >> "$GITHUB_PATH"
+      - name: Resolve Zephyr reference inputs
+        run: |
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update --narrow
+          west zephyr-export
+          pip install -r zephyr/scripts/requirements.txt
+          git -C zephyr rev-parse HEAD > "$RUNNER_TEMP/zephyr-commit.txt"
+          west manifest --freeze --active-only > "$RUNNER_TEMP/zephyr-frozen.yml"
+      - name: Build native reference
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: west build -b native_sim/native/64 -d "$RUNNER_TEMP/native-build" "$GITHUB_WORKSPACE/ports/zephyr/replay"
+      - name: Build and verify host reference
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Compare actual execution
+        run: |
+          python tools/native_replay.py "$RUNNER_TEMP/native-build/zephyr/zephyr.exe" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/native-replay
+          python tools/recording_view.py build/native-replay/nominal.json build/native-replay/nominal.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-replay-evidence
+          path: build/native-replay/
+          if-no-files-found: error

@@ -15,6 +15,25 @@ EXPECTED = {
     "duplicate": ([0, 0, 1000, 1000, 1000], [0, 0, 0, 8, 8]),
 }
 
+def verify_oracle(frames, scenario):
+    from lab_recording import validate_frames
+    require(scenario in SCENARIOS, "unknown scenario")
+    validate_frames(frames)
+    demand, faults = EXPECTED[scenario]
+    require([f["simulated_demand_permille"] for f in frames] == demand and
+            [f["fault"] for f in frames] == faults, "reference oracle mismatch")
+    # Verify inputs independently of the outputs.
+    require([f["temperature_mc"] for f in frames] == [20000,35000,45000,35000,25000],
+            "stimulus mismatch")
+    require([f["now_ms"] for f in frames] == [0,10,20,30,40], "logical-time mismatch")
+    require([f["sequence"] for f in frames] == ([0,1,2,2,4] if scenario == "duplicate" else [0,1,2,3,4]),
+            "sequence stimulus mismatch")
+    require([f["measured_ms"] for f in frames] == ([0,10,20,9,40] if scenario == "stale" else [0,10,20,30,40]),
+            "timestamp stimulus mismatch")
+    require([f["input_quality"] for f in frames] == ([1,1,1,0,1] if scenario == "invalid" else [1]*5),
+            "quality stimulus mismatch")
+
+
 def run(binary, scenario):
     require(scenario in SCENARIOS, "unknown scenario")
     binary = Path(binary).resolve()
@@ -36,19 +55,7 @@ def run(binary, scenario):
         "controller": "thermal-reference", "clock": "logical-ms",
         "limitations": LIMITATIONS, "frames": frames, "qualification_asserted": False
     })
-    demand, faults = EXPECTED[scenario]
-    require([f["simulated_demand_permille"] for f in frames] == demand and
-            [f["fault"] for f in frames] == faults, "reference oracle mismatch")
-    # Verify inputs independently of the outputs.
-    require([f["temperature_mc"] for f in frames] == [20000,35000,45000,35000,25000],
-            "stimulus mismatch")
-    require([f["now_ms"] for f in frames] == [0,10,20,30,40], "logical-time mismatch")
-    require([f["sequence"] for f in frames] == ([0,1,2,2,4] if scenario == "duplicate" else [0,1,2,3,4]),
-            "sequence stimulus mismatch")
-    require([f["measured_ms"] for f in frames] == ([0,10,20,9,40] if scenario == "stale" else [0,10,20,30,40]),
-            "timestamp stimulus mismatch")
-    require([f["input_quality"] for f in frames] == ([1,1,1,0,1] if scenario == "invalid" else [1]*5),
-            "quality stimulus mismatch")
+    verify_oracle(frames,scenario)
     return result
 
 def main():

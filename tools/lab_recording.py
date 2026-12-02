@@ -12,6 +12,8 @@ SCHEMA = 1
 MAX_BYTES = 65536
 SCENARIOS = ("nominal", "stale", "invalid", "duplicate")
 PROVIDER = "native-host-c-reference"
+NATIVE_PROVIDER = "zephyr-native-sim"
+NATIVE_LIMITATIONS = "Zephyr native_sim logical inputs; no physical plant, MCU timing, or safety correlation."
 LIMITATIONS = "Logical time; no plant, device, physical timing, or safety correlation."
 FIELDS = {"generation", "now_ms", "sequence", "measured_ms", "temperature_mc",
           "input_quality", "simulated_demand_permille", "fault"}
@@ -63,19 +65,29 @@ def validate_frames(frames):
     return frames
 
 def validate(record):
-    require(type(record) is dict and set(record) == {
-        "schema", "provider", "scenario", "binary_sha256", "source_commit",
-        "controller", "clock", "limitations", "frames", "qualification_asserted"
-    }, "recording schema")
-    require(type(record["schema"]) is int and record["schema"] == SCHEMA, "schema version")
-    require(record["provider"] == PROVIDER and record["scenario"] in SCENARIOS,
+    common = {"schema", "provider", "scenario", "binary_sha256", "source_commit",
+              "controller", "clock", "limitations", "frames", "qualification_asserted"}
+    require(type(record) is dict and type(record.get("schema")) is int, "recording schema")
+    schema=record["schema"]
+    require(schema in (SCHEMA,2), "schema version")
+    require(set(record)==(common if schema==SCHEMA else common|{"provider_details"}), "recording fields")
+    provider=PROVIDER if schema==SCHEMA else NATIVE_PROVIDER
+    limits=LIMITATIONS if schema==SCHEMA else NATIVE_LIMITATIONS
+    require(record["provider"]==provider and record["scenario"] in SCENARIOS,
             "unsupported provider or scenario")
+    if schema==2:
+        details=record["provider_details"]
+        require(type(details) is dict and set(details)=={"zephyr_commit","manifest_sha256","board"}, "native metadata")
+        require(details["board"]=="native_sim/native/64" and
+                type(details["zephyr_commit"]) is str and re.fullmatch(r"[0-9a-f]{40}",details["zephyr_commit"]) and
+                type(details["manifest_sha256"]) is str and re.fullmatch(r"[0-9a-f]{64}",details["manifest_sha256"]),
+                "native identity")
     require(type(record["binary_sha256"]) is str and
             re.fullmatch(r"[0-9a-f]{64}", record["binary_sha256"]), "binary identity")
     require(type(record["source_commit"]) is str and
             re.fullmatch(r"[0-9a-f]{40}", record["source_commit"]), "source identity")
     require(record["controller"] == "thermal-reference" and record["clock"] == "logical-ms"
-            and record["limitations"] == LIMITATIONS and
+            and record["limitations"] == limits and
             record["qualification_asserted"] is False, "scope or provenance")
     validate_frames(record["frames"])
     return record
