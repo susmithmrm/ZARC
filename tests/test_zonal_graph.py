@@ -25,6 +25,8 @@ class Graph(unittest.TestCase):
             self.assertEqual(g,resolve(n,a))
             self.assertIn("sensor.temperature -> observer.temperature",render(g))
             self.assertIn("front/io: sensor",render(g))
+            self.assertIn("temperature@1.0.0",render(g))
+            self.assertEqual(g["routes"][0]["contract"],{"id":"temperature","version":"1.0.0"})
             self.assertFalse(g["qualification_asserted"])
             for edit in ("routes","duplicate","power","version"):
                 bad=copy.deepcopy(a)
