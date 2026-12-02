@@ -26,16 +26,19 @@ def metadata_view(package,recipient,grants):
             "version":package["version"],"sha256":package["sha256"],"metadata":dict(package["public_metadata"]),
             "authority_ref":matches[0]["authority_ref"],"authority_verified":False,"qualification_asserted":False}
 
-def conformance(candidate,expected_digest):
+def conformance(candidate,expected_digest,component,version):
     require(type(candidate) is dict and candidate.get("schema")==2,"only composition v2 profile")
     require(hexid(expected_digest,64) and sha(canonical(candidate))==expected_digest,"candidate identity")
+    require(token(component) and token(version) and type(candidate.get("packages")) is list and
+            sum(type(p) is dict and p.get("id")==component and p.get("version")==version for p in candidate["packages"])==1,
+            "selected component/version identity")
     try:
         result=validate(candidate)
         status="COMPATIBLE_WITH_FIXTURE";reason="composition-v2 structural contract"
     except (CompositionError,KeyError,TypeError) as error:
         result=None;status="INCOMPATIBLE_WITH_FIXTURE";reason=str(error)[:512]
     return {"schema":1,"profile":"composition-v2-local","fixture_version":"1.0.0",
-            "candidate_sha256":expected_digest,"status":status,"reason":reason,
+            "candidate_sha256":expected_digest,"component":component,"version":version,"status":status,"reason":reason,
             "result":result,"independent_review":"OPEN","qualification_asserted":False}
 
 def ecosystem_record(component,version,profile,disposition,report=None):
@@ -43,6 +46,7 @@ def ecosystem_record(component,version,profile,disposition,report=None):
     require(disposition in ("FIXTURE_COMPATIBLE","FIXTURE_INCOMPATIBLE","WITHDRAWN","UNREVIEWED"),"disposition")
     if disposition.startswith("FIXTURE_"):
         require(type(report) is dict and report.get("profile")==profile and
+                report.get("component")==component and report.get("version")==version and
                 report.get("qualification_asserted") is False and hexid(report.get("candidate_sha256"),64)
                 and report.get("status")==("COMPATIBLE_WITH_FIXTURE" if disposition=="FIXTURE_COMPATIBLE" else "INCOMPATIBLE_WITH_FIXTURE"),
                 "report/disposition mismatch")
