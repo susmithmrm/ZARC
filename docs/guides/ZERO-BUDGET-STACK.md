@@ -24,7 +24,7 @@ python tools/lab/run_virtual_lab.py
 
 The runner configures the existing desktop CMake preset, builds `zarc_controller_lab_pc`, starts that simulated controller, starts the read-only local telemetry bridge and serves the static site on loopback. It opens the interactive vehicle architecture page. Press `Ctrl+C` in the terminal to stop all three processes. If the controller was already built, add `--skip-build`. Use `--no-browser` to print the page URL without opening it. Ports can be changed with `--http-port` and `--site-port`.
 
-The local page URL is printed by the runner. The bridge only binds to `127.0.0.1`; it exposes read-only `GET` routes for `/snapshot` and `/channels`, and does not expose a command or actuator route. The page accepts the runner's telemetry URL only when it is HTTP on localhost and points to `/snapshot`.
+The local page URL is printed by the runner. The bridge only binds to `127.0.0.1`; it exposes read-only `GET` routes for `/snapshot` and `/channels`, and does not expose a command or actuator route. The page accepts the runner's telemetry URL only when it is HTTP on localhost and points to `/snapshot`. The bridge and site ports must be different and unused when the runner starts.
 
 To display data from a separately authorized local bench producer, pass its continuously refreshed JSON file with `--signal-file PATH`. That enables the read-only `/observations` route. The runner checks the file against the bridge schema before opening the page, then selects the external bench view and starts read-only polling. This option only reads the chosen file. It does not open a CAN, OBD, vehicle-Ethernet or USB connection, authenticate the producer, or prove that signal IDs correspond to the displayed vehicle components.
 
