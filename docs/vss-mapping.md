@@ -1,0 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# COVESA signal mapping candidate
+
+Selected release VSS 4.2 (MPL-2.0, https://github.com/COVESA/vehicle_signal_specification/releases/tag/v4.2). No upstream catalog copied. Obtain the official generated nested JSON catalog and independently verify its digest and release provenance before supplying it to the CLI. This narrow Vehicle.Speed mapping uses a synthetic BENCH speed in mm/s; exact decimal km/h strings avoid wire rounding. The fixture range 0–100 m/s is a local reference bound, not a VSS bound. Null invalid/unavailable values preserve quality and logical time. No timestamp synchronization or actuator mapping. The existing generic temperature input has no known vehicle semantic binding and is explicitly rejected. Unit/type change, unknown version or lossy conversion is rejected. Tests use a minimal synthetic catalog; full catalog verification and real vehicle signal allocation remain open.
