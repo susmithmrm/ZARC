@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "baseline": "requirements-v1.1.0",
-  "version": "1.1.0",
+  "baseline": "requirements-v1.2.0",
+  "version": "1.2.0",
   "release_type": "requirements_only",
   "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT",
-  "approval_scope": "Maintainer approved VER-017 acceptance and internal freeze; no external or independent sign-off asserted",
+  "approval_scope": "Project owner authorized industry-driven rewrite and internal freeze direction; reviewed integration and exact-commit validation required; independent semantic, licensed-standard and stakeholder review open",
   "author": "Susmith Manalil Radhakrishnan",
   "date": "2026-12-02",
   "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
@@ -16,11 +16,11 @@
   "controlled_files": [
     {
       "path": "docs/architecture/00-README.md",
-      "git_blob_sha": "077cc82001483a8c7d5e57432effeff510180221"
+      "git_blob_sha": "7c0acf48da092cf587cb200887853a33af086703"
     },
     {
       "path": "docs/architecture/01-Executive-Strategy.md",
-      "git_blob_sha": "e19a69d545ba10a112f0177903f3f173acc03666"
+      "git_blob_sha": "fb77350bfa21d4fc2e7da06dc5e57969f045488a"
     },
     {
       "path": "docs/architecture/02-System-Architecture.md",
@@ -52,11 +52,11 @@
     },
     {
       "path": "docs/architecture/09-Verification-Engineering.md",
-      "git_blob_sha": "393cccb859be53d58a48278f3b7338bd564f7c31"
+      "git_blob_sha": "42fa00c6ef8425f4a41f447766ef97c0e00a4766"
     },
     {
       "path": "docs/architecture/10-Supplier-Ecosystem-Roadmap.md",
-      "git_blob_sha": "a7ea7cf8b0c237977a8bda263dc4a51e6350864d"
+      "git_blob_sha": "dc37c0d7eabe6e30b3bfe78fd55fad1c40c37eaf"
     },
     {
       "path": "docs/architecture/11-Decisions-Risks.md",
@@ -64,7 +64,7 @@
     },
     {
       "path": "docs/architecture/12-Requirements-Verification.csv",
-      "git_blob_sha": "3ebd800832cac2aeadb9ca9cf850669ecf15ebb2"
+      "git_blob_sha": "e50427151cd53c6fd3b8e3946f59348dea979cde"
     },
     {
       "path": "docs/architecture/13-References.md",
@@ -84,7 +84,7 @@
     },
     {
       "path": "docs/architecture/19-Platform-Capabilities-and-Partner-Adoption.md",
-      "git_blob_sha": "99a9f1dcba4eefed09739e52a3b8cbe58aff0eff"
+      "git_blob_sha": "b45cfaae61a3c4097b3402069db14a7c065d7307"
     },
     {
       "path": "docs/architecture/22-Reference-Prototype.md",
@@ -100,11 +100,11 @@
     },
     {
       "path": "docs/architecture/BASELINE.md",
-      "git_blob_sha": "2a59ff8de2043c450c22927d8b1e2bd89f03092f"
+      "git_blob_sha": "cab57faef9ecb6078ea469a92e72b5708834a446"
     },
     {
       "path": "docs/architecture/RELEASE-NOTES.md",
-      "git_blob_sha": "407dda08a41efc4dc078b4eefb0da9334fd6762c"
+      "git_blob_sha": "71361cb35729f60d403c55e81e7383d9ceef4993"
     },
     {
       "path": "docs/architecture/diagrams/D01.mmd",

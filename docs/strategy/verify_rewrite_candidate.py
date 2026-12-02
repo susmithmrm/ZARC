@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "c0bd2c392af986df052a8f0bfbf2a965702c7801"
 CANONICAL = "docs/architecture/12-Requirements-Verification.csv"
-CANDIDATE = "docs/strategy/Z12-REWRITE-CANDIDATE.csv"
+CANDIDATE = CANONICAL
 INVENTORY = "docs/strategy/Z12-INDUSTRY-REVIEW-INVENTORY.csv"
 FIELDS = ["ID", "Parent", "Profiles", "Requirement", "Design_ref",
           "Verification_ID", "Method", "Acceptance", "Gate", "Owner",
@@ -65,8 +65,8 @@ def main():
         require(new["Requirement"] != prior["Requirement"] and
                 "shall" in new["Requirement"].casefold(),
                 f"{rid}: no normative rewrite")
-        require(new["Status"] == "DRAFT" and new["Evidence"] == "NOT RUN",
-                f"{rid}: invalid draft status")
+        require(new["Status"] == "BASELINED" and new["Evidence"] == "NOT RUN",
+                f"{rid}: invalid proposed baseline status")
         require(new["Acceptance"].startswith(prior["Acceptance"]),
                 f"{rid}: original acceptance not retained verbatim")
         if new["Acceptance"] != prior["Acceptance"]:

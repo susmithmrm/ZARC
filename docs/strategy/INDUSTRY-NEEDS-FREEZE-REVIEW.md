@@ -1,6 +1,6 @@
 # Industry needs and differentiation — requirements freeze review candidate
 
-Date: 2026-12-02. Base: requirements-v1.1.0, c0bd2c392af986df052a8f0bfbf2a965702c7801. Status: proposed strategic review input; not normative Z12, not an independently reviewed or frozen successor. Project-owner direction authorizes the review and requirements work. No implementation or production acceptance is authorized by this document.
+Date: 2026-12-02. Base: requirements-v1.1.0, c0bd2c392af986df052a8f0bfbf2a965702c7801. Status: strategic review and rationale for the proposed 1.2.0 successor; not a second normative register or independent stakeholder approval. Project-owner direction authorizes the review and requirements work. No implementation or production acceptance is authorized by this document.
 
 ## Purpose and boundaries
 
@@ -25,9 +25,9 @@ Public evidence retrieved 2026-12-02. D = documented problem or survey result, B
 | S11 [Daimler Truck technology center](https://dtici.daimlertruck.com/vehicle-connectivity/) | B | Vehicle control, powertrain, diagnostics, functional safety and software validation scope. |
 | S12 [AEF ISOBUS compatibility](https://www.aef-online.org/aef-tour/) | D/B | Common standard alone does not ensure cross-manufacturer compatibility. |
 | S13 [European Commission vehicle data guidance](https://digital-strategy.ec.europa.eu/en/library/guidance-vehicle-data-accompanying-data-act) | R | Data-access obligations need product/market-specific allocation. |
-| S14 [UNECE cybersecurity and updates](https://unece.org/media/press/1632) | R | Vehicle approval and update compatibility responsibilities; no blanket compliance. |
+| S14 [UNECE cybersecurity and updates](https://unece.org/transport/vehicle-regulations-wp29/standards/addenda-1958-agreement-regulations-141-160) | R | Vehicle approval and update compatibility responsibilities; no blanket compliance. |
 | S15 [Eclipse S-CORE](https://eclipse.dev/score/) | B | Existing shared automotive runtime; complement, not reproduce. |
-| S16 [ECS strategic research agenda mobility](https://ecssria.eu/2025_3.1) | D | Platform incompatibility, duplicated work, heterogeneous computing, productivity. |
+| S16 [ECS strategic research agenda mobility](https://ecssria.eu/2026_3.1) | D | Platform incompatibility, duplicated work, heterogeneous computing, productivity. |
 | S17 [AlixPartners SDV survey, 2026-04-08](https://www.alixpartners.com/newsroom/sdv-survey-2026/) | D | Reuse, update efficiency, warranty and lifecycle economics; consulting survey. |
 | S18 [2026 ECU parameterization survey](https://www.mdpi.com/2079-9292/15/12/2514) | D | Traceability, scale, toolchain continuity and legacy integration. |
 | S19 [ASAM SOVD](https://www.asam.net/standards/detail/sovd/) and [FMI](https://fmi-standard.org/) | B | External interface candidates, versions and conformance pending. |
@@ -52,7 +52,7 @@ IDs here identify stakeholder needs, not additional normative requirements. Refe
 | N10 Variant explosion in test matrix | OEM, test teams | S18 | VER-016/023,PL-003 | M: justify coverage set and feature interactions; do not imply exhaustive testing. |
 | N11 Toolchain silos and trace loss | engineering, tool vendors | S18 | SUP-014,VER-001,CON-033 | M: independent exchange round trip with identifiers and trace links intact. |
 | N12 Long onboarding and scarce engineering capacity | Tier 2/3, SMEs, OEM | S01,S04 | ADOPT-035/037/040/081 | M: independent novice build and port; report prerequisites, time and failure. |
-| N13 Legacy transition risk | OEM, commercial, aftermarket | S04,S18 | SUP-006,ADOPT-021/022/044 | M: staged coexistence with legacy peer and fallback; legal fixtures. |
+| N13 Existing-system migration risk | OEM, commercial, aftermarket | S04,S18 | SUP-006,ADOPT-021/022/044 | M: staged coexistence with an existing-system peer and fallback; legal fixtures. |
 | N14 Inconsistent signal semantics | OEM, tool vendors | S03,S19 | SYS-017,SVC-021,CON-001/022/031,ADOPT-019 | M: independent unit, validity, quality and version fixtures. |
 | N15 Distributed fault containment | OEM, silicon | S05,S08 | SYS-001/015,NET-004,SVC-013 | M: allocated local behavior through host/link loss and recovery. |
 | N16 Timing and resource interference | silicon, safety | S05,S16 | RT-002/009/022/026,ASR-002 | M: measured exact configuration and independence under approved workload. |

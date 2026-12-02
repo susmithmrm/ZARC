@@ -1,4 +1,4 @@
-# ZARC architecture — Requirements baseline 1.1.0
+# ZARC architecture — Requirements baseline 1.2.0
 
 **Mission:** ZARC shall provide an open, vendor-neutral, deterministic, secure, observable, interoperable and continuously evolvable real-time software foundation for automotive and intelligent embedded systems, enabling manufacturers and suppliers to reduce total lifecycle costs while maintaining functional safety, cybersecurity, reliability and architectural independence throughout the product lifetime.
 
@@ -44,6 +44,6 @@ IOC: I/O or companion controller. SDV: software-defined vehicle. OEM: original e
 
 ## Phase control
 
-[Baseline 1.0.0 and change control](BASELINE.md) identifies the frozen configuration, approval scope and release gates. The tagged release is the immutable reference; changes require formal impact review and a new version.
+[Baseline and change control](BASELINE.md) identifies the frozen configuration, approval scope and release gates. The tagged release is the immutable reference; changes require formal impact review and a new version.
 
 Z12 is the only requirements baseline. The implementation phase shall assess retained source against the specification, establish implementation and test allocations, and collect configuration-specific evidence. No implementation or qualification acceptance is asserted.

@@ -12,9 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCH = ROOT / "docs/architecture"
 BASELINE_TAG = "requirements-v1.0.0"
 BASELINE_COMMIT = "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd"
-SUCCESSOR_VERSION = "1.1.0"
+PUBLISHED_V11_TAG = "requirements-v1.1.0"
+PUBLISHED_V11_COMMIT = "c0bd2c392af986df052a8f0bfbf2a965702c7801"
+PUBLISHED_V11_Z12_BLOB = "3ebd800832cac2aeadb9ca9cf850669ecf15ebb2"
+SUCCESSOR_VERSION = "1.2.0"
 SUCCESSOR_TAG = f"requirements-v{SUCCESSOR_VERSION}"
-SUCCESSOR_Z12_BLOB = "3ebd800832cac2aeadb9ca9cf850669ecf15ebb2"
+SUCCESSOR_Z12_BLOB = "e50427151cd53c6fd3b8e3946f59348dea979cde"
 REQUIREMENT_FIELDS = [
     "ID", "Parent", "Profiles", "Requirement", "Design_ref", "Verification_ID", "Method",
     "Acceptance", "Gate", "Owner", "Status", "Evidence",
@@ -205,8 +208,11 @@ def git_blob(root, commit, path):
 
 def validate_canonical_identity(root, manifest):
     path = "docs/architecture/12-Requirements-Verification.csv"
-    expected = (SUCCESSOR_Z12_BLOB if manifest["baseline"] == SUCCESSOR_TAG
-                else git_blob(root, BASELINE_COMMIT, path))
+    baseline = manifest["baseline"]
+    require(baseline in {BASELINE_TAG, PUBLISHED_V11_TAG, SUCCESSOR_TAG}, "unknown baseline identity")
+    expected = (SUCCESSOR_Z12_BLOB if baseline == SUCCESSOR_TAG else
+                PUBLISHED_V11_Z12_BLOB if baseline == PUBLISHED_V11_TAG else
+                git_blob(root, BASELINE_COMMIT, path))
     data = safe_path(root, path).read_bytes()
     actual = hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
     require(actual == expected, "canonical requirements differ from approved scope: " + path)
@@ -214,10 +220,12 @@ def validate_canonical_identity(root, manifest):
 
 def validate_manifest(root, manifest, requirement_count, predicate_count, diagram_count, open_trace_count):
     expect_keys(manifest, MANIFEST_FIELDS, "baseline manifest")
-    successor = manifest["baseline"] == SUCCESSOR_TAG
+    versions = {BASELINE_TAG: "1.0.0", PUBLISHED_V11_TAG: "1.1.0", SUCCESSOR_TAG: SUCCESSOR_VERSION}
+    baseline = manifest["baseline"]
+    require(baseline in versions, "baseline metadata: baseline")
     expected_metadata = {
-        "schema": 1, "baseline": SUCCESSOR_TAG if successor else BASELINE_TAG,
-        "version": SUCCESSOR_VERSION if successor else "1.0.0", "release_type": "requirements_only",
+        "schema": 1, "baseline": baseline,
+        "version": versions[baseline], "release_type": "requirements_only",
         "decision": "FROZEN_FOR_INTERNAL_DEVELOPMENT",
         "canonical_register": "docs/architecture/12-Requirements-Verification.csv",
         "requirements": requirement_count, "acceptance_not_run": requirement_count,
@@ -237,6 +245,17 @@ def validate_manifest(root, manifest, requirement_count, predicate_count, diagra
     except subprocess.CalledProcessError as error:
         raise ValueError("baseline tag missing: " + BASELINE_TAG) from error
     require(tagged_commit == BASELINE_COMMIT, "baseline tag moved: " + BASELINE_TAG)
+    if baseline != BASELINE_TAG:
+        try:
+            predecessor = subprocess.check_output(
+                ["git", "-C", str(root), "rev-parse", "--verify", PUBLISHED_V11_TAG + "^{commit}"],
+                text=True, stderr=subprocess.PIPE,
+            ).strip()
+        except subprocess.CalledProcessError as error:
+            raise ValueError("baseline tag missing: " + PUBLISHED_V11_TAG) from error
+        require(predecessor == PUBLISHED_V11_COMMIT, "baseline tag moved: " + PUBLISHED_V11_TAG)
+        require(git_blob(root, predecessor, "docs/architecture/12-Requirements-Verification.csv") == PUBLISHED_V11_Z12_BLOB,
+                "published predecessor Z12 identity differs")
 
     controlled = manifest["controlled_files"]
     require(isinstance(controlled, list) and controlled, "controlled file inventory")

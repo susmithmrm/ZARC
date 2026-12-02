@@ -59,7 +59,7 @@ The strategic ambition is to become the preferred open-source real-time platform
 
 ## Engineering authority and maturity
 
-The [requirements baseline 1.0.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.0.0) is the original internal-development freeze. The [Z12 requirements 1.1.0 register](docs/architecture/12-Requirements-Verification.csv) carries the approved VER-017 change. The release tag identifies the published snapshot. The [baseline policy](docs/architecture/BASELINE.md) governs changes.
+The [published requirements baseline 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) is the predecessor of the [Z12 requirements 1.2.0 register](docs/architecture/12-Requirements-Verification.csv). The industry-driven successor is authoritative only at the reviewed integrated commit and published tag. The [baseline policy](docs/architecture/BASELINE.md) governs changes; see [industry needs and differentiation](docs/strategy/INDUSTRY-NEEDS-FREEZE-REVIEW.md) and [preservation review](docs/strategy/REQUIREMENTS-REWRITE-REVIEW.md).
 
 | Stage | Status |
 |---|---|

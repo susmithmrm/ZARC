@@ -14,6 +14,7 @@ jobs:
       - name: Validate canonical requirements and diagrams
         run: |
           python docs/verify_baseline.py
+          python docs/strategy/verify_rewrite_candidate.py
           python docs/verify_realization.py
           python tests/baseline_validation_test.py
           python tests/realization_validation_test.py
