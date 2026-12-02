@@ -7,7 +7,7 @@ The engineering objective is to reduce the cost of integrating, verifying, chang
 ## Engineering entry points
 
 - [System architecture](docs/architecture.md): responsibilities, boundaries and deployment patterns.
-- [Requirements](requirements/system.json): normative objectives and their verification methods.
+- [Requirements and design proposals](requirements/README.md)
 - [Composition model](docs/composition.md): typed contracts, exact package resolution and deterministic single-node plans.
 - [Interface rules](docs/contracts.md): semantics for data, authority, time and resources.
 - [Assurance and release](docs/assurance.md): evidence, safety, security and lifecycle obligations.
