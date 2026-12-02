@@ -36,6 +36,11 @@ class BaselineValidationTests(unittest.TestCase):
         self.assertEqual(self.manifest["decision"], "FROZEN_FOR_INTERNAL_DEVELOPMENT")
         self.assertEqual(self.manifest["external_admission"], "OPEN")
 
+    def test_candidate_canonical_cannot_use_predecessor_identity(self):
+        baseline = dict(self.manifest, baseline=gate.BASELINE_TAG)
+        with self.assertRaisesRegex(ValueError, "canonical requirements differ from approved scope"):
+            gate.validate_canonical_identity(ROOT, baseline)
+
     def test_live_candidate_links_do_not_promote_acceptance(self):
         row = {"Requirement": "ZARC-SYS-001", "Status": "OPEN",
                "Open_evidence": "Physical evidence pending",

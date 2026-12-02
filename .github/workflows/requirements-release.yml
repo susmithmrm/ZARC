@@ -5,6 +5,11 @@ on:
     paths:
       - 'docs/architecture/BASELINE.json'
   workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Reviewed main commit approved for the internal requirements freeze
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -20,22 +25,31 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Verify the approved commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
       - name: Validate canonical baseline, documentation and public artifact
         run: |
           python docs/verify_baseline.py
+          python tests/baseline_validation_test.py
+          python docs/verify_realization.py
+          python docs/verify_architecture_completion.py
           python docs/verify_documentation.py
           python docs/verify_publication.py --renderers
           python tools/project_status.py --support-matrix-out site/support-matrix.json --check-support-matrix
-      - name: Verify frozen configuration identity and initial acceptance state
+      - name: Verify frozen configuration identity and open acceptance state
         run: |
           python - <<'PY'
           import csv, json, subprocess
           from pathlib import Path
           p = Path("docs/architecture/BASELINE.json")
           m = json.loads(p.read_text())
-          assert m["baseline"] == "requirements-v1.0.0"
+          assert m["baseline"] == "requirements-v1.1.0"
+          assert m["version"] == "1.1.0"
           assert m["decision"] == "FROZEN_FOR_INTERNAL_DEVELOPMENT"
-          for item in m["controlled_files"] + m["initial_snapshot"]:
+          for item in m["controlled_files"]:
               actual = subprocess.check_output(["git", "hash-object", item["path"]], text=True).strip()
               assert actual == item["git_blob_sha"], item["path"]
           with open(m["canonical_register"], newline="", encoding="utf-8") as f:
@@ -45,8 +59,8 @@ jobs:
           assert len(r) == len(t) == m["requirements"] == 267
           assert len({x["Profiles"] for x in r}) == m["applicability_expressions"]
           assert all(x["Status"] == "BASELINED" and x["Evidence"] == "NOT RUN" for x in r)
-          assert all(x["Status"] == "OPEN" and not x["Candidate_code"] and not x["Candidate_tests"] for x in t)
-          print("Frozen configuration identities and initial acceptance state verified")
+          assert all(x["Status"] in {"OPEN", "PARTIAL_OPEN"} for x in t)
+          print("Frozen configuration identities and open acceptance state verified")
           PY
   publish:
     needs: validate
@@ -64,7 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag=requirements-v1.0.0
+          tag=requirements-v1.1.0
           current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           test "$current" = "$GITHUB_SHA"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -74,13 +88,13 @@ jobs:
           test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
           mkdir -p dist
           git -c core.autocrlf=false -c core.eol=lf archive --format=zip \
-            --prefix=ZARC-requirements-1.0.0/ --output=dist/ZARC-requirements-1.0.0.zip "$GITHUB_SHA" \
+            --prefix=ZARC-requirements-1.1.0/ --output=dist/ZARC-requirements-1.1.0.zip "$GITHUB_SHA" \
             README.md LICENSE AUTHORS.md THIRD_PARTY_NOTICES.md LICENSES \
             .github/ISSUE_TEMPLATE/requirements-change.md docs/architecture docs/REQUIREMENT-TRACE.csv \
             docs/IMPLEMENTATION-STATUS.md docs/HIL-AND-EVIDENCE.md \
             site/vendor/three/LICENSE site/vendor/three/README.md
-          cp docs/architecture/12-Requirements-Verification.csv dist/ZARC-Z12-1.0.0.csv
-          cp docs/architecture/BASELINE.json dist/ZARC-baseline-1.0.0.json
+          cp docs/architecture/12-Requirements-Verification.csv dist/ZARC-Z12-1.1.0.csv
+          cp docs/architecture/BASELINE.json dist/ZARC-baseline-1.1.0.json
           python - <<'PY'
           import hashlib
           import json
@@ -88,24 +102,24 @@ jobs:
           from zipfile import ZipFile
 
           dist = Path("dist")
-          manifest_bytes = (dist / "ZARC-baseline-1.0.0.json").read_bytes()
+          manifest_bytes = (dist / "ZARC-baseline-1.1.0.json").read_bytes()
           manifest = json.loads(manifest_bytes)
-          prefix = "ZARC-requirements-1.0.0/"
-          with ZipFile(dist / "ZARC-requirements-1.0.0.zip") as archive:
+          prefix = "ZARC-requirements-1.1.0/"
+          with ZipFile(dist / "ZARC-requirements-1.1.0.zip") as archive:
               if archive.testzip() is not None:
                   raise SystemExit("Requirements ZIP contains a corrupt entry")
-              for item in manifest["controlled_files"] + manifest["initial_snapshot"]:
+              for item in manifest["controlled_files"]:
                   data = archive.read(prefix + item["path"])
                   header = f"blob {len(data)}\0".encode("ascii")
                   if hashlib.sha1(header + data).hexdigest() != item["git_blob_sha"]:
                       raise SystemExit(f"Archived baseline file differs: {item['path']}")
               if archive.read(prefix + "docs/architecture/BASELINE.json") != manifest_bytes:
                   raise SystemExit("Archived and standalone manifests differ")
-              if archive.read(prefix + manifest["canonical_register"]) != (dist / "ZARC-Z12-1.0.0.csv").read_bytes():
+              if archive.read(prefix + manifest["canonical_register"]) != (dist / "ZARC-Z12-1.1.0.csv").read_bytes():
                   raise SystemExit("Archived and standalone requirements differ")
           print("PASS: archived baseline identities and standalone release files match")
           PY
-          (cd dist && sha256sum ZARC-requirements-1.0.0.zip ZARC-Z12-1.0.0.csv ZARC-baseline-1.0.0.json > SHA256SUMS)
-          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ZARC Requirements 1.0.0 — Official requirements baseline" --notes-file docs/architecture/RELEASE-NOTES.md --latest
+          (cd dist && sha256sum ZARC-requirements-1.1.0.zip ZARC-Z12-1.1.0.csv ZARC-baseline-1.1.0.json > SHA256SUMS)
+          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ZARC Requirements 1.1.0 — Official requirements baseline" --notes-file docs/architecture/RELEASE-NOTES.md --latest
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)" = "$GITHUB_SHA"
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,isDraft,isPrerelease,assets

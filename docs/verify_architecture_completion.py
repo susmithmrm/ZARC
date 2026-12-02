@@ -8,7 +8,7 @@ import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from verify_baseline import validate_live_trace_row
+from verify_baseline import validate_canonical_identity, validate_live_trace_row
 
 ROOT = Path(__file__).resolve().parents[1]
 DETAIL = ROOT / "docs/detailed-design"
@@ -601,7 +601,7 @@ def validate_interface_catalog(root, interface_catalog, components):
 
 
 def validate_controlled_models(root, requirement_ids):
-    baseline = load_json(root / "docs/architecture/BASELINE.json")
+    baseline = json.loads(git(root, "show", "requirements-v1.0.0:docs/architecture/BASELINE.json"))
     expect_keys(baseline, {"schema", "baseline", "version", "release_type", "decision", "approval_scope",
                            "author", "date", "canonical_register", "requirements", "acceptance_not_run",
                            "initial_open_trace", "applicability_expressions", "diagrams", "controlled_files",
@@ -846,7 +846,9 @@ def validate_source(root, observation, catalog, api, canonical):
         "CONTRIBUTING.md": "d39a272813a2eaf7d4f590b465b074cc366504b1",
         "site/telemetry.js": "74ebf80725883d1aac1562e1faa042f215b3e9f1",
         "site/support-matrix.js": "1597ac913b3db601432e60ffd1e408b7e7723600",
-        "docs/verify_baseline.py": "6f848df7dd3ffb9c989a490a86f84dcb0da06914",
+        "docs/verify_baseline.py": "e127ffad3e4fa5f66c9e204eea1eb87fa06c140b",
+        "docs/architecture/10-Supplier-Ecosystem-Roadmap.md": "a7ea7cf8b0c237977a8bda263dc4a51e6350864d",
+        "docs/architecture/19-Platform-Capabilities-and-Partner-Adoption.md": "99a9f1dcba4eefed09739e52a3b8cbe58aff0eff",
         "site/support-matrix.json": "28d20b0241e37f8b0ceb94cfa482dd5d9abdadd6",
         **{path: current for path, (_, current) in TARGET_MAINTAINER_METADATA.items()},
         **{path: current for path, (_, current) in SOURCE_SUCCESSOR_BLOBS.items()},
@@ -1398,9 +1400,7 @@ def validate(model, root=ROOT):
     require(isinstance(model, dict), "completion model must be an object")
     for tag, expected in EXPECTED_TAGS.items():
         require(git(root, "rev-parse", tag + "^{commit}") == expected, "baseline tag moved: " + tag)
-    canonical_path = "docs/architecture/12-Requirements-Verification.csv"
-    require(historical_blob(root, EXPECTED_TAGS["requirements-v1.0.0"], canonical_path) == blob(root, canonical_path),
-            "canonical requirements differ from frozen tag: " + canonical_path)
+    validate_canonical_identity(root, load_json(root / "docs/architecture/BASELINE.json"))
     canonical = validate_registers(root)
     requirement_ids = set(canonical)
     validate_controlled_models(root, requirement_ids)

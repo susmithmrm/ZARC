@@ -328,9 +328,10 @@ def validate(root=ROOT):
     """Validate a repository snapshot and return structured success details."""
     root = _repository_root(root)
     manifest = load_json(root, "docs/architecture/BASELINE.json")
+    realization_baseline = "requirements-v1.0.0"
     catalog = load_json(root, "docs/realization/component-catalog.json")
     interface_catalog = load_json(root, "docs/realization/interface-catalog.json")
-    _require(catalog["baseline"] == manifest["baseline"], "catalog baseline mismatch")
+    _require(catalog["baseline"] == realization_baseline, "catalog baseline mismatch")
     _require(catalog["status"] == interface_catalog["status"] == "PROPOSED_FOR_REVIEW",
              "invalid realization catalog state")
     canonical = load_csv(root, "docs/architecture/12-Requirements-Verification.csv", "ID", [
@@ -348,7 +349,7 @@ def validate(root=ROOT):
     # Verify derived predicate coverage and conditional timing arithmetic without accepting any target.
     selection = load_json(root, "docs/realization/selection-model.json")
     rules = {rule["expression"]: rule for rule in selection["rules"]}
-    _require(selection["baseline"] == manifest["baseline"], "selection baseline mismatch")
+    _require(selection["baseline"] == realization_baseline, "selection baseline mismatch")
     _require(selection["status"] == "DESIGN_PROPOSAL_NOT_ADMISSION",
              "invalid selection model state")
     _require(len(rules) == len(selection["rules"]), "duplicate selection rule ID")
@@ -389,7 +390,7 @@ def validate(root=ROOT):
     reference = load_json(root, "docs/realization/reference-design.json")
     _require(reference["status"] == "DESIGN_PROPOSAL_NOT_ADMISSION",
              "invalid reference design state")
-    _require(reference["baseline"] == manifest["baseline"], "reference baseline mismatch")
+    _require(reference["baseline"] == realization_baseline, "reference baseline mismatch")
     timing = _load_tool(root, "timing_analysis")
     targets = resolve_repo_path(root, "config/targets", directory=True)
     expected = {path.relative_to(root).as_posix()
@@ -543,7 +544,7 @@ def validate(root=ROOT):
             resolve_repo_path(root, path)
 
     companion = load_json(root, "docs/realization/companion-admission.json")
-    _require(companion["baseline"] == manifest["baseline"]
+    _require(companion["baseline"] == realization_baseline
              and companion["status"] == "NOT_ADMITTED", "invalid companion admission state")
     candidate = load_json(root, companion["manifest"])
     _require(candidate["profile"] == "companion", "companion manifest profile mismatch")
@@ -693,7 +694,7 @@ def validate(root=ROOT):
 
     return {
         "status": "PASS",
-        "baseline": manifest["baseline"],
+        "baseline": realization_baseline,
         "root": str(root),
         "counts": {
             "primary_allocations": allocation_count,

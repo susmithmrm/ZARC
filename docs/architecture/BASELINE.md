@@ -1,10 +1,10 @@
-# ZARC Requirements 1.0.0 — baseline and change control
+# ZARC Requirements 1.1.0 — baseline and change control
 
-**Baseline identifier:** requirements-v1.0.0  
+**Baseline identifier:** requirements-v1.1.0
 **Configuration authority:** Z12  
 **Project author and maintainer:** Susmith Manalil Radhakrishnan  
 **Scope:** internal development requirements baseline; no software/product qualification  
-**Baseline decision:** freeze the current 267 requirements for implementation, subject to automated release gates. Project-owner release instruction authorizes internal development; no independent signature or external stakeholder agreement is asserted.  
+**Baseline decision:** the maintainer approved the internal freeze and the SUP.10 change to VER-017 acceptance. Requirement IDs, normative statements, profiles and gates are unchanged. Publication requires a reviewed integration, applicable release checks and the exact approved main commit. The published predecessor is requirements-v1.0.0 at f0ba658a7eab25bd46f705deddf9e4dcb538dbbd. Project-owner release instruction authorizes internal development; no independent signature or external stakeholder agreement is asserted.
 **Release identity:** the Git tag and release, once published, identify the exact reviewed commit.
 
 ## Configuration items
@@ -21,7 +21,7 @@ The [baseline manifest](BASELINE.json) contains Git blob identities of the contr
 | Semantic necessity, atomicity, feasibility, consistency | Internal engineering review performed; independent semantic and licensed-standard review open |
 | Safety, cybersecurity, reliability and cost | Allocated design objectives; item-specific analysis, independent assurance and equivalent-scope cost evidence open |
 | Documentation, licensing, public presentation | Machine-check at release gate; browser capture and deployment separately tracked |
-| Implementation and qualification | 267 OPEN trace records at baseline; all acceptance evidence NOT RUN |
+| Implementation and qualification | 267 OPEN trace records, with candidate links retained; all acceptance evidence NOT RUN |
 | Known implementation-phase dependency | Status test still expects a historical requirement count; implementation test correction is outside this freeze |
 
 The [Z15 findings](15-Review-Findings.csv) remain open for implementation and external admission. The internal freeze is not an Automotive SPICE assessment or a declaration of ISO compliance. Public process references: [VDA QMC Automotive SPICE](https://vda-qmc.de/en/automotive-spice/) and [NASA requirements management](https://www.nasa.gov/reference/6-2-requirements-management/). No claim of full independent review is made.

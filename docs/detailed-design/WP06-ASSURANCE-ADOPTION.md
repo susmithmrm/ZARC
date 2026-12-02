@@ -33,7 +33,7 @@ The 72 primary requirements allocated to C20–C28 are traced in section 16. Cro
 
 | Identity source | Verified identity and use |
 |---|---|
-| Requirements baseline | `requirements-v1.0.0`, commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; internal-development freeze only. Z12 declared Git blob identity in [BASELINE.json](../architecture/BASELINE.json) is `974e7bf3a17cf380afe9da894465a60b12309b0d`. |
+| Requirements baseline | `requirements-v1.0.0`, commit `f0ba658a7eab25bd46f705deddf9e4dcb538dbbd`; internal-development freeze only. Z12 Git blob identity in the [historical baseline manifest](https://github.com/zarc-labs/ZARC/blob/f0ba658a7eab25bd46f705deddf9e4dcb538dbbd/docs/architecture/BASELINE.json) is `974e7bf3a17cf380afe9da894465a60b12309b0d`. |
 | Logical baseline | `architecture-v1.0.0`, commit `0a43c27152f935461a81a45b8d492e35f2b7057c`; internal logical-design prerelease, `NOT_ADMITTED` for exact configuration. |
 | Logical manifest | [LOGICAL-BASELINE.json](../realization/LOGICAL-BASELINE.json) pins 28 components, 18 interface families, 101 applicability expressions, four profiles, the exact open gates and controlled file identities. Its reviewed experiment commit is `dbb9a6a574612542eff6c14c4bac3f91cb4d4b36`. |
 | WP06 source inspection | `0fde5ffbd35000ed9e1688b465a5f30c4bfbbbfd`; source behavior described as observed refers to this checkout, not to the older architecture tag. |
@@ -328,7 +328,7 @@ Reverse queries support impact analysis, audit and correction: reviewer/evidence
 
 `PROPOSED_DESIGN`: every measurement carries metric ID, symbol/channel, unit, aggregation, sample window/count, timebase/epoch, source method, instrument/calibration, uncertainty, workload, configuration/binary identity, instrumentation state, raw hash and reviewer. Use SI prefixes explicitly; `us` means microseconds, `ms` milliseconds, `bytes` octets, `permille` thousandths and `mW`/`mJ` milliwatts/millijoules. No unitless or unlabeled resource value is admissible.
 
-The procedure is planned before acquisition, with expected limits and uncertainty treatment. Report distributions, sample count, misses, anomalies and unavailable values; do not replace missing data with zero. Compare equivalent baselines on matched hardware/compiler/instrumentation or disclose justified differences under VER-017.
+The procedure is planned before acquisition, with expected limits and uncertainty treatment. Report distributions, sample count, misses, anomalies and unavailable values; do not replace missing data with zero. Compare equivalent baselines on matched hardware/compiler/instrumentation or disclose justified differences under VER-017. Requirements 1.1.0 distinguishes native Zephyr integration and repeat-verification effort from the legally accessible AUTOSAR Classic workflow comparison. Both measurements remain open.
 
 ### 11.2 Required measures, methods and limitations
 

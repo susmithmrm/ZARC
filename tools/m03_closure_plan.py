@@ -15,6 +15,11 @@ from verification_categories import exact, require, text
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = "docs/detailed-design/m03-remaining-closure-plan.json"
+# Approved SUP.10 transition for the VER-017 acceptance-only change.
+VER_017_BASELINE_TRANSITION = (
+    "41875e8ed860c6cc1be526d24bb76bcb064b6bfc09bf7ba5f6aebc236ade0643",
+    "aaa6271bae95ca52ae1970599143f9860ef470aa05585651828a2b27108bb5ca",
+)
 WORKSTREAMS = {"ALLOCATION_REQUIRED", "PHYSICAL_BENCH", "PROVIDER_PEER_REQUIRED",
                "INDEPENDENT_APPROVAL_REQUIRED", "REPOSITORY_ENGINEERING"}
 
@@ -33,7 +38,8 @@ def audit(plan, reference, current):
     require(type(plan["schema"]) is int and plan["schema"] == 1, "invalid plan schema")
     require(plan["status"] == "CLOSURE_PLAN_NOT_ACCEPTED", "unsupported plan status")
     require(plan["reference_commit"] == reference["commit"], "reference identity mismatch")
-    require(reference["input_sha256"]["baseline"] == current["input_sha256"]["baseline"],
+    transition = (reference["input_sha256"]["baseline"], current["input_sha256"]["baseline"])
+    require(transition[0] == transition[1] or transition == VER_017_BASELINE_TRANSITION,
             "baseline changed; reconcile plan through controlled change")
     before, after = records(reference), records(current)
     require(set(before) == set(after), "requirement membership changed")
