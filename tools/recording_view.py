@@ -22,7 +22,7 @@ def render(record):
 table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #bbb;padding:.45rem;text-align:right}}
 section{{overflow:auto}}code{{overflow-wrap:anywhere}}svg{{max-width:100%}}</style>
 <h1>ZARC reference recording</h1><p>Offline logical-time experiment — not a vehicle digital twin or physical measurement.</p>
-<p>Scenario: <strong>{escape(record["scenario"])}</strong> · Controller: {escape(record["controller"])}</p>
+<p>Scenario: <strong>{escape(record["scenario"])}</strong> · Controller: {escape(record["controller"])} · Provider: {escape(record["provider"])}</p>
 <p>Source: <code>{escape(record["source_commit"])}</code><br>Binary SHA-256: <code>{escape(record["binary_sha256"])}</code></p>
 <h2>Simulated demand, permille</h2><svg role="img" aria-label="Demand by observation generation" viewBox="0 0 {width} 110" width="{width}">{bars}<path d="M10 100 H{width-10}" stroke="#777"/></svg>
 <section><table><thead><tr><th>Logical ms</th><th>Sequence</th><th>Measured ms</th><th>Raw mC</th><th>Input quality (1 valid)</th><th>Simulated demand</th><th>Fault</th></tr></thead><tbody>{rows}</tbody></table></section>
