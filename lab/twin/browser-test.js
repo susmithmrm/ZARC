@@ -27,9 +27,14 @@ try{
   await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2);
   await page.mouse.down();await page.mouse.move(rect.x+rect.width/2+80,rect.y+rect.height/2+20,{steps:5});await page.mouse.up();
   for(const kind of ["glb","gltf"]){
-    const pending=page.waitForEvent("download");
+    const pending=page.waitForEvent("download").catch(error=>error);
     await page.locator("#export-"+kind).click();
-    const download=await pending, path=await download.path(),bytes=await readFile(path);
+    await page.waitForFunction(()=>/^(Exported|Export failed)/.test(document.querySelector("#geometry-status").textContent));
+    const status=await page.locator("#geometry-status").textContent();
+    assert.match(status,/^Exported/,status);
+    const download=await pending;
+    if(download instanceof Error)throw download;
+    const path=await download.path(),bytes=await readFile(path);
     const buf=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
     inspectAsset(buf);
     const report=await validator.validateBytes(new Uint8Array(bytes),{maxIssues:100});
