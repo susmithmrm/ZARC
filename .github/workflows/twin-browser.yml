@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Reference twin browser and glTF
+on:
+  pull_request:
+    branches: [main]
+    paths: ['lab/twin/**','tools/reference_lab.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/twin-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          python tools/reference_lab.py build/zarc_record invalid lab/twin/record.json
+      - working-directory: lab/twin
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python -m http.server 8766 --bind 127.0.0.1 > /tmp/zarc-twin.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8766/ >/dev/null; then break; fi
+            sleep 0.5
+          done
+          npm test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: twin-browser-dependencies
+          path: |
+            lab/twin/package-lock.json
+            /tmp/zarc-twin.log
+          if-no-files-found: warn
