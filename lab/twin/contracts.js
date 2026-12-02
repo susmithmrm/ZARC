@@ -25,7 +25,7 @@ export function validateRecord(r){
 
 const list=(v,max)=>{check(Array.isArray(v)&&v.length<=max,"geometry array bounds");return v};
 const idx=(i,n)=>int(i,0,n-1);
-const noExtra=(o,keys)=>check(o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)),"unsupported geometry property");
+const noExtra=(o,keys)=>check(o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k)),"unsupported geometry property: "+(o&&typeof o==="object"?Object.keys(o).filter(k=>!keys.includes(k)).join(","):"not object"));
 export function inspectAsset(buffer){
   check(buffer instanceof ArrayBuffer&&buffer.byteLength>0&&buffer.byteLength<=MAX_ASSET,"asset size");
   const view=new DataView(buffer);
