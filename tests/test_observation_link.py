@@ -32,6 +32,7 @@ class Contract(unittest.TestCase):
         self.assertFalse(s.tick(9)["due"])
         self.assertEqual(s.tick(35),{"due":True,"missed_periods":2,"scheduled_ms":30})
         self.assertFalse(s.tick(39)["due"])
+        with self.assertRaises(ValueError):s.tick(38)
         with self.assertRaises(ValueError):CyclicSchedule(0)
         with self.assertRaises(ValueError):CyclicSchedule(1,MAX).tick(MAX)
     def test_encoding(self):
