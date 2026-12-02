@@ -1,74 +1,51 @@
-"""Check register structure; never infer verification from a file mapping."""
+"""Check integrated candidate and historical proposal mappings without promoting evidence."""
 import csv
 import io
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = {"id", "area", "statement", "applicability", "verification", "state", "candidate"}
-STATES = {"proposed", "implemented", "verified", "admitted"}
-Z12_TAG = "requirements-v1.1.0"
-Z12_COMMIT = "c0bd2c392af986df052a8f0bfbf2a965702c7801"
-Z12_PATH = "docs/architecture/12-Requirements-Verification.csv"
+CANDIDATE = ROOT / "docs/requirements-v2"
+PROPOSAL_COMMIT = "f792c72de8058618ee3e727af0b1635f07acd006"
+sys.path.insert(0, str(CANDIDATE))
+from verify_candidate import load, validate, verify_manifest
 
-
-def frozen_ids():
-    def git(*args):
-        return subprocess.check_output(
-            ["git", *args], cwd=ROOT, encoding="utf-8-sig", stderr=subprocess.PIPE
-        )
-
-    try:
-        commit = git("rev-parse", "--verify", f"refs/tags/{Z12_TAG}^{{commit}}").strip()
-        if commit != Z12_COMMIT:
-            raise ValueError(f"{Z12_TAG}: unexpected frozen baseline commit {commit}")
-        source = git("show", f"{Z12_COMMIT}:{Z12_PATH}")
-    except subprocess.CalledProcessError as error:
-        raise ValueError(f"cannot read frozen Z12 from {Z12_TAG}: {error.stderr.strip()}") from error
-    ids = {row["ID"] for row in csv.DictReader(io.StringIO(source))}
-    if not ids:
-        raise ValueError("frozen Z12 contains no requirements")
-    return ids
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
 def main():
-    data = json.loads((ROOT / "requirements/system.json").read_text(encoding="utf-8"))
-    reserved_ids = frozen_ids()
-    seen = set()
-    for row in data:
-        if set(row) != FIELDS:
-            raise ValueError(f"invalid fields: {row}")
-        key = row["id"]
-        if key in reserved_ids:
-            raise ValueError(f"{key}: identifier is reserved by frozen Z12")
-        if not re.fullmatch(r"(?:ZARC|DRAFT)-[A-Z]+-[0-9]{3}", key) or key in seen:
-            raise ValueError(f"invalid or duplicate identifier: {key}")
-        seen.add(key)
-        for field in ("area", "statement", "applicability", "verification"):
-            if not isinstance(row[field], str) or not row[field].strip():
-                raise ValueError(f"{key}: missing {field}")
-        if " shall " not in row["statement"]:
-            raise ValueError(f"{key}: missing normative statement")
-        if row["state"] not in STATES:
-            raise ValueError(f"{key}: invalid state")
-        if row["state"] != "proposed":
-            raise ValueError(f"{key}: evidence and admission records not yet supported")
-        if not isinstance(row["candidate"], list):
-            raise ValueError(f"{key}: invalid candidate list")
-        for item in row["candidate"]:
-            path = (ROOT / item).resolve()
-            if not path.is_relative_to(ROOT) or not path.is_file():
-                raise ValueError(f"{key}: invalid candidate path {item}")
-    if not seen:
-        raise ValueError("empty register")
-    print(f"{len(seen)} proposed requirements; structure checked, no acceptance inferred")
+    tables, published, prior = load()
+    result = validate(tables, published, prior)
+    verify_manifest(result)
+    source = json.loads(subprocess.check_output(
+        ["git", "-C", str(ROOT), "show", PROPOSAL_COMMIT + ":requirements/system.json"],
+        text=True, encoding="utf-8"))
+    by = {row["id"]: row for row in source}
+    records = json.loads((ROOT / "requirements/proposal-reconciliation.json").read_text(encoding="utf-8"))
+    require(len(records) == len(by) and {r["proposal_id"] for r in records} == set(by),
+            "proposal inventory mismatch")
+    ids = {row["ID"] for row in tables["Z12.csv"]}
+    for r in records:
+        original = by[r["proposal_id"]]
+        require(r["source_commit"] == PROPOSAL_COMMIT, "proposal provenance changed")
+        for a,b in [("statement","statement"),("applicability","applicability"),("verification","verification"),("candidate_paths","candidate")]:
+            require(r[a] == original[b], "proposal obligation or candidate link lost: " + r["proposal_id"])
+        require(r["requirements"] and set(r["requirements"]) <= ids, "unknown requirement mapping")
+        require(r["disposition"] in {"ALLOCATED","PARTIAL_REVIEW","REFERENCE_TEST"} and r["rationale"],
+                "missing proposal disposition")
+        require(r["independent_review"] == "OPEN" and r["acceptance"] == "NOT RUN", "unsupported acceptance")
+        for name in r["candidate_paths"]:
+            path = (ROOT / name).resolve()
+            require(path.is_relative_to(ROOT) and path.is_file(), "missing candidate source " + name)
+    print(f"{result['requirements']} candidate requirements; {len(records)} historical proposals reconciled; no acceptance inferred")
     return 0
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, TypeError, KeyError) as error:
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         sys.exit(1)

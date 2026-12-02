@@ -4,12 +4,12 @@ ZARC is an open engineering foundation for vehicle software that must remain dep
 
 The engineering objective is to reduce lifecycle costs while preserving timing, isolation, local authority and recoverability. ZARC uses native Zephyr for embedded real-time execution and keeps portable function logic and typed contracts independent of the runtime.
 
-The [published Z12 requirements baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) governs this implementation. The [branch-local proposals](requirements/README.md) record design ideas and candidate evidence.
+The [published requirements baseline 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains approved. The integrated [requirements 2.0.0 candidate](docs/requirements-v2/Z12.csv) guides further development pending its [freeze gates](docs/requirements-v2/FREEZE-GATES.md). The [requirements and evidence allocation](requirements/README.md) reconciles existing design proposals. See the [integration disposition](docs/integration.md) for merged history, porting gaps and evidence boundaries.
 
 ## Engineering entry points
 
 - [System architecture](docs/architecture.md): responsibilities, boundaries and deployment patterns.
-- [Requirements and design proposals](requirements/README.md)
+- [Requirements and evidence allocation](requirements/README.md)
 - [Composition model](docs/composition.md): typed contracts, exact package resolution and deterministic single-node plans.
 - [Interface rules](docs/contracts.md): semantics for data, authority, time and resources.
 - [Assurance and release](docs/assurance.md): evidence, safety, security and lifecycle obligations.
