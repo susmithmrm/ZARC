@@ -1,6 +1,6 @@
 [
   {
-    "id": "ZARC-SYS-001",
+    "id": "DRAFT-SYS-001",
     "area": "SYS",
     "statement": "ZARC shall support composition across distributed, domain, zonal, central and real-time island placements.",
     "applicability": "vehicle composition",
@@ -9,7 +9,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-SYS-002",
+    "id": "DRAFT-SYS-002",
     "area": "SYS",
     "statement": "ZARC shall delegate scheduling and interrupt management to the selected native operating environment.",
     "applicability": "each execution environment",
@@ -18,7 +18,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-SYS-003",
+    "id": "DRAFT-SYS-003",
     "area": "SYS",
     "statement": "ZARC shall identify the owner of every physical resource in a deployment.",
     "applicability": "physical configurations",
@@ -31,7 +31,7 @@
     ]
   },
   {
-    "id": "ZARC-SYS-004",
+    "id": "DRAFT-SYS-004",
     "area": "SYS",
     "statement": "ZARC shall preserve function semantics across supported platform placements within declared assumptions.",
     "applicability": "portable functions",
@@ -40,7 +40,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-SYS-005",
+    "id": "DRAFT-SYS-005",
     "area": "SYS",
     "statement": "ZARC shall declare unsupported configurations explicitly.",
     "applicability": "all releases",
@@ -49,7 +49,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-SYS-006",
+    "id": "DRAFT-SYS-006",
     "area": "SYS",
     "statement": "ZARC shall resolve function dependencies before deployment.",
     "applicability": "composed configurations",
@@ -62,7 +62,7 @@
     ]
   },
   {
-    "id": "ZARC-SYS-007",
+    "id": "DRAFT-SYS-007",
     "area": "SYS",
     "statement": "ZARC shall reject a composition exceeding its declared resource budgets.",
     "applicability": "composed configurations",
@@ -343,7 +343,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-NET-001",
+    "id": "DRAFT-NET-001",
     "area": "NET",
     "statement": "A network binding shall preserve declared signal semantics.",
     "applicability": "networked functions",
@@ -352,7 +352,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-NET-002",
+    "id": "DRAFT-NET-002",
     "area": "NET",
     "statement": "A network binding shall declare delivery and ordering assumptions.",
     "applicability": "networked functions",
@@ -361,7 +361,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-NET-003",
+    "id": "DRAFT-NET-003",
     "area": "NET",
     "statement": "A networked function shall bound its behavior when communication is unavailable.",
     "applicability": "networked functions",
@@ -370,7 +370,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-NET-004",
+    "id": "DRAFT-NET-004",
     "area": "NET",
     "statement": "A network binding shall identify its trust boundary.",
     "applicability": "networked functions",
@@ -379,7 +379,7 @@
     "candidate": []
   },
   {
-    "id": "ZARC-NET-005",
+    "id": "DRAFT-NET-005",
     "area": "NET",
     "statement": "A deployment shall document clock synchronization uncertainty where time domains differ.",
     "applicability": "distributed timed functions",
@@ -581,9 +581,9 @@
   {
     "id": "ZARC-ASS-009",
     "area": "ASS",
-    "statement": "An advisory AI service shall not receive physical command authority by default.",
-    "applicability": "AI-enabled configurations",
-    "verification": "Authority architecture review.",
+    "statement": "Local or external advisory AI shall have no direct physical-resource authority and shall preserve independently allocated deterministic operation when inference is unavailable, expired or failed.",
+    "applicability": "local or external advisory AI configurations",
+    "verification": "Apply frozen ZARC-ADOPT-054 and T-ADOPT-054 to the selected configuration.",
     "state": "proposed",
     "candidate": []
   },

@@ -1,9 +1,9 @@
 name: Host verification
 on:
   push:
-    branches: [foundation]
+    branches: [foundation, zarc_ng]
   pull_request:
-    branches: [foundation]
+    branches: [foundation, zarc_ng]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           persist-credentials: false
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - run: cmake --build build --parallel
