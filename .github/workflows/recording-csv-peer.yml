@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Independent DuckDB reader for recorded CSV
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/recording_csv_peer.py
+      - tools/lab_recording.py
+      - tools/reference_lab.py
+      - tests/test_recording_csv_peer.py
+      - docs/recording-csv-peer.md
+      - .github/workflows/recording-csv-peer.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/csv-reader"
+          py="$RUNNER_TEMP/csv-reader/bin/python"
+          printf '%s\n' 'duckdb==1.4.4 --hash=sha256:b297eff642503fd435a9de5a9cb7db4eccb6f61d61a55b30d2636023f149855f' \
+            > "$RUNNER_TEMP/duckdb-csv-requirements.txt"
+          "$py" -m pip install --only-binary=:all: --no-deps --require-hashes -r "$RUNNER_TEMP/duckdb-csv-requirements.txt"
+          "$py" tests/test_recording_csv_peer.py build/zarc_record
+          out=build/recording-csv
+          mkdir -p "$out"
+          for scenario in nominal invalid; do
+            "$py" tools/reference_lab.py build/zarc_record "$scenario" "$out/$scenario.synthetic.json"
+            "$py" tools/recording_csv_peer.py export "$out/$scenario.synthetic.json" "$out/$scenario"
+            "$py" tools/recording_csv_peer.py verify "$out/$scenario.synthetic.json" "$out/$scenario" > "$out/$scenario-report.json"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: independent-recording-csv-peer
+          path: build/recording-csv/
+          if-no-files-found: error
