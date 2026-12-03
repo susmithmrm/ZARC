@@ -4,6 +4,6 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "@cucumber/cucumber": "11.3.0"
+    "@cucumber/cucumber": "13.3.0"
   }
 }
