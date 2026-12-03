@@ -73,6 +73,21 @@ jobs:
           name: native-workflow-effort
           path: build/native-effort/
           if-no-files-found: error
+      - name: Build actual native autonomy queue experiment
+        if: ${{ inputs.combined != true }}
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: west build -b native_sim/native/64 -d "$RUNNER_TEMP/autonomy-build" "$GITHUB_WORKSPACE/ports/zephyr/autonomy"
+      - name: Verify native local autonomy under consumer absence
+        if: ${{ inputs.combined != true }}
+        run: |
+          python tests/test_native_autonomy.py build/zarc_record
+          python tools/native_autonomy.py "$RUNNER_TEMP/autonomy-build/zephyr/zephyr.exe" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/native-autonomy
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ inputs.combined != true }}
+        with:
+          name: native-autonomy-evidence
+          path: build/native-autonomy/
+          if-no-files-found: error
       - name: Build seeded native fixture
         if: ${{ inputs.combined != true || inputs.seeded == true }}
         working-directory: ${{ runner.temp }}/zephyr-workspace
