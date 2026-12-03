@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "profile": "thermal-reference",
+  "targets": [
+    {
+      "id": "nucleo_f446re",
+      "integration": "NATIVE",
+      "limits": "Arm board compilation only; not flashed or qualified.",
+      "reference_evidenced": [
+        "REFERENCE_BUILD"
+      ],
+      "open": [
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "not_provided": [
+        "LOGICAL_REPLAY",
+        "RECORDED_OBSERVATION"
+      ],
+      "trace": [
+        ".github/workflows/physical-build-matrix.yml",
+        "docs/physical-build-candidates.md"
+      ]
+    },
+    {
+      "id": "frdm_k64f",
+      "integration": "NATIVE",
+      "limits": "Arm board compilation only; not flashed or qualified.",
+      "reference_evidenced": [
+        "REFERENCE_BUILD"
+      ],
+      "open": [
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "not_provided": [
+        "LOGICAL_REPLAY",
+        "RECORDED_OBSERVATION"
+      ],
+      "trace": [
+        ".github/workflows/physical-build-matrix.yml",
+        "docs/physical-build-candidates.md"
+      ]
+    },
+    {
+      "id": "zephyr_native_sim",
+      "integration": "ISOLATED_INTEGRATION",
+      "limits": "Zephyr native_sim is a virtual reference, not a physical target.",
+      "reference_evidenced": [
+        "REFERENCE_BUILD",
+        "LOGICAL_REPLAY"
+      ],
+      "open": [],
+      "not_provided": [
+        "RECORDED_OBSERVATION",
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "trace": [
+        ".github/workflows/native-replay.yml",
+        "docs/reference-lab.md"
+      ]
+    },
+    {
+      "id": "qemu",
+      "integration": "ISOLATED_INTEGRATION",
+      "limits": "QEMU reference simulation only.",
+      "reference_evidenced": [
+        "REFERENCE_BUILD",
+        "LOGICAL_REPLAY"
+      ],
+      "open": [],
+      "not_provided": [
+        "RECORDED_OBSERVATION",
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "trace": [
+        ".github/workflows/qemu-reference.yml",
+        "docs/reference-lab.md"
+      ]
+    },
+    {
+      "id": "renode",
+      "integration": "ISOLATED_INTEGRATION",
+      "limits": "Renode reference simulation only.",
+      "reference_evidenced": [
+        "REFERENCE_BUILD",
+        "LOGICAL_REPLAY"
+      ],
+      "open": [],
+      "not_provided": [
+        "RECORDED_OBSERVATION",
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "trace": [
+        ".github/workflows/renode-reference.yml",
+        "docs/reference-lab.md"
+      ]
+    },
+    {
+      "id": "sil_kit",
+      "integration": "EXTERNAL_INTEROPERABILITY",
+      "limits": "Transport of replay recordings, not an execution environment for ZARC.",
+      "reference_evidenced": [
+        "RECORDED_OBSERVATION"
+      ],
+      "open": [],
+      "not_provided": [
+        "REFERENCE_BUILD",
+        "LOGICAL_REPLAY",
+        "PHYSICAL_EXECUTION",
+        "PRODUCT_OPERATION"
+      ],
+      "trace": [
+        ".github/workflows/silkit-reference.yml",
+        "docs/provider-inventory.md"
+      ]
+    }
+  ]
+}
