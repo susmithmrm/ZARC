@@ -32,9 +32,9 @@ jobs:
           mkdir -p build/static-evidence
           git rev-parse HEAD > build/static-evidence/source.txt
           "$COMPILER" --version > build/static-evidence/compiler.txt
-          sha256sum src/control.c include/zarc/control.h tests/control_test.c > build/static-evidence/inputs.sha256
+          sha256sum src/control.c include/zarc/control.h tests/control_test.c src/observation_codec.c include/zarc/observation_codec.h tests/observation_codec_test.c > build/static-evidence/inputs.sha256
           status=0
-          for source in src/control.c tests/control_test.c; do
+          for source in src/control.c tests/control_test.c src/observation_codec.c tests/observation_codec_test.c; do
             name="$(basename "$source" .c)"
             if [ "$COMPILER" = gcc ]; then
               args=(-std=c17 -Wall -Wextra -Wpedantic -Werror -fanalyzer -Iinclude -c "$source" -o "build/static-evidence/$name.o")
