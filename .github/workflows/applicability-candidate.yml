@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Candidate applicability review
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/applicability_candidate.py','tests/test_applicability_candidate.py','docs/requirements-v2/**','.github/workflows/applicability-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_applicability_candidate.py
+          mkdir -p build/applicability
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          from applicability_candidate import evaluate,rows,DIR,PROFILES
+          for p in PROFILES:
+              m={"schema":1,"profile":p,"provider":"native-zephyr","capabilities":["COMPONENTS","VIRTUAL_ECU"],"links":[],"external_ai":False,"owner":"platform-review"}
+              if p in ("companion","integrated"):
+                  m["links"]=["UART" if p=="companion" else "IPC"]
+                  m["capabilities"].append("TRANSPORT")
+              r=evaluate(rows(DIR/"Z12.csv"),rows(DIR/"SCOPE-DICTIONARY.csv"),m)
+              Path(f"build/applicability/{p}.json").write_text(json.dumps({"manifest":m,"report":r},indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: applicability-review-candidates
+          path: build/applicability/
+          if-no-files-found: error
