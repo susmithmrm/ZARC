@@ -5,6 +5,7 @@ import csv
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import posixpath
 import re
@@ -18,6 +19,9 @@ from build_pages import ROOT, build as landing, inventory, Links
 from reference_lab import run, SCENARIOS
 from host_measurement import measure
 from provider_evidence import collect, hosts, KINDS
+from native_build_facts import combine as board_facts, BOARDS
+from lab_recording import load as load_record
+from workstream_inventory import plan as plan_lanes
 
 REPO = "https://github.com/zarc-labs/ZARC"
 NAV = {"index.html":"Home","platform.html":"Platform","solutions.html":"Solutions","architecture.html":"Architecture",
@@ -154,9 +158,10 @@ def copy_three(three,dest):
     return len(seen)
 
 tracked_images=[]
-def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
+def build(output,binary=None,wasm=None,three=None,provider_inputs=None,board_inputs=None):
     global tracked_images
     output=output.resolve()
+    if output.exists() and any(output.iterdir()):raise ValueError('use an empty portal output directory; stale evidence must not survive a rebuild')
     landing(output)
     rev=git("rev-parse","HEAD")
     paths=git("ls-files","--","*.md").splitlines()
@@ -183,10 +188,21 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     if set(model)!={r["Requirement_ID"] for r in regs}:raise ValueError("requirement inventory mismatch")
     requirements=[{**model[r["Requirement_ID"]],**r} for r in regs]
     writejson(output/"requirements.json",{"source_commit":rev,"rows":requirements})
+    lane_plan=plan_lanes(list(model.values()),regs,readcsv('requirements/WORK-PACKAGES.csv'),30)
+    writejson(output/'workstreams.json',{**lane_plan,'source_commit':rev})
+    lane_rows=[]
+    for lane in lane_plan['lanes']:
+        req=lane['requirements'];mapped=sum(r['mapping_status']=='CANDIDATE_PARTIAL' for r in req)
+        lane_rows.append([esc(lane['lane_id']),esc(lane['domain']),str(len(req)),str(mapped),str(len(req)-mapped),link('requirements.html?q='+quote(lane['work_package']),'Work package requirements')])
+    lane_table=table(['Planning lane','Domain','Total','Mapped','Unmapped','Trace'],lane_rows)
     for r in requirements:
         search.append({"title":r["Requirement_ID"],"path":"Requirements","url":"requirements.html?q="+quote(r["Requirement_ID"]),"text":" ".join(r.values())})
     writejson(output/"search.json",search)
-    records={};metrics=None;comparison=None
+    records={};native_records={};metrics=None;comparison=None;boards=None
+    if board_inputs:
+        boards=board_facts([board_inputs/('build-only-'+board) for board in BOARDS])
+        if boards['source_commit']!=rev or boards['physical_execution']!='NOT RUN' or boards['qualification_asserted'] is not False:raise ValueError('board build evidence identity or scope mismatch')
+        writejson(output/'evidence'/'board-build-facts.json',boards)
     if provider_inputs:
         if not binary:raise ValueError('provider comparison requires host recording')
         retained_host=hosts(provider_inputs/'combined-native')
@@ -206,6 +222,10 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
         # Compare actual host execution to the retained same-revision oracle records, not binary hashes across builds.
         for scenario,record in records.items():
             if record['frames']!=retained_host[scenario]['frames']:raise ValueError('Pages host/provider frame mismatch')
+            native=load_record(provider_inputs/'combined-native'/(scenario+'.json'))
+            if native['source_commit']!=rev or native['frames']!=record['frames']:raise ValueError('native published recording mismatch')
+            native_records[scenario]=native
+            writejson(output/'evidence'/('native-'+scenario+'.json'),native)
     if wasm:shutil.copyfile(wasm,output/"controller.wasm")
     # Use the original reference viewer, with same-origin recorded inputs; public page has no native service.
     if three and records:
@@ -216,9 +236,13 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
         # Use the tested import control, not a separate renderer.
         shutil.copyfile(ROOT/"site/twin-bootstrap.js",twin/"auto.js")
         h=(twin/"index.html").read_text(encoding="utf-8")
-        h=h.replace('<button id="live-start">','<p><a href="../laboratory.html">Back to portal</a> · <a href="node_modules/three/LICENSE">Three.js license</a></p><label>Published host recording <select id="sample"><option>nominal</option><option>stale</option><option>invalid</option><option>duplicate</option></select></label><p>Public hosting only replays recordings. Local live mode requires the separately started loopback reference service.</p><button hidden id="live-start">').replace('<button id="live-stop"','<button hidden id="live-stop"').replace('</body>','<script type="module" src="auto.js"></script></body>')
+        h=h.replace('<button id="live-start">','<p><a href="../laboratory.html">Back to portal</a> · <a href="node_modules/three/LICENSE">Three.js license</a></p><label>Published recording <select id="sample"><option>nominal</option><option>stale</option><option>invalid</option><option>duplicate</option></select></label><p>Public hosting only replays recordings. Local live mode requires the separately started loopback reference service.</p><button hidden id="live-start">').replace('<button id="live-stop"','<button hidden id="live-stop"').replace('</body>','<script type="module" src="auto.js"></script></body>')
+        if native_records:
+            h=h.replace('</select></label>', ''.join('<option value="native-'+esc(s)+'">Zephyr native_sim — '+esc(s)+'</option>' for s in native_records)+'</select></label>',1)
         (twin/"index.html").write_text(h,encoding="utf-8")
-    manifest={"source_commit":rev,"qualification_asserted":False,"artifacts":[]}
+    manifest={"source_commit":rev,"qualification_asserted":False,"artifacts":[],"publication_scope":"full" if comparison and boards else 'partial',"workflow_run_id":None}
+    run_id=os.environ.get('GITHUB_RUN_ID','')
+    if os.environ.get('GITHUB_ACTIONS')=='true' and re.fullmatch(r'[0-9]+',run_id):manifest['workflow_run_id']=run_id
     for path in sorted((output/"evidence").glob("*.json")):
         manifest["artifacts"].append({"path":path.relative_to(output).as_posix(),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
     if wasm:manifest["artifacts"].append({"path":"controller.wasm","sha256":hashlib.sha256((output/"controller.wasm").read_bytes()).hexdigest()})
@@ -227,11 +251,18 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     api_signatures=re.findall(r'(?m)^([a-zA-Z_][\w\s]*?\s+zarc_[a-z_]+\([^;]+\));',header)
     if not api_signatures:raise ValueError('public C API declarations unavailable')
     api_index='<ul>'+''.join('<li><code>'+esc(s)+'</code></li>' for s in api_signatures)+'</ul>'
+    run_link=('<p>Workflow: '+link(REPO+'/actions/runs/'+run_id,'Publication run '+run_id)+'</p>') if manifest['workflow_run_id'] else '<p>Local build; no CI run asserted.</p>'
+    hardware_rows=[]
+    for board,vendor in [('nucleo_f446re','STMicroelectronics'),('frdm_k64f','NXP')]:
+        report=next((r for r in boards['boards'] if r['board']==board),None) if boards else None
+        hardware_rows.append([board,vendor,'Arm Cortex-M4','BUILD_ONLY — verified build' if report else 'BUILD_ONLY — candidate, evidence not published','NOT RUN',esc(report['artifact_sha256']['zephyr.elf'][:16]) if report else 'Unavailable'])
+    hardware_detail=('<p>'+link('evidence/board-build-facts.json','Download verified native build facts and artifact digests')+'</p>') if boards else '<p>No exact-revision board artifacts are included in this build.</p>'
     provider_rows=[]
     for key,label,wf in [('native','Zephyr native_sim','native-replay.yml'),('qemu','QEMU','qemu-reference.yml'),('renode','Renode','renode-reference.yml'),('silkit','SIL Kit','silkit-reference.yml')]:
         state=comparison['providers'][key]['status'] if comparison else 'NOT PUBLISHED HERE'
         provider_rows.append([esc(label),esc(state),link(REPO+'/actions/workflows/'+wf,'Inspect workflow')])
-    provider_detail=('<p>'+link('evidence/provider-comparison.json','Download verified provider inventory')+'</p><p>Four providers matched the same logical frame oracle on this exact revision; no physical equivalence or qualification.</p>') if comparison else '<p>Run the optional same-revision provider publication workflow; missing evidence remains explicit.</p>'
+    provider_detail=('<p>'+link('evidence/provider-comparison.json','Download verified provider inventory')+'</p><p>Four providers matched the same logical frame oracle on this exact revision; no physical equivalence or qualification.</p>') if comparison else '<p>This build did not request full provider publication; missing evidence remains explicit.</p>'
+    provider_detail+=run_link
     frame_table=table(['Scenario','Step','Temperature (m°C)','Demand (‰)','Fault'],[[esc(s),esc(f['generation']),esc(f['temperature_mc']),esc(f['simulated_demand_permille']),esc(f['fault'])] for s,r in records.items() for f in r['frames']]) if records else ''
     pages={
       "platform.html":("Platform",'<p class="lede-dark">Portable automotive function logic, explicit composition, native execution, observation and evidence — not a new operating system.</p>'+docs_list([p for p in paths if p in ["docs/architecture.md","docs/composition.md","docs/contracts.md","docs/delivery.md","docs/service-lifecycle.md","docs/feature-isolation.md","docs/component-exchange.md"]])),
@@ -241,11 +272,11 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
       "requirements.html":("Requirements explorer",'<p>Candidate 2.0.0 is not frozen. Published 1.1.0 remains authoritative. Mapping is not acceptance.</p><p>'+esc(counts)+' · '+link("requirements.json","Download revision-specific data")+'</p><label>Filter by ID, text, domain, need or source path <input id="req-query" type="search"></label><label>Mapping <select id="req-status"><option value="">All</option><option>CANDIDATE_PARTIAL</option><option>UNMAPPED</option></select></label><p id="req-count" role="status"></p><div id="req-results"></div>'),
       "evidence.html":("Evidence and provider comparison",'<p>Artifacts published here are from this checkout; missing independent provider artifacts are not inferred from workflow names.</p>'+table(["Provider","Evidence on this page","Workflow / guide"],[
       ["Host C","Four oracle-checked recordings" if records else "NOT PUBLISHED",link(doc_url("docs/reference-lab.md"),"Reference lab")],
-      *provider_rows ])+provider_detail+'<h2>Actual host logical observations</h2>'+frame_table+'<h2>Recorded artifacts</h2><ul>'+''.join('<li>'+link("evidence/"+s+".json",s)+'</li>' for s in records)+'</ul><p>'+link("evidence-manifest.json","SHA-256 manifest")+'</p>'+docs_list(["docs/provider-inventory.md","docs/combined-provider.md","docs/quality.md","docs/scoped-evidence.md"])),
-      "hardware.html":("Hardware compatibility",'<p>Build candidates only. Physical execution NOT RUN; no wiring, calibrated timing or admission implied.</p><label>Filter hardware <input id="hardware-query" type="search"></label><div id="hardware">'+table(["Board","Vendor","ISA","Scope"],[["nucleo_f446re","STMicroelectronics","Arm Cortex-M4","BUILD_ONLY"],["frdm_k64f","NXP","Arm Cortex-M4","BUILD_ONLY"]])+'</div>'+docs_list(["docs/physical-build-candidates.md","docs/native-build-facts.md"])),
+      *provider_rows ])+provider_detail+'<h2>Actual host logical observations</h2>'+frame_table+'<h2>Recorded artifacts</h2><ul>'+''.join('<li>'+link("evidence/"+s+".json","Host — "+s)+'</li>' for s in records)+''.join('<li>'+link("evidence/native-"+s+".json","Zephyr native_sim — "+s)+'</li>' for s in native_records)+'</ul><p>'+link("evidence-manifest.json","SHA-256 manifest")+'</p>'+docs_list(["docs/provider-inventory.md","docs/combined-provider.md","docs/quality.md","docs/scoped-evidence.md"])),
+      "hardware.html":("Hardware compatibility",'<p>Build candidates only. Physical execution NOT RUN; no wiring, calibrated timing or admission implied.</p><label>Filter hardware <input id="hardware-query" type="search"></label><div id="hardware">'+table(["Board","Vendor","ISA","Scope","Physical execution","ELF digest prefix"],hardware_rows)+'</div>'+hardware_detail+run_link+docs_list(["docs/physical-build-candidates.md","docs/native-build-facts.md"])),
       "benchmarks.html":("Benchmarks and evaluation",'<p>Exploratory Linux host-process measurement; includes process startup, git and validation. Not MCU WCET or competitive superiority.</p>'+ (table(["Metric","Observed value"],[[esc(k),esc(metrics[k])] for k in ("repetitions","min_ns","median_ns","p95_nearest_rank_ns","max_observed_ns","misses","executable_file_bytes")])+'<p>'+link("evidence/host-measurement.json","Raw measurements and environment")+'</p>' if metrics else '<p>No measurement published in this build.</p>')+docs_list(["docs/host-measurement.md","docs/evaluation.md"])),
       "documentation.html":("Documentation and API",'<p>All tracked Markdown documents rendered at this revision. '+link("search.html","Search full text")+'</p><h2>Public C API — generated function index</h2>'+api_index+'<p>Single-owner thermal state; monotonic logical milliseconds. A fault latches until reinitialization. See the canonical declaration comments below.</p><h3>Exact header</h3><pre><code>'+esc(header)+'</code></pre><p>'+link(source(rev,"include/zarc/control.h"),"Header source")+'</p><h2>Document library</h2>'+docs_list(paths)),
-      "roadmap.html":("Roadmap and open gates",'<p>Current register: '+esc(counts)+'. Independent acceptance remains distinct.</p>'+docs_list(["docs/remaining-work.md","docs/workstream-inventory.md","docs/requirements-v2/FREEZE-GATES.md","docs/review-readiness.md"])),
+      "roadmap.html":("Roadmap and open gates",'<p>Current register: '+esc(counts)+'. Independent acceptance remains distinct.</p><h2>Thirty disjoint planning lanes</h2><p>Generated from the canonical register. These are planning partitions, not dispatched agents or accepted requirements.</p>'+lane_table+'<p>'+link('workstreams.json','Download complete lane inventory')+'</p>'+docs_list(["docs/remaining-work.md","docs/workstream-inventory.md","docs/requirements-v2/FREEZE-GATES.md","docs/review-readiness.md"])),
       "research.html":("Research and case studies",'<p>Reference investigations, not independently accepted product claims.</p>'+docs_list(["docs/portal-case-studies.md","docs/demo.md","docs/chrono-controller-loop.md","docs/fmi-reference.md","docs/diagnostic-observation.md","docs/incident-coordination.md","docs/evaluation.md","docs/vss-plant.md"])),
       "releases.html":("Revisions and requirements versions",'<p>Current documentation checkout '+link(REPO+"/commit/"+rev,rev)+'</p><p>'+link(REPO+"/releases","Repository releases")+' · '+link(REPO+"/tags","Immutable tagged history")+'</p><p>Requirements 1.1.0 authoritative; 2.0.0 preparation not frozen. Historical documents below are rendered from the published predecessor, not mixed with candidate content.</p><h2>Published 1.1.0 historical documents</h2>'+history_links+docs_list(["requirements/README.md","docs/requirements-v2/REQUIREMENTS-MODEL.md"])),
       "evaluators.html":("Evaluator summaries",'<h2>English</h2><p>ZARC investigates reduction of duplicated automotive integration work through explicit contracts, native execution, reproducible observations and traceable evidence. The current demonstration is a benign thermal reference, not a production vehicle or safety-qualified system. Independent review, physical verification and comparative benefit remain open.</p><section lang="de"><h2>Deutsch</h2><p>ZARC untersucht, wie sich doppelte Integrationsarbeit in der Fahrzeugsoftware durch explizite Schnittstellenverträge, native Ausführung, reproduzierbare Beobachtungen und nachvollziehbare Nachweise reduzieren lässt. Die aktuelle Demonstration ist ein synthetisches thermisches Referenzexperiment, kein Serienfahrzeug und kein sicherheitsqualifiziertes System. Unabhängige Prüfung, physische Verifikation und vergleichender Nutzennachweis stehen noch aus.</p></section>'+docs_list(["docs/evaluation.md","docs/assurance.md"])),
@@ -294,5 +325,6 @@ if __name__=="__main__":
     p.add_argument("--wasm",type=Path)
     p.add_argument("--three",type=Path)
     p.add_argument("--provider-inputs",type=Path)
+    p.add_argument("--board-inputs",type=Path)
     a=p.parse_args()
-    build(a.output,a.binary,a.wasm,a.three,a.provider_inputs)
+    build(a.output,a.binary,a.wasm,a.three,a.provider_inputs,a.board_inputs)

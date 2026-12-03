@@ -12,7 +12,30 @@ try{
   const inventory=JSON.parse(await readFile(resolve(dir,"requirements.json"),"utf8"));
   assert.equal(inventory.source_commit,manifest.source_commit);
   assert.ok(inventory.rows.length>0);
-  assert.ok([6,7].includes(manifest.artifacts.length));
+  const full=process.env.FULL_PUBLICATION==="true";
+  if(full){
+    assert.equal(manifest.publication_scope,"full");
+    assert.equal(manifest.artifacts.length,12);
+    const providers=JSON.parse(await readFile(resolve(dir,"evidence/provider-comparison.json"),"utf8"));
+    assert.equal(providers.source_commit,manifest.source_commit);
+    assert.equal(providers.all_present,true);
+    assert.equal(Object.keys(providers.providers).length,4);
+    assert.ok(Object.values(providers.providers).every(p=>p.status==="MATCHED_LOGICAL_FRAMES"));
+    const board=JSON.parse(await readFile(resolve(dir,"evidence/board-build-facts.json"),"utf8"));
+    assert.equal(board.source_commit,manifest.source_commit);
+    assert.equal(board.physical_execution,"NOT RUN");
+    assert.equal(board.boards.length,2);
+    assert.ok(board.boards.every(b=>b.disposition==="BUILD_ONLY"&&b.qualification_asserted===false));
+  }else{
+    assert.equal(manifest.publication_scope,"partial");
+    assert.equal(manifest.artifacts.length,6);
+  }
+  const lanes=JSON.parse(await readFile(resolve(dir,"workstreams.json"),"utf8"));
+  assert.equal(lanes.source_commit,manifest.source_commit);
+  assert.equal(lanes.lanes.length,30);
+  const laneIds=lanes.lanes.flatMap(l=>l.requirements.map(r=>r.id)).sort();
+  assert.deepEqual(laneIds,inventory.rows.map(r=>r.Requirement_ID).sort());
+  assert.equal(lanes.agents_dispatched,0);
   for(const entry of manifest.artifacts){
     const {createHash}=await import("node:crypto");
     assert.equal(createHash("sha256").update(await readFile(resolve(dir,entry.path))).digest("hex"),entry.sha256);
@@ -48,6 +71,10 @@ try{
   await p.goto(base+"hardware.html");
   await p.fill("#hardware-query","NXP");
   assert.equal(await p.locator("#hardware tbody tr:visible").count(),1);
+  await p.goto(base+"roadmap.html");
+  assert.equal(await p.locator("tbody tr").count(),30);
+  await p.goto(base+"evidence.html");
+  if(full)assert.equal(await p.getByText("MATCHED_LOGICAL_FRAMES",{exact:true}).count(),4);
   await p.goto(base+"laboratory.html");
   await p.waitForFunction(()=>!document.getElementById("step").disabled);
   await p.fill("#temperature","20");await p.click("#step");
@@ -65,6 +92,11 @@ try{
   await p.selectOption("#sample","invalid");
   await p.waitForFunction(()=>document.getElementById("identity").textContent.includes("Scenario: invalid"));
   assert.equal(await p.locator("#live-start").isVisible(),false);
+  if(full){
+    await p.selectOption("#sample","native-invalid");
+    await p.waitForFunction(()=>document.getElementById("identity").textContent.includes("Provider: zephyr-native-sim"));
+    assert.match(await p.locator("#identity").textContent(),/Scenario: invalid/);
+  }
   const download=p.waitForEvent("download");await p.click("#export-glb");
   assert.equal((await download).suggestedFilename(),"zarc-reference.glb");
   const ap=await browser.newPage({viewport:{width:360,height:800},bypassCSP:true});
