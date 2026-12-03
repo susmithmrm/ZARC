@@ -41,8 +41,10 @@ try {
       await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),"Skip to content");
       await page.keyboard.press("Enter");
+      await page.waitForURL(url=>url.hash==="#main");
       assert.equal(new URL(page.url()).hash,"#main");
       await page.locator('nav a[href="#documentation"]').click();
+      await page.waitForURL(url=>url.hash==="#documentation");
       assert.equal(new URL(page.url()).hash,"#documentation");
       await page.evaluate(()=>window.scrollTo(0,0));
       await page.screenshot({path:resolve(output,`zarc-${width}.png`),fullPage:true});
