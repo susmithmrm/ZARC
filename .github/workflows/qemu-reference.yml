@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'ports/zephyr/replay/**'
+      - 'ports/zephyr/seeded/**'
       - 'examples/thermal/**'
       - 'src/**'
       - 'include/**'
@@ -73,6 +74,24 @@ jobs:
           ctest --test-dir build --output-on-failure
       - name: Compare raw execution logs
         run: python tools/qemu_replay.py "$RUNNER_TEMP/qemu-twister" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/qemu-evidence
+      - name: Execute seeded application twice through upstream QEMU
+        if: ${{ inputs.combined != true }}
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: |
+          for i in 1 2; do
+            west twister -T "$GITHUB_WORKSPACE/ports/zephyr/seeded" -p qemu_cortex_m3 --inline-logs -O "$RUNNER_TEMP/qemu-seeded-$i"
+          done
+      - name: Reconcile actual seeded QEMU and host oracle
+        if: ${{ inputs.combined != true }}
+        run: |
+          python tests/test_seeded_qemu.py
+          python tools/seeded_qemu.py "$RUNNER_TEMP/qemu-seeded-1" "$RUNNER_TEMP/qemu-seeded-2" build/zarc_seeded "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/qemu-seeded
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ inputs.combined != true }}
+        with:
+          name: seeded-qemu-evidence
+          path: build/qemu-seeded/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

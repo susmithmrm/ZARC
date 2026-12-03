@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Bounded observation retention
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/observation_retention.py','tests/test_observation_retention.py','src/**','include/**','examples/thermal/**','.github/workflows/observation-retention.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          mkdir -p build/retention-evidence
+          git rev-parse HEAD > build/retention-evidence/source.txt
+          set -o pipefail
+          python tests/test_observation_retention.py build/zarc_record 2>&1 | tee build/retention-evidence/test.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: retention-test-evidence
+          path: build/retention-evidence/
+          if-no-files-found: warn
