@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Synthetic DBC count migration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/dbc_count_migration.py'
+      - 'tools/compose.py'
+      - 'tests/test_dbc_count_migration.py'
+      - 'docs/dbc-count-migration.md'
+      - 'lab/dbc-migration/**'
+      - '.github/workflows/dbc-count-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_dbc_count_migration.py
+          mkdir -p build/dbc-count-migration
+          python tools/dbc_count_migration.py lab/dbc-migration/bench-count.dbc 733764e6116650005ee4549b5ab79f86552d26a5b86de89752692f3509d963ad > build/dbc-count-migration/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dbc-count-migration
+          path: build/dbc-count-migration/
+          if-no-files-found: error
