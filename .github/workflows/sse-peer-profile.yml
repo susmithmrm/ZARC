@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Independent peers for finite local SSE replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tests/sse_independent_peers.cjs
+      - tools/recording_stream.py
+      - tools/lab_recording.py
+      - tools/reference_lab.py
+      - lab/twin/package.json
+      - docs/sse-peer-profile.md
+      - .github/workflows/sse-peer-profile.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          mkdir -p build/sse-peer
+          python3 tools/reference_lab.py build/zarc_record invalid build/sse-peer/source.synthetic.json
+      - working-directory: lab/twin
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium --only-shell
+      - run: |
+          out=build/sse-peer
+          python3 tools/recording_stream.py "$out/source.synthetic.json" --port 0 > "$out/server.log" 2>&1 &
+          serverpid=$!
+          trap 'kill "$serverpid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do
+            if grep -q '^Recorded replay:' "$out/server.log"; then break; fi
+            sleep 0.1
+          done
+          port=$(sed -n 's|^Recorded replay: http://127.0.0.1:\([0-9]*\)/events$|\1|p' "$out/server.log")
+          test -n "$port"
+          node --experimental-eventsource tests/sse_independent_peers.cjs "$port" \
+            "$out/source.synthetic.json" > "$out/profile.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finite-local-sse-peer-profile
+          path: build/sse-peer/
+          if-no-files-found: error
