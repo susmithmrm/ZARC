@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Exact host deployment-unit inventory
+on:
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'tools/deployment_unit_inventory.py'
+      - 'tests/test_deployment_unit_inventory.py'
+      - 'tests/fixtures/host-deployment-policy.json'
+      - '.github/workflows/deployment-unit-inventory.yml'
+      - 'CMakeLists.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_deployment_unit_inventory.py
+          mkdir -p build
+          python tools/deployment_unit_inventory.py tests/fixtures/host-deployment-policy.json build/deployment-unit
+          python - <<'PY'
+          import json, os
+          with open("build/deployment-unit/deployment-unit-inventory.json") as f: r=json.load(f)
+          assert r["source_commit"] == os.environ["GITHUB_SHA"]
+          assert len(r["artifacts"]) == 2 and r["release_admission"] == "OPEN"
+          assert {e["declaration"]["kind"] for e in r["artifacts"]} == {
+              "WHOLE_HOST_EXECUTABLE", "BUILD_INPUT_NOT_DEPLOYABLE"}
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-host-deployment-unit
+          path: |
+            build/deployment-unit/deployment-unit-inventory.json
+            build/deployment-unit/host-build.log
+          if-no-files-found: error
