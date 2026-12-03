@@ -65,6 +65,8 @@ try{
   await p.selectOption("#sample","invalid");
   await p.waitForFunction(()=>document.getElementById("identity").textContent.includes("Scenario: invalid"));
   assert.equal(await p.locator("#live-start").isVisible(),false);
+  const download=p.waitForEvent("download");await p.click("#export-glb");
+  assert.equal((await download).suggestedFilename(),"zarc-reference.glb");
   const ap=await browser.newPage({viewport:{width:360,height:800},bypassCSP:true});
   for(const route of ["requirements","architecture","laboratory","search","documentation","evaluators"]){
     await ap.goto(base+route+".html");

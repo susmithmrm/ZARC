@@ -130,6 +130,29 @@ def render_documents(out,rev,paths,historical=False):
         search.append({"title":title,"path":path,"url":url(path),"text":raw})
     return search
 
+def copy_three(three,dest):
+    """Publish only the selected module closure; keep package licensing."""
+    three=three.resolve()
+    package=json.loads((three/'package.json').read_text(encoding='utf-8'))
+    if package.get('version')!='0.180.0':raise ValueError('unexpected Three.js package version')
+    pending=[three/name for name in ('build/three.module.js','examples/jsm/controls/OrbitControls.js',
+                                    'examples/jsm/loaders/GLTFLoader.js','examples/jsm/exporters/GLTFExporter.js')]
+    seen=set()
+    imports=re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["']([^"']+)["']""")
+    while pending:
+        path=pending.pop().resolve()
+        if path in seen:continue
+        if not path.is_relative_to(three) or not path.is_file() or path.suffix!='.js':
+            raise ValueError('missing or out-of-package Three.js module: '+str(path))
+        seen.add(path);target=dest/path.relative_to(three);target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(path,target)
+        for spec in imports.findall(path.read_text(encoding='utf-8')):
+            if spec.startswith(('./','../')):pending.append(path.parent/spec)
+            elif spec=='three':pending.append(three/'build/three.module.js')
+            elif spec.startswith('three/addons/'):pending.append(three/'examples/jsm'/spec[len('three/addons/'):])
+    shutil.copyfile(three/'LICENSE',dest/'LICENSE')
+    return len(seen)
+
 tracked_images=[]
 def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     global tracked_images
@@ -140,6 +163,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     tracked_images=[p for p in git("ls-files").splitlines() if Path(p).suffix.lower() in (".png",".jpg",".jpeg",".webp") and (ROOT/p).stat().st_size<=2_000_000]
     for name in ("portal.css","portal.js","image-unavailable.svg","architecture-illustration.svg"):
         shutil.copyfile(ROOT/"site"/name,output/name)
+    shutil.copyfile(ROOT/'LICENSE',output/'license.txt')
     search=render_documents(output,rev,paths)
     candidate=json.loads((ROOT/'docs/requirements-v2/CANDIDATE.json').read_text(encoding='utf-8'))
     historical_rev=candidate['published_predecessor']
@@ -188,9 +212,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
         twin=output/"twin";twin.mkdir(exist_ok=True)
         for f in ("index.html","twin.js","contracts.js"):shutil.copyfile(ROOT/"lab/twin"/f,twin/f)
         pkg=twin/"node_modules/three";pkg.mkdir(parents=True,exist_ok=True)
-        for folder in ("build","examples/jsm","src"):
-            shutil.copytree(three/folder,pkg/folder,dirs_exist_ok=True)
-        shutil.copyfile(three/"LICENSE",pkg/"LICENSE")
+        print("Published Three.js module closure:",copy_three(three,pkg))
         # Use the tested import control, not a separate renderer.
         shutil.copyfile(ROOT/"site/twin-bootstrap.js",twin/"auto.js")
         h=(twin/"index.html").read_text(encoding="utf-8")
@@ -228,7 +250,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
       "releases.html":("Revisions and requirements versions",'<p>Current documentation checkout '+link(REPO+"/commit/"+rev,rev)+'</p><p>'+link(REPO+"/releases","Repository releases")+' · '+link(REPO+"/tags","Immutable tagged history")+'</p><p>Requirements 1.1.0 authoritative; 2.0.0 preparation not frozen. Historical documents below are rendered from the published predecessor, not mixed with candidate content.</p><h2>Published 1.1.0 historical documents</h2>'+history_links+docs_list(["requirements/README.md","docs/requirements-v2/REQUIREMENTS-MODEL.md"])),
       "evaluators.html":("Evaluator summaries",'<h2>English</h2><p>ZARC investigates reduction of duplicated automotive integration work through explicit contracts, native execution, reproducible observations and traceable evidence. The current demonstration is a benign thermal reference, not a production vehicle or safety-qualified system. Independent review, physical verification and comparative benefit remain open.</p><section lang="de"><h2>Deutsch</h2><p>ZARC untersucht, wie sich doppelte Integrationsarbeit in der Fahrzeugsoftware durch explizite Schnittstellenverträge, native Ausführung, reproduzierbare Beobachtungen und nachvollziehbare Nachweise reduzieren lässt. Die aktuelle Demonstration ist ein synthetisches thermisches Referenzexperiment, kein Serienfahrzeug und kein sicherheitsqualifiziertes System. Unabhängige Prüfung, physische Verifikation und vergleichender Nutzennachweis stehen noch aus.</p></section>'+docs_list(["docs/evaluation.md","docs/assurance.md"])),
       "search.html":("Full-text search",'<label>Search documents and requirements <input id="search-query" type="search"></label><p id="search-count" role="status"></p><div id="search-results"></div>'),
-      "about.html":("About and project domain",'<p>MIT-licensed open engineering foundation. A custom domain could improve discoverability but requires owner-approved registration, DNS verification, HTTPS and renewal responsibility. No domain is registered or configured by this build.</p>'+docs_list(["docs/website-domain.md","CONTRIBUTING.md","SECURITY.md","THIRD_PARTY_NOTICES.md"]))}
+      "about.html":("About and project domain",'<p>MIT-licensed open engineering foundation. '+link("license.txt","Project license")+' · '+link(doc_url("THIRD_PARTY_NOTICES.md"),"Third-party notices")+'</p><p>A custom domain could improve discoverability but requires owner-approved registration, DNS verification, HTTPS and renewal responsibility. No domain is registered or configured by this build.</p>'+docs_list(["docs/website-domain.md","CONTRIBUTING.md","SECURITY.md","THIRD_PARTY_NOTICES.md"]))}
     for name,(title,body) in pages.items():
         (output/name).write_text(page(title,body,rev),encoding="utf-8")
     h=(output/"index.html").read_text(encoding="utf-8")
@@ -242,7 +264,12 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     h=h.replace('Canonical engineering guides remain in the repository.','Canonical engineering guides are rendered locally from the exact checkout.')
     h=h.replace('<div class="visual-head">','<img class="hero-diagram" src="architecture-illustration.svg" alt="Illustrative vehicle architecture and observation routes, not validated hardware"><div class="visual-head">',1)
     h=h.replace('<div class="visual-foot">','<p class="visual-foot">'+link('architecture.html','Explore resolved zonal allocations')+'</p><div class="visual-foot">')
+    h=h.replace(REPO+"/blob/main/",REPO+"/blob/"+rev+"/")
     (output/"index.html").write_text(h,encoding="utf-8")
+    sitemap_urls=["https://zarc-labs.github.io/ZARC/"+(" " if name=="index.html" else name).strip() for name in NAV]
+    sitemap_urls += ["https://zarc-labs.github.io/ZARC/"+doc_url(path) for path in paths]
+    (output/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+esc(u)+"</loc></url>" for u in sitemap_urls)+"</urlset>\n",encoding="utf-8")
+    (output/"404.html").write_text(page("Page not found",'<p>Return to '+link("https://zarc-labs.github.io/ZARC/","ZARC home")+' or use the documentation index.</p>',rev),encoding="utf-8")
     # Validate generated local links and actual fragment targets across all HTML pages.
     html_files=list(output.rglob('*.html'))
     parsers={}
@@ -255,6 +282,9 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
             target=(file.parent/unquote(u.path)).resolve() if u.path else file
             if not target.is_relative_to(output) or not target.exists():raise ValueError(f'generated missing link: {file.name}: {href}')
             if u.fragment and target in parsers and unquote(u.fragment) not in parsers[target].ids:raise ValueError(f'generated missing fragment: {file.name}: {href}')
+    total_bytes=sum(f.stat().st_size for f in output.rglob('*') if f.is_file())
+    if total_bytes>30_000_000:raise ValueError('public portal size budget exceeded')
+    print('Portal package bytes:',total_bytes)
     print("Portal built:",len(paths),"documents,",len(requirements),"requirements,",len(records),"recordings")
 
 if __name__=="__main__":
