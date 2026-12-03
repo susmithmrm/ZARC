@@ -1,0 +1,7 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Local observation intent candidate
+
+SYS-003, CON-003 through CON-008, CON-016 and SVC-012: a single observation owner accepts only a typed request to select an already recorded benign reference view. It refuses incompatible major versions, unknown scenario values and raw-device operations. Admission uses a bounded logical validity window and one pending slot. Fixed caller-declared sessions and strictly increasing per-session request IDs prevent replay after bounded FIFO/time retention eviction. Identical retained requests return the prior disposition; conflicting retained intent is refused. Acknowledgment does not change the observed view; independently delivered validated C reference recording feedback establishes the selected historical view. Cancellation remains a request, not a reversal; missing confirmation becomes unknown, and late feedback cannot complete an expired request. Tests use actual host reference records and local synthetic session/clock/capacity fixtures.
+
+This is an offline single-owner contract, not production middleware, authentication, authorization, remote operation, hardware authority, physical confirmation, network transport or persistence. Session admission, restart/recovery, actual native resource allocation, approved authority and physical verification remain OPEN. The observation view is historical, not current device state. Unknown outcomes are deliberately not retried automatically.
