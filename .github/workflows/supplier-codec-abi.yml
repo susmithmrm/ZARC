@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: C++ supplier codec ABI fixture
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/supplier_codec_abi.sh'
+      - 'tests/supplier_codec_abi_probe.c'
+      - 'tests/supplier_codec_cpp.cpp'
+      - 'docs/supplier-codec-abi.md'
+      - 'src/observation_codec.c'
+      - 'include/zarc/control.h'
+      - 'include/zarc/observation_codec.h'
+      - '.github/workflows/supplier-codec-abi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: x86-64-gcc
+            runner: ubuntu-24.04
+            cpu: x86_64
+            cc: gcc
+            cxx: g++
+          - tag: x86-64-clang
+            runner: ubuntu-24.04
+            cpu: x86_64
+            cc: clang
+            cxx: clang++
+          - tag: arm64-gcc
+            runner: ubuntu-24.04-arm
+            cpu: aarch64
+            cc: gcc
+            cxx: g++
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+          EXPECTED_MACHINE: ${{ matrix.cpu }}
+        run: sh tools/supplier_codec_abi.sh "$EXPECTED_MACHINE" supplier-codec-abi-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supplier-codec-abi-${{ matrix.tag }}
+          path: supplier-codec-abi-evidence/
+          if-no-files-found: error
