@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Thermal configuration change assurance drill
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/thermal_change_audit.py'
+      - 'tests/test_thermal_change_audit.py'
+      - 'tests/thermal_change_audit_fixture.c'
+      - 'docs/thermal-configuration-change-audit.md'
+      - 'src/control.c'
+      - 'include/zarc/control.h'
+      - '.github/workflows/thermal-configuration-change-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_thermal_change_audit.py
+          mkdir -p build/thermal-change-audit
+          python tools/thermal_change_audit.py > build/thermal-change-audit/change-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: thermal-change-audit
+          path: build/thermal-change-audit/
+          if-no-files-found: error

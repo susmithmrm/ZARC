@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Actual host observation store interruption recovery
+on:
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'tools/observation_interruption_recovery.py'
+      - 'tools/observation_store.py'
+      - 'tests/test_observation_interruption_recovery.py'
+      - '.github/workflows/observation-interruption-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_observation_interruption_recovery.py
+          mkdir -p build/observation-interruption-recovery
+          python tools/observation_interruption_recovery.py > build/observation-interruption-recovery/result.json
+          python - <<'PY'
+          import json, os
+          with open("build/observation-interruption-recovery/result.json") as f: r=json.load(f)
+          assert r["source_commit"] == os.environ["GITHUB_SHA"]
+          rows=r["scenarios"]
+          assert len(rows)==4 and all(s["termination_signal"]=="SIGKILL" for s in rows)
+          assert [s["reopened_state"]["schema"] for s in rows] == [1,1,1,2]
+          assert r["power_cut"] == "NOT RUN" and r["approved_deployment"] == "OPEN"
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: actual-observation-interruption-recovery
+          path: build/observation-interruption-recovery/result.json
+          if-no-files-found: error
