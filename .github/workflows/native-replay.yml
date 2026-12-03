@@ -60,6 +60,22 @@ jobs:
         run: |
           python tools/native_replay.py "$RUNNER_TEMP/native-build/zephyr/zephyr.exe" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/native-replay
           python tools/recording_view.py build/native-replay/nominal.json build/native-replay/nominal.html
+      - name: Build seeded native fixture
+        if: ${{ inputs.combined != true }}
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: west build -b native_sim/native/64 -d "$RUNNER_TEMP/seeded-build" "$GITHUB_WORKSPACE/ports/zephyr/seeded"
+      - name: Compare actual seeded executions
+        if: ${{ inputs.combined != true }}
+        run: |
+          cc -std=c17 -Wall -Wextra -Wpedantic -Werror -Iinclude src/control.c examples/thermal/seeded.c -o build/zarc_seeded
+          python tests/test_seeded_native.py
+          python tools/seeded_native.py "$RUNNER_TEMP/seeded-build/zephyr/zephyr.exe" build/zarc_seeded "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/seeded-native
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ inputs.combined != true }}
+        with:
+          name: seeded-native-evidence
+          path: build/seeded-native/
+          if-no-files-found: error
       - name: Verify native execution in the observation-only browser twin
         if: ${{ inputs.combined != true }}
         working-directory: lab/twin
