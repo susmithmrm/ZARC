@@ -57,10 +57,15 @@ def reconcile(intent, actual, resolved):
 
 def build(repo, image):
     command = ("cc", "-std=c17", "-O2", "-Iinclude", "src/control.c", "examples/thermal/record.c")
-    run(*command, "-o", str(image), cwd=repo)
-    raw = read(image.parent, image.name)
     revision = git(repo, "rev-parse", "HEAD")
-    return fingerprint(raw), {"source_commit": revision,
+    # Equivalent code can produce byte-identical optimized images. A fixture-only
+    # ELF note ties the actual binary to its exact checkout without changing replay logic.
+    run(*command, "-Wl,--build-id=0x" + revision, "-o", str(image), cwd=repo)
+    notes = run("readelf", "-n", str(image)).decode().splitlines()
+    ids = [line.split(":", 1)[1].strip() for line in notes if line.strip().startswith("Build ID:")]
+    require(ids == [revision], "fixture ELF does not contain its exact source revision")
+    raw = read(image.parent, image.name)
+    return fingerprint(raw), {"source_commit": revision, "elf_fixture_build_id": ids[0],
                               "controller_blob": git(repo, "rev-parse", revision + ":src/control.c"),
                               "application_blob": git(repo, "rev-parse", revision + ":examples/thermal/record.c")}
 
