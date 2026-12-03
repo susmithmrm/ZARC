@@ -1,0 +1,94 @@
+{
+  "schema": 2,
+  "node": {
+    "id": "supplier-bench",
+    "placement": "distributed",
+    "memory_bytes": 256,
+    "cpu_permille": 100,
+    "resources": []
+  },
+  "contracts": [
+    {
+      "id": "observation-count",
+      "version": "1.0.0",
+      "type": "u32",
+      "unit": "count",
+      "min": 0,
+      "max": 100,
+      "quality": "valid_invalid",
+      "clock": "node_monotonic",
+      "max_age_ms": 100
+    }
+  ],
+  "packages": [
+    {
+      "id": "sample-source",
+      "version": "1.0.0",
+      "ports": [
+        {
+          "id": "sample",
+          "direction": "output",
+          "contract": "observation-count",
+          "version": "1.0.0",
+          "required": false
+        }
+      ],
+      "dependencies": [],
+      "placements": [
+        "distributed"
+      ],
+      "memory_bytes": 32,
+      "cpu_permille": 10
+    },
+    {
+      "id": "sample-sink",
+      "version": "2.0.0",
+      "ports": [
+        {
+          "id": "sample",
+          "direction": "input",
+          "contract": "observation-count",
+          "version": "1.0.0",
+          "required": true
+        }
+      ],
+      "dependencies": [
+        {
+          "id": "sample-source",
+          "version": "1.0.0"
+        }
+      ],
+      "placements": [
+        "distributed"
+      ],
+      "memory_bytes": 64,
+      "cpu_permille": 20
+    }
+  ],
+  "instances": [
+    {
+      "id": "source",
+      "package": "sample-source",
+      "version": "1.0.0",
+      "owns": []
+    },
+    {
+      "id": "sink",
+      "package": "sample-sink",
+      "version": "2.0.0",
+      "owns": []
+    }
+  ],
+  "bindings": [
+    {
+      "source": {
+        "instance": "source",
+        "port": "sample"
+      },
+      "sink": {
+        "instance": "sink",
+        "port": "sample"
+      }
+    }
+  ]
+}
