@@ -36,6 +36,8 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_observation_topology.py)
   add_test(NAME qemu_replay_ingestion
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qemu_replay.py $<TARGET_FILE:zarc_record>)
+  add_test(NAME diagnostic_observation_contract
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_diagnostic_observation.py $<TARGET_FILE:zarc_record>)
   # Dependency-free candidate regressions belong in the default host suite.
   add_test(NAME provider_evidence_ingestion
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_provider_evidence.py $<TARGET_FILE:zarc_record>)
@@ -45,7 +47,7 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_seeded_epoch.py $<TARGET_FILE:zarc_seeded>)
   add_test(NAME incident_coordination
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_incident_coordination.py $<TARGET_FILE:zarc_record>)
-  foreach(contract scoped_evidence reference_plant vss_mapping vss_plant fmi_reference observation_link component_exchange release_review_inputs)
+  foreach(contract scoped_evidence reference_plant vss_mapping vss_plant fmi_reference observation_link component_exchange release_review_inputs service_lifecycle zonal_graph seeded_native workstream_inventory)
     add_test(NAME ${contract}_contract
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_${contract}.py)
   endforeach()
