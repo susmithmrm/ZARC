@@ -4,7 +4,7 @@ name: Renode reference candidate
 on:
   pull_request:
     branches: [main]
-    paths: ['tools/renode_reference.py','tests/test_renode_reference.py','ports/zephyr/replay/**','examples/thermal/**','src/**','include/**','.github/workflows/renode-reference.yml']
+    paths: ['tools/renode_reference.py','tests/test_renode_reference.py','ports/zephyr/replay/**','ports/zephyr/seeded/**','tests/test_seeded_renode.py','tools/seeded_native.py','tools/seeded_reference.py','examples/thermal/**','src/**','include/**','.github/workflows/renode-reference.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -70,8 +70,34 @@ jobs:
           git -C zephyr rev-parse HEAD > "$RUNNER_TEMP/zephyr-commit.txt"
           west manifest --freeze --active-only > "$RUNNER_TEMP/zephyr-frozen.yml"
           west build -b stm32f4_disco -d "$RUNNER_TEMP/renode-build" "$GITHUB_WORKSPACE/ports/zephyr/replay"
+          if [ "${{ inputs.combined }}" != "true" ]; then
+            west build -b stm32f4_disco -d "$RUNNER_TEMP/renode-seeded-build" "$GITHUB_WORKSPACE/ports/zephyr/seeded"
+          fi
       - name: Execute actual Renode and compare UART
         run: python tools/renode_reference.py "$RUNNER_TEMP/renode/renode" "$RUNNER_TEMP/renode-build/zephyr/zephyr.elf" build/zarc_record "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" build/renode-evidence
+      - name: Execute seeded Renode twice and compare exact oracle
+        if: ${{ inputs.combined != true }}
+        run: |
+          python tests/test_seeded_renode.py build/zarc_seeded
+          for i in 1 2; do
+            python tools/renode_reference.py "$RUNNER_TEMP/renode/renode" "$RUNNER_TEMP/renode-seeded-build/zephyr/zephyr.elf" build/zarc_seeded "$(cat "$RUNNER_TEMP/zephyr-commit.txt")" "$RUNNER_TEMP/zephyr-frozen.yml" "build/renode-seeded-$i" --seeded
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a,b=(json.loads(Path(f"build/renode-seeded-{i}/comparison.json").read_text()) for i in (1,2))
+          for k in ("source_commit","zephyr_commit","manifest_sha256","elf_sha256","host_binary_sha256","frames","profile"):
+              assert a[k]==b[k], k
+          assert len(a["frames"])==12
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ inputs.combined != true }}
+        with:
+          name: seeded-renode-evidence
+          path: |
+            build/renode-seeded-1/
+            build/renode-seeded-2/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
