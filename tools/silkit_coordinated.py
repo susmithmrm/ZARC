@@ -8,6 +8,9 @@ import subprocess
 import time
 from lab_recording import SCENARIOS, digest, loads, require
 from reference_lab import run, verify_oracle
+from seeded_reference import run as run_seeded
+from seeded_native import SEEDS
+from lab_recording import validate_frames
 
 PREFIX="ZARC_SYNC_FRAME "
 def compare(raw,host):
@@ -24,21 +27,30 @@ def compare(raw,host):
         elif line=="ZARC_SYNC_COMPLETE ecu":
             require(not complete,"duplicate completion");complete=True
     require(complete,"missing ECU completion")
-    verify_oracle(frames,host["scenario"])
+    if "seed" in host:
+        validate_frames(frames)
+    else:
+        verify_oracle(frames,host["scenario"])
     require(frames==host["frames"],"SIL Kit ECU/host mismatch")
     return {"frames":frames,"silkit_virtual_ms":virtual}
 
-def execute(registry,controller,participant,host,output):
+def execute(registry,controller,participant,host,output,seeded=False):
     registry,controller,participant,host,output=map(lambda p:Path(p).resolve(),
                                                     (registry,controller,participant,host,output))
     require(not output.exists(),"new evidence directory required")
     output.mkdir()
     observations={}
-    for scenario in SCENARIOS:
-        expected=run(host,scenario)
+    identities={k:digest(p) for k,p in (("registry",registry),("system_controller",controller),("participant",participant),("host_binary",host))}
+    revisions=set()
+    cases=[(seed,s) for seed in SEEDS for s in SCENARIOS] if seeded else [(None,s) for s in SCENARIOS]
+    for seed,scenario in cases:
+        label=scenario if seed is None else f"{seed}-{scenario}"
+        expected=run(host,scenario) if seed is None else run_seeded(host,seed,scenario)
+        revisions.add(expected["source_commit"])
+        args=[scenario] if seed is None else [scenario,str(seed)]
         repetitions=[]
         for repeat in range(2):
-            root=output/f"{scenario}-{repeat}";root.mkdir()
+            root=output/f"{label}-{repeat}";root.mkdir()
             processes=[];logs=[]
             def start(name,args):
                 stream=(root/(name+".log")).open("wb");logs.append(stream)
@@ -53,8 +65,8 @@ def execute(registry,controller,participant,host,output):
                 while not ready.exists():
                     require(reg.poll() is None and time.monotonic()<deadline,"registry not ready")
                     time.sleep(.1)
-                sensor=start("sensor",[str(participant),"sensor",scenario])
-                ecu=start("ecu",[str(participant),"ecu",scenario])
+                sensor=start("sensor",[str(participant),"sensor",*args])
+                ecu=start("ecu",[str(participant),"ecu",*args])
                 control=start("system",[str(controller),"--connect-uri","silkit://127.0.0.1:8500",
                                         "ZARC-sensor","ZARC-ecu"])
                 require(ecu.wait(timeout=55)==0 and sensor.wait(timeout=15)==0 and
@@ -72,17 +84,22 @@ def execute(registry,controller,participant,host,output):
             repetitions.append(record)
             (root/"comparison.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
         require(repetitions[0]==repetitions[1],"repeat mismatch")
-        observations[scenario]=repetitions[0]
+        observations[label]=repetitions[0]
+    require(len(revisions)==1,"mixed source revision")
+    require(all(digest(p)==identities[k] for k,p in (("registry",registry),("system_controller",controller),("participant",participant),("host_binary",host))),"binary identity changed")
     report={"schema":1,"provider":"upstream SIL Kit 5.0.7","registry_sha256":digest(registry),
             "system_controller_sha256":digest(controller),"participant_sha256":digest(participant),
-            "source_commit":expected["source_commit"],"host_binary_sha256":digest(host),
+            "source_commit":revisions.pop(),"host_binary_sha256":digest(host),
             "virtual_step_ms":10,"delivery_delay_ms":10,"repetitions":2,"observations":observations,
             "qualification_asserted":False,"limitations":"Two software participants; fixed synthetic stimulus. Fixture logical controller time is one virtual step behind delivery; no physical latency or vehicle network claim."}
+    if seeded:
+        report.update(profile="seeded-lcg32-v1",seeds=list(SEEDS),limitations="Two coordinated software participants and three fixed seeds/four scenarios. Exact host oracle; no physical timing or random coverage.")
     (output/"comparison.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("registry","system_controller","participant","host","output"):p.add_argument(name,type=Path)
+    p.add_argument("--seeded",action="store_true")
     a=p.parse_args()
-    execute(a.registry,a.system_controller,a.participant,a.host,a.output)
+    execute(a.registry,a.system_controller,a.participant,a.host,a.output,seeded=a.seeded)
 if __name__=="__main__":main()
