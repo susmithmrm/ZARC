@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Offline rollout observation fixture
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/rollout_observer.py'
+      - 'tests/test_rollout_observer.py'
+      - 'tests/fixtures/rollout-observer.json'
+      - '.github/workflows/rollout-observer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_rollout_observer.py
+          mkdir -p build/rollout-observer
+          python tools/rollout_observer.py tests/fixtures/rollout-observer.json > build/rollout-observer/report.json
+          git rev-parse HEAD > build/rollout-observer/checkout.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offline-rollout-observation
+          path: build/rollout-observer/
+          if-no-files-found: error
