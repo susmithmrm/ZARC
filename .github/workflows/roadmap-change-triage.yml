@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Candidate roadmap change triage
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/requirements-v2/**
+      - docs/roadmap-change-triage.md
+      - tools/roadmap_change_triage.py
+      - tests/test_roadmap_change_triage.py
+      - .github/workflows/roadmap-change-triage.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tests/test_roadmap_change_triage.py
+          mkdir -p build/roadmap-change-triage
+          python3 tools/roadmap_change_triage.py > build/roadmap-change-triage/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-roadmap-change-triage
+          path: build/roadmap-change-triage/
+          if-no-files-found: error
