@@ -13,7 +13,7 @@
 #include "silkit/SilKit.hpp"
 #include "silkit/services/all.hpp"
 #include "zarc/control.h"
-#include "reference_scenario.h"
+#include "seeded_scenario.h"
 
 using namespace std::chrono_literals;
 using SilKit::Services::Orchestration::OperationMode;
@@ -22,7 +22,16 @@ using Bytes=std::vector<uint8_t>;
 
 int main(int argc,char** argv) {
     try {
-        if(argc!=3)throw std::runtime_error("role scenario required");
+        if(argc!=3&&argc!=4)throw std::runtime_error("role scenario and optional fixed seed required");
+        const bool seeded=argc==4;
+        uint32_t rng=0;
+        if(seeded){
+            const std::string seed=argv[3];
+            if(seed=="0")rng=0;
+            else if(seed=="1")rng=1;
+            else if(seed=="4294967295")rng=UINT32_MAX;
+            else throw std::runtime_error("unsupported fixed seed");
+        }
         std::string role=argv[1],name=argv[2];
         if(role!="sensor"&&role!="ecu")throw std::runtime_error("invalid role");
         unsigned s=0;
@@ -71,7 +80,8 @@ int main(int argc,char** argv) {
             if(publisher){
                 if(tick<ZARC_REFERENCE_STEPS){
                     if(static_cast<unsigned>(tick)!=sent){fail("sensor step skipped");return;}
-                    auto sample=zarc_reference_input(scenario,static_cast<size_t>(tick));
+                    auto sample=seeded?zarc_seeded_input(scenario,static_cast<size_t>(tick),&rng):
+                        zarc_reference_input(scenario,static_cast<size_t>(tick));
                     std::ostringstream wire;
                     wire<<tick<<" "<<sample.sequence<<" "<<sample.measured_ms<<" "<<sample.temperature_mc<<" "<<static_cast<int>(sample.quality);
                     const std::string raw=wire.str();
