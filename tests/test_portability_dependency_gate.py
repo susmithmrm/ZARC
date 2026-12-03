@@ -53,14 +53,15 @@ class DependencyRows(unittest.TestCase):
         api = self.file(self.repo, "include/zarc/control.h")
         self.file(self.build, GENERATED)
         stddef = self.file(self.sdk, "arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/12.2.0/include/stddef.h")
-        deps = [str(src), str(api), GENERATED, str(stddef)]
+        stdint = self.file(self.sdk, "arm-zephyr-eabi/picolibc/include/stdint.h")
+        deps = [str(src), str(api), GENERATED, str(stddef), str(stdint)]
         actual = closure(deps, self.subject, self.repo, self.build, self.zephyr, self.sdk)
         self.assertEqual(actual["project_sha256"], {self.subject: digest(src), "include/zarc/control.h": digest(api)})
         for root, private in ((self.repo, "ports/zephyr/board-private.h"),
                               (self.zephyr, "soc/nxp/driver-private.h"),
                               (self.root, "modules/hal/stm32/private.h"),
                               (self.build, "zephyr/private-board-config.h"),
-                              (self.sdk, "boards/private-board.h")):
+                              (self.sdk, "arm-zephyr-eabi/picolibc/boards/private-board.h")):
             with self.subTest(private=private), self.assertRaisesRegex(ValueError, "unapproved"):
                 closure(deps + [str(self.file(root, private))], self.subject,
                         self.repo, self.build, self.zephyr, self.sdk)

@@ -66,7 +66,9 @@ def ninja_paths(output, object_name):
 
 
 def standard_toolchain(rel):
+    # Zephyr SDK 0.17.2 installs its generic target C library here, outside the board HAL tree.
     return (re.fullmatch(r"arm-zephyr-eabi/lib/gcc/arm-zephyr-eabi/[^/]+/include(?:-fixed)?/.+", rel)
+            or rel.startswith("arm-zephyr-eabi/picolibc/include/")
             or rel.startswith("arm-zephyr-eabi/arm-zephyr-eabi/include/")
             or rel.startswith("arm-zephyr-eabi/arm-zephyr-eabi/picolibc/include/"))
 
