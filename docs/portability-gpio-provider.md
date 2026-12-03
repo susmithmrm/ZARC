@@ -1,0 +1,7 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Native and emulated GPIO device fixture
+
+PL-023 preparation: one shared Zephyr GPIO input sampler is built unchanged with two device providers. The native_sim configuration exercises the upstream GPIO emulator with two bounded stimuli and checks the emitted `SIMULATED` provenance. The ST Nucleo F446RE configuration compiles the corresponding native GPIO driver and reads only the existing on-board user button (`sw0`) if run later on a bench. It is not flashed or run by CI. There is no physical output, network connection or vehicle control.
+
+The [provider workflow](../.github/workflows/gpio-provider-evidence.yml) pins Zephyr 4.2.0 and uses the board's resolved devicetree and Zephyr's application-facing GPIO contract. It requires the exact same sampler source hashes, actual separate provider compilation, retained compiled configuration, native output, board symbols and executable hashes. Build configuration and devicetree assertions exclude the emulator from the physical-target profile; the scanner also checks source selection, absence of emulator symbols, and the absence of the simulation-provenance marker in the resulting board image. There is no inferred physical sample or approved production release. The board-specific source is not identified as a selected production provider. Independent review, a flash/run on a benign lab bench, and production-profile evidence remain open.
