@@ -1,0 +1,9 @@
+{
+  "name": "zarc-gherkin-sil-fixture",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "dependencies": {
+    "@cucumber/cucumber": "11.3.0"
+  }
+}
