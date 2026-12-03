@@ -14,9 +14,10 @@ import subprocess
 from urllib.parse import quote, unquote, urlsplit
 
 from markdown_it import MarkdownIt
-from build_pages import ROOT, build as landing, inventory
+from build_pages import ROOT, build as landing, inventory, Links
 from reference_lab import run, SCENARIOS
 from host_measurement import measure
+from provider_evidence import collect, hosts, KINDS
 
 REPO = "https://github.com/zarc-labs/ZARC"
 NAV = {"index.html":"Home","platform.html":"Platform","architecture.html":"Architecture",
@@ -72,12 +73,15 @@ def docs_list(paths):
 def slug(s):
     return re.sub(r"[^\w-]","",re.sub(r"\s","-",s.strip().lower()),flags=re.UNICODE) or "section"
 
-def render_documents(out,rev,paths):
+def render_documents(out,rev,paths,historical=False):
+    prefix='history-'+rev[:12]+'-' if historical else ''
+    def url(path):return prefix+doc_url(path)
     md=MarkdownIt("commonmark",{"html":False}).enable("table")
     parsed={}; anchors={}; search=[]
     for path in paths:
-        raw=(ROOT/path).read_text(encoding="utf-8")
-        tokens=md.parse(raw); seen=set()
+        raw=(subprocess.check_output(["git","show",rev+":"+path],cwd=ROOT).decode("utf-8") if historical else (ROOT/path).read_text(encoding="utf-8"))
+        raw=re.sub(r"<!--\s*SPDX-[\s\S]*?-->\s*","",raw)
+        tokens=md.parse(raw); seen={'main'}
         for i,t in enumerate(tokens):
             if t.type=="heading_open":
                 base=slug(tokens[i+1].content); anchor=base; count=0
@@ -92,22 +96,22 @@ def render_documents(out,rev,paths):
             for t in items:
                 if t.type in ("link_open","image"):
                     attr="href" if t.type=="link_open" else "src"
-                    url=t.attrGet(attr)
-                    if url:
-                        u=urlsplit(url)
+                    href=t.attrGet(attr)
+                    if href:
+                        u=urlsplit(href)
                         target=None
-                        if url.startswith(REPO+"/blob/main/"):
+                        if href.startswith(REPO+"/blob/main/"):
                             target=unquote(u.path.split("/blob/main/",1)[1])
                         elif not u.scheme and not u.netloc:
                             target=posixpath.normpath(posixpath.join(posixpath.dirname(path),unquote(u.path))) if u.path else path
                         if target is not None:
                             frag=unquote(u.fragment)
                             if target in parsed and (not frag or frag in anchors[target]):
-                                dest=doc_url(target)+("#"+quote(frag,safe="-_") if frag else "")
+                                dest=url(target)+("#"+quote(frag,safe="-_") if frag else "") if t.type=="link_open" else "image-unavailable.svg"
                             elif t.type=="image" and target in assets:
                                 dest=assets[target]
                             else:
-                                dest=source(rev,target)+("#"+quote(frag,safe="-_") if frag else "")
+                                dest=source(rev,target)+("#"+quote(frag,safe="-_") if frag else "") if t.type=="link_open" else "image-unavailable.svg"
                             t.attrSet(attr,dest)
                         elif t.type=="image":
                             # Never load remote images automatically.
@@ -115,19 +119,19 @@ def render_documents(out,rev,paths):
                 if t.children:walk(t.children)
         assets={}
         # Only tracked, bounded raster images are copied into Pages.
-        for p in tracked_images:
+        for p in ([] if historical else tracked_images):
             name="asset-"+hashlib.sha256(p.encode()).hexdigest()[:20]+Path(p).suffix.lower()
             assets[p]=name
             if not (out/name).exists():shutil.copyfile(ROOT/p,out/name)
         walk(tokens)
         title=next((tokens[i+1].content for i,t in enumerate(tokens) if t.type=="heading_open"),path)
         body='<p class="meta">'+link(source(rev,path),"Canonical source")+" · "+esc(path)+'</p><article class="prose">'+md.renderer.render(tokens,md.options,{})+'</article>'
-        (out/doc_url(path)).write_text(page(title,body,rev),encoding="utf-8")
-        search.append({"title":title,"path":path,"url":doc_url(path),"text":raw})
+        (out/url(path)).write_text(page(title,body,rev),encoding="utf-8")
+        search.append({"title":title,"path":path,"url":url(path),"text":raw})
     return search
 
 tracked_images=[]
-def build(output,binary=None,wasm=None,three=None):
+def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     global tracked_images
     output=output.resolve()
     landing(output)
@@ -137,6 +141,15 @@ def build(output,binary=None,wasm=None,three=None):
     for name in ("portal.css","portal.js","image-unavailable.svg"):
         shutil.copyfile(ROOT/"site"/name,output/name)
     search=render_documents(output,rev,paths)
+    candidate=json.loads((ROOT/'docs/requirements-v2/CANDIDATE.json').read_text(encoding='utf-8'))
+    historical_rev=candidate['published_predecessor']
+    if not re.fullmatch(r'[a-f0-9]{40}',historical_rev):raise ValueError('invalid published revision')
+    historical=[]
+    if subprocess.run(['git','cat-file','-e',historical_rev+'^{commit}'],cwd=ROOT,capture_output=True).returncode==0:
+        history_paths=[p for p in git('ls-tree','-r','--name-only',historical_rev).splitlines() if p.endswith('.md')]
+        historical=render_documents(output,historical_rev,history_paths,historical=True)
+    history_links='<p>Historical checkout unavailable in this shallow clone.</p>' if not historical else '<ul>'+''.join('<li>'+link(d['url'],d['title'])+' · '+esc(d['path'])+'</li>' for d in historical)+'</ul>'
+    search.extend([{**r,'title':'Historical 1.1.0 — '+r['title']} for r in historical])
     from zonal_graph import resolve
     fixture=runpy.run_path(str(ROOT/'tests/test_zonal_graph.py'))['fixture']
     writejson(output/'architecture.json',{key:resolve(*fixture(distributed)) for key,distributed in [('local',False),('zonal',True)]})
@@ -149,7 +162,12 @@ def build(output,binary=None,wasm=None,three=None):
     for r in requirements:
         search.append({"title":r["Requirement_ID"],"path":"Requirements","url":"requirements.html?q="+quote(r["Requirement_ID"]),"text":" ".join(r.values())})
     writejson(output/"search.json",search)
-    records={};metrics=None
+    records={};metrics=None;comparison=None
+    if provider_inputs:
+        if not binary:raise ValueError('provider comparison requires host recording')
+        comparison=collect(hosts(provider_inputs/'combined-native'),{k:provider_inputs/('combined-'+k) for k in KINDS})
+        if comparison['source_commit']!=rev or not comparison['all_present']:raise ValueError('provider evidence revision or completeness mismatch')
+        writejson(output/'evidence'/'provider-comparison.json',comparison)
     if binary:
         for scenario in SCENARIOS:
             rec=run(binary,scenario)
@@ -159,6 +177,10 @@ def build(output,binary=None,wasm=None,three=None):
         metrics=measure(binary,repetitions=20)
         if metrics["source_commit"]!=rev:raise ValueError("measurement revision mismatch")
         writejson(output/"evidence"/"host-measurement.json",metrics)
+    if comparison:
+        # Compare actual host execution to the retained same-revision oracle records, not binary hashes across builds.
+        for scenario,record in records.items():
+            if record['frames']!=hosts(provider_inputs/'combined-native')[scenario]['frames']:raise ValueError('Pages host/provider frame mismatch')
     if wasm:shutil.copyfile(wasm,output/"controller.wasm")
     # Use the original reference viewer, with same-origin recorded inputs; public page has no native service.
     if three and records:
@@ -178,6 +200,12 @@ def build(output,binary=None,wasm=None,three=None):
         manifest["artifacts"].append({"path":path.relative_to(output).as_posix(),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
     if wasm:manifest["artifacts"].append({"path":"controller.wasm","sha256":hashlib.sha256((output/"controller.wasm").read_bytes()).hexdigest()})
     writejson(output/"evidence-manifest.json",manifest)
+    provider_rows=[]
+    for key,label,wf in [('native','Zephyr native_sim','native-replay.yml'),('qemu','QEMU','qemu-reference.yml'),('renode','Renode','renode-reference.yml'),('silkit','SIL Kit','silkit-reference.yml')]:
+        state=comparison['providers'][key]['status'] if comparison else 'NOT PUBLISHED HERE'
+        provider_rows.append([esc(label),esc(state),link(REPO+'/actions/workflows/'+wf,'Inspect workflow')])
+    provider_detail=('<p>'+link('evidence/provider-comparison.json','Download verified provider inventory')+'</p><p>Four providers matched the same logical frame oracle on this exact revision; no physical equivalence or qualification.</p>') if comparison else '<p>Run the optional same-revision provider publication workflow; missing evidence remains explicit.</p>'
+    frame_table=table(['Scenario','Step','Temperature (m°C)','Demand (‰)','Fault'],[[esc(s),esc(f['generation']),esc(f['temperature_mc']),esc(f['simulated_demand_permille']),esc(f['fault'])] for s,r in records.items() for f in r['frames']]) if records else ''
     pages={
       "platform.html":("Platform",'<p class="lede-dark">Portable automotive function logic, explicit composition, native execution, observation and evidence — not a new operating system.</p>'+docs_list([p for p in paths if p in ["docs/architecture.md","docs/composition.md","docs/contracts.md","docs/delivery.md","docs/service-lifecycle.md","docs/feature-isolation.md","docs/component-exchange.md"]])),
       "architecture.html":("Architecture explorer",'<p>Explore a declared synthetic allocation. The browser does not generate native configuration or authorize deployment.</p><label>Layout <select id="layout"><option value="local">Single node</option><option value="zonal">Two zones</option></select></label><label>Component <select id="component"><option>sensor</option><option>observer</option></select></label><div id="graph" class="diagram" aria-live="polite"></div><pre id="allocation"></pre>'+docs_list(["docs/zonal-graph.md","docs/architecture.md","docs/observation-link.md"])),
@@ -185,13 +213,13 @@ def build(output,binary=None,wasm=None,three=None):
       "requirements.html":("Requirements explorer",'<p>Candidate 2.0.0 is not frozen. Published 1.1.0 remains authoritative. Mapping is not acceptance.</p><p>'+esc(counts)+' · '+link("requirements.json","Download revision-specific data")+'</p><label>Filter by ID, text, domain, need or source path <input id="req-query" type="search"></label><label>Mapping <select id="req-status"><option value="">All</option><option>CANDIDATE_PARTIAL</option><option>UNMAPPED</option></select></label><p id="req-count" role="status"></p><div id="req-results"></div>'),
       "evidence.html":("Evidence and provider comparison",'<p>Artifacts published here are from this checkout; missing independent provider artifacts are not inferred from workflow names.</p>'+table(["Provider","Evidence on this page","Workflow / guide"],[
       ["Host C","Four oracle-checked recordings" if records else "NOT PUBLISHED",link(doc_url("docs/reference-lab.md"),"Reference lab")],
-      *[[esc(p),"NOT PUBLISHED HERE",link(REPO+"/actions/workflows/"+f,"Inspect workflow")] for p,f in [("Zephyr native_sim","native-replay.yml"),("QEMU","qemu-reference.yml"),("Renode","renode-reference.yml"),("SIL Kit","silkit-reference.yml")]]])+ '<h2>Recorded artifacts</h2><ul>'+''.join('<li>'+link("evidence/"+s+".json",s)+'</li>' for s in records)+'</ul><p>'+link("evidence-manifest.json","SHA-256 manifest")+'</p>'+docs_list(["docs/provider-inventory.md","docs/combined-provider.md","docs/quality.md","docs/scoped-evidence.md"])),
+      *provider_rows ])+provider_detail+'<h2>Actual host logical observations</h2>'+frame_table+'<h2>Recorded artifacts</h2><ul>'+''.join('<li>'+link("evidence/"+s+".json",s)+'</li>' for s in records)+'</ul><p>'+link("evidence-manifest.json","SHA-256 manifest")+'</p>'+docs_list(["docs/provider-inventory.md","docs/combined-provider.md","docs/quality.md","docs/scoped-evidence.md"])),
       "hardware.html":("Hardware compatibility",'<p>Build candidates only. Physical execution NOT RUN; no wiring, calibrated timing or admission implied.</p><label>Filter hardware <input id="hardware-query" type="search"></label><div id="hardware">'+table(["Board","Vendor","ISA","Scope"],[["nucleo_f446re","STMicroelectronics","Arm Cortex-M4","BUILD_ONLY"],["frdm_k64f","NXP","Arm Cortex-M4","BUILD_ONLY"]])+'</div>'+docs_list(["docs/physical-build-candidates.md","docs/native-build-facts.md"])),
       "benchmarks.html":("Benchmarks and evaluation",'<p>Exploratory Linux host-process measurement; includes process startup, git and validation. Not MCU WCET or competitive superiority.</p>'+ (table(["Metric","Observed value"],[[esc(k),esc(metrics[k])] for k in ("repetitions","min_ns","median_ns","p95_nearest_rank_ns","max_observed_ns","misses","executable_file_bytes")])+'<p>'+link("evidence/host-measurement.json","Raw measurements and environment")+'</p>' if metrics else '<p>No measurement published in this build.</p>')+docs_list(["docs/host-measurement.md","docs/evaluation.md"])),
       "documentation.html":("Documentation and API",'<p>All tracked Markdown documents rendered at this revision. '+link("search.html","Search full text")+'</p><h2>Public C API — exact header</h2><pre><code>'+esc((ROOT/"include/zarc/control.h").read_text())+'</code></pre><p>'+link(source(rev,"include/zarc/control.h"),"Header source")+'</p><h2>Document library</h2>'+docs_list(paths)),
       "roadmap.html":("Roadmap and open gates",'<p>Current register: '+esc(counts)+'. Independent acceptance remains distinct.</p>'+docs_list(["docs/remaining-work.md","docs/workstream-inventory.md","docs/requirements-v2/FREEZE-GATES.md","docs/review-readiness.md"])),
       "research.html":("Research and case studies",'<p>Reference investigations, not independently accepted product claims.</p>'+docs_list(["docs/demo.md","docs/chrono-controller-loop.md","docs/fmi-reference.md","docs/diagnostic-observation.md","docs/incident-coordination.md","docs/evaluation.md","docs/vss-plant.md"])),
-      "releases.html":("Revisions and requirements versions",'<p>Current documentation checkout '+link(REPO+"/commit/"+rev,rev)+'</p><p>'+link(REPO+"/releases","Repository releases")+' · '+link(REPO+"/tags","Immutable tagged history")+'</p><p>Requirements 1.1.0 authoritative; 2.0.0 preparation not frozen. Historical site snapshots are not yet hosted independently.</p>'+docs_list(["requirements/README.md","docs/requirements-v2/REQUIREMENTS-MODEL.md"])),
+      "releases.html":("Revisions and requirements versions",'<p>Current documentation checkout '+link(REPO+"/commit/"+rev,rev)+'</p><p>'+link(REPO+"/releases","Repository releases")+' · '+link(REPO+"/tags","Immutable tagged history")+'</p><p>Requirements 1.1.0 authoritative; 2.0.0 preparation not frozen. Historical documents below are rendered from the published predecessor, not mixed with candidate content.</p><h2>Published 1.1.0 historical documents</h2>'+history_links+docs_list(["requirements/README.md","docs/requirements-v2/REQUIREMENTS-MODEL.md"])),
       "evaluators.html":("Evaluator summaries",'<h2>English</h2><p>ZARC investigates reduction of duplicated automotive integration work through explicit contracts, native execution, reproducible observations and traceable evidence. The current demonstration is a benign thermal reference, not a production vehicle or safety-qualified system. Independent review, physical verification and comparative benefit remain open.</p><section lang="de"><h2>Deutsch</h2><p>ZARC untersucht, wie sich doppelte Integrationsarbeit in der Fahrzeugsoftware durch explizite Schnittstellenverträge, native Ausführung, reproduzierbare Beobachtungen und nachvollziehbare Nachweise reduzieren lässt. Die aktuelle Demonstration ist ein synthetisches thermisches Referenzexperiment, kein Serienfahrzeug und kein sicherheitsqualifiziertes System. Unabhängige Prüfung, physische Verifikation und vergleichender Nutzennachweis stehen noch aus.</p></section>'+docs_list(["docs/evaluation.md","docs/assurance.md"])),
       "search.html":("Full-text search",'<label>Search documents and requirements <input id="search-query" type="search"></label><p id="search-count" role="status"></p><div id="search-results"></div>'),
       "about.html":("About and project domain",'<p>MIT-licensed open engineering foundation. A custom domain could improve discoverability but requires owner-approved registration, DNS verification, HTTPS and renewal responsibility. No domain is registered or configured by this build.</p>'+docs_list(["CONTRIBUTING.md","SECURITY.md","THIRD_PARTY_NOTICES.md"]))}
@@ -207,6 +235,18 @@ def build(output,binary=None,wasm=None,three=None):
         h=h.replace(REPO+"/blob/main/"+path,doc_url(path))
     h=h.replace('Canonical engineering guides remain in the repository.','Canonical engineering guides are rendered locally from the exact checkout.')
     (output/"index.html").write_text(h,encoding="utf-8")
+    # Validate generated local links and actual fragment targets across all HTML pages.
+    html_files=list(output.rglob('*.html'))
+    parsers={}
+    for file in html_files:
+        parser=Links();parser.feed(file.read_text(encoding='utf-8'));parsers[file.resolve()]=parser
+    for file,parser in parsers.items():
+        for href in parser.links:
+            u=urlsplit(href)
+            if u.scheme or u.netloc:continue
+            target=(file.parent/unquote(u.path)).resolve() if u.path else file
+            if not target.is_relative_to(output) or not target.exists():raise ValueError(f'generated missing link: {file.name}: {href}')
+            if u.fragment and target in parsers and unquote(u.fragment) not in parsers[target].ids:raise ValueError(f'generated missing fragment: {file.name}: {href}')
     print("Portal built:",len(paths),"documents,",len(requirements),"requirements,",len(records),"recordings")
 
 if __name__=="__main__":
@@ -215,5 +255,6 @@ if __name__=="__main__":
     p.add_argument("--binary",type=Path)
     p.add_argument("--wasm",type=Path)
     p.add_argument("--three",type=Path)
+    p.add_argument("--provider-inputs",type=Path)
     a=p.parse_args()
-    build(a.output,a.binary,a.wasm,a.three)
+    build(a.output,a.binary,a.wasm,a.three,a.provider_inputs)

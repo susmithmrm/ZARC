@@ -12,7 +12,7 @@ try{
   const inventory=JSON.parse(await readFile(resolve(dir,"requirements.json"),"utf8"));
   assert.equal(inventory.source_commit,manifest.source_commit);
   assert.ok(inventory.rows.length>0);
-  assert.equal(manifest.artifacts.length,6);
+  assert.ok([6,7].includes(manifest.artifacts.length));
   for(const entry of manifest.artifacts){
     const {createHash}=await import("node:crypto");
     assert.equal(createHash("sha256").update(await readFile(resolve(dir,entry.path))).digest("hex"),entry.sha256);
@@ -65,10 +65,11 @@ try{
   await p.selectOption("#sample","invalid");
   await p.waitForFunction(()=>document.getElementById("identity").textContent.includes("Scenario: invalid"));
   assert.equal(await p.locator("#live-start").isVisible(),false);
+  const ap=await browser.newPage({viewport:{width:360,height:800},bypassCSP:true});
   for(const route of ["requirements","architecture","laboratory","search","documentation","evaluators"]){
-    await p.goto(base+route+".html");
-    await p.addScriptTag({path:axe});
-    const result=await p.evaluate(async()=>window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
+    await ap.goto(base+route+".html");
+    await ap.addScriptTag({path:axe});
+    const result=await ap.evaluate(async()=>window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
     assert.deepEqual(result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),[],"accessibility "+route);
   }
   assert.deepEqual(errors,[]);

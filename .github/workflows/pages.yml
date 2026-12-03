@@ -7,15 +7,43 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      include_providers:
+        description: Run and publish all four exact-revision virtual provider comparisons
+        type: boolean
+        default: true
 permissions:
   contents: read
 jobs:
+  native:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    uses: ./.github/workflows/native-replay.yml
+    with:
+      combined: true
+  qemu:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    uses: ./.github/workflows/qemu-reference.yml
+    with:
+      combined: true
+  renode:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    uses: ./.github/workflows/renode-reference.yml
+    with:
+      combined: true
+  silkit:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    uses: ./.github/workflows/silkit-reference.yml
+    with:
+      combined: true
   build:
+    needs: [native, qemu, renode, silkit]
+    if: always() && !cancelled() && ((github.event_name != 'workflow_dispatch' || !inputs.include_providers) || (needs.native.result == 'success' && needs.qemu.result == 'success' && needs.renode.result == 'success' && needs.silkit.result == 'success'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Build native reference and browser module
         run: |
           python -m pip install -r site/requirements.txt
@@ -27,8 +55,17 @@ jobs:
       - name: Install pinned browser dependencies
         working-directory: lab/twin
         run: npm install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false axe-core@4.10.3
+      - name: Retrieve same-run provider inputs
+        if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: combined-*
+          path: build/provider-inputs
       - name: Build revision-specific public portal
-        run: python tools/build_portal.py --output build/pages --binary build/zarc_record --wasm build/controller.wasm --three lab/twin/node_modules/three
+        run: |
+          args=()
+          if [ -d build/provider-inputs ]; then args+=(--provider-inputs build/provider-inputs); fi
+          python tools/build_portal.py --output build/pages --binary build/zarc_record --wasm build/controller.wasm --three lab/twin/node_modules/three "${args[@]}"
       - name: Browser layout and navigation checks
         working-directory: lab/twin
         run: |
@@ -67,6 +104,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Reject stale deployment
+        run: test "$(git ls-remote https://github.com/zarc-labs/ZARC.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - name: Deploy static site
         id: deployment

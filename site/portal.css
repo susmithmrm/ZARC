@@ -36,3 +36,7 @@
 .diagram .zone{background:#fff;border:2px solid #07665e;padding:1rem;border-radius:.5rem;min-width:9rem}
 .diagram .route{font-weight:700;color:#07665e}
 @media(max-width:600px){.portal-nav{gap:.15rem .75rem}.portal-main .req-item dl{display:block}.portal-main .req-item dt{font-weight:bold;margin-top:.7rem}.portal-main .req-item dd{margin-bottom:.4rem}}
+
+.topbar .portal-nav a{color:#075657}
+.portal-main h1,.portal-main h2{max-width:none;overflow-wrap:anywhere}
+.portal-main .diagram h3{margin-top:0}
