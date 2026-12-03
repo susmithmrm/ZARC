@@ -4,7 +4,7 @@ name: SIL Kit recorded observation transport
 on:
   pull_request:
     branches: [main]
-    paths: ['lab/silkit/**','tools/silkit_reference.py','tools/silkit_coordinated.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
+    paths: ['lab/silkit/**','tools/silkit_reference.py','tools/silkit_coordinated.py','tools/seeded_reference.py','tools/seeded_native.py','tests/test_seeded_silkit.py','tools/lab_recording.py','examples/thermal/**','src/**','include/**','.github/workflows/silkit-reference.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -53,6 +53,20 @@ jobs:
           test -x "$REGISTRY" && test -x "$CONTROLLER"
           export LD_LIBRARY_PATH="$RUNNER_TEMP/silkit-install/lib:$RUNNER_TEMP/silkit-install/lib64"
           python tools/silkit_coordinated.py "$REGISTRY" "$CONTROLLER" build/silkit/zarc_silkit_coordinated build/zarc_record build/silkit-coordinated-evidence
+      - name: Execute seeded coordinated sensor and ECU twice for every combination
+        if: ${{ inputs.combined != true }}
+        run: |
+          REGISTRY="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-registry -print -quit)"
+          CONTROLLER="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-system-controller -print -quit)"
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/silkit-install/lib:$RUNNER_TEMP/silkit-install/lib64"
+          python tests/test_seeded_silkit.py build/zarc_seeded
+          python tools/silkit_coordinated.py "$REGISTRY" "$CONTROLLER" build/silkit/zarc_silkit_coordinated build/zarc_seeded build/silkit-seeded-evidence --seeded
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ inputs.combined != true }}
+        with:
+          name: seeded-silkit-evidence
+          path: build/silkit-seeded-evidence/
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
