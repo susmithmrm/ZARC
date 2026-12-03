@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Review exact optional GraphML dependency introduction
+on:
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'tools/graphml_dependency_review.py'
+      - 'tests/test_graphml_dependency_review.py'
+      - 'tests/trace_graphml-requirements.txt'
+      - '.github/workflows/graphml-dependency-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python tests/test_graphml_dependency_review.py
+          python -m venv "$RUNNER_TEMP/graphml-review"
+          PYTHON="$RUNNER_TEMP/graphml-review/bin/python"
+          WHEELS="$RUNNER_TEMP/graphml-review-wheels"
+          LOCK=tests/trace_graphml-requirements.txt
+          "$PYTHON" -m pip download --only-binary=:all: --require-hashes --no-deps -r "$LOCK" -d "$WHEELS"
+          "$PYTHON" -m pip install --no-index --no-deps --require-hashes -r "$LOCK" --find-links "$WHEELS"
+          OUT=build/graphml-dependency-review
+          mkdir -p "$OUT"
+          "$PYTHON" tests/trace_graphml_roundtrip.py fixture . "$OUT/source.json"
+          "$PYTHON" tools/trace_graphml_exchange.py export "$OUT/source.json" "$OUT/from-zarc.graphml"
+          "$PYTHON" tests/trace_graphml_roundtrip.py exchange "$OUT/source.json" "$OUT/from-zarc.graphml" "$OUT/from-networkx.graphml"
+          "$PYTHON" tools/trace_graphml_exchange.py import "$OUT/from-networkx.graphml" "$OUT/imported.json"
+          "$PYTHON" tests/trace_graphml_roundtrip.py verify "$OUT/source.json" "$OUT/imported.json" "$OUT/exchange.json"
+          "$PYTHON" tools/graphml_dependency_review.py "$WHEELS"/networkx-*.whl "$OUT/exchange.json" > "$OUT/review.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-graphml-dependency-review
+          path: build/graphml-dependency-review/
+          if-no-files-found: error

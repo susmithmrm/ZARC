@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Actual host service inventory reconciliation
+on:
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'tools/service_installed_inventory.py'
+      - 'tests/test_service_installed_inventory.py'
+      - '.github/workflows/service-installed-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python tests/test_service_installed_inventory.py
+          mkdir -p build/service-inventory
+          python tools/service_installed_inventory.py > build/service-inventory/result.json
+          python - <<'PY'
+          import json, os
+          with open("build/service-inventory/result.json") as f: r=json.load(f)
+          assert r["source_commit"] == os.environ["GITHUB_SHA"]
+          stages = r["stages"]
+          assert [s["disposition"] for s in stages] == [
+              "MATCHED_FIXTURE", "UNRESOLVED", "UNRESOLVED", "MATCHED_FIXTURE"]
+          assert [stages[i]["actual_replay"]["scenario_from_installed_configuration"] for i in [0,3]] == ["nominal", "stale"]
+          assert r["physical_service"] == "NOT RUN" and r["release_inventory_approval"] == "OPEN"
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: actual-host-service-inventory
+          path: build/service-inventory/result.json
+          if-no-files-found: error

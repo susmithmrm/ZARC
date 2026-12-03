@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Native lifecycle ownership matrix
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ports/zephyr/lifecycle_authority/**','docs/native-lifecycle-authority.md','.github/workflows/native-lifecycle-authority.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-multilib g++-multilib device-tree-compiler gperf python3-venv
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          echo "$RUNNER_TEMP/zephyr-venv/bin" >> "$GITHUB_PATH"
+      - name: Resolve Zephyr reference
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build/lifecycle-authority-evidence"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/build/lifecycle-authority-evidence/source.txt"
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update --narrow
+          west zephyr-export
+          pip install -r zephyr/scripts/requirements.txt
+          git -C zephyr rev-parse HEAD > "$GITHUB_WORKSPACE/build/lifecycle-authority-evidence/zephyr.txt"
+          west manifest --freeze --active-only > "$GITHUB_WORKSPACE/build/lifecycle-authority-evidence/zephyr-frozen.yml"
+      - name: Build and verify actual Zephyr runtime
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: |
+          set -o pipefail
+          d="$GITHUB_WORKSPACE/build/lifecycle-authority-evidence"
+          west build -b native_sim/native/64 -d "$RUNNER_TEMP/lifecycle-authority-build" "$GITHUB_WORKSPACE/ports/zephyr/lifecycle_authority" 2>&1 | tee "$d/build.txt"
+          cp "$RUNNER_TEMP/lifecycle-authority-build/zephyr/.config" "$d/native.config"
+          cd "$RUNNER_TEMP/lifecycle-authority-build/zephyr"
+          sha256sum zephyr.exe > "$d/binary.sha256"
+          timeout 30s ./zephyr.exe 2>&1 | tee "$d/run.txt"
+          test "$(grep -cF 'ZARC_AUTHORITY_OK domains=4 owner_admitted=4 cross_refused=12 vm_cycle=1 untouched=3' "$d/run.txt")" -eq 1
+          grep -F 'PROJECT EXECUTION SUCCESSFUL' "$d/run.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-lifecycle-authority-evidence
+          path: build/lifecycle-authority-evidence/
+          if-no-files-found: warn
