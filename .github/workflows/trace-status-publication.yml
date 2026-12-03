@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Candidate trace status publication
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/requirements-v2/Z12.csv'
+      - 'requirements/CURRENT-IMPLEMENTATION.csv'
+      - 'tools/trace_status_publication.py'
+      - 'tests/test_trace_status_publication.py'
+      - '.github/workflows/trace-status-publication.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_trace_status_publication.py
+          mkdir -p build/trace-status
+          python tools/trace_status_publication.py --commit "$(git rev-parse HEAD)" > build/trace-status/trace.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-trace-status
+          path: build/trace-status/trace.json
+          if-no-files-found: error
