@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Host codec tool inventory
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/codec_tool_inventory.py'
+      - 'tests/test_codec_tool_inventory.py'
+      - 'docs/codec-tool-confidence.md'
+      - 'src/control.c'
+      - 'src/observation_codec.c'
+      - 'include/zarc/**'
+      - 'tests/observation_codec_test.c'
+      - 'CMakeLists.txt'
+      - '.github/workflows/codec-tool-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_codec_tool_inventory.py
+          cmake -S . -B build/codec-confidence -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+          cmake --build build/codec-confidence --target zarc_codec_tests
+          mkdir -p build/codec-tool-evidence
+          python tools/codec_tool_inventory.py build/codec-confidence/CMakeCache.txt "$CC" > build/codec-tool-evidence/inventory.json
+          ctest --test-dir build/codec-confidence -R '^observation_codec_contract$' --no-tests=error --output-on-failure --output-junit "$PWD/build/codec-tool-evidence/ctest.xml"
+          sha256sum build/codec-confidence/zarc_codec_tests > build/codec-tool-evidence/binary.sha256
+          cp build/codec-confidence/CMakeCache.txt build/codec-tool-evidence/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: codec-tool-evidence-${{ matrix.compiler }}
+          path: build/codec-tool-evidence/
+          if-no-files-found: error
