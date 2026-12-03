@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Thermal handoff fixture
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/thermal-relocation-fixture.yml'
+      - 'examples/thermal/relocation_fixture.*'
+      - 'examples/thermal/reference_scenario.h'
+      - 'tests/relocation_fixture_test.c'
+      - 'src/control.c'
+      - 'include/zarc/control.h'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      COMPILER: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p build/thermal-handoff
+          "$COMPILER" -std=c99 -pedantic -Wall -Wextra -Werror -O2 \
+            -Iinclude -Iexamples/thermal src/control.c examples/thermal/relocation_fixture.c \
+            tests/relocation_fixture_test.c -o build/thermal-handoff-test
+          build/thermal-handoff-test > build/thermal-handoff/result.json
+          "$COMPILER" --version > build/thermal-handoff/compiler.txt
+          git rev-parse HEAD > build/thermal-handoff/source-commit.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: thermal-handoff-${{ matrix.compiler }}
+          path: build/thermal-handoff/
+          if-no-files-found: error
