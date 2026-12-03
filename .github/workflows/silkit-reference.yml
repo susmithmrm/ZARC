@@ -11,6 +11,9 @@ on:
       combined:
         type: boolean
         default: false
+      seeded:
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -54,7 +57,7 @@ jobs:
           export LD_LIBRARY_PATH="$RUNNER_TEMP/silkit-install/lib:$RUNNER_TEMP/silkit-install/lib64"
           python tools/silkit_coordinated.py "$REGISTRY" "$CONTROLLER" build/silkit/zarc_silkit_coordinated build/zarc_record build/silkit-coordinated-evidence
       - name: Execute seeded coordinated sensor and ECU twice for every combination
-        if: ${{ inputs.combined != true }}
+        if: ${{ inputs.combined != true || inputs.seeded == true }}
         run: |
           REGISTRY="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-registry -print -quit)"
           CONTROLLER="$(find "$RUNNER_TEMP/silkit-install" -type f -name sil-kit-system-controller -print -quit)"
@@ -62,7 +65,7 @@ jobs:
           python tests/test_seeded_silkit.py build/zarc_seeded
           python tools/silkit_coordinated.py "$REGISTRY" "$CONTROLLER" build/silkit/zarc_silkit_coordinated build/zarc_seeded build/silkit-seeded-evidence --seeded
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ inputs.combined != true }}
+        if: ${{ inputs.combined != true || inputs.seeded == true }}
         with:
           name: seeded-silkit-evidence
           path: build/silkit-seeded-evidence/
