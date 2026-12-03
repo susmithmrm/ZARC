@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Historical candidate public target matrix
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/public_target_maturity.py
+      - tests/test_public_target_maturity.py
+      - examples/thermal/historical-build-maturity.json
+      - docs/public-target-maturity.md
+      - .github/workflows/public-target-maturity.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tests/test_public_target_maturity.py
+          mkdir -p build/public-target-maturity
+          python3 tools/public_target_maturity.py examples/thermal/historical-build-maturity.json --evidence-revision 22ef26fa580cc8f815aa0c1dae36c76685cd82a7 > build/public-target-maturity/matrix.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: historical-candidate-public-target-matrix
+          path: build/public-target-maturity/
+          if-no-files-found: error
