@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Resolved two-board UART pin evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/board-console-pin-evidence.yml'
+      - '.github/workflows/physical-build-matrix.yml'
+      - 'tools/board_console_pin_evidence.py'
+      - 'tools/build_provenance_manifest.py'
+      - 'tests/test_board_console_pin_evidence.py'
+      - 'ports/zephyr/replay/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  builds:
+    uses: ./.github/workflows/physical-build-matrix.yml
+  verify:
+    needs: builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: build-only-*
+          path: build/board-inputs
+      - run: |
+          python tests/test_board_console_pin_evidence.py -v
+          mkdir -p build/board-pin-evidence
+          python tools/board_console_pin_evidence.py build/board-inputs "$GITHUB_SHA" > build/board-pin-evidence/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: board-console-pin-evidence
+          path: build/board-pin-evidence/
+          if-no-files-found: error
