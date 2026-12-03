@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="title description">
+<title id="title">Conceptual ZARC engineering vehicle context</title><desc id="description">An illustrative top-down vehicle connected to virtual execution and evidence, not actual component placement or wiring.</desc>
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#264953" stroke-width="1"/></pattern></defs>
+<rect width="640" height="300" rx="14" fill="#102b37"/><rect width="640" height="300" rx="14" fill="url(#grid)"/>
+<g fill="#203f4b" stroke="#82e2d2" stroke-width="2">
+<path d="M276 22 Q320 7 364 22 L385 75 L385 229 Q376 280 320 283 Q264 280 255 229 L255 75Z"/>
+<path d="M275 89 Q320 64 365 89 L357 119H283Z" fill="#2c5361"/>
+<path d="M282 204H358L366 237Q320 261 274 237Z" fill="#2c5361"/>
+</g>
+<g fill="#637f88"><rect x="244" y="65" width="13" height="43" rx="4"/><rect x="383" y="65" width="13" height="43" rx="4"/><rect x="244" y="207" width="13" height="43" rx="4"/><rect x="383" y="207" width="13" height="43" rx="4"/></g>
+<g stroke="#82e2d2" fill="none" stroke-width="2" stroke-dasharray="6 5"><path d="M282 55L320 150L358 55M282 249L320 150L358 249M320 150H136M320 150H504"/></g>
+<g fill="#19665e" stroke="#9cf1df" stroke-width="2"><rect x="274" y="47" width="16" height="16" rx="3"/><rect x="350" y="47" width="16" height="16" rx="3"/><rect x="274" y="241" width="16" height="16" rx="3"/><rect x="350" y="241" width="16" height="16" rx="3"/><rect x="294" y="132" width="52" height="36" rx="6"/></g>
+<g fill="#183d48" stroke="#5b8890"><rect x="20" y="116" width="150" height="68" rx="8"/><rect x="470" y="116" width="150" height="68" rx="8"/></g>
+<g text-anchor="middle" font-family="system-ui,sans-serif" fill="#e1f4f3" font-size="16"><text x="95" y="143">Virtual lab</text><text x="95" y="164" fill="#9cf1df" font-size="13">Execution</text><text x="545" y="143">Evidence</text><text x="545" y="164" fill="#9cf1df" font-size="13">Traceability</text><text x="320" y="155" font-size="12">Logic</text></g>
+</svg>
