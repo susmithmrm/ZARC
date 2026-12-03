@@ -16,11 +16,22 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python tools/build_pages.py --output build/pages
+      - name: Build native reference and browser module
+        run: |
+          python -m pip install -r site/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          /usr/bin/clang --target=wasm32 -fuse-ld=lld -O2 -ffreestanding -nostdlib -Iinclude src/control.c site/wasm_bridge.c -Wl,--no-entry -Wl,--export=zarc_reset -Wl,--export=zarc_step -o build/controller.wasm
+      - name: Install pinned browser dependencies
+        working-directory: lab/twin
+        run: npm install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false axe-core@4.10.3
+      - name: Build revision-specific public portal
+        run: python tools/build_portal.py --output build/pages --binary build/zarc_record --wasm build/controller.wasm --three lab/twin/node_modules/three
       - name: Browser layout and navigation checks
         working-directory: lab/twin
         run: |
-          npm install --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
           python -m http.server 8760 --bind 127.0.0.1 --directory ../../build/pages > /tmp/zarc-pages.log 2>&1 &
           SERVER_PID=$!
@@ -30,6 +41,7 @@ jobs:
             sleep 0.5
           done
           node pages-test.js
+          node pages-portal-test.js
       - name: Retain website screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
