@@ -34,7 +34,7 @@ The [public engineering portal](https://zarc-labs.github.io/ZARC/) renders this 
 | Recording exchange and independent virtual participants | [SIL Kit exchange](silkit-reference.md) · [Coordinated SIL Kit](silkit-coordinated.md) |
 | Shared workflow and artifact reconciliation | [Combined provider execution](combined-provider.md) · [Provider inventory](provider-inventory.md) |
 | Deterministic input variation and local session semantics | [Seeded scenarios and epochs](seeded-epoch.md) · [Native seeded scenarios](seeded-native.md) |
-| Host timing samples and line/branch coverage | [Host measurement](host-measurement.md) |
+| Host timing samples and line/branch coverage | [Host measurement](host-measurement.md) · [Feature cost](feature-cost.md) |
 
 ## 03 · Observe and model
 
@@ -63,6 +63,7 @@ The [public engineering portal](https://zarc-labs.github.io/ZARC/) renders this 
 | Provenance and review preparation | [Integration](integration.md) · [Review readiness](review-readiness.md) |
 | Physical target preparation | [Build candidates](physical-build-candidates.md) · [Native build facts](native-build-facts.md) |
 | Zonal allocations | [Zonal graph](zonal-graph.md) |
+| Transactional observation persistence | [Observation store](observation-store.md) |
 | Service lifecycle and diagnostic observation | [Lifecycle](service-lifecycle.md) · [Diagnostics](diagnostic-observation.md) |
 | Public website and domain evaluation | [Portal build](../site/README.md) · [Domain decision](website-domain.md) |
 | Contribution and disclosure | [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) |

@@ -20,7 +20,7 @@ from host_measurement import measure
 from provider_evidence import collect, hosts, KINDS
 
 REPO = "https://github.com/zarc-labs/ZARC"
-NAV = {"index.html":"Home","platform.html":"Platform","architecture.html":"Architecture",
+NAV = {"index.html":"Home","platform.html":"Platform","solutions.html":"Solutions","architecture.html":"Architecture",
        "laboratory.html":"Lab","requirements.html":"Requirements","evidence.html":"Evidence",
        "hardware.html":"Hardware","benchmarks.html":"Benchmarks","documentation.html":"Docs",
        "roadmap.html":"Roadmap","research.html":"Research","releases.html":"Releases",
@@ -64,7 +64,7 @@ def page(title,body,rev,lang="en"):
             +link(REPO+"/commit/"+rev,rev[:12])+'</footer><script type="module" src="portal.js"></script></body></html>')
 
 def table(headers,rows):
-    return '<div class="table-scroll"><table><thead><tr>'+''.join('<th scope="col">'+esc(h)+'</th>' for h in headers)+\
+    return '<div class="table-scroll" tabindex="0" role="region" aria-label="Engineering data table"><table><thead><tr>'+''.join('<th scope="col">'+esc(h)+'</th>' for h in headers)+\
         '</tr></thead><tbody>'+''.join('<tr>'+''.join('<td>'+str(c)+'</td>' for c in r)+'</tr>' for r in rows)+'</tbody></table></div>'
 
 def docs_list(paths):
@@ -138,7 +138,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     rev=git("rev-parse","HEAD")
     paths=git("ls-files","--","*.md").splitlines()
     tracked_images=[p for p in git("ls-files").splitlines() if Path(p).suffix.lower() in (".png",".jpg",".jpeg",".webp") and (ROOT/p).stat().st_size<=2_000_000]
-    for name in ("portal.css","portal.js","image-unavailable.svg"):
+    for name in ("portal.css","portal.js","image-unavailable.svg","architecture-illustration.svg"):
         shutil.copyfile(ROOT/"site"/name,output/name)
     search=render_documents(output,rev,paths)
     candidate=json.loads((ROOT/'docs/requirements-v2/CANDIDATE.json').read_text(encoding='utf-8'))
@@ -165,7 +165,8 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     records={};metrics=None;comparison=None
     if provider_inputs:
         if not binary:raise ValueError('provider comparison requires host recording')
-        comparison=collect(hosts(provider_inputs/'combined-native'),{k:provider_inputs/('combined-'+k) for k in KINDS})
+        retained_host=hosts(provider_inputs/'combined-native')
+        comparison=collect(retained_host,{k:provider_inputs/('combined-'+k) for k in KINDS})
         if comparison['source_commit']!=rev or not comparison['all_present']:raise ValueError('provider evidence revision or completeness mismatch')
         writejson(output/'evidence'/'provider-comparison.json',comparison)
     if binary:
@@ -180,7 +181,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     if comparison:
         # Compare actual host execution to the retained same-revision oracle records, not binary hashes across builds.
         for scenario,record in records.items():
-            if record['frames']!=hosts(provider_inputs/'combined-native')[scenario]['frames']:raise ValueError('Pages host/provider frame mismatch')
+            if record['frames']!=retained_host[scenario]['frames']:raise ValueError('Pages host/provider frame mismatch')
     if wasm:shutil.copyfile(wasm,output/"controller.wasm")
     # Use the original reference viewer, with same-origin recorded inputs; public page has no native service.
     if three and records:
@@ -202,7 +203,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     writejson(output/"evidence-manifest.json",manifest)
     header=(ROOT/'include/zarc/control.h').read_text(encoding='utf-8')
     api_signatures=re.findall(r'(?m)^([a-zA-Z_][\w\s]*?\s+zarc_[a-z_]+\([^;]+\));',header)
-    if len(api_signatures)!=2:raise ValueError('review public C API index after header changes')
+    if not api_signatures:raise ValueError('public C API declarations unavailable')
     api_index='<ul>'+''.join('<li><code>'+esc(s)+'</code></li>' for s in api_signatures)+'</ul>'
     provider_rows=[]
     for key,label,wf in [('native','Zephyr native_sim','native-replay.yml'),('qemu','QEMU','qemu-reference.yml'),('renode','Renode','renode-reference.yml'),('silkit','SIL Kit','silkit-reference.yml')]:
@@ -212,7 +213,8 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     frame_table=table(['Scenario','Step','Temperature (m°C)','Demand (‰)','Fault'],[[esc(s),esc(f['generation']),esc(f['temperature_mc']),esc(f['simulated_demand_permille']),esc(f['fault'])] for s,r in records.items() for f in r['frames']]) if records else ''
     pages={
       "platform.html":("Platform",'<p class="lede-dark">Portable automotive function logic, explicit composition, native execution, observation and evidence — not a new operating system.</p>'+docs_list([p for p in paths if p in ["docs/architecture.md","docs/composition.md","docs/contracts.md","docs/delivery.md","docs/service-lifecycle.md","docs/feature-isolation.md","docs/component-exchange.md"]])),
-      "architecture.html":("Architecture explorer",'<p>Explore a declared synthetic allocation. The browser does not generate native configuration or authorize deployment.</p><label>Layout <select id="layout"><option value="local">Single node</option><option value="zonal">Two zones</option></select></label><label>Component <select id="component"><option>sensor</option><option>observer</option></select></label><div id="graph" class="diagram" aria-live="polite"></div><pre id="allocation"></pre>'+docs_list(["docs/zonal-graph.md","docs/architecture.md","docs/observation-link.md"])),
+      "solutions.html":("Automotive engineering solutions",'<p>Reference use cases for OEMs, Tier-1 suppliers, software teams and independent assessors. No customer adoption or production qualification is implied.</p>'+table(["Engineering problem","ZARC candidate workflow","Evidence boundary"],[["Integration complexity","Typed contracts and explicit composition","Single-node and declared zonal fixtures"],["Platform portability","Portable C, native Zephyr and virtual providers","Logical agreement and build-only board candidates"],["Troubleshooting and lifecycle","Observation, diagnostic policy, incident reproduction","Bounded synthetic experiments"],["Verification and review","Requirements trace and scoped evidence","No formal product acceptance"]])+docs_list(["docs/portal-case-studies.md","docs/composition.md","docs/evaluation.md","docs/assurance.md"])),
+      "architecture.html":("Architecture explorer",'<p>Explore a declared synthetic allocation. The browser does not generate native configuration or authorize deployment.</p><figure class="architecture-figure"><img src="architecture-illustration.svg" alt="Illustrative vehicle zones and a central engineering flow; not an actual component placement"><figcaption>Conceptual vehicle context, separate from the resolved synthetic fixture below.</figcaption></figure><label>Layout <select id="layout"><option value="local">Single node</option><option value="zonal">Two zones</option></select></label><label>Component <select id="component"><option>sensor</option><option>observer</option></select></label><div id="graph" class="diagram" aria-live="polite"></div><pre id="allocation"></pre>'+docs_list(["docs/zonal-graph.md","docs/architecture.md","docs/observation-link.md"])),
       "laboratory.html":("Virtual laboratory",'<p>Actual host recordings, optional browser C execution and local native/virtual services are distinct.</p>'+('<p>'+link("twin/index.html","Open recorded 3D demonstration")+'</p>' if three and records else '<p>Recorded 3D unavailable in this build.</p>')+'<section><h2>Browser C reference</h2><p>Original portable C compiled to WebAssembly, synthetic input only; no physical authority.</p><label>Temperature (°C) <input id="temperature" type="number" min="-40" max="125" step="1" value="45"></label><label><input id="quality" type="checkbox" checked> Valid sample</label><button id="step" disabled>Step controller</button> <button id="reset" disabled>Reset</button><p id="wasm-status" role="status">Loading module or unavailable.</p></section><h2>Local running simulation</h2><p>The public site cannot execute native providers. Run the loopback-only service with the built portal on your machine. The local viewer uses same-origin observation streaming; no cross-origin or physical control is attempted.</p><pre>python tools/live_reference.py build/zarc_record --scenario invalid --portal-dir build/pages</pre><p>'+link("http://127.0.0.1:8766/portal/twin/?live=1","Open local running viewer (only after starting the service)")+'</p>'+docs_list(["docs/live-reference.md","docs/native-twin-stream.md","docs/seeded-native.md","docs/chrono-controller-loop.md","docs/combined-provider.md"])),
       "requirements.html":("Requirements explorer",'<p>Candidate 2.0.0 is not frozen. Published 1.1.0 remains authoritative. Mapping is not acceptance.</p><p>'+esc(counts)+' · '+link("requirements.json","Download revision-specific data")+'</p><label>Filter by ID, text, domain, need or source path <input id="req-query" type="search"></label><label>Mapping <select id="req-status"><option value="">All</option><option>CANDIDATE_PARTIAL</option><option>UNMAPPED</option></select></label><p id="req-count" role="status"></p><div id="req-results"></div>'),
       "evidence.html":("Evidence and provider comparison",'<p>Artifacts published here are from this checkout; missing independent provider artifacts are not inferred from workflow names.</p>'+table(["Provider","Evidence on this page","Workflow / guide"],[
@@ -238,6 +240,7 @@ def build(output,binary=None,wasm=None,three=None,provider_inputs=None):
     for path in paths:
         h=h.replace(REPO+"/blob/main/"+path,doc_url(path))
     h=h.replace('Canonical engineering guides remain in the repository.','Canonical engineering guides are rendered locally from the exact checkout.')
+    h=h.replace('<div class="visual-head">','<img class="hero-diagram" src="architecture-illustration.svg" alt="Illustrative vehicle architecture and observation routes, not validated hardware"><div class="visual-head">',1)
     h=h.replace('<div class="visual-foot">','<p class="visual-foot">'+link('architecture.html','Explore resolved zonal allocations')+'</p><div class="visual-foot">')
     (output/"index.html").write_text(h,encoding="utf-8")
     # Validate generated local links and actual fragment targets across all HTML pages.

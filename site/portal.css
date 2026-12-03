@@ -43,3 +43,11 @@
 
 .portal-main{padding-block:2rem 4rem;padding-inline:clamp(1.15rem,4vw,3.5rem)}
 .hero-visual a{color:#8fe6d3}
+
+.portal-main,.portal-main li,.portal-main p,.portal-main h1,.portal-main h2,.portal-main h3{overflow-wrap:anywhere;min-width:0}
+.portal-main .table-scroll{width:100%;max-width:100%;min-width:0}
+.hero-diagram{display:block;width:100%;max-height:210px;object-fit:contain;margin-bottom:1rem}
+.architecture-figure{margin:1rem 0;max-width:620px}
+.architecture-figure img{display:block;width:100%;height:auto;border-radius:.65rem}
+.architecture-figure figcaption{font-size:.9rem;color:#405662;margin-top:.4rem}
+.portal-main .doc-list{max-width:100%}

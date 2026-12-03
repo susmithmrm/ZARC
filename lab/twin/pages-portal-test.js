@@ -21,7 +21,7 @@ try{
   assert.ok((await stat(resolve(dir,"search.json"))).size<=8000000,"search index budget");
   const p=await browser.newPage({viewport:{width:360,height:800},reducedMotion:"reduce"});
   const errors=[];p.on("pageerror",e=>errors.push(String(e)));
-  const routes=["platform","architecture","laboratory","requirements","evidence","hardware","benchmarks","documentation","roadmap","research","releases","evaluators","search","about"];
+  const routes=["platform","solutions","architecture","laboratory","requirements","evidence","hardware","benchmarks","documentation","roadmap","research","releases","evaluators","search","about"];
   for(const route of routes){
     const started=Date.now();
     const r=await p.goto(base+route+".html",{waitUntil:"load"});
@@ -71,6 +71,10 @@ try{
     await ap.addScriptTag({path:axe});
     const result=await ap.evaluate(async()=>window.axe.run({runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}}));
     assert.deepEqual(result.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)})),[],"accessibility "+route);
+  }
+  for(const route of ["architecture","laboratory","requirements","evidence","documentation","releases"]){
+    await p.goto(base+route+".html");
+    await p.screenshot({path:resolve("../../build/pages-preview",route+"-mobile.png"),fullPage:false});
   }
   assert.deepEqual(errors,[]);
   console.log("Portal: navigation, budgets, manifest, filtering, resolved graph, actual WASM, recording and axe gates passed");

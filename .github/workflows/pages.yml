@@ -79,6 +79,14 @@ jobs:
           done
           node pages-test.js
           node pages-portal-test.js
+          python ../../tools/live_reference.py ../../build/zarc_record --scenario invalid --port 8767 --portal-dir ../../build/pages > /tmp/zarc-pages-live.log 2>&1 &
+          LIVE_PID=$!
+          trap 'kill "$SERVER_PID" "$LIVE_PID" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8767/portal/ >/dev/null; then break; fi
+            sleep 0.5
+          done
+          node pages-live-test.js
       - name: Retain website screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -91,10 +99,11 @@ jobs:
         with:
           path: build/pages
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: always() && !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       pages: write
       id-token: write
     concurrency:
@@ -105,7 +114,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Reject stale deployment
-        run: test "$(git ls-remote https://github.com/zarc-labs/ZARC.git refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - name: Deploy static site
         id: deployment
