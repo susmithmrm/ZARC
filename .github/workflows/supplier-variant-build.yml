@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Public supplier variant build
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/supplier_variant_build.py'
+      - 'tests/test_supplier_variant_build.py'
+      - 'tests/supplier_variant_app.c'
+      - 'lab/supplier-variants/**'
+      - 'docs/supplier-variant-build.md'
+      - 'src/control.c'
+      - 'include/zarc/control.h'
+      - 'LICENSE'
+      - '.github/workflows/supplier-variant-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_supplier_variant_build.py
+          mkdir -p build/supplier-variants
+          python tools/supplier_variant_build.py > build/supplier-variants/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: supplier-variant-build
+          path: build/supplier-variants/
+          if-no-files-found: error
