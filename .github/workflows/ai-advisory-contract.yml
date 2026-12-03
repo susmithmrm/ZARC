@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Synthetic AI advisory contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/ai_advisory_contract.py
+      - tests/test_ai_advisory_contract.py
+      - docs/ai-advisory-contract.md
+      - .github/workflows/ai-advisory-contract.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_ai_advisory_contract.py
