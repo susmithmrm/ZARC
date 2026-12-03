@@ -1,0 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Native observation codec candidate
+
+CON-023 / CON-031: portable C encodes and decodes the existing five-byte temperature/quality fixture (signed little-endian millidegrees, one quality byte). No variable-length allocation, nesting or collection is admitted. Exact-length and semantic bounds are checked before output mutation. The host regression exhaustively round-trips every integer temperature from -40000 through 125000 for both quality values, checks independent fixed byte vectors and refusal with unchanged output. The same source is compiled and used in the existing actual Zephyr replay before each controller invocation; existing native_sim, QEMU, Renode and physical build workflows exercise the selected application unchanged in domain logic. GCC and Clang static analysis include the codec. The wire encoding is a narrow synthetic flat profile, not a standardized bus mapping, general decoder, transport, authenticated endpoint or physical verification. The physical build matrix is build-only.

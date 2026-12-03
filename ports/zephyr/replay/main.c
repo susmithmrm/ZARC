@@ -3,6 +3,7 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/ztest.h>
 #include "reference_scenario.h"
+#include "zarc/observation_codec.h"
 
 ZTEST(zarc_reference, test_replay)
 {
@@ -13,6 +14,14 @@ ZTEST(zarc_reference, test_replay)
         for (size_t i = 0; i < ZARC_REFERENCE_STEPS; ++i) {
             uint64_t now = (uint64_t)i * 10u;
             zarc_temperature sample = zarc_reference_input(scenario,i);
+            uint8_t wire[ZARC_TEMPERATURE_WIRE_BYTES];
+            zarc_temperature_value decoded;
+            zassert_true(zarc_temperature_encode((zarc_temperature_value){sample.temperature_mc,sample.quality},wire,sizeof wire));
+            zassert_true(zarc_temperature_decode(wire,sizeof wire,&decoded));
+            zassert_equal(decoded.temperature_mc,sample.temperature_mc);
+            zassert_equal(decoded.quality,sample.quality);
+            sample.temperature_mc=decoded.temperature_mc;
+            sample.quality=decoded.quality;
             zarc_thermal_result result = zarc_thermal_step(&state,&sample,now);
             /* All fixture metadata fits unsigned int. Kernel scheduling is not measured. */
             printk("ZARC_FRAME %s {\"generation\":%u,\"now_ms\":%u,"
