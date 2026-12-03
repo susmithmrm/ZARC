@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Restore pinned codec CI evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/codec_evidence_restore.py'
+      - 'tests/test_codec_evidence_restore.py'
+      - 'docs/codec-evidence-restoration.md'
+      - '.github/workflows/codec-evidence-restoration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python tests/test_codec_evidence_restore.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p build/codec-origin
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15733764228/zip" > build/codec-origin/tools-gcc.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15734778485/zip" > build/codec-origin/tools-clang.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15750034954/zip" > build/codec-origin/trace.zip
+          python tools/codec_evidence_restore.py build/codec-origin build/codec-restored
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: codec-evidence-restoration
+          path: build/codec-restored/
+          retention-days: 90
+          if-no-files-found: error
