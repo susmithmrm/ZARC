@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "simulation": true,
+  "cohort": [
+    {
+      "unit": "alpha",
+      "target_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "recovery_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "unit": "bravo",
+      "target_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "recovery_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "unit": "charlie",
+      "target_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "recovery_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "unit": "delta",
+      "target_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "recovery_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "unit": "alpha",
+      "kind": "STAGE",
+      "actual_sha256": null,
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 2,
+      "unit": "bravo",
+      "kind": "STAGE",
+      "actual_sha256": null,
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 3,
+      "unit": "alpha",
+      "kind": "INSTALL_OBSERVED",
+      "actual_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 4,
+      "unit": "alpha",
+      "kind": "HEALTH_REVIEW",
+      "actual_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "health": "OK",
+      "compatibility": "COMPATIBLE",
+      "fixture_ref": "sample-alpha"
+    },
+    {
+      "seq": 5,
+      "unit": "bravo",
+      "kind": "INSTALL_OBSERVED",
+      "actual_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 6,
+      "unit": "bravo",
+      "kind": "HEALTH_REVIEW",
+      "actual_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "health": "FAILED",
+      "compatibility": "COMPATIBLE",
+      "fixture_ref": "sample-bravo"
+    },
+    {
+      "seq": 7,
+      "unit": "charlie",
+      "kind": "STAGE",
+      "actual_sha256": null,
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 8,
+      "unit": "delta",
+      "kind": "UNAVAILABLE",
+      "actual_sha256": null,
+      "health": null,
+      "compatibility": null,
+      "fixture_ref": null
+    },
+    {
+      "seq": 9,
+      "unit": "bravo",
+      "kind": "RECOVERY_OBSERVED",
+      "actual_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "health": "OK",
+      "compatibility": "COMPATIBLE",
+      "fixture_ref": "sample-recovery"
+    }
+  ]
+}
