@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Logical progress supervision
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/logical_progress_monitor.py','tests/test_logical_progress_monitor.py','docs/logical-progress-monitor.md','.github/workflows/logical-progress-monitor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -o pipefail
+          mkdir -p build/logical-progress
+          git rev-parse HEAD > build/logical-progress/source.txt
+          python3 tests/test_logical_progress_monitor.py -v 2>&1 | tee build/logical-progress/tests.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: logical-progress-evidence
+          path: build/logical-progress/
+          if-no-files-found: warn
