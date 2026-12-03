@@ -18,7 +18,7 @@ class Contract(unittest.TestCase):
         self.assertEqual(a.receive(e,1,10,31,{"temperature":31000}),"INCOMPLETE")
         self.assertIsNone(a.snapshot(31)["values"])
         self.assertEqual(a.receive(e,1,10,32,{"temperature":31000,"quality":1}),"DUPLICATE")
-        a.disconnect();self.assertEqual(a.snapshot(31)["status"],"UNAVAILABLE")
+        a.disconnect();self.assertEqual(a.snapshot(32)["status"],"UNAVAILABLE")
         self.assertEqual(b.snapshot(20)["status"],"SIMULATED")
         a.connect(f)
         self.assertEqual(a.receive(e,2,20,32,{}),"UNADMITTED_EPOCH")
