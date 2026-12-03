@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "component": "sample-source",
+  "version": "1.0.0",
+  "owner": "supplier-source",
+  "interface": [
+    {
+      "id": "sample",
+      "direction": "output",
+      "contract": "observation-count",
+      "version": "1.0.0",
+      "required": false
+    }
+  ],
+  "dependencies": [],
+  "build_profile": "composition-v2-local",
+  "license": "MIT",
+  "notice_sha256": "be7e9bbe60e4bdb9c0b6ff8aa076901ddbf10cdd109413df3eabd88fd93315a5",
+  "limitations": [
+    "Synthetic composition declarations only; no executable supplier payload."
+  ],
+  "composition_sha256": "b6d871a540be0a10afd8a35b2cbcd5ef967e9d9d6e6a8ac610d87a9ba9b9e3de"
+}

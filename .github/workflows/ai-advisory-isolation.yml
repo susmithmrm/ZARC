@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Host advisory isolation with actual controller
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/ai_advisory_isolation.py
+      - tools/ai_advisory_contract.py
+      - tools/reference_lab.py
+      - tools/lab_recording.py
+      - tests/test_ai_advisory_isolation.py
+      - docs/ai-advisory-isolation.md
+      - examples/thermal/**
+      - src/**
+      - include/**
+      - CMakeLists.txt
+      - .github/workflows/ai-advisory-isolation.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --target zarc_record
+          python3 tests/test_ai_advisory_isolation.py build/zarc_record
+          python3 tools/ai_advisory_isolation.py build/zarc_record > build/ai-advisory-isolation.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: host-advisory-isolation
+          path: build/ai-advisory-isolation.json
+          if-no-files-found: error
