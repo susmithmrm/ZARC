@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Synthetic AI domain replay
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/ai_domain_replay.py', 'tools/ai_quantization_eval.py', 'tests/test_ai_domain_replay.py', 'docs/ai-domain-replay.md', '.github/workflows/ai-domain-replay.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 tests/test_ai_domain_replay.py
+          git rev-parse HEAD > checkout.txt
+          python3 tools/ai_domain_replay.py > ai-domain-replay.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-ai-domain-replay
+          path: |
+            checkout.txt
+            ai-domain-replay.json
+          if-no-files-found: error

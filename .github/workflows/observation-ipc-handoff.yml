@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Bounded local observation buffer handoff
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tests/observation_ipc_peer.c
+      - tests/observation_ipc_handoff.py
+      - src/observation_codec.c
+      - include/zarc/observation_codec.h
+      - tools/reference_lab.py
+      - docs/observation-ipc-handoff.md
+      - .github/workflows/observation-ipc-handoff.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          mkdir -p build/observation-ipc
+          out=build/observation-ipc
+          cc -std=c17 -Wall -Wextra -Werror -Iinclude src/observation_codec.c tests/observation_ipc_peer.c -o build/observation-ipc-peer
+          python3 tools/reference_lab.py build/zarc_record invalid "$out/invalid.synthetic.json"
+          /usr/bin/python3 tests/observation_ipc_handoff.py build/observation-ipc-peer "$out/invalid.synthetic.json" > "$out/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bounded-local-observation-buffer
+          path: build/observation-ipc/
+          if-no-files-found: error
