@@ -1,0 +1,5 @@
+<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
+<!-- SPDX-License-Identifier: MIT -->
+# Local observation retention
+
+SVC-009: allocate separate bounded record slots for log, fault, telemetry and trace classes, so telemetry overload cannot consume reserved fault capacity. A strict numeric fixture observation schema, caller-monotonic receipt time, per-class minimum admission interval, explicit reject-new-on-full policy and time-based expiry produce reconcilable offered, admitted, sampled-out, overload-dropped, expired and retained counts. Each class independently exhausts bounded counters rather than wrapping. Tests feed actual host C reference observations and stress 1000 excess telemetry offers while fault slots remain available; exercise retention boundary and detached input/snapshot data. No arbitrary logging, threads, embedded memory bound, control-path integration or measured critical execution timing is claimed. Native allocation, priority policy approval, concurrent producer behavior and stress measurement remain OPEN.
