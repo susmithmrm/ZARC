@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "product": "thermal-replay",
+  "boards": [
+    "nucleo_f446re",
+    "frdm_k64f"
+  ],
+  "require_kconfig": {
+    "CONFIG_PRINTK": "y",
+    "CONFIG_ZTEST": "y"
+  },
+  "console": "required-enabled"
+}

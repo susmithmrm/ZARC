@@ -10,6 +10,9 @@ on:
       - 'src/**'
       - 'include/**'
       - 'tools/native_build_facts.py'
+      - 'tools/composition_config_gate.py'
+      - 'tests/test_composition_config_gate.py'
+      - 'examples/thermal/product-config.json'
       - 'tools/native_memory_evidence.py'
       - 'tests/test_native_memory_evidence.py'
       - 'tests/test_native_build_facts.py'
@@ -83,6 +86,17 @@ jobs:
           printf '%s\n' 'BUILD_ONLY; PHYSICAL_EXECUTION_NOT_RUN; NO_QUALIFICATION' > "$E/disposition.txt"
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > "$E/compiler.txt"
           python tests/test_native_build_facts.py
+          command -v dtc && command -v fdtget
+          python tests/test_composition_config_gate.py
+          python tools/composition_config_gate.py examples/thermal/product-config.json "$BOARD" "$E/.config" "$E/zephyr.dts" > "$E/product-config-evidence.json"
+          # Prove a contradictory product claim is refused using the real generated inputs.
+          sed '/"CONFIG_PRINTK"/s/"y"/"n"/' examples/thermal/product-config.json > "$RUNNER_TEMP/conflicting-product.json"
+          if python tools/composition_config_gate.py "$RUNNER_TEMP/conflicting-product.json" "$BOARD" "$E/.config" "$E/zephyr.dts" > "$RUNNER_TEMP/conflicting-report.json" 2> "$E/product-config-refusal.txt"; then
+            echo "contradictory product configuration was accepted" >&2
+            exit 1
+          fi
+          test ! -s "$RUNNER_TEMP/conflicting-report.json"
+          grep -Fq "CONFIG_PRINTK conflicts with product intent" "$E/product-config-refusal.txt"
           python tools/native_build_facts.py "$E" > "$E/native-facts.json"
           python tests/test_native_memory_evidence.py
           python tools/native_memory_evidence.py "$E" > "$E/native-memory-evidence.json"
