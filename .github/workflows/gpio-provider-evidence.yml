@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Zephyr GPIO provider build and simulation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/gpio-provider-evidence.yml'
+      - 'ports/zephyr/gpio_provider/**'
+      - 'tools/gpio_provider_evidence.py'
+      - 'tests/test_gpio_provider_evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: virtual
+            board: native_sim/native/64
+            toolchain: host
+          - profile: board
+            board: nucleo_f446re
+            toolchain: zephyr
+    env:
+      PROFILE: ${{ matrix.profile }}
+      BOARD_NAME: ${{ matrix.board }}
+      ZEPHYR_TOOLCHAIN_VARIANT: ${{ matrix.toolchain }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-multilib g++-multilib device-tree-compiler gperf python3-venv xz-utils
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          echo "$RUNNER_TEMP/zephyr-venv/bin" >> "$GITHUB_PATH"
+      - name: Pin Zephyr and recorded upstream build inputs
+        run: |
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/gpio-zephyr"
+          cd "$RUNNER_TEMP/gpio-zephyr"
+          test "$(git -C zephyr rev-parse HEAD)" = 413b789deb391d3a37d06b463288a5fe765ee57e
+          west update --narrow
+          west zephyr-export
+          pip install -r zephyr/scripts/requirements.txt
+          mkdir -p "$RUNNER_TEMP/gpio-evidence"
+          git -C zephyr rev-parse HEAD > "$RUNNER_TEMP/gpio-evidence/zephyr-commit.txt"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$RUNNER_TEMP/gpio-evidence/zarc-commit.txt"
+          west manifest --freeze --active-only > "$RUNNER_TEMP/gpio-evidence/zephyr-frozen.yml"
+      - name: Verify the Arm SDK for the physical-target build
+        if: matrix.profile == 'board'
+        run: |
+          cd "$RUNNER_TEMP"
+          SDK_RELEASE=https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.2
+          SDK_ARCHIVE=zephyr-sdk-0.17.2_linux-x86_64_minimal.tar.xz
+          curl --fail --location --retry 3 --output "$SDK_ARCHIVE" "$SDK_RELEASE/$SDK_ARCHIVE"
+          curl --fail --location --retry 3 --output zephyr-sdk-sha256.sum "$SDK_RELEASE/sha256.sum"
+          awk -v asset="$SDK_ARCHIVE" '$2 == asset {print; found++} END {if (found != 1) exit 1}' zephyr-sdk-sha256.sum | sha256sum --check --strict
+          tar -xf "$SDK_ARCHIVE"
+          cd zephyr-sdk-0.17.2
+          ./setup.sh -t arm-zephyr-eabi -h -c
+          echo "ZEPHYR_SDK_INSTALL_DIR=$PWD" >> "$GITHUB_ENV"
+          cp "$RUNNER_TEMP/zephyr-sdk-sha256.sum" "$RUNNER_TEMP/gpio-evidence/"
+      - name: Build exact provider selection
+        working-directory: ${{ runner.temp }}/gpio-zephyr
+        run: |
+          APP="$GITHUB_WORKSPACE/ports/zephyr/gpio_provider"
+          flags=("-DZARC_DEVICE_PROFILE=$PROFILE" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON)
+          if [[ "$PROFILE" == virtual ]]; then
+            flags+=("-DEXTRA_CONF_FILE=$APP/virtual.conf" "-DDTC_OVERLAY_FILE=$APP/virtual.overlay")
+          fi
+          west build -b "$BOARD_NAME" -d "$RUNNER_TEMP/gpio-build" "$APP" -- "${flags[@]}"
+      - name: Exercise actual virtual device or record board build-only evidence
+        run: |
+          E="$RUNNER_TEMP/gpio-evidence"
+          B="$RUNNER_TEMP/gpio-build"
+          cp "$B/zephyr/.config" "$E/resolved.config"
+          cp "$B/zephyr/zephyr.dts" "$E/resolved.dts"
+          if [[ "$PROFILE" == virtual ]]; then
+            timeout 30 "$B/zephyr/zephyr.exe" > "$E/virtual-stdout.txt" 2> "$E/virtual-stderr.txt"
+          else
+            "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-nm" "$B/zephyr/zephyr.elf" > "$E/board-symbols.txt"
+          fi
+          python tests/test_gpio_provider_evidence.py
+          python tools/gpio_provider_evidence.py capture "$PROFILE" "$GITHUB_WORKSPACE" "$B" "$E"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gpio-provider-${{ matrix.profile }}
+          path: ${{ runner.temp }}/gpio-evidence/
+          if-no-files-found: error
+  compare:
+    needs: provider
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: gpio-provider-*
+          path: build/gpio-artifacts
+      - run: |
+          mkdir -p build/gpio-comparison
+          python tools/gpio_provider_evidence.py compare build/gpio-artifacts/gpio-provider-virtual build/gpio-artifacts/gpio-provider-board "$GITHUB_SHA" build/gpio-comparison/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gpio-device-comparison
+          path: build/gpio-comparison/
+          if-no-files-found: error
