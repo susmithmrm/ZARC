@@ -9,29 +9,182 @@ on:
   workflow_dispatch:
     inputs:
       include_providers:
-        description: Run and publish all four exact-revision virtual provider comparisons
+        description: Run all four virtual providers and both board builds for exact-revision publication
         type: boolean
         default: true
 permissions:
   contents: read
 jobs:
-  native:
-    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+  publication-scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.include_providers }}
+        run: |
+          full=false
+          if [ "$EVENT" = push ] || { [ "$EVENT" = workflow_dispatch ] && [ "$REQUESTED" = true ]; }; then
+            full=true
+          elif [ "$EVENT" = pull_request ]; then
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/portal-changes.txt"
+            if grep -Eq '^(.github/workflows/(pages|physical-build-matrix)\.yml|tools/(build_portal|provider_evidence|native_build_facts)\.py|site/twin-bootstrap\.js|lab/twin/pages-portal-test\.js)
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
     uses: ./.github/workflows/native-replay.yml
     with:
       combined: true
   qemu:
-    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
     uses: ./.github/workflows/qemu-reference.yml
     with:
       combined: true
   renode:
-    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
     uses: ./.github/workflows/renode-reference.yml
     with:
       combined: true
   silkit:
-    if: github.event_name == 'workflow_dispatch' && inputs.include_providers
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
+    uses: ./.github/workflows/silkit-reference.yml
+    with:
+      combined: true
+  boards:
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
+    uses: ./.github/workflows/physical-build-matrix.yml
+  build:
+    needs: [publication-scope, native, qemu, renode, silkit, boards]
+    if: always() && !cancelled() && needs.publication-scope.result == 'success' && (needs.publication-scope.outputs.full == 'false' || (needs.native.result == 'success' && needs.qemu.result == 'success' && needs.renode.result == 'success' && needs.silkit.result == 'success' && needs.boards.result == 'success'))
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Build native reference and browser module
+        run: |
+          python -m pip install -r site/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y clang lld device-tree-compiler
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          /usr/bin/clang --target=wasm32 -fuse-ld=lld -O2 -ffreestanding -nostdlib -Iinclude src/control.c site/wasm_bridge.c -Wl,--no-entry -Wl,--export=zarc_reset -Wl,--export=zarc_step -o build/controller.wasm
+      - name: Install pinned browser dependencies
+        working-directory: lab/twin
+        run: npm install --ignore-scripts --no-audit --no-fund --no-save --package-lock=false axe-core@4.10.3
+      - name: Retrieve same-run provider inputs
+        if: needs.publication-scope.outputs.full == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: combined-*
+          path: build/provider-inputs
+      - name: Retrieve same-run build-only board inputs
+        if: needs.publication-scope.outputs.full == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: build-only-*
+          path: build/board-inputs
+      - name: Build revision-specific public portal
+        env:
+          FULL_PUBLICATION: ${{ needs.publication-scope.outputs.full }}
+        run: |
+          args=()
+          if [ "$FULL_PUBLICATION" = true ]; then
+            args+=(--provider-inputs build/provider-inputs --board-inputs build/board-inputs)
+          fi
+          python tools/build_portal.py --output build/pages --binary build/zarc_record --wasm build/controller.wasm --three lab/twin/node_modules/three "${args[@]}"
+      - name: Browser layout and navigation checks
+        working-directory: lab/twin
+        env:
+          FULL_PUBLICATION: ${{ needs.publication-scope.outputs.full }}
+        run: |
+          npx playwright install --with-deps chromium
+          python -m http.server 8760 --bind 127.0.0.1 --directory ../../build/pages > /tmp/zarc-pages.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8760/ >/dev/null; then break; fi
+            sleep 0.5
+          done
+          node pages-test.js
+          node pages-portal-test.js
+          python ../../tools/live_reference.py ../../build/zarc_record --scenario invalid --port 8767 --portal-dir ../../build/pages > /tmp/zarc-pages-live.log 2>&1 &
+          LIVE_PID=$!
+          trap 'kill "$SERVER_PID" "$LIVE_PID" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8767/portal/ >/dev/null; then break; fi
+            sleep 0.5
+          done
+          node pages-live-test.js
+      - name: Retain website screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: documentation-site-preview
+          path: build/pages-preview/
+          if-no-files-found: warn
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: build/pages
+  deploy:
+    if: always() && !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject stale deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
+      - name: Deploy static site
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
+ "$RUNNER_TEMP/portal-changes.txt"; then full=true; fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+  native:
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
+    uses: ./.github/workflows/native-replay.yml
+    with:
+      combined: true
+  qemu:
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
+    uses: ./.github/workflows/qemu-reference.yml
+    with:
+      combined: true
+  renode:
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
+    uses: ./.github/workflows/renode-reference.yml
+    with:
+      combined: true
+  silkit:
+    needs: publication-scope
+    if: needs.publication-scope.outputs.full == 'true'
     uses: ./.github/workflows/silkit-reference.yml
     with:
       combined: true

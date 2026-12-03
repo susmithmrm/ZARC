@@ -32,6 +32,7 @@ The [public engineering portal](https://zarc-labs.github.io/ZARC/) renders this 
 | Native operating-system execution | [Zephyr](../ports/zephyr/README.md) |
 | Virtual STM32 experiment | [Renode](renode-reference.md) |
 | Recording exchange and independent virtual participants | [SIL Kit exchange](silkit-reference.md) · [Coordinated SIL Kit](silkit-coordinated.md) |
+| Seeded virtual providers | [QEMU](seeded-qemu.md) · [Renode](seeded-renode.md) · [SIL Kit](seeded-silkit.md) |
 | Shared workflow and artifact reconciliation | [Combined provider execution](combined-provider.md) · [Provider inventory](provider-inventory.md) |
 | Deterministic input variation and local session semantics | [Seeded scenarios and epochs](seeded-epoch.md) · [Native seeded scenarios](seeded-native.md) |
 | Host timing samples and line/branch coverage | [Host measurement](host-measurement.md) · [Feature cost](feature-cost.md) |
@@ -62,7 +63,8 @@ The [public engineering portal](https://zarc-labs.github.io/ZARC/) renders this 
 | Baseline and acceptance decisions | [Freeze gates](requirements-v2/FREEZE-GATES.md) · [Assurance](assurance.md) |
 | Provenance and review preparation | [Integration](integration.md) · [Review readiness](review-readiness.md) |
 | Physical target preparation | [Build candidates](physical-build-candidates.md) · [Native build facts](native-build-facts.md) |
-| Zonal allocations | [Zonal graph](zonal-graph.md) |
+| Zonal allocations | [Zonal graph](zonal-graph.md) · [Observation catalog](observation-catalog.md) |
+| Requirement applicability | [Applicability candidate](applicability-candidate.md) |
 | Transactional observation persistence | [Observation store](observation-store.md) |
 | Service lifecycle and diagnostic observation | [Lifecycle](service-lifecycle.md) · [Diagnostics](diagnostic-observation.md) |
 | Public website and domain evaluation | [Portal build](../site/README.md) · [Domain decision](website-domain.md) |

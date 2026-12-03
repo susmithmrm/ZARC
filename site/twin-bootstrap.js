@@ -5,7 +5,7 @@ const local=location.protocol==="http:"&&location.hostname==="127.0.0.1"&&locati
 if(local){start.hidden=false;stop.hidden=false;start.addEventListener("click",()=>{++epoch;});}
 select.addEventListener("change",async()=>{
   const id=++epoch,scenario=select.value;
-  if(!["nominal","stale","invalid","duplicate"].includes(scenario))return;
+  if(!/^(native-)?(nominal|stale|invalid|duplicate)$/.test(scenario))return;
   try{
     const r=await fetch("../evidence/"+scenario+".json",{credentials:"same-origin"});
     if(!r.ok)throw Error("recording unavailable");
