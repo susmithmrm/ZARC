@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Pinned upstream LDF benchtop payload comparison
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/ldf-count-peer.yml'
+      - 'lab/ldf-migration/**'
+      - 'tools/ldf_count_peer.py'
+      - 'tools/compose.py'
+      - 'tests/test_ldf_count_peer.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3.12 -m venv "$RUNNER_TEMP/ldf-evidence-env"
+          . "$RUNNER_TEMP/ldf-evidence-env/bin/activate"
+          pip install --only-binary=:all: --require-hashes -r lab/ldf-migration/requirements-linux-py312.lock
+          mkdir -p build/ldf-evidence
+          pip freeze > build/ldf-evidence/dependencies.txt
+          cp lab/ldf-migration/requirements-linux-py312.lock build/ldf-evidence/
+          python tests/test_ldf_count_peer.py -v
+          python tools/ldf_count_peer.py lab/ldf-migration/bench-counter.ldf > build/ldf-evidence/comparison.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ldf-offline-peer-evidence
+          path: build/ldf-evidence/
+          if-no-files-found: error

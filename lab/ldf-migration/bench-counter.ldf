@@ -1,0 +1,36 @@
+LIN_description_file;
+LIN_protocol_version = "2.0";
+LIN_language_version = "2.0";
+LIN_speed = 19.2 kbps;
+
+Nodes {
+    Master: BenchObserver, 5 ms, 0.1 ms;
+    Slaves: BenchCounter;
+}
+
+Signals {
+    BenchCount: 8, 0, BenchCounter, BenchObserver;
+}
+
+Frames {
+    BenchFrame: 0x12, BenchCounter, 1 {
+        BenchCount, 0;
+    }
+}
+
+Node_attributes {
+    BenchCounter {
+        LIN_protocol = "2.0";
+        configured_NAD = 0x10;
+        product_id = 0x1, 0x1, 0x0;
+        configurable_frames {
+            BenchFrame = 0x12;
+        }
+    }
+}
+
+Schedule_tables {
+    BenchSchedule {
+        BenchFrame delay 20 ms;
+    }
+}
