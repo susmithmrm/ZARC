@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Local replay service readiness
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/host_readiness.py
+      - tools/recording_stream.py
+      - tools/lab_recording.py
+      - tools/reference_lab.py
+      - tests/test_host_readiness.py
+      - docs/host-readiness.md
+      - .github/workflows/host-readiness.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          python3 tests/test_host_readiness.py build/zarc_record

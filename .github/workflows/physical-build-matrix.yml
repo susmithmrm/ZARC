@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'include/**'
       - 'tools/native_build_facts.py'
+      - 'tools/portability_dependency_gate.py'
+      - 'tests/test_portability_dependency_gate.py'
       - 'tools/composition_config_gate.py'
       - 'tests/test_composition_config_gate.py'
       - 'examples/thermal/product-config.json'
@@ -73,7 +75,7 @@ jobs:
           pip freeze > "$RUNNER_TEMP/board-evidence/python-dependencies.txt"
       - name: Compile shared benign reference (no flash or hardware connection)
         working-directory: ${{ runner.temp }}/zephyr-workspace
-        run: west build -b "$BOARD" -d "$RUNNER_TEMP/board-build" "$GITHUB_WORKSPACE/ports/zephyr/replay"
+        run: west build -b "$BOARD" -d "$RUNNER_TEMP/board-build" "$GITHUB_WORKSPACE/ports/zephyr/replay" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: Record build-only identity
         run: |
           E="$RUNNER_TEMP/board-evidence"
@@ -100,6 +102,8 @@ jobs:
           python tools/native_build_facts.py "$E" > "$E/native-facts.json"
           python tests/test_native_memory_evidence.py
           python tools/native_memory_evidence.py "$E" > "$E/native-memory-evidence.json"
+          python tests/test_portability_dependency_gate.py
+          python tools/portability_dependency_gate.py capture "$BOARD" "$GITHUB_WORKSPACE" "$B" "$RUNNER_TEMP/zephyr-workspace/zephyr" "$ZEPHYR_SDK_INSTALL_DIR" "$E"
           (cd "$E" && sha256sum -- * .config > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -124,6 +128,7 @@ jobs:
       - run: |
           mkdir -p build/board-comparison
           python tools/native_build_facts.py build/board-inputs/build-only-nucleo_f446re build/board-inputs/build-only-frdm_k64f > build/board-comparison/facts.json
+          python tools/portability_dependency_gate.py reconcile build/board-inputs/build-only-nucleo_f446re build/board-inputs/build-only-frdm_k64f build/board-comparison/portable-dependency-reconciliation.json
           python - <<'PY'
           import json, os
           with open("build/board-comparison/facts.json") as f: result=json.load(f)
