@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Native progress-owned watchdog
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ports/zephyr/progress_watchdog/**','docs/native-progress-watchdog.md','.github/workflows/native-progress-watchdog.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gcc-multilib g++-multilib device-tree-compiler gperf python3-venv
+          python3 -m venv "$RUNNER_TEMP/zephyr-venv"
+          echo "$RUNNER_TEMP/zephyr-venv/bin" >> "$GITHUB_PATH"
+      - name: Resolve Zephyr reference
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/build/progress-watchdog-evidence"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/build/progress-watchdog-evidence/source.txt"
+          pip install west
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update --narrow
+          west zephyr-export
+          pip install -r zephyr/scripts/requirements.txt
+          git -C zephyr rev-parse HEAD > "$GITHUB_WORKSPACE/build/progress-watchdog-evidence/zephyr.txt"
+          west manifest --freeze --active-only > "$GITHUB_WORKSPACE/build/progress-watchdog-evidence/zephyr-frozen.yml"
+      - name: Build and verify actual Zephyr runtime
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: |
+          set -o pipefail
+          d="$GITHUB_WORKSPACE/build/progress-watchdog-evidence"
+          west build -b native_sim/native/64 -d "$RUNNER_TEMP/progress-watchdog-build" "$GITHUB_WORKSPACE/ports/zephyr/progress_watchdog" 2>&1 | tee "$d/build.txt"
+          cp "$RUNNER_TEMP/progress-watchdog-build/zephyr/.config" "$d/native.config"
+          cd "$RUNNER_TEMP/progress-watchdog-build/zephyr"
+          sha256sum zephyr.exe > "$d/binary.sha256"
+          timeout 30s ./zephyr.exe 2>&1 | tee "$d/run.txt"
+          test "$(grep -cF 'ZARC_WATCHDOG_OK feeds=2 expiries=1 callback_isr=1 hardware=0' "$d/run.txt")" -eq 1
+          grep -F 'PROJECT EXECUTION SUCCESSFUL' "$d/run.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-progress-watchdog-evidence
+          path: build/progress-watchdog-evidence/
+          if-no-files-found: warn
