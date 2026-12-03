@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Hosted FreeRTOS thermal provider evidence
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/freertos-hosted-evidence.yml'
+      - 'ports/freertos_hosted/**'
+      - 'tools/freertos_hosted_evidence.py'
+      - 'tools/native_replay.py'
+      - 'tools/reference_lab.py'
+      - 'tools/lab_recording.py'
+      - 'examples/thermal/record.c'
+      - 'examples/thermal/reference_scenario.h'
+      - 'src/control.c'
+      - 'include/zarc/control.h'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          git clone --depth 1 --branch V11.1.0 https://github.com/FreeRTOS/FreeRTOS-Kernel.git "$RUNNER_TEMP/freertos-kernel"
+          test "$(git -C "$RUNNER_TEMP/freertos-kernel" rev-parse HEAD)" = dbf70559b27d39c1fdb68dfb9a32140b6a6777a0
+          mkdir -p build
+          python tools/freertos_hosted_evidence.py "$RUNNER_TEMP/freertos-kernel" build/freertos-hosted-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: freertos-hosted-evidence
+          path: build/freertos-hosted-evidence/
+          if-no-files-found: warn
