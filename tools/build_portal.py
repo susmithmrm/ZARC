@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import posixpath
 import re
+import runpy
 import shutil
 import subprocess
 from urllib.parse import quote, unquote, urlsplit
@@ -41,7 +42,7 @@ def source(rev,path):
     return REPO+"/blob/"+rev+"/"+quote(path,safe="/")
 
 def doc_url(path):
-    return "doc-"+quote(path.replace("/","--"),safe="-._")+".html"
+    return "doc-"+re.sub(r"[^A-Za-z0-9_.-]","-",path.replace("/","--"))+"-"+hashlib.sha256(path.encode()).hexdigest()[:10]+".html"
 
 def link(url,label):
     return '<a href="'+esc(url)+'">'+esc(label)+'</a>'
@@ -136,6 +137,9 @@ def build(output,binary=None,wasm=None,three=None):
     for name in ("portal.css","portal.js","image-unavailable.svg"):
         shutil.copyfile(ROOT/"site"/name,output/name)
     search=render_documents(output,rev,paths)
+    from zonal_graph import resolve
+    fixture=runpy.run_path(str(ROOT/'tests/test_zonal_graph.py'))['fixture']
+    writejson(output/'architecture.json',{key:resolve(*fixture(distributed)) for key,distributed in [('local',False),('zonal',True)]})
     counts=inventory()
     regs=readcsv("requirements/CURRENT-IMPLEMENTATION.csv")
     model={r["ID"]:r for r in readcsv("docs/requirements-v2/Z12.csv")}
