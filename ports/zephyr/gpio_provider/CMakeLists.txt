@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(zarc_gpio_provider_fixture)
+
+target_sources(app PRIVATE sampling.c)
+if(ZARC_DEVICE_PROFILE STREQUAL "virtual")
+  if(NOT CONFIG_GPIO_EMUL OR NOT CONFIG_ZTEST)
+    message(FATAL_ERROR "Virtual fixture requires native GPIO emulation and Ztest")
+  endif()
+  target_sources(app PRIVATE provider_virtual.c)
+elseif(ZARC_DEVICE_PROFILE STREQUAL "board")
+  if(CONFIG_GPIO_EMUL OR CONFIG_ZTEST)
+    message(FATAL_ERROR "Board provider excludes the emulation and test harness")
+  endif()
+  target_sources(app PRIVATE provider_board.c)
+else()
+  message(FATAL_ERROR "Select the explicit board or virtual device profile")
+endif()
