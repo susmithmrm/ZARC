@@ -16,7 +16,7 @@ class Link:
                 all(name(x) for x in members) and len(set(members))==len(members),"members")
         require(integer(deadline_ms,1,60000),"deadline")
         self.members=tuple(sorted(members));self.deadline=deadline_ms
-        self.order=OrderedObservation();self.ready=False;self.receipt=None;self.values=None
+        self.order=OrderedObservation();self.ready=False;self.receipt=None;self.values=None;self.clock=None
     def connect(self,epoch):
         self.order.admit(epoch)
         self.ready=True;self.receipt=None;self.values=None
@@ -26,8 +26,10 @@ class Link:
         require(integer(receipt_ms,0,MAX),"receipt time")
         require(type(values) is dict and set(values)<=set(self.members) and
                 all(integer(v,-2**31,2**31-1) for v in values.values()),"member values")
+        require(integer(sequence,0,MAX) and integer(logical_ms,0,MAX),"sample bounds")
+        if self.clock is not None and receipt_ms<self.clock:return "STALE_RECEIPT_CLOCK"
+        self.clock=receipt_ms
         if not self.ready:return "UNAVAILABLE"
-        if self.receipt is not None and receipt_ms<self.receipt:return "STALE_RECEIPT_CLOCK"
         status=self.order.observe(epoch,sequence,logical_ms)
         if status!="OBSERVED":return status
         self.receipt=receipt_ms
@@ -35,7 +37,8 @@ class Link:
         self.values=dict(values) if set(values)==set(self.members) else None
         return "OBSERVED" if self.values is not None else "INCOMPLETE"
     def snapshot(self,now):
-        require(integer(now,0,MAX) and (self.receipt is None or now>=self.receipt),"snapshot clock")
+        require(integer(now,0,MAX) and (self.clock is None or now>=self.clock),"snapshot clock")
+        self.clock=now
         age=None if self.receipt is None else now-self.receipt
         status=("UNAVAILABLE" if not self.ready or age is None else
                 "STALE" if age>self.deadline else "INCOMPLETE" if self.values is None else "SIMULATED")
@@ -49,11 +52,13 @@ class CyclicSchedule:
         self.period=period_ms;self.next=start_ms;self.last=None
     def tick(self,now):
         require(integer(now,0,MAX) and (self.last is None or now>=self.last),"clock")
-        self.last=now
-        if now<self.next:return {"due":False,"missed_periods":0,"scheduled_ms":None}
+        if now<self.next:
+            self.last=now
+            return {"due":False,"missed_periods":0,"scheduled_ms":None}
         skipped=(now-self.next)//self.period
         due=self.next+skipped*self.period
         require(due<=MAX-self.period,"schedule exhausted")
+        self.last=now
         self.next=due+self.period
         return {"due":True,"missed_periods":skipped,"scheduled_ms":due}
 
