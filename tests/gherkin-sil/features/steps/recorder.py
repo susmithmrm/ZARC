@@ -13,13 +13,13 @@ from behave import given, when, then
 def select(context, scenario):
     if scenario not in ("nominal", "stale", "invalid", "duplicate"):
         raise ValueError("unsupported fixed recorder scenario")
-    context.scenario = scenario
+    context.zarc_replay_scenario = scenario
 
 
 @when("I run the native recorder")
 def record(context):
     binary = Path(os.environ["ZARC_SIL_RECORDER"]).resolve()
-    raw = subprocess.check_output([str(binary), context.scenario], timeout=5)
+    raw = subprocess.check_output([str(binary), context.zarc_replay_scenario], timeout=5)
     if not 0 < len(raw) <= 16384:
         raise ValueError("recorder output limit")
     context.sha256 = hashlib.sha256(raw).hexdigest()
@@ -34,7 +34,7 @@ def compare(context, demand, faults):
     expected_faults = [int(x) for x in faults.split(",")]
     assert all(type(x) is int for x in [*actual_demand, *actual_faults]), "non-integer recorder output"
     assert (actual_demand, actual_faults) == (expected_demand, expected_faults), "logical vectors differ"
-    result = {"scenario": context.scenario, "sha256": context.sha256,
+    result = {"scenario": context.zarc_replay_scenario, "sha256": context.sha256,
               "demand": actual_demand, "faults": actual_faults}
     with Path(os.environ["ZARC_SIL_TRACE"]).open("a", encoding="utf-8") as file:
         file.write(json.dumps(result, sort_keys=True) + "\n")
