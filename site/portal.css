@@ -40,3 +40,6 @@
 .topbar .portal-nav a{color:#075657}
 .portal-main h1,.portal-main h2{max-width:none;overflow-wrap:anywhere}
 .portal-main .diagram h3{margin-top:0}
+
+.portal-main{padding-block:2rem 4rem;padding-inline:clamp(1.15rem,4vw,3.5rem)}
+.hero-visual a{color:#8fe6d3}

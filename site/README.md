@@ -15,10 +15,14 @@ Install Python 3.10+, CMake, C17 compiler, clang/lld with wasm32 support, Node.j
     python tools/build_portal.py --output build/pages --binary build/zarc_record --wasm build/controller.wasm --three lab/twin/node_modules/three
     python -m http.server 8760 --bind 127.0.0.1 --directory build/pages
 
-Open http://127.0.0.1:8760. Optional build arguments may be omitted for a documentation-only build; unprovided evidence and the browser module must remain unavailable, never fabricated. The build must use a clean tracked checkout when recording actual evidence. The public twin replays same-revision recordings using the original viewer; its native live controls are hidden. For live execution run the existing local service and use its own loopback viewer.
+Open http://127.0.0.1:8760. Optional build arguments may be omitted for a documentation-only build; unprovided evidence and the browser module must remain unavailable, never fabricated. The build must use a clean tracked checkout when recording actual evidence. The public twin replays same-revision recordings using the original viewer; its native live controls are hidden. For live execution run the existing local service with the built portal:
+
+    python tools/live_reference.py build/zarc_record --scenario invalid --portal-dir build/pages
+
+Open http://127.0.0.1:8766/portal/twin/?live=1 and select the running reference. The server requires matching source revision and preserves its read-only loopback boundary.
 
 ## Scope and publication
 
-The portal retains source links pinned to the checkout, and a manifest of published artifact digests. Native virtual-provider evidence is not inferred from host results. Provider reports are accessible through the original workflows; automatic verified ingestion of same-revision external workflow artifacts is a further integration gate. The releases page links tagged source history; independently hosted historical site snapshots are not yet produced.
+The portal retains source links pinned to the checkout, and a manifest of published artifact digests. Native virtual-provider evidence is not inferred from host results. The optional Pages workflow dispatch runs four existing provider workflows concurrently and reconciles only their same-run, exact-revision artifacts through the canonical provider verifier before publishing. The releases page renders historical published 1.1.0 documents from the pinned predecessor when that commit is available; a complete historical executable portal is not reconstructed.
 
-The Pages workflow builds on PRs and publishes only from main, after browser checks. Automated checks are not a complete WCAG evaluation. Historical Markdown fragment and external URL validation remains limited. A domain requires owner-approved registration and DNS; the existing project URL is retained.
+The Pages workflow builds on PRs and publishes only from main, after browser checks. Automated checks are not a complete WCAG evaluation. Generated local links and fragment targets are checked; unresolved historical source fragments and external URLs are not automatically verified. A domain requires owner-approved registration and DNS; the existing project URL is retained.

@@ -11,6 +11,7 @@ import selectors
 import subprocess
 import time
 import uuid
+from urllib.parse import urlsplit, unquote
 from lab_recording import SCHEMA, PROVIDER, LIMITATIONS, NATIVE_PROVIDER, NATIVE_LIMITATIONS, SCENARIOS, digest, loads, require, validate, validate_frames
 from native_replay import parse_output
 from reference_lab import ROOT, verify_oracle
@@ -83,9 +84,14 @@ class LocalServer(HTTPServer):
     def get_request(self):
         sock,addr=super().get_request();sock.settimeout(3);return sock,addr
 
-def make_server(binary,scenario="invalid",port=8766,native=None):
+def make_server(binary,scenario="invalid",port=8766,native=None,portal=None):
     binary=Path(binary).resolve()
-    identity(binary,scenario,native)
+    meta=identity(binary,scenario,native)
+    if portal is not None:
+        portal=Path(portal).resolve()
+        require(portal.is_dir() and (portal/'index.html').is_file(), 'built portal directory required')
+        manifest=loads((portal/'evidence-manifest.json').read_text(encoding='utf-8'))
+        require(manifest.get('source_commit')==meta['source_commit'] and manifest.get('qualification_asserted') is False, 'portal revision mismatch')
     require(type(port) is int and 0<=port<=65535,"port")
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,fmt,*args):pass
@@ -125,6 +131,26 @@ def make_server(binary,scenario="invalid",port=8766,native=None):
                     except OSError:pass
                 finally:generator.close()
                 return
+            # Only the explicitly selected built portal is served, under a fixed local prefix.
+            if portal is not None and self.path.startswith("/portal/"):
+                try:
+                    path=unquote(urlsplit(self.path).path)[len("/portal/"):]
+                    if not path or path.endswith("/"):path+="index.html"
+                    if not re.fullmatch(r"[A-Za-z0-9_./-]{1,400}",path) or ".." in path.split("/"):
+                        return self.send_bytes(404,b"unknown portal asset")
+                    target=(portal/path).resolve()
+                    kinds={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",
+                           ".js":"text/javascript; charset=utf-8",".json":"application/json",
+                           ".wasm":"application/wasm",".svg":"image/svg+xml",".png":"image/png",
+                           ".jpg":"image/jpeg",".jpeg":"image/jpeg",".webp":"image/webp"}
+                    kind=kinds.get(target.suffix.lower())
+                    if target.name=="LICENSE":kind="text/plain; charset=utf-8"
+                    if (not kind or not target.is_relative_to(portal) or not target.is_file()
+                            or target.stat().st_size>8*1024*1024):
+                        return self.send_bytes(404,b"unknown portal asset")
+                    return self.send_bytes(200,target.read_bytes(),kind)
+                except (OSError,ValueError):
+                    return self.send_bytes(404,b"unknown portal asset")
             name=STATIC.get(self.path)
             if name is None and MODULE.fullmatch(self.path):name=self.path[1:]
             if name is None:return self.send_bytes(404,b"unknown route")
@@ -143,9 +169,10 @@ def main():
     p.add_argument("--scenario",choices=SCENARIOS,default="invalid")
     p.add_argument("--port",type=int,default=8766)
     p.add_argument("--native",nargs=2,metavar=("ZEPHYR_COMMIT","FROZEN_MANIFEST"))
+    p.add_argument("--portal-dir",type=Path,help="serve matching built portal under /portal/ on loopback only")
     a=p.parse_args()
     native=None if a.native is None else (a.native[0],Path(a.native[1]).resolve())
-    with make_server(a.binary,a.scenario,a.port,native) as server:
+    with make_server(a.binary,a.scenario,a.port,native,a.portal_dir) as server:
         print(f"Reference twin: http://127.0.0.1:{server.server_port}/",flush=True)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
