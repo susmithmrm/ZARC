@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Public-source host build
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/public_host_build.sh'
+      - 'docs/public-host-build.md'
+      - 'src/**'
+      - 'include/**'
+      - 'examples/thermal/main.c'
+      - 'tests/observation_codec_test.c'
+      - 'LICENSE'
+      - 'REUSE.toml'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.github/workflows/public-host-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - env:
+          ZARC_REQUIRE_DPKG: '1'
+        run: sh tools/public_host_build.sh "$(git rev-parse HEAD)" public-host-evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-host-evidence
+          path: public-host-evidence/
+          if-no-files-found: error

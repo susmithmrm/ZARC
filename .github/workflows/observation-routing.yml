@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Generated recorded observation routing
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/observation_route.py
+      - tools/lab_recording.py
+      - tools/reference_lab.py
+      - tests/test_observation_route.py
+      - docs/observation-routing.md
+      - .github/workflows/observation-routing.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          cmake -S . -B build
+          cmake --build build --parallel
+          python3 tests/test_observation_route.py build/zarc_record

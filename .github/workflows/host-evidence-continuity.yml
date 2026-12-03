@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Cross-revision host evidence continuity
+on:
+  pull_request:
+    branches: [main, work/parallel-integration]
+    paths:
+      - 'tools/host_evidence_continuity.py'
+      - 'tests/test_host_evidence_continuity.py'
+      - 'tests/run_host_evidence_continuity.sh'
+      - '.github/workflows/host-evidence-continuity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          python tests/test_host_evidence_continuity.py
+          bash tests/run_host_evidence_continuity.sh build/evidence-continuity
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cross-revision-host-evidence
+          path: build/evidence-continuity/
+          if-no-files-found: error
