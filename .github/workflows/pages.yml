@@ -137,13 +137,13 @@ jobs:
           name: documentation-site-preview
           path: build/pages-preview/
           if-no-files-found: warn
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: needs.publication-scope.outputs.full == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: build/pages
   deploy:
-    if: always() && !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    if: always() && !cancelled() && needs.publication-scope.outputs.full == 'true' && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [build, publication-scope]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
