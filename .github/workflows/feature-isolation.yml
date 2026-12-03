@@ -4,7 +4,7 @@ name: Build feature isolation candidate
 on:
   pull_request:
     branches: [main]
-    paths: ['lab/features/**','tools/feature_isolation.py','src/**','include/**','.github/workflows/feature-isolation.yml']
+    paths: ['lab/features/**','tools/feature_isolation.py','tools/feature_cost.py','src/**','include/**','.github/workflows/feature-isolation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,10 @@ jobs:
           python tools/feature_isolation.py build/feature-OFF/feature_fixture build/feature-ON/feature_fixture > build/feature-evidence/comparison.json
           if python tools/feature_isolation.py build/feature-ON/feature_fixture build/feature-OFF/feature_fixture; then
             echo "incorrect feature assignment accepted"; exit 1
+          fi
+          python tools/feature_cost.py build/feature-OFF/feature_fixture build/feature-ON/feature_fixture --pairs 100 > build/feature-evidence/paired-cost.json
+          if python tools/feature_cost.py build/feature-ON/feature_fixture build/feature-OFF/feature_fixture --pairs 10; then
+            echo "incorrect variant assignment accepted"; exit 1
           fi
           git rev-parse HEAD > build/feature-evidence/source.txt
           cc --version > build/feature-evidence/compiler.txt
