@@ -53,4 +53,32 @@ class Sessions(unittest.TestCase):
         self.assertEqual(r["recorded_logical_ms"],40)
         self.assertFalse(r["qualification_asserted"])
         self.assertFalse(r["current_measurement"])
+    def test_scoped_versioned_catalog(self):
+        s=self.service
+        self.assertEqual(s.describe("reader",1,1,0),{"status":"UNAVAILABLE","data":None})
+        s.availability(True,1)
+        reader=s.open("reader",1)["session"]
+        self.assertEqual(s.describe("observer",reader,1,1),{"status":"NO_ACTIVE_SESSION","data":None})
+        self.assertEqual(s.describe("reader",reader,2,1),{"status":"UNSUPPORTED_VERSION","data":None})
+        first=s.describe("reader",reader,1,1)
+        self.assertEqual(first["status"],"RECORDED_DIAGNOSTIC_CATALOG")
+        self.assertTrue(first["data"]["read_only"])
+        self.assertFalse(first["data"]["current_measurement"])
+        self.assertEqual(first["data"]["schema"],1)
+        expected={"read-events":{"response":"RECORDED_DIAGNOSTIC_OBSERVATION",
+                                 "diagnostic_codes":{"stale":"fixture-stale"}}}
+        self.assertEqual(first["data"]["operations"],expected)
+        first["data"]["operations"]["read-events"]["diagnostic_codes"]["stale"]="changed"
+        second=s.describe("reader",reader,1,1)
+        self.assertEqual(second["data"]["operations"],expected)
+        self.assertEqual(first["catalog_sha256"],second["catalog_sha256"])
+        self.assertEqual(len(second["catalog_sha256"]),64)
+        self.assertEqual(s.describe("reader",reader,1,12),{"status":"NO_ACTIVE_SESSION","data":None})
+        observer=s.open("observer",12)["session"]
+        report=s.describe("observer",observer,1,12)
+        self.assertEqual(report["data"]["operations"],{
+            "read-availability":{"response":"RECORDED_DIAGNOSTIC_OBSERVATION","function_ids":["reference"]}})
+        self.assertNotEqual(report["catalog_sha256"],second["catalog_sha256"])
+        s.availability(False,13)
+        self.assertEqual(s.describe("observer",observer,1,13),{"status":"UNAVAILABLE","data":None})
 if __name__=="__main__":unittest.main()

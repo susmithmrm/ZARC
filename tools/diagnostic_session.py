@@ -13,6 +13,7 @@ from scoped_evidence import token,canonical,sha
 
 MAX_MS=86400000
 OPERATIONS=("read-events","read-availability")
+CATALOG_SCHEMA=1
 
 def integer(value,lo,hi):return type(value) is int and lo<=value<=hi
 
@@ -29,6 +30,17 @@ class DiagnosticSession:
         self.evidence=from_record(record,policy,flags,flags)
         self.evidence["record_sha256"]=sha(canonical(record))
         self.clients={k:tuple(v) for k,v in clients.items()}
+        self.catalog={
+            "read-events":{
+                "response":"RECORDED_DIAGNOSTIC_OBSERVATION",
+                "diagnostic_codes":{k:v["descriptor"]["diagnostic_code"]
+                                    for k,v in sorted(policy.events.items())},
+            },
+            "read-availability":{
+                "response":"RECORDED_DIAGNOSTIC_OBSERVATION",
+                "function_ids":sorted(policy.functions),
+            },
+        }
         self.capacity=capacity;self.ttl=ttl_ms;self.sessions={};self.now=0
         self.next_id=1;self.ready=False
     def advance(self,now):
@@ -51,12 +63,27 @@ class DiagnosticSession:
         session={"id":self.next_id,"expires_ms":now+self.ttl}
         self.next_id+=1;self.sessions[client]=session
         return {"status":"OPEN","session":session["id"],"expires_ms":session["expires_ms"]}
+    def _active_status(self,client,session,now):
+        self.advance(now)
+        if not self.ready:return "UNAVAILABLE"
+        current=self.sessions.get(client)
+        if current is None or current["id"]!=session:return "NO_ACTIVE_SESSION"
+        return None
+    def describe(self,client,session,version,now):
+        require(token(client) and integer(session,1,2**32-1) and integer(version,1,65535),
+                "catalog request fields")
+        status=self._active_status(client,session,now)
+        if status is not None:return {"status":status,"data":None}
+        if version!=CATALOG_SCHEMA:return {"status":"UNSUPPORTED_VERSION","data":None}
+        catalog={"schema":CATALOG_SCHEMA,
+                 "operations":{op:self.catalog[op] for op in self.clients[client]},
+                 "read_only":True,"current_measurement":False}
+        return {"status":"RECORDED_DIAGNOSTIC_CATALOG","data":deepcopy(catalog),
+                "catalog_sha256":sha(canonical(catalog))}
     def request(self,client,session,operation,now):
         require(token(client) and integer(session,1,2**32-1) and token(operation),"request fields")
-        self.advance(now)
-        if not self.ready:return {"status":"UNAVAILABLE","data":None}
-        current=self.sessions.get(client)
-        if current is None or current["id"]!=session:return {"status":"NO_ACTIVE_SESSION","data":None}
+        status=self._active_status(client,session,now)
+        if status is not None:return {"status":status,"data":None}
         if operation not in self.clients[client]:return {"status":"REFUSED","data":None}
         snapshot=self.evidence["observation"]
         value=snapshot["events"] if operation=="read-events" else snapshot["function_availability"]
