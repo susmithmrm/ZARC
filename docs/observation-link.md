@@ -8,8 +8,8 @@ The observation-link reference models independent local sessions and coherent gr
 |---|---|
 | Session isolation | Each link has independent state; connecting admits a new epoch, and disconnecting invalidates the current observation. |
 | Coherent groups | A receive represents one generation. An incomplete group invalidates the previous complete observation instead of mixing generations. |
-| Receipt age | One caller clock determines age. Values become stale beyond the declared bound. |
-| Logical schedule | The cyclic schedule reports missed periods and emits no catch-up burst. |
+| Receipt age | One monotonic caller clock governs both snapshots and structurally valid receive attempts, including duplicates and disconnected states. Epoch changes do not reset this receipt clock. A rollback is refused; values become stale beyond the declared bound. |
+| Logical schedule | The cyclic schedule reports missed periods and emits no catch-up burst. Exhaustion refuses the tick without changing its prior state. |
 | Packed fixture | A fixed five-byte temperature/quality representation uses signed little-endian temperature and a one-byte quality value. |
 
 ## Run the regression
