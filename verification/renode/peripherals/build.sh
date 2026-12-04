@@ -6,11 +6,17 @@ case "${1:?scenario required}" in
   pwm) source="$ZEPHYR_BASE/samples/basic/blinky_pwm" ;;
   watchdog) source="$ZEPHYR_BASE/samples/drivers/watchdog" ;;
   can) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
+  can-network) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
+  canfd|flash) source="$GITHUB_WORKSPACE/verification/renode/peripherals/$1" ;;
   adc) source="$ZEPHYR_BASE/tests/drivers/adc/adc_api" ;;
   ethernet-server) source="$ZEPHYR_BASE/samples/net/sockets/echo_server" ;;
   ethernet-client) source="$ZEPHYR_BASE/samples/net/sockets/echo_client" ;;
   *) echo "Unknown scenario" >&2; exit 2 ;;
 esac
 out="$GITHUB_WORKSPACE/build/renode-matrix/$1"
-west build -p always -b nucleo_h743zi "$source" -d "$out"
+if [[ "$1" == can-network ]]; then
+  west build -p always -b nucleo_h743zi "$source" -d "$out" -- -DCONFIG_LOOPBACK_MODE=n
+else
+  west build -p always -b nucleo_h743zi "$source" -d "$out"
+fi
 sha256sum "$out/zephyr/zephyr.elf" > "$out/elf.sha256"

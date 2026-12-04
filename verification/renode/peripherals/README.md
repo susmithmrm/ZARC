@@ -34,3 +34,12 @@ sample applications and ADC suite are built from the pinned workspace, not copie
 into ZARC. License admission remains pending. Model register defaults for Ethernet
 are provisional and must be compared to the exact board revision. Matrix fail-fast
 is disabled; a failed test remains a failure and artifacts are retained when possible.
+
+## Additional matrix increments
+
+- can-network: native classic CAN non-loopback firmware on two H743 machines connected to an isolated Renode CAN hub; both must observe peer traffic.
+- canfd: native CAN FD loopback verifies a 64-byte payload; no physical bit timing or multi-node FD claim.
+- flash: erase/write/read/erase the dedicated storage partition on virtual hardware; never run on a physical board without explicit erase permission. Not a wear/endurance or retention test.
+- SDK installation uses direct versioned assets with checked SHA-256 rather than rate-limited release listing. Provenance records the resolved manifest and actual checked-out revisions, marking uninstalled projects.
+
+All new checks are unverified until their actual CI results pass.

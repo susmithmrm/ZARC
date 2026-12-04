@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [gpio, pwm, watchdog, can, adc, ethernet]
+        scenario: [gpio, pwm, watchdog, can, adc, ethernet, can-network, canfd, flash]
     defaults:
       run:
         shell: bash
