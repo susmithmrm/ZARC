@@ -743,6 +743,7 @@ def requirements_index(site: Site) -> str:
 
 
 def requirement_detail(site: Site, row: dict, index: int) -> str:
+    from . import architecture_atlas as atlas
     allocation = site.allocation_by_id[row["ID"]]
     trace = site.trace_by_id[row["ID"]]
     clauses = site.clauses_by_parent.get(row["ID"], [])
@@ -799,14 +800,14 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
       <ul class="link-list">{need_html}</ul>
       <h2 id="allocation">Draft architecture allocation</h2>
       <div class="grid cols-2">
-        <div class="card"><h3>Capability</h3><p><span class="mono">{e(allocation["Capability_ID"])}</span> {e(capability.get("Name", ""))}</p><p class="tiny muted">{e(capability.get("Description", ""))}</p></div>
-        <div class="card"><h3>Component</h3><p><span class="mono">{e(allocation["Component_ID"])}</span> {e(component.get("Name", ""))}</p><p class="tiny muted">{e(component.get("Responsibility", ""))}</p></div>
+        <div class="card"><h3>Capability</h3><p>{atlas.capability_links(site, allocation["Capability_ID"]).replace('href="', 'href="../')} {e(capability.get("Name", ""))}</p><p class="tiny muted">{e(capability.get("Description", ""))}</p></div>
+        <div class="card"><h3>Component</h3><p>{atlas.component_links(site, allocation["Component_ID"]).replace('href="', 'href="../')} {e(component.get("Name", ""))}</p><p class="tiny muted">{e(component.get("Responsibility", ""))}</p></div>
       </div>
       {table(
           ["Attribute", "Allocated value"],
           [
               ["Subsystem", f'<span class="mono">{e(allocation["Subsystem"])}</span>'],
-              ["Interfaces", req_list(site, allocation["Interface_IDs"], "../")],
+              ["Interfaces", atlas.interface_links(site, allocation["Interface_IDs"]).replace('href="', 'href="../')],
               ["Decision records", req_list(site, allocation["ADR_IDs"], "../")],
               ["Disposition", e(allocation["Disposition"])],
               ["Verification strategy", e(allocation["Verification_Strategy"])],

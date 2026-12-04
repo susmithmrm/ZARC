@@ -82,3 +82,7 @@ Every public page must remain consistent with `transparency.html`. In particular
 ## Automotive overview
 
 The public English landing page is rendered by `tools/zarc_site/overview.py`. Its vehicle drawing is a conceptual selected topology, not a deployment claim or live telemetry. The overview keeps offline H0/H1 separate from LAB/P runtime and uses the frozen register for scope and requirement counts. The complete engineering portal, German summary and controlled architecture views remain available. Styles for the overview are scoped to `automotive-home` in `site/style.css`.
+
+## Architecture atlas
+
+`tools/zarc_site/architecture_atlas.py` supplies ten architecture reading routes. The index retains existing anchors and all 22 controlled views. The component and interface explorers render the controlled registers, link to requirement records and each other, and remain readable without JavaScript. Explanatory HTML diagrams summarize the draft only; Mermaid sources and registers retain authority. The architecture route list is shared with the builder and sitemap. No new product or approval claims are introduced.

@@ -280,6 +280,23 @@ def verify(output: Path) -> list[str]:
         if page and "not run" not in page.text.lower():
             errors.append(f"{relative}: missing an explicit NOT RUN boundary")
 
+    # Architecture explorers must expose every registered identity and every topic.
+    from zarc_site.architecture_atlas import TOPICS, url
+    for key, *_ in TOPICS:
+        if url(key) not in pages:
+            errors.append(f"architecture atlas: missing {url(key)}")
+    for filename, field, key in (("components.csv", "Component_ID", "components"), ("interfaces.csv", "Interface_ID", "interfaces")):
+        source = ROOT / "docs/architecture/5.0.0" / filename
+        with source.open(encoding="utf-8-sig", newline="") as stream:
+            expected_ids = {row[field] for row in csv.DictReader(stream)}
+        explorer_page = pages.get(url(key))
+        if explorer_page:
+            missing = expected_ids - set(explorer_page.ids)
+            if missing:
+                errors.append(f"architecture atlas: {url(key)} missing {sorted(missing)}")
+            if "not run" not in explorer_page.text.lower():
+                errors.append(f"architecture atlas: {url(key)} missing NOT RUN boundary")
+
     return errors
 
 
