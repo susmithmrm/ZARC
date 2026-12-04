@@ -1,6 +1,6 @@
 # Requirements and evidence
 
-The [5.0.0 controlled register](../docs/requirements/5.0.0/README.md) links to the hash-bound approval record and reviewed publications. Use the [published requirements releases](https://github.com/zarc-labs/ZARC/releases) to identify tagged baselines, including [1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0). The tables below describe implementation mappings for the [2.0.0 candidate](../docs/requirements-v2/Z12.csv).
+The [published 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) is ZARC’s approved internal requirements baseline. Its [controlled register](../docs/requirements/5.0.0/README.md) links to the signed approval and exact publication files. The tables below describe implementation mappings for the [2.0.0 candidate](../docs/requirements-v2/Z12.csv).
 
 | Register | Role |
 |---|---|
@@ -22,3 +22,9 @@ python tools/review_readiness.py
 ```
 
 Structural checks do not approve requirements, evidence, or releases. Use the [current implementation register](CURRENT-IMPLEMENTATION.csv) for scoped mappings and the [status guide](../docs/remaining-work.md) for interpretation. Preserve the published baseline until the formal change process authorizes promotion.
+
+
+## Historical requirements
+
+- [Requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) is the previous published baseline.
+- [The 3.0.0 candidate](https://github.com/zarc-labs/ZARC/tree/f272af2802293cf22db28aa3a08241ca6d61cdb0/docs/requirements-v3) preserves its register and proposal trace at the original commit.

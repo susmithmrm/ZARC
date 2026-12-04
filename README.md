@@ -48,6 +48,6 @@ The controller validates temperature, time, sequence and quality and emits a sim
 | Engineering lifecycle | Facts, change impact, offline topology, incident reproduction, logical coordination, scoped evidence, [component exchange](docs/component-exchange.md) and [release review inputs](docs/release-review-inputs.md) |
 | Verification | Fixed and seeded fixtures, same-revision comparisons, host timing samples and structural coverage candidates |
 
-These are scoped development and verification candidates, not production admission. See the [published requirements releases](https://github.com/zarc-labs/ZARC/releases) and the [5.0.0 approval record](docs/requirements/5.0.0/approval.json) for baseline authority. The [2.0.0 candidate](docs/requirements-v2/Z12.csv) describes the scope of the existing implementation mappings. The [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) identifies partial implementation paths and unmapped obligations. Passing CI does not close independent acceptance.
+The [published 5.0.0 requirements](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) are the approved internal baseline. The [2.0.0 candidate](docs/requirements-v2/Z12.csv) and [implementation register](requirements/CURRENT-IMPLEMENTATION.csv) track existing development mappings. Use the [requirements and evidence guide](requirements/README.md) to interpret those mappings. Product acceptance remains `NOT RUN`.
 
 ZARC is distributed under the [MIT license](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md) for external components.
