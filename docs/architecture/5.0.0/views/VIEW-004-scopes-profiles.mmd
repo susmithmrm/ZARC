@@ -1,0 +1,46 @@
+flowchart LR
+  subgraph SCOPES["Frozen requirement scopes (380 total)"]
+    H0["H0 specification<br/>15 requirements"]
+    H1["H1 engineering handoff<br/>17 requirements"]
+    D["D design and architecture<br/>29 requirements"]
+    LAB["LAB laboratory reference<br/>121 requirements"]
+    P["P product profiles<br/>153 requirements"]
+    PORT["PORT interop and coexistence<br/>40 requirements"]
+    R["R governance and recognition<br/>5 requirements"]
+  end
+
+  subgraph GATES["Evidence gates"]
+    G0["G0 baseline and integrity"]
+    G1["G1 lab core behaviour"]
+    G2["G2 expanded profile"]
+    G3["G3 host and SDV integration"]
+    G4["G4 safety and security profiles"]
+    G5["G5 release evidence pack"]
+  end
+
+  subgraph PROFILES["Profile composition (optional services)"]
+    CORE["Core: contracts, lifecycle, timing, manifest"]
+    UPD["Update and integrity"]
+    DIAG["Diagnostics"]
+    SEC["Security"]
+    SAF["Safety supervision"]
+    HOST["Host and hypervisor"]
+    AI["Bounded AI"]
+    SIM["Simulation and twin"]
+  end
+
+  H0 --> D
+  H1 --> D
+  D --> LAB
+  LAB --> P
+  LAB --> PORT
+  D --> R
+  G0 --> G1 --> G2 --> G3 --> G4 --> G5
+  CORE --> UPD
+  CORE --> DIAG
+  CORE --> SEC
+  CORE --> SAF
+  CORE --> HOST
+  CORE --> AI
+  CORE --> SIM
+  P -.->|"profile selection"| CORE

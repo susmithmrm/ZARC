@@ -1,0 +1,17 @@
+flowchart LR
+  CAPTURE["Capture<br/>CMP-012 Evidence Recorder"]
+  RECORD["Evidence record<br/>identity, configuration, observations, verdict"]
+  BUNDLE["Evidence bundle<br/>INT-008"]
+  VERIFY["Independent verification<br/>CMP-013 INT-009"]
+  REUSE["Reuse contract<br/>scope, validity, invalidation"]
+  ACCEPT["Recipient acceptance decision<br/>named reviewer VER-022"]
+  ARCHIVE["Retention and deletion<br/>product data policy"]
+
+  CAPTURE --> RECORD
+  RECORD --> BUNDLE
+  BUNDLE --> VERIFY
+  VERIFY -->|"integrity result"| REUSE
+  REUSE --> ACCEPT
+  ACCEPT --> ARCHIVE
+  BUNDLE -->|"provenance and licence"| ARCHIVE
+  VERIFY -->|"cannot grant acceptance"| ACCEPT

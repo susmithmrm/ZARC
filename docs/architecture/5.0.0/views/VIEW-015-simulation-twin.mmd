@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph VIRTUAL["Virtual execution"]
+    VECU["Virtual ECU<br/>CMP-020"]
+    STIM["Logical stimuli<br/>versioned"]
+    TIME["Logical time control<br/>seed and replay"]
+    COSIM["FMI co-simulation<br/>INT-016"]
+  end
+  subgraph PHYSICAL["Physical execution"]
+    TARGET["Target controller"]
+    FIXTURE["HIL fixtures<br/>CMP-014"]
+  end
+  subgraph TWIN["Twin and telemetry"]
+    TWINIF["Twin exchange<br/>CMP-021 INT-017"]
+    VIS["Vehicle visualization<br/>VSS identifiers"]
+    FLEET["Fleet telemetry<br/>approved data only"]
+  end
+  STIM --> VECU
+  TIME --> VECU
+  VECU <--> COSIM
+  STIM --> FIXTURE
+  FIXTURE <--> TARGET
+  VECU -->|"simulated results labelled"| TWINIF
+  TARGET -->|"physical results labelled"| TWINIF
+  TWINIF --> VIS
+  TWINIF --> FLEET
+  VECU -.->|"no authority"| TARGET

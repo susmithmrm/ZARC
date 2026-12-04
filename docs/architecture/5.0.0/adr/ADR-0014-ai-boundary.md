@@ -1,0 +1,32 @@
+# ADR-0014 - AI boundary: proposals only, policy-gated, fully traceable
+
+Status: Accepted (draft architecture).
+Decision owners: AI Owner, Safety Owner.
+
+## Context
+
+ZARC-ADP-001 requires AI-enabled services to remain advisory with no direct physical authority. ZARC-ASR-005 addresses identity and credentials; ZARC-ADOPT-054 prohibits AI physical-resource authority and requires independence of non-AI function; 056-070 require model identity, resource limits, input provenance, output confidence, authenticity, rollback, evaluation, equivalence and drift summaries. ZARC-ENG-024 prohibits AI from granting acceptance verdicts. ZARC-TEC-005 disables unapproved online learning.
+
+## Decision
+
+- AI components produce typed proposals with model identity, confidence/uncertainty, input provenance and limitations (INT-018).
+- A policy gate validates model authenticity, runtime/schema compatibility, resource admission and domain constraints before a proposal is offered to any consumer; consumers must still apply their own safety/security policy.
+- AI output can never command a physical resource directly and cannot substitute for a safety mechanism, watchdog or acceptance decision.
+- Model registry (CMP-023) versions artefacts with intended use, evaluation results and digests; deployment requires approved change impact; online learning is disabled unless explicitly approved.
+- Failure, expiry or unavailability of inference leaves independent functions running.
+
+## Consequences
+
+- AI features are additive and degradable; they cannot become a single point of failure.
+- Evaluation and drift evidence are mandatory for production model revisions.
+- Model and firmware compatibility is maintained as separate version axes.
+
+## Alternatives considered
+
+- Direct AI control with safety supervision: rejected because ZARC-ADP-001 forbids direct physical authority.
+- Unbounded online learning: rejected by ZARC-TEC-005 and change-impact requirements.
+- AI-only verification or acceptance: rejected by ZARC-ENG-024 and evidence independence.
+
+## Requirements addressed
+
+ZARC-ADP-001, ZARC-ASR-005, ZARC-ADOPT-054, ZARC-ADOPT-056, ZARC-ADOPT-059, ZARC-ADOPT-061, ZARC-ADOPT-068, ZARC-ADOPT-070, ZARC-ENG-024, ZARC-TEC-005.

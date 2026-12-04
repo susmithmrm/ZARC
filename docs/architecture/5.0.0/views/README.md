@@ -1,0 +1,57 @@
+# Architecture views
+
+Status: draft. All 22 views rendered 2026-12-04.
+
+## 1. What is normative
+
+The `.mmd` source is normative. The `.svg` is a rendered artifact and must not be edited by hand. If a view changes, edit the source and re-render.
+
+## 2. Render command
+
+Mermaid CLI is not committed. Install it into an untracked build directory and render:
+
+```sh
+npm install --prefix build/mermaid @mermaid-js/mermaid-cli
+for f in docs/architecture/5.0.0/views/VIEW-*.mmd; do
+  build/mermaid/node_modules/.bin/mmdc -i "$f" -o "${f%.mmd}.svg" -b transparent
+done
+```
+
+Rendering requires the Chromium binary downloaded by puppeteer during install. In an offline environment, provide the browser path explicitly or pre-seed the puppeteer cache.
+
+## 3. View register
+
+| View | Source | Rendered | Stakeholders | Concerns |
+| --- | --- | --- | --- | --- |
+| VIEW-001 | VIEW-001-context.mmd | yes | S1-S11 | boundary, actors, authority |
+| VIEW-002 | VIEW-002-stakeholder-concerns.mmd | yes | S1-S11 | concern coverage |
+| VIEW-003 | VIEW-003-capabilities.mmd | yes | S3,S7,S8 | capability ownership |
+| VIEW-004 | VIEW-004-scopes-profiles.mmd | yes | S1,S7,S9 | scopes, profiles, gates |
+| VIEW-005 | VIEW-005-functions.mmd | yes | S3,S6,S8 | functions and allocation |
+| VIEW-006 | VIEW-006-components.mmd | yes | S3,S4,S8 | components and dependencies |
+| VIEW-007 | VIEW-007-contracts.mmd | yes | S1,S2,S3 | typed contracts, bindings |
+| VIEW-008 | VIEW-008-deployment.mmd | yes | S1,S3,S10 | MCU, zonal, HPC, SIL |
+| VIEW-009 | VIEW-009-hardware.mmd | yes | S3,S4 | board, electrical, isolation |
+| VIEW-010 | VIEW-010-network.mmd | yes | S1,S3,S5 | CAN, Ethernet, SOME/IP |
+| VIEW-011 | VIEW-011-evidence-lifecycle.mmd | yes | S1,S6,S11 | evidence provenance and reuse |
+| VIEW-012 | VIEW-012-security.mmd | yes | S5,S9 | trust zones, controls |
+| VIEW-013 | VIEW-013-safety.mmd | yes | S4,S6 | supervision, reactions |
+| VIEW-014 | VIEW-014-update-diagnostics.mmd | yes | S5,S10 | staged update, diagnostics |
+| VIEW-015 | VIEW-015-simulation-twin.mmd | yes | S3,S6 | SIL/HIL, twin, fidelity |
+| VIEW-016 | VIEW-016-ai-boundary.mmd | yes | S4,S5,S9 | proposals, policy gate |
+| VIEW-017 | VIEW-017-traceability.mmd | yes | S1,S6,S7 | requirement to evidence |
+| VIEW-018 | VIEW-018-variability.mmd | yes | S3,S7,S8 | manifest selection |
+| VIEW-019 | VIEW-019-timing.mmd | yes | S4,S6,S8 | deadlines, headroom, queues |
+| VIEW-020 | VIEW-020-gates.mmd | yes | S1,S7,S9 | gates G0-G5 |
+| VIEW-021 | VIEW-021-exchange.mmd | yes | S1,S2,S11 | adapters, packages, provenance |
+| VIEW-022 | VIEW-022-states.mmd | yes | S4,S10 | boot, fault, shutdown |
+
+## 4. Consistency rules
+
+1. Every component ID in a view exists in `../components.csv`.
+2. Every capability ID exists in `../capabilities.csv`.
+3. Every interface ID exists in `../interfaces.csv`.
+4. No view renames an element or implies authority ZARC does not have.
+5. Simulated and physical paths are labelled in the view text.
+
+The architecture validator checks files and identifiers; visual quality requires human review.

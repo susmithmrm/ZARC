@@ -1,0 +1,71 @@
+flowchart TB
+  subgraph CORE["Core subsystem"]
+    CMP001["CMP-001 Contract Registry"]
+    CMP002["CMP-002 Contract Runtime"]
+    CMP003["CMP-003 Lifecycle Manager"]
+    CMP004["CMP-004 Scheduler and Partitions"]
+    CMP005["CMP-005 Timing Monitor"]
+    CMP006["CMP-006 Resource Ownership"]
+    CMP007["CMP-007 Manifest Resolver"]
+    CMP008["CMP-008 Configuration Validator"]
+  end
+  subgraph NET["Network subsystem"]
+    CMP009["CMP-009 Transport Abstraction"]
+    CMP010["CMP-010 CAN and CAN FD"]
+    CMP011["CMP-011 Ethernet Service"]
+  end
+  subgraph EVD["Evidence subsystem"]
+    CMP012["CMP-012 Evidence Recorder"]
+    CMP013["CMP-013 Evidence Verifier"]
+    CMP014["CMP-014 Fixture Library"]
+  end
+  subgraph ASSURE["Assurance services"]
+    CMP015["CMP-015 Safety Mechanisms"]
+    CMP016["CMP-016 Security Services"]
+    CMP017["CMP-017 Update and Integrity"]
+    CMP018["CMP-018 Diagnostics"]
+  end
+  subgraph EXT["Host, simulation, AI"]
+    CMP019["CMP-019 Host Adapter"]
+    CMP020["CMP-020 Virtual Backend"]
+    CMP021["CMP-021 Twin Interface"]
+    CMP022["CMP-022 AI Policy Gate"]
+    CMP023["CMP-023 Model Registry"]
+  end
+  subgraph ENG["Engineering and governance"]
+    CMP024["CMP-024 Adapter Toolkit"]
+    CMP025["CMP-025 Exchange Packages"]
+    CMP026["CMP-026 Spec Catalog"]
+    CMP027["CMP-027 Conformance Kit"]
+    CMP028["CMP-028 Governance Records"]
+    CMP029["CMP-029 Provenance Register"]
+    CMP030["CMP-030 Reference Platform Kit"]
+  end
+
+  CMP001 --> CMP002
+  CMP007 --> CMP003
+  CMP008 --> CMP003
+  CMP003 --> CMP004
+  CMP004 --> CMP005
+  CMP004 --> CMP006
+  CMP002 --> CMP009
+  CMP009 --> CMP010
+  CMP009 --> CMP011
+  CMP002 --> CMP012
+  CMP012 --> CMP013
+  CMP014 --> CMP013
+  CMP015 --> CMP012
+  CMP016 --> CMP012
+  CMP017 --> CMP016
+  CMP018 --> CMP012
+  CMP019 --> CMP002
+  CMP020 --> CMP002
+  CMP021 --> CMP012
+  CMP022 --> CMP018
+  CMP023 --> CMP022
+  CMP024 --> CMP025
+  CMP026 --> CMP001
+  CMP027 --> CMP014
+  CMP028 --> CMP012
+  CMP029 --> CMP028
+  CMP030 --> CMP008

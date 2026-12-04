@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph VEHICLE["In-vehicle network"]
+    CAN["CAN and CAN FD<br/>CMP-010"]
+    ETH["Automotive Ethernet<br/>TSN profiles"]
+    GW["Gateway"]
+    ZONE["Zonal controller"]
+    LEGACY["Legacy ECU"]
+  end
+  subgraph BINDINGS["Binding layer CMP-009"]
+    TRANSPORT["Transport abstraction<br/>ordering, delivery, backpressure"]
+    SOMEIP["SOME/IP service binding<br/>CMP-011"]
+    ISOTP["ISO-TP diagnostic binding"]
+    DOIP["DoIP diagnostic binding"]
+  end
+  subgraph HOST["Off-board and host"]
+    MQTT["MQTT telemetry<br/>approved data only"]
+    TWIN["Twin exchange INT-017"]
+    FLEET["Fleet coordinator"]
+  end
+
+  LEGACY <--> CAN
+  CAN <--> GW
+  GW <--> ETH
+  ETH <--> ZONE
+  CAN <--> TRANSPORT
+  ETH <--> TRANSPORT
+  TRANSPORT --> SOMEIP
+  TRANSPORT --> ISOTP
+  TRANSPORT --> DOIP
+  TRANSPORT --> MQTT
+  TRANSPORT --> TWIN
+  FLEET <--> MQTT
+  FLEET <--> TWIN

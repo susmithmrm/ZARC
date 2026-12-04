@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Validate the ZARC 5.0.0 architecture package.
+
+Checks structure, registers, traceability, views, identifier references,
+document links, defined-ID ranges and status labels. Exit 0 on PASS, 1 on errors.
+"""
+import csv
+import glob
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ARCH = ROOT / "docs" / "architecture" / "5.0.0"
+REQ_DIR = ROOT / "docs" / "requirements" / "5.0.0"
+
+errors = []
+warnings = []
+
+
+def err(msg):
+    errors.append(msg)
+
+
+def warn(msg):
+    warnings.append(msg)
+
+
+def read_csv(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def read_text(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+# ---------- A. baseline ----------
+import hashlib
+
+baseline = json.loads(read_text(ARCH / "baseline.json"))
+rb = baseline.get("requirements_baseline", {})
+for key in ("version", "tag", "tag_commit", "approval_decision", "acceptance_evidence", "counts"):
+    if key not in rb:
+        err(f"baseline.json: requirements_baseline missing {key}")
+if rb.get("approval_decision") != "APPROVED":
+    err("baseline.json: approval_decision is not APPROVED")
+if rb.get("acceptance_evidence") != "NOT RUN":
+    err("baseline.json: acceptance_evidence is not NOT RUN")
+if rb.get("counts", {}).get("requirements") != 380 or rb.get("counts", {}).get("clauses") != 46:
+    err("baseline.json: recorded counts are not 380/46")
+if not re.fullmatch(r"[0-9a-f]{40}", baseline.get("recorded_commit", "")):
+    err("baseline.json: recorded_commit is not a full commit hash")
+for rel, digest in baseline.get("artifact_sha256", {}).items():
+    artifact = ROOT / rel
+    if not artifact.exists():
+        err(f"baseline artifact missing: {rel}")
+        continue
+    actual = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    if actual != digest:
+        err(f"baseline hash mismatch: {rel}")
+req_rows = read_csv(REQ_DIR / "requirements.csv")
+clause_rows = read_csv(REQ_DIR / "clauses.csv")
+if len(req_rows) != 380:
+    err(f"requirements.csv: expected 380 rows, found {len(req_rows)}")
+if len(clause_rows) != 46:
+    err(f"clauses.csv: expected 46 rows, found {len(clause_rows)}")
+req_ids = [r["ID"].strip() for r in req_rows]
+if len(set(req_ids)) != len(req_ids):
+    err("requirements.csv: duplicate IDs")
+clause_ids = [r["Clause_ID"].strip() for r in clause_rows]
+
+# ---------- B. deliverable register and links ----------
+readme = read_text(ARCH / "README.md")
+for i in range(1, 28):
+    if f"ARC-{i:03d}" not in readme:
+        err(f"README.md: ARC-{i:03d} not registered")
+link_pat = re.compile(r"\]\(([^)#\s]+)\)")
+for target in link_pat.findall(readme):
+    if target.startswith("http"):
+        continue
+    if not (ARCH / target).exists():
+        err(f"README.md: broken link {target}")
+
+arc_docs = sorted(ARCH.glob("[0-9][0-9]-*.md"))
+for doc in arc_docs:
+    text = read_text(doc)
+    if "Status: draft" not in text:
+        err(f"{doc.name}: missing 'Status: draft'")
+
+# ---------- C. registers ----------
+caps = read_csv(ARCH / "capabilities.csv")
+comps = read_csv(ARCH / "components.csv")
+ints = read_csv(ARCH / "interfaces.csv")
+cap_ids = [r["Capability_ID"] for r in caps]
+comp_ids = [r["Component_ID"] for r in comps]
+int_ids = [r["Interface_ID"] for r in ints]
+for name, ids in (("capabilities", cap_ids), ("components", comp_ids), ("interfaces", int_ids)):
+    if len(ids) != len(set(ids)):
+        err(f"{name}.csv: duplicate IDs")
+if len(cap_ids) != 23:
+    err(f"capabilities.csv: expected 23, found {len(cap_ids)}")
+if len(comp_ids) != 30:
+    err(f"components.csv: expected 30, found {len(comp_ids)}")
+if len(int_ids) != 28:
+    err(f"interfaces.csv: expected 28, found {len(int_ids)}")
+cap_set, comp_set, int_set = set(cap_ids), set(comp_ids), set(int_ids)
+
+comp_subsystem = {r["Component_ID"]: r["Subsystem"] for r in comps}
+for r in caps:
+    for ref in [x for x in r["Components"].split(";") if x.strip() and x.strip() != "-"]:
+        if ref.strip() not in comp_set:
+            err(f"capabilities.csv {r['Capability_ID']}: unknown component {ref.strip()}")
+for r in comps:
+    for ref in [x for x in r["Capability_IDs"].split(";") if x.strip() and x.strip() != "-"]:
+        if ref.strip() not in cap_set:
+            err(f"components.csv {r['Component_ID']}: unknown capability {ref.strip()}")
+    for ref in [x for x in r["Interface_IDs"].split(";") if x.strip() and x.strip() != "-"]:
+        if ref.strip() not in int_set:
+            err(f"components.csv {r['Component_ID']}: unknown interface {ref.strip()}")
+for r in ints:
+    if not r["ICD_Ref"].strip():
+        err(f"interfaces.csv {r['Interface_ID']}: missing ICD_Ref")
+
+adr_ids = {p.name[:8] for p in (ARCH / "adr").glob("ADR-*.md")}
+if len(adr_ids) != 20:
+    err(f"adr/: expected 20 ADRs, found {len(adr_ids)}")
+
+# ---------- D. traceability ----------
+trace = read_csv(ARCH / "traceability" / "traceability.csv")
+if len(trace) != 380:
+    err(f"traceability.csv: expected 380 rows, found {len(trace)}")
+trace_ids = [r["Requirement_ID"] for r in trace]
+if len(set(trace_ids)) != len(trace_ids):
+    err("traceability.csv: duplicate requirement IDs")
+missing = set(req_ids) - set(trace_ids)
+extra = set(trace_ids) - set(req_ids)
+if missing:
+    err(f"traceability.csv: {len(missing)} requirements missing: {sorted(missing)[:5]}")
+if extra:
+    err(f"traceability.csv: {len(extra)} unknown requirements: {sorted(extra)[:5]}")
+scope_of = {r["ID"]: r["Scope"] for r in req_rows}
+allowed_disp = {"COMPONENT", "PROCESS", "DOCUMENT", "OUTCOME"}
+used_caps, used_comps = set(), set()
+for r in trace:
+    rid = r["Requirement_ID"]
+    if r["Disposition"] not in allowed_disp:
+        err(f"traceability {rid}: invalid disposition {r['Disposition']}")
+    if not r["Capability_ID"].strip() or r["Capability_ID"].strip() == "-":
+        err(f"traceability {rid}: missing capability")
+    elif r["Capability_ID"].strip() not in cap_set:
+        err(f"traceability {rid}: unknown capability {r['Capability_ID']}")
+    else:
+        used_caps.add(r["Capability_ID"].strip())
+    comp = r["Component_ID"].strip()
+    if comp not in ("", "-"):
+        if comp not in comp_set:
+            err(f"traceability {rid}: unknown component {comp}")
+        else:
+            used_comps.add(comp)
+            if r["Subsystem"].strip() != comp_subsystem[comp]:
+                err(f"traceability {rid}: subsystem {r['Subsystem']} != component subsystem {comp_subsystem[comp]}")
+    elif r["Disposition"] == "COMPONENT":
+        err(f"traceability {rid}: COMPONENT disposition without component")
+    for ref in [x for x in r["Interface_IDs"].split(";") if x.strip() and x.strip() != "-"]:
+        if ref.strip() not in int_set:
+            err(f"traceability {rid}: unknown interface {ref.strip()}")
+    for ref in [x for x in r["ADR_IDs"].split(";") if x.strip() and x.strip() != "-"]:
+        if ref.strip() not in adr_ids:
+            err(f"traceability {rid}: unknown ADR {ref.strip()}")
+    if rid in scope_of and r["Scope"].strip() != scope_of[rid]:
+        err(f"traceability {rid}: scope {r['Scope']} != {scope_of[rid]}")
+    if not r["Verification_Strategy"].strip() or not r["Evidence_Plan"].strip():
+        err(f"traceability {rid}: missing verification or evidence plan")
+unused = cap_set - used_caps
+if unused:
+    err(f"capabilities not referenced by any requirement: {sorted(unused)}")
+unused_c = comp_set - used_comps
+if unused_c:
+    err(f"components not referenced by any requirement: {sorted(unused_c)}")
+
+clause_trace = read_csv(ARCH / "traceability" / "clause-traceability.csv")
+if len(clause_trace) != 46:
+    err(f"clause-traceability.csv: expected 46 rows, found {len(clause_trace)}")
+ct_ids = [r["Clause_ID"] for r in clause_trace]
+if set(ct_ids) != set(clause_ids):
+    err("clause-traceability.csv: clause IDs do not match clauses.csv")
+for r in clause_trace:
+    if r["Capability_ID"].strip() not in cap_set:
+        err(f"clause-traceability {r['Clause_ID']}: invalid capability")
+
+rules = read_csv(ARCH / "traceability" / "allocation-rules.csv")
+rule_ids = [r["Rule_ID"] for r in rules]
+if len(rule_ids) != len(set(rule_ids)):
+    err("allocation-rules.csv: duplicate Rule_ID")
+for r in rules:
+    if r["Capability_ID"].strip() not in cap_set:
+        err(f"rule {r['Rule_ID']}: invalid capability")
+    comp = r["Component_ID"].strip()
+    if comp not in ("", "-") and comp not in comp_set:
+        err(f"rule {r['Rule_ID']}: invalid component {comp}")
+    try:
+        int(r["Priority"])
+    except ValueError:
+        err(f"rule {r['Rule_ID']}: non-integer priority")
+
+# ---------- E. views ----------
+views = sorted((ARCH / "views").glob("VIEW-*.mmd"))
+svgs = sorted((ARCH / "views").glob("VIEW-*.svg"))
+if len(views) != 22:
+    err(f"views/: expected 22 .mmd files, found {len(views)}")
+if len(svgs) != 22:
+    err(f"views/: expected 22 .svg files, found {len(svgs)}")
+view_readme = read_text(ARCH / "views" / "README.md")
+for v in views:
+    if v.name not in view_readme:
+        err(f"views/README.md: {v.name} not registered")
+    svg = v.with_suffix(".svg")
+    if not svg.exists() or svg.stat().st_size < 1000:
+        err(f"{svg.name}: missing or implausibly small")
+    text = read_text(v)
+    for ref in set(re.findall(r"\bCMP-\d{3}\b", text)):
+        if ref not in comp_set:
+            err(f"{v.name}: unknown component {ref}")
+    for ref in set(re.findall(r"\bCAP-\d{2}\b", text)):
+        if ref not in cap_set:
+            err(f"{v.name}: unknown capability {ref}")
+    for ref in set(re.findall(r"\bINT-\d{3}\b", text)):
+        if ref not in int_set:
+            err(f"{v.name}: unknown interface {ref}")
+    for ref in set(re.findall(r"\bADR-\d{4}\b", text)):
+        if ref not in adr_ids:
+            err(f"{v.name}: unknown ADR {ref}")
+
+# ---------- F. prose identifiers ----------
+all_docs = list(ARCH.rglob("*.md")) + list((ARCH / "views").glob("*.mmd"))
+zarc_pat = re.compile(r"\bZARC-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}\b")
+req_set = set(req_ids)
+for doc in all_docs:
+    for ref in set(zarc_pat.findall(read_text(doc))):
+        if ref not in req_set:
+            err(f"{doc.relative_to(ARCH)}: unknown requirement {ref}")
+
+def check_range(name, ids, doc):
+    nums = sorted(int(i.split("-")[1]) for i in ids)
+    if nums != list(range(1, len(nums) + 1)):
+        err(f"{name}: non-contiguous IDs in {doc.name}")
+
+nfr_text = read_text(ARCH / "20-nfr-allocation.md")
+nfr_ids = re.findall(r"^\| (NFR-\d{3}) \|", nfr_text, re.M)
+risk_ids = re.findall(r"^\| (RISK-\d{3}) \|", read_text(ARCH / "23-risks.md"), re.M)
+cr_ids = re.findall(r"^\| (CR-\d{3}) \|", read_text(ARCH / "24-change-requests.md"), re.M)
+dep_ids = re.findall(r"^\| (DEP-\d{3}) \|", read_text(ARCH / "25-dependencies-licensing.md"), re.M)
+rf_ids = re.findall(r"^\| (RF-\d{3}) \|", read_text(ARCH / "review-record.md"), re.M)
+for name, ids in (("NFR", nfr_ids), ("RISK", risk_ids), ("CR", cr_ids), ("DEP", dep_ids), ("RF", rf_ids)):
+    if not ids:
+        err(f"{name}: no definitions found")
+    elif len(ids) != len(set(ids)):
+        err(f"{name}: duplicate definitions")
+    else:
+        check_range(name, ids, ARCH)
+defined = {"NFR": set(nfr_ids), "RISK": set(risk_ids), "CR": set(cr_ids), "DEP": set(dep_ids), "RF": set(rf_ids)}
+cite_pat = re.compile(r"\b(NFR|RISK|CR|DEP|RF)-(\d{3})\b")
+for doc in all_docs:
+    for kind, num in set(cite_pat.findall(read_text(doc))):
+        ref = f"{kind}-{num}"
+        if ref not in defined[kind]:
+            err(f"{doc.relative_to(ARCH)}: undefined {ref}")
+
+# ---------- G. hygiene ----------
+for doc in all_docs:
+    text = read_text(doc)
+    if re.search(r"\b(TODO|TBD|FIXME|lorem ipsum)\b", text, re.I):
+        err(f"{doc.relative_to(ARCH)}: placeholder marker present")
+
+# ---------- summary ----------
+print(f"Checked {len(arc_docs)} chapters, {len(caps)} capabilities, {len(comps)} components, "
+      f"{len(ints)} interfaces, {len(trace)} requirement allocations, {len(clause_trace)} clauses, "
+      f"{len(views)} views, {len(adr_ids)} ADRs.")
+for w in warnings:
+    print(f"WARN: {w}")
+if errors:
+    print(f"FAIL: {len(errors)} error(s)")
+    for e in errors[:60]:
+        print(f"  - {e}")
+    if len(errors) > 60:
+        print(f"  ... {len(errors) - 60} more")
+    sys.exit(1)
+print("PASS: architecture package is consistent.")

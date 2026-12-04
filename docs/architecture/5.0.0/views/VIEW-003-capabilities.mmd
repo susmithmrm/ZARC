@@ -1,0 +1,54 @@
+flowchart LR
+  subgraph GOV["SYS-GOV"]
+    CAP01["CAP-01 Baseline integrity"]
+    CAP18["CAP-18 Supply chain licensing"]
+    CAP21["CAP-21 Traceability governance"]
+  end
+  subgraph CORE["SYS-CON / SYS-SVC / SYS-RT / SYS-SYS / SYS-PL"]
+    CAP04["CAP-04 Typed contracts"]
+    CAP05["CAP-05 Service lifecycle"]
+    CAP06["CAP-06 Real-time budgets"]
+    CAP07["CAP-07 Autonomy and ownership"]
+    CAP08["CAP-08 Manifest and configuration"]
+  end
+  subgraph CONNECT["SYS-NET"]
+    CAP09["CAP-09 Network transport and interoperability"]
+  end
+  subgraph ASSURE["SYS-EVD / SYS-SAF / SYS-SEC / SYS-UPD"]
+    CAP10["CAP-10 Evidence"]
+    CAP11["CAP-11 Safety mechanisms"]
+    CAP12["CAP-12 Cybersecurity mechanisms"]
+    CAP13["CAP-13 Update and diagnostics"]
+  end
+  subgraph PLATFORM["SYS-HOST / SYS-SIM / SYS-AI"]
+    CAP14["CAP-14 Host and hypervisor"]
+    CAP15["CAP-15 Simulation and twin"]
+    CAP16["CAP-16 Bounded AI services"]
+  end
+  subgraph ECOSYSTEM["SYS-ENG / SYS-SPEC / SYS-VER / PROGRAMME / SYS-PLATFORM"]
+    CAP02["CAP-02 Engineering exchange"]
+    CAP03["CAP-03 Specification and profile catalog"]
+    CAP17["CAP-17 Adoption and portfolio outcomes"]
+    CAP19["CAP-19 Standards alignment"]
+    CAP20["CAP-20 Tooling and developer experience"]
+    CAP22["CAP-22 Independent verification kit"]
+    CAP23["CAP-23 Reference platform portfolio"]
+  end
+
+  CAP04 --> CAP05
+  CAP05 --> CAP06
+  CAP06 --> CAP07
+  CAP08 --> CAP05
+  CAP09 --> CAP04
+  CAP10 --> CAP22
+  CAP11 --> CAP10
+  CAP12 --> CAP10
+  CAP13 --> CAP10
+  CAP14 --> CAP04
+  CAP15 --> CAP10
+  CAP16 --> CAP13
+  CAP02 --> CAP03
+  CAP03 --> CAP20
+  CAP22 --> CAP17
+  CAP23 --> CAP17
+  CAP19 --> CAP03

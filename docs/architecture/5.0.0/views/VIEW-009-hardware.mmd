@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph BOARD["Reference board"]
+    MCU["MCU<br/>cores, TCM, flash, MPU or MMU"]
+    PMIC["Safety PMIC and monitors<br/>clock, voltage, thermal"]
+    TRANSCEIVER["CAN and Ethernet transceivers"]
+    DEBUG["Debug and console UART"]
+    STORAGE["Non-volatile storage"]
+  end
+  subgraph SW["Software platform"]
+    BSP["Native BSP<br/>devicetree and drivers"]
+    KERNEL["Zephyr kernel<br/>scheduler, time, watchdogs"]
+    PART["Partitions<br/>privilege separation"]
+    DRV["Approved driver bindings"]
+  end
+  MCU <--> BSP
+  BSP --> KERNEL
+  KERNEL --> PART
+  KERNEL --> DRV
+  DRV <--> TRANSCEIVER
+  DRV <--> STORAGE
+  MCU <--> PMIC
+  DEBUG <--> DRV
+  PART -->|"resource ownership CMP-006"| DRV
+  PMIC -->|"status only, independent protection"| KERNEL

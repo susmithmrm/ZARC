@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph MCU["Single MCU deployment"]
+    M1["Core image<br/>CMP-001..008"]
+    M2["Optional profiles<br/>update diagnostics security"]
+    M3["Bindings<br/>CAN UART"]
+    M1 --> M2
+    M1 --> M3
+  end
+  subgraph ZONAL["Zonal deployment"]
+    Z1["Zone controller A<br/>real-time core"]
+    Z2["Zone controller B<br/>real-time core"]
+    Z3["Gateway<br/>Ethernet and CAN"]
+    Z1 <--> Z3
+    Z2 <--> Z3
+  end
+  subgraph HPC["HPC and hypervisor deployment"]
+    H1["Guest: ZARC controller"]
+    H2["Guest: other workloads"]
+    H3["Trusted broker<br/>CMP-019"]
+    H4["Host services<br/>telemetry fleet"]
+    H1 <--> H3
+    H2 <--> H3
+    H3 <--> H4
+  end
+  subgraph SIL["SIL and HIL deployment"]
+    S1["Target or virtual build"]
+    S2["Fixtures CMP-014"]
+    S3["Virtual backend CMP-020"]
+    S4["Evidence CMP-012"]
+    S1 --> S4
+    S2 --> S1
+    S3 --> S1
+  end

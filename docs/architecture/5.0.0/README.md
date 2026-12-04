@@ -1,0 +1,56 @@
+# ZARC 5.0.0 System Architecture and High-Level Design
+
+Status: **DRAFT `5.0.0-draft.1`** - architecture under review; not approved.
+Requirements baseline: **`requirements-v5.0.0`, APPROVED, acceptance NOT RUN** (see [baseline.json](baseline.json)).
+Latest recorded commit: `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`.
+
+This package is the architecture for the frozen ZARC 5.0.0 requirements. It does not modify the requirements, does not implement the product, and does not claim any acceptance evidence. Statements in this package are architecture decisions, analyses, or assumptions; they are labelled where the distinction matters.
+
+## Deliverable register
+
+| ID | Deliverable | Artefact | Status |
+| --- | --- | --- | --- |
+| ARC-001 | Architecture context, scope and constraints | [01-context-and-scope.md](01-context-and-scope.md) | Draft |
+| ARC-002 | Architecture principles and modelling conventions | [02-principles.md](02-principles.md), [conventions.md](conventions.md) | Draft |
+| ARC-003 | Stakeholders, concerns and architecture views | [03-stakeholders-views.md](03-stakeholders-views.md), [views/](views/) | Draft |
+| ARC-004 | Capability model | [04-capabilities.md](04-capabilities.md), [capabilities.csv](capabilities.csv) | Draft |
+| ARC-005 | System architecture (functional, logical, physical) | [05-system-architecture.md](05-system-architecture.md), [components.csv](components.csv) | Draft |
+| ARC-006 | High-level software design | [06-software-design.md](06-software-design.md) | Draft |
+| ARC-007 | Hardware and platform architecture | [07-hardware-architecture.md](07-hardware-architecture.md) | Draft |
+| ARC-008 | Interface inventory and ICD plan | [08-interfaces.md](08-interfaces.md), [interfaces.csv](interfaces.csv) | Draft |
+| ARC-009 | Communication and network architecture | [09-network.md](09-network.md) | Draft |
+| ARC-010 | Data and information architecture | [10-data.md](10-data.md) | Draft |
+| ARC-011 | Deployment and runtime architecture | [11-deployment-runtime.md](11-deployment-runtime.md) | Draft |
+| ARC-012 | Safety architecture concept | [12-safety.md](12-safety.md) | Draft |
+| ARC-013 | Cybersecurity architecture concept | [13-security.md](13-security.md) | Draft |
+| ARC-014 | Simulation, virtualisation and digital-twin architecture | [14-simulation-twin.md](14-simulation-twin.md) | Draft |
+| ARC-015 | AI architecture and authority boundary | [15-ai.md](15-ai.md) | Draft |
+| ARC-016 | Evidence-based technology evaluation | [16-technology-evaluation.md](16-technology-evaluation.md) | Draft |
+| ARC-017 | Architecture alternatives assessment | [17-alternatives.md](17-alternatives.md) | Draft |
+| ARC-018 | Architecture decision records | [adr/](adr/) | Draft |
+| ARC-019 | Machine-readable traceability and analysis | [traceability/](traceability/) | Draft |
+| ARC-020 | Non-functional requirement allocation and budgets | [20-nfr-allocation.md](20-nfr-allocation.md) | Draft |
+| ARC-021 | Verification and validation strategy | [21-vv-strategy.md](21-vv-strategy.md) | Draft |
+| ARC-022 | Technical feasibility assessment | [22-feasibility.md](22-feasibility.md) | Draft |
+| ARC-023 | Architecture risk register | [23-risks.md](23-risks.md) | Draft |
+| ARC-024 | Requirements change-request register | [24-change-requests.md](24-change-requests.md) | Draft |
+| ARC-025 | Dependency and licensing register | [25-dependencies-licensing.md](25-dependencies-licensing.md) | Draft |
+| ARC-026 | Commercial feasibility and differentiation | [26-commercial.md](26-commercial.md) | Draft |
+| ARC-027 | Detailed-design readiness and review record | [27-readiness.md](27-readiness.md), [review-record.md](review-record.md) | Draft |
+
+## Reproduce the checks
+
+```sh
+python docs/verify_requirements_5.py --require-approved
+python tools/gen_architecture_traceability.py --check
+python tools/verify_architecture.py
+```
+
+`gen_architecture_traceability.py` regenerates [traceability/traceability.csv](traceability/traceability.csv) from the frozen requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and frozen-SRS hashes. Neither script changes requirement content.
+
+## Scope boundary
+
+- No production implementation is included. Isolated feasibility notes in [22-feasibility.md](22-feasibility.md) are analysis, not product code.
+- No requirement text is edited. Findings that would require a requirements change are raised in [24-change-requests.md](24-change-requests.md).
+- No claim of certification, qualification, compliance or acceptance is made anywhere in this package.
+- Diagrams are Mermaid sources with rendered outputs; AI-generated illustrations are not used. All diagrams are normative architecture views unless explicitly labelled otherwise.

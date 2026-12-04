@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph PERIODIC["Periodic classes"]
+    FAST["Fast control<br/>deadline allocated"]
+    NORMAL["Nominal control<br/>deadline allocated"]
+    SLOW["Supervision and housekeeping<br/>deadline allocated"]
+  end
+  subgraph RESOURCES["Budgeted resources"]
+    CPU["CPU share"]
+    STACK["Stack and heap"]
+    QUEUE["Queue occupancy below 80 percent"]
+    FLASH["Flash and RAM with headroom"]
+  end
+  subgraph OBSERVE["Observation"]
+    TEL["Timing telemetry<br/>CMP-005"]
+    MISS["Miss and overrun response<br/>CMP-003"]
+    HEAD["Headroom report"]
+  end
+  FAST --> TEL
+  NORMAL --> TEL
+  SLOW --> TEL
+  CPU --> TEL
+  STACK --> TEL
+  QUEUE --> TEL
+  FLASH --> HEAD
+  TEL --> MISS
+  TEL --> HEAD
+  MISS --> EVIDENCE["Evidence record"]

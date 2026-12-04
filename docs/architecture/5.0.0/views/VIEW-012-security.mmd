@@ -1,0 +1,33 @@
+flowchart TB
+  subgraph TRUST["Trust zones"]
+    ROM["Immutable boot and root of trust"]
+    RUNTIME["Real-time core<br/>least privilege partitions"]
+    PROFILE["Profile services<br/>security, update, diagnostics"]
+    HOST["Host and fleet<br/>external trust boundary"]
+  end
+  subgraph CONTROLS["Controls"]
+    ID["Device identity ASR-005<br/>CMP-016"]
+    CRYPTO["Crypto provider ASR-014"]
+    BOOT["Verified boot and update ASR-006"]
+    ROLLBACK["Anti-rollback epoch ASR-017"]
+    NET["Network protection NET-011"]
+    DEBUG["Debug and service access ASR-011"]
+  end
+  subgraph LIFECYCLE["Lifecycle"]
+    SBOM["SBOM and provenance"]
+    VULN["Vulnerability disclosure ADOPT-031"]
+    EVIDENCE["Security evidence records"]
+  end
+
+  ROM --> ID
+  ID --> CRYPTO
+  CRYPTO --> RUNTIME
+  BOOT --> ROM
+  ROLLBACK --> BOOT
+  PROFILE --> NET
+  HOST --> NET
+  PROFILE --> DEBUG
+  SBOM --> VULN
+  VULN --> EVIDENCE
+  RUNTIME --> EVIDENCE
+  PROFILE --> EVIDENCE

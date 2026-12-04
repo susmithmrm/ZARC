@@ -1,0 +1,65 @@
+# Architecture review record
+
+Status: internal role-based review complete; independent human review NOT performed.
+
+## 1. Nature of this review
+
+The findings below come from a structured self-review of the architecture package against the 11 stakeholder perspectives in ARC-003. The review was performed by the architecture author with AI assistance, using the same evidence the package cites. This is **not** an independent review and **not** an approval. An independent reviewer with a declared independence and conflict-of-interest statement is required before any acceptance (ZARC-VER-022). Nothing here may be quoted as sign-off.
+
+Severity: **Blocker** - must be fixed before freeze; **Major** - must be fixed or accepted with rationale; **Minor** - fix if cheap; **Observation** - recorded for the reviewer.
+
+## 2. Findings
+
+| ID | Perspective | Severity | Finding | Evidence | Disposition | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| RF-001 | S6 Verification | Major | First-pass keyword allocation produced false positives ("AI" matched "available"/"maintain"), inflating CAP-16 to 38 rows | generator row counts before/after | Word-boundary matching for short tokens plus profile rules; CAP-16 reduced to 20 justified rows | Fixed |
+| RF-002 | S4 Safety | Major | Early safety language could be read as an ASIL or certification claim | ARC-012 | Explicit non-claim statement; assumptions of use; CR-001 for "ASIL-ready" criteria | Fixed |
+| RF-003 | S11 Legal | Major | Renode licence badge (NOASSERTION) conflicts with repository LICENSE text (MIT) | GitHub API vs LICENSE file | Recorded in DEP-006 and ARC-016 section 4; due-diligence note | Fixed |
+| RF-004 | S9 Regulator / standards | Major | Commercial narrative initially implied benefits without measured basis | ARC-026 early draft | Rewritten as falsifiable hypotheses and tests; cites ZARC-R3-EC-01/03 | Fixed |
+| RF-005 | S1 OEM recipient | Blocker | R3 requirements fell to a generic allocation because family tokens (GV, CO, CH, SU, EC, VE) never appear in text | traceability rows for ZARC-R3-* | Family-prefix rules; all 17 R3 requirements allocated explicitly | Fixed |
+| RF-006 | S3 Platform provider | Major | ADOPT-002/003 (sensor/actuator semantics) allocated to calibration admission | traceability rows | Explicit overrides to CMP-002 / CAP-04 | Fixed |
+| RF-007 | S6 Verification | Major | ADOPT-009 (factory provisioning) matched "trace" and landed on the evidence recorder | traceability row | Explicit override R-368 to CMP-018 | Fixed |
+| RF-008 | S10 Operations | Major | Diagnostic authority and coexistence of ISO-TP and DoIP unclear | ARC-008, ARC-009 | CR-005 raised; no silent resolution | Open (CR) |
+| RF-009 | S2 Tier supplier | Major | Offline SDK claim depends on Zephyr SDK component licences not reviewed per target | DEP-003 | Open item recorded; no support claim made | Open |
+| RF-010 | S5 Security | Major | Attestation scheme and its evidence format unspecified | ARC-013 | CR-007 raised | Open (CR) |
+| RF-011 | S7 Programme | Minor | Pilot gate lacks timing and acceptance criteria | ARC-026 | CR-010 raised | Open (CR) |
+| RF-012 | S8 Application developer | Minor | "Supported host" for the 30-minute experience undefined | ARC-020 NFR-023 | CR-011 raised | Open (CR) |
+| RF-013 | S6 Verification | Minor | Clause-level traceability could be lost if clauses were not inherited | clause-traceability.csv | Inheritance enforced by generator; 46/46 | Fixed |
+| RF-014 | S4/S9 | Major | "Digital twin" is not a term in the frozen SRS; using it could imply a requirement that does not exist | SRS full-text search | ARC-014 opens with an explicit naming and derivation note | Fixed |
+| RF-015 | S11 Legal | Major | Several dependency licences cited but not re-verified this phase | DEP-003/008/022 | Marked as assumption/open; verified subset named | Open |
+| RF-016 | S1 OEM recipient | Minor | Component requirement counts in ARC-005 could drift from the traceability register | manual counts vs CSV | Counts are derived from traceability.csv; validator to check | Fixed (needs CI check) |
+| RF-017 | S10 Operations | Minor | Update recovery described generically; per-target recovery paths must be product-allocated | ARC-011 | Explicitly stated as product allocation; RISK-016 | Accepted limitation |
+| RF-018 | S9 Regulator | Observation | Regional compliance kits exist as requirements but are not content in this package | ZARC-GOV-003 | Out of architecture phase scope; noted in ARC-013 | Accepted limitation |
+| RF-019 | S6 Verification | Blocker | No architecture validator or CI gate existed yet, so package consistency was unchecked by machine | repo workflow listing | Validator and workflow to be added before PR; not yet run | Open |
+| RF-020 | S7/S11 | Major | Feasibility experiments are tooling-only; no runtime evidence | ARC-022 | Stated plainly; FE-004..006 deferred until approval | Accepted limitation |
+
+## 3. Perspective coverage
+
+| Perspective | Findings | Residual concerns |
+| --- | --- | --- |
+| S1 OEM / recipient | RF-005, RF-016 | Cost/benefit unmeasured until pilots |
+| S2 Tier supplier | RF-009 | Offline licence review incomplete |
+| S3 Platform provider | RF-006 | Support matrix maturity records pending |
+| S4 Safety engineer | RF-002, RF-014 | Product safety case not in scope |
+| S5 Security engineer | RF-010 | Attestation open |
+| S6 Verification / assessor | RF-001, RF-007, RF-013, RF-019 | Independence not yet secured |
+| S7 Programme manager | RF-011, RF-020 | Gates defined, not executed |
+| S8 Application developer | RF-012 | Host matrix pending |
+| S9 Regulator / standards | RF-004, RF-014, RF-018 | Compliance content out of scope |
+| S10 Operations / maintenance | RF-008, RF-017 | Repair-rights workflows product-specific |
+| S11 Legal / commercial | RF-003, RF-015 | Dependency review incomplete |
+
+## 4. Independent review status
+
+| Item | Status |
+| --- | --- |
+| Independent reviewer named | No |
+| Independence declaration recorded | No |
+| Review verdict | None |
+| Acceptance of any profile | NOT RUN |
+
+The package is submitted for independent review through the PR. Until that review records a verdict, the status of this architecture is **draft**.
+
+## 5. Re-review triggers
+
+Any of the following forces a re-review: a change to the frozen requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, or a failed CI gate.

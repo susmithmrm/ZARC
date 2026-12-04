@@ -1,0 +1,21 @@
+flowchart LR
+  NEED["Stakeholder need"]
+  REQ["Requirement<br/>frozen baseline"]
+  CAP["Capability CAP-xx"]
+  CMP["Component CMP-xxx"]
+  INT["Interface INT-xxx"]
+  ADR["Decision ADR-xxxx"]
+  VER["Verification strategy"]
+  EVD["Evidence record"]
+  ACC["Independent acceptance"]
+
+  NEED --> REQ
+  REQ --> CAP
+  CAP --> CMP
+  CMP --> INT
+  CMP --> ADR
+  REQ --> VER
+  VER --> EVD
+  EVD --> ACC
+  ACC -->|"accepted evidence may support release"| REQ
+  ACC -.->|"rejection returns to verification"| VER

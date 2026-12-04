@@ -1,0 +1,11 @@
+flowchart LR
+  G0["G0 Baseline and integrity<br/>verifier PASS"]
+  G1["G1 Lab core<br/>timing and contracts"]
+  G2["G2 Expanded profile<br/>interop and diagnostics"]
+  G3["G3 Host integration<br/>isolation and telemetry"]
+  G4["G4 Safety and security profiles<br/>product-owned case"]
+  G5["G5 Release evidence pack<br/>provenance and licences"]
+
+  G0 --> G1 --> G2 --> G3 --> G4 --> G5
+  G0 -.->|"NOT RUN acceptance"| NOTE["No profile accepted"]
+  G5 -.->|"rejection returns findings"| RISK["Risk and CR registers"]

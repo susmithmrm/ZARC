@@ -1,0 +1,20 @@
+flowchart LR
+  SENSE["Safety-relevant input"]
+  SUP["Safety supervision<br/>CMP-015 INT-011"]
+  HEALTH["Health and timing<br/>CMP-005 CMP-018"]
+  REACTION["Allocated fault reaction<br/>safe state, degraded mode, restart"]
+  CONTROL["Deterministic control path"]
+  AI["AI proposal<br/>advisory only"]
+  GATE["Policy gate CMP-022"]
+  EVIDENCE["Evidence record<br/>CMP-012"]
+
+  SENSE --> CONTROL
+  SENSE --> SUP
+  SUP --> HEALTH
+  HEALTH --> REACTION
+  REACTION --> CONTROL
+  AI --> GATE
+  GATE -->|"accepted advisory"| CONTROL
+  GATE -->|"rejected or stale"| EVIDENCE
+  SUP --> EVIDENCE
+  CONTROL --> EVIDENCE
