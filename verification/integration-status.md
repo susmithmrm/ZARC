@@ -10,3 +10,12 @@ The repository owner requested integration into main before further development 
 - The combined revision requires its own CI and remains subject to protected-main rules.
 
 Source PRs: https://github.com/zarc-labs/ZARC/pull/315, https://github.com/zarc-labs/ZARC/pull/316, https://github.com/zarc-labs/ZARC/pull/320.
+
+## Merged development source
+
+PR #320 merged into main at 9e6e723 after all required status and CodeQL checks
+passed. All original development branches were removed by the repository's merge
+cleanup; no open PRs remained at that checkpoint. Combined run 47449360810
+confirmed 13/16 peripheral cases, with SPI/watchdog failed and Ethernet pending
+at this checkpoint. The failed tests are not acceptance evidence. The corrective
+branch retains the exact payload and native reboot criteria.
