@@ -1,0 +1,18 @@
+{
+  "decision": {
+    "acceptance_evidence": "NOT RUN",
+    "approval_scope": "Internal requirements-only baseline; implementation and acceptance remain NOT RUN.",
+    "approved_at": null,
+    "artifact_sha256": {
+      "SRS-5.0.0.docx": "3832f1f62c6297ad90ba1e0385b52fcf857d4b29ad99ab33ccc605e544825305",
+      "SRS-5.0.0.pdf": "5a94264044450588a0ae4973035f4e566622b8facd59552ea0523212bc4952be"
+    },
+    "baseline": "requirements-v5.0.0",
+    "change_request": "https://github.com/zarc-labs/ZARC/issues/303",
+    "manifest_sha256": "0dfba15d46f7a70009d7018b07d926648deac00f7db6ba3a95708750baf2b9a3",
+    "selected_scope": null,
+    "signer": null,
+    "status": "PENDING"
+  },
+  "signature": null
+}

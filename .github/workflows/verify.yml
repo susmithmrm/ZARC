@@ -25,3 +25,7 @@ jobs:
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure
       - run: python docs/requirements-v2/test_verify_candidate.py
+      - name: Verify requirements 5.0.0 snapshot
+        env:
+          ZARC_REQUIREMENTS_ALLOWED_SIGNERS: ${{ vars.ZARC_REQUIREMENTS_ALLOWED_SIGNERS }}
+        run: python docs/verify_requirements_5.py

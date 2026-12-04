@@ -1,0 +1,132 @@
+Condition,Meaning,Kind
+ALL,"Applicable at the row's assigned allocation scope, not every image by default; conditional subcases require approved rationale and unresolved applicability remains OPEN.",qualifier
+ALL_PROFILES,Every approved profile in the assigned scope.,qualifier
+ASSESS_CHANGE,Change-impact assessment capability and its allocated workflow.,qualifier
+"Any one of the selected safety, safety-communication or cybersecurity scopes",Each admitted domain gets a scoped record and its own authority and evidence.,qualifier
+C:UART,Companion profile with admitted UART link.,qualifier
+CONFIGURATION,Every admitted configuration within its allocated scope; selected technical children retain their separate applicability.,qualifier
+Explicit selection required,Allocate the specific capability described in the requirement before applying it.,qualifier
+G1-C-LAB,Benign companion lab allocation only.,qualifier
+I,Integrated real-time island profile.,qualifier
+I:IPC,Integrated island with selected interprocessor communication.,qualifier
+INSPECT,Read-only inspection capability and its allocated workflow.,qualifier
+PORTFOLIO,Project reference portfolio or governance review; cannot be disabled by an individual target profile.,qualifier
+PRODUCT_PROGRAM_OR_ENGINEERING_WORKFLOW,The approved product programme or engineering workflow.,qualifier
+REFERENCE,The exact engineering reference configuration.,qualifier
+REFERENCE:NATIVE_ZEPHYR,Native Zephyr reference embedded target or SDK as applicable; other providers require separate explicit admission. No universal OS mandate.,qualifier
+RELEASE,Each supported release at its declared scope; no qualification implied.,qualifier
+SELECTED:ACCELERATOR,"Delegated DSP, NPU, GPU or specialized accelerator used.",activation
+SELECTED:ACTUATORS,Allocated physical actuator service present.,activation
+SELECTED:ADVANCED_NETWORK,CAN XL or FlexRay binding admitted.,activation
+SELECTED:AI,"Derived from selected local AI, external advisory AI, AI-assisted development or AI safety scope; not a separate feature switch.",activation
+SELECTED:AI_ASSISTED_DEV,AI-generated engineering artifacts included in controlled lifecycle.,activation
+SELECTED:AI_SAFETY,Safety-related AI allocated; implies SAFETY_SCOPE and local or external AI.,activation
+SELECTED:ASSESS_CHANGE,Selected Assess Change profile for a declared change and evidence workflow.,activation
+SELECTED:BROKER,Trusted host mediation; implies HOST and TRANSPORT.,activation
+SELECTED:CALIBRATION,Versioned calibration or approved measurement/calibration service; allocate each subcase.,activation
+SELECTED:CAN,Physical CAN or CAN FD selected.,activation
+SELECTED:CANCELLATION,Service supports cancellation of admitted requests.,activation
+SELECTED:CAN_DIAGNOSTICS,"ISO-TP diagnostic profile; implies CAN, AUTOMOTIVE_DIAGNOSTICS and TRANSPORT.",activation
+SELECTED:COLLABORATIVE_ENGINEERING,Engineering artifacts are exchanged across separate organization access domains; allocate rights and responsibility before exchange.,activation
+SELECTED:COMMERCIAL_PILOT,Comparative supplier development-effort pilot; implies INDUSTRY_PILOT.,activation
+SELECTED:COMMERCIAL_SERVICE_PILOT,A scoped commercial/off-highway service pilot is approved by responsible partner; no generic fleet uptime guarantee.,activation
+SELECTED:COMPONENTS,"Reusable typed application component admitted, including a single component.",activation
+SELECTED:COORDINATED_UPDATE,Coordinated multi-node update; implies UPDATE and versioned dependencies.,activation
+SELECTED:CO_SIMULATION,Versioned FMI or equivalent co-simulation interface selected.,activation
+SELECTED:CYCLIC_SIGNALS,Cyclic signal exchange allocated; implies applicable signal transport.,activation
+SELECTED:DATA,Typed data transformation across representation boundaries.,activation
+SELECTED:DECOMMISSION,"Product replacement, retirement or data/identity disposition workflow allocated.",activation
+SELECTED:DIAGNOSTICS,Diagnostic event manager or diagnostic operation/session service; allocate subcases.,activation
+SELECTED:DISTRIBUTED_FUNCTION_CHAIN,An allocated application/function chain crosses multiple execution or communication boundaries; define chain identity and allocated budgets.,activation
+SELECTED:DMA,DMA or shared-memory transfer used.,activation
+SELECTED:DOIP,"Diagnostics over IP admitted; implies AUTOMOTIVE_DIAGNOSTICS, applicable Ethernet and TRANSPORT.",activation
+SELECTED:DOMAIN_PACK,Reusable domain reference pack selected.,activation
+SELECTED:EDGE_AI,On-device model inference selected.,activation
+SELECTED:EDGE_AI_OR_EXTERNAL_AI,Derived OR of on-device inference and external AI advisory input; never a separate toggle.,activation
+SELECTED:ETHERNET,"Ethernet binding admitted, including edge Ethernet.",activation
+SELECTED:EVENTS,Event notification or subscription interface allocated.,activation
+SELECTED:EXISTING_SYSTEM_IMPORT,"Legally authorized import of existing engineering descriptions, with declared semantics and loss handling.",activation
+SELECTED:EXTERNAL_OPERATIONS,External typed operation or request interface exposed.,activation
+SELECTED:FIELD_REPRODUCTION,Authorized field/service issue reproduction is selected; includes data/privacy allocation and an approved reproduction scope.,activation
+SELECTED:FLEET,Fleet-facing host integration selected; implies HOST and allocated transport.,activation
+SELECTED:FUNCTION_INHIBITION,Diagnostic function-availability/inhibition policy allocated.,activation
+SELECTED:GROUPED_SIGNALS,Coherent grouped signal representation or exchange allocated.,activation
+SELECTED:HARDWARE_TIMING,Hardware-triggered acquisition or output timing allocated.,activation
+SELECTED:HOST,Host adapter or host-facing service selected.,activation
+SELECTED:IMPACT_SELECTION,A workflow proposes to reduce regression execution using change-impact selection; applies before any reduction of mandatory verification.,activation
+SELECTED:INDUSTRIAL,Industrial or off-highway integration contract selected.,activation
+SELECTED:INDUSTRY_PILOT,External industry partner evaluation agreed.,activation
+SELECTED:INSPECT,Selected Inspect profile for authorized local engineering exports.,activation
+SELECTED:INTENDED_FUNCTIONALITY_SAFETY,The product owner allocates intended-functionality safety contribution to ZARC; applicable licensed-standard and qualified review required.,activation
+SELECTED:INTEROPERABILITY,A peer capability/profile is selected for independent interoperability claim; derive from actual selected protocol and interface contracts.,activation
+SELECTED:ISOLATION,Protection or isolation allocation requires enforcement.,activation
+SELECTED:LIN,Physical LIN profile selected.,activation
+SELECTED:LOCKSTEP,Lockstep or split-lock configuration allocated.,activation
+SELECTED:MANUFACTURING,Factory provisioning/end-of-line scope; implies SOFTWARE_INVENTORY for traceable units.,activation
+SELECTED:MEMORY,Special target memory placement or initialization constraints apply.,activation
+SELECTED:MIXED_CRITICALITY,Different criticality allocations share resources; implies ISOLATION and applicable SAFETY_SCOPE.,activation
+SELECTED:MULTISTAGE_VEHICLE,"Selected multistage, bodybuilder or retrofit vehicle configuration; product-level responsibilities and selected update/service allocation.",activation
+SELECTED:MULTI_APP,At least two independently allocated consolidated applications; implies COMPONENTS and resource enforcement.,activation
+SELECTED:NETWORK_MANAGEMENT,"Network availability, sleep or wake policy allocated.",activation
+SELECTED:NETWORK_SECURITY,Selected network-protection provider/profile allocated.,activation
+SELECTED:NUMERIC,Portable numerical algorithm has precision/overflow constraints.,activation
+SELECTED:OBSERVATIONS,Versioned external observations exposed; derive from interface contract.,activation
+SELECTED:ORDERED_SAMPLES,A selected stream declares sequence ordering or freshness across a producer epoch; unordered delivery remains governed by its admitted contract. Derive from the resolved port and transport contracts.,activation
+SELECTED:OTHER_EXECUTION_PROVIDER,An execution provider outside native Zephyr is proposed for admission; no supported provider inferred before evidence.,activation
+SELECTED:PACKED_SIGNALS,External packed frame/signal mapping selected.,activation
+SELECTED:PARALLEL_INTEGRATION,Two or more independent parties or branches revise controlled engineering inputs for one selected integration.,activation
+SELECTED:PARTNER,Supplier customer-variant/IP integration deliverable selected.,activation
+SELECTED:PERCEPTION,Raw perception or related supervision allocated across compute domains.,activation
+SELECTED:PERIPHERALS,Physical peripheral interface selected.,activation
+SELECTED:PERSISTENCE,"Persistent configuration, state or block storage allocated.",activation
+SELECTED:PERSONAL_DATA_OR_PRIVACY,Applicable personal-data or privacy obligation derived from assessment.,activation
+SELECTED:PM,Device/system power management including selected frequency transitions.,activation
+SELECTED:POWER,Power-domain control or supervision service selected.,activation
+SELECTED:POWER_LOSS_NOTIFICATION,Allocated notification before loss of supply selected.,activation
+SELECTED:POWER_SUPERVISION,External safety PMIC or voltage/clock/thermal supervision allocated.,activation
+SELECTED:PRODUCT_LIFECYCLE,"Derived from allocated manufacturing, service, retrofit, multistage or product lifecycle responsibility; evaluate each allocated subcase separately.",activation
+SELECTED:REDUNDANT_CONTROL,Redundant physical-resource control/ownership configuration.,activation
+SELECTED:REDUNDANT_NETWORK,Redundant communication paths; does not imply redundant controller ownership.,activation
+SELECTED:REFERENCE_BENCH,Reference kit/bench deliverable selected; portfolio proof separate.,activation
+SELECTED:REGULATED_VEHICLE,Vehicle regulatory/update evidence allocated by responsible approval holder.,activation
+SELECTED:RELOCATABLE_COMPONENTS,Component relocation approved; implies COMPONENTS.,activation
+SELECTED:ROUTING,Signal/service gateway or routing mapping allocated.,activation
+SELECTED:RUNTIME_RELOCATION,A product proposes actual runtime movement of an admitted component; requires selected relocatable component and separately approved authority/state/timing allocation.,activation
+SELECTED:SAFETY_COMMUNICATION,Safety-related communication allocated; implies SAFETY_SCOPE and transport.,activation
+SELECTED:SAFETY_SCOPE,Safety responsibility allocated by item/system analysis.,activation
+SELECTED:SAMPLE_CONSUMER,"A selected typed consumer admits samples under an allocated value, quality and temporal policy, including local and remote sources; derive from the actual interface contract, not a feature opt-out.",activation
+SELECTED:SDV,High-performance SDV host interface; implies HOST.,activation
+SELECTED:SENSORS,Typed sensor samples from allocated device/provider.,activation
+SELECTED:SERIALIZATION,Encoder/decoder for external serialized data present.,activation
+SELECTED:SERVICE,Service/maintenance interface selected; derive inventory if exposed.,activation
+SELECTED:SHARED_RESOURCE,Multiple authorized requesters share an allocated resource.,activation
+SELECTED:SILICON_DIAGNOSTICS,Vendor silicon diagnostics allocated.,activation
+SELECTED:SMP,SMP or AMP selected; core and resource allocation applies.,activation
+SELECTED:SOC_IPC,SoC mailbox/PCIe/vendor IPC; implies applicable TRANSPORT.,activation
+SELECTED:SOFTWARE_INVENTORY,"Component/version/config inventory required by manufacture, service or update allocation.",activation
+SELECTED:SOME_IP,SOME/IP binding admitted.,activation
+SELECTED:SOME_IP_HOST,Host SOME/IP binding; implies SOME_IP and HOST.,activation
+SELECTED:SUPPLIER_EVIDENCE_EXCHANGE,A supplier offers evidence for independent recipient review; implies selected component or partner exchange where applicable.,activation
+SELECTED:SYSTEM_SLEEP,System-level wake/sleep; implies PM.,activation
+SELECTED:T1S,Physical 10BASE-T1S segment selected; implies ETHERNET.,activation
+SELECTED:TEST_TOOL_EXCHANGE,A test-bench or test-tool exchange interface is selected; versioned tool interoperability allocation.,activation
+SELECTED:TIME_SYNC,Synchronized time quality required by allocated contracts.,activation
+SELECTED:TOOL_INTEROP,Versioned engineering-data exchange selected.,activation
+SELECTED:TRANSPORT,Managed communication link/provider; derive from resolved bindings.,activation
+SELECTED:TSN,TSN traffic policy selected; implies ETHERNET and applicable TIME_SYNC.,activation
+SELECTED:UPDATE,"Firmware or independently activated deployment unit (including selected configuration, calibration or model data) has an allocated update/replacement policy; implies SOFTWARE_INVENTORY. Evaluate every selected artifact class; physical flash/boot and verified-boot evidence applies only to allocated firmware/trust-chain scope. Data-specific verification follows ADOPT-005/061/062 as applicable.",activation
+SELECTED:VALIDATE,Selected Validate profile for a published engineering contract.,activation
+SELECTED:VEHICLE_MODE,Vehicle-mode availability policy selected; distinct from device and host lifecycle.,activation
+SELECTED:VERIFIED_BOOT,Target verified boot/trust-chain configuration allocated.,activation
+SELECTED:VERIFY,Selected Verify profile for a declared native evidence workflow.,activation
+SELECTED:VHAL,AAOS vehicle hardware interface; implies HOST.,activation
+SELECTED:VIRTUALIZATION,Hypervisor or VM deployment selected; allocation and host lifecycle apply.,activation
+SELECTED:VIRTUAL_ECU,Virtual ECU model/provider and deterministic scenarios selected.,activation
+SELECTED:VIRTUAL_PHYSICAL_CORRELATION,A claim compares virtual and physical behavior; requires allocated physical fixture and instrumentation or remains OPEN.,activation
+SELECTED:VIRTUAL_PROVIDER,An execution/simulation provider is selected for virtual engineering; implies selected VIRTUAL_ECU or CO_SIMULATION as allocated.,activation
+SELECTED:ZBUS,Native zbus channel/observer path used.,activation
+SELECTED:ZONE,Derived from Z profile or allocated zonal topology; not a separate opt-out.,activation
+VALIDATE,Validation capability and its allocated workflow.,qualifier
+VERIFY,Verification capability and its allocated workflow.,qualifier
+When the assigned scope is selected,Evaluate only at the requirement’s explicitly assigned scope.,qualifier
+Z,Zonal controller profile.,qualifier

@@ -14,7 +14,7 @@ ZARC uses existing operating systems and selected upstream technologies. It is n
 | Run a local demonstration | [Demonstration guide](docs/demo.md) · [Reference laboratory](docs/reference-lab.md) |
 | Compare execution environments | [Combined provider workflow](docs/combined-provider.md) · [Provider inventory](docs/provider-inventory.md) |
 | Observe reference behavior | [3D observation](docs/twin-reference.md) · [Running reference](docs/live-reference.md) |
-| Understand the development status | [Requirements and evidence](requirements/README.md) · [Open work](docs/remaining-work.md) |
+| Understand the development status | [Requirements and evidence](requirements/README.md) · [5.0.0 freeze review](docs/requirements/5.0.0/README.md) · [Open work](docs/remaining-work.md) |
 | Contribute engineering evidence | [Quality and verification](docs/quality.md) · [Assurance](docs/assurance.md) · [Contributing](CONTRIBUTING.md) |
 
 [**Browse the complete documentation**](docs/index.md) · [GitHub Actions](https://github.com/zarc-labs/ZARC/actions)
