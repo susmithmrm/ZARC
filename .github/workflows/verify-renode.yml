@@ -73,5 +73,6 @@ jobs:
           path: |
             build/renode-evidence/
             build/renode-results/
+            logs/
             build/renode/zephyr/zephyr.elf
           if-no-files-found: warn

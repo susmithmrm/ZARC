@@ -103,6 +103,7 @@ jobs:
           path: |
             build/matrix-evidence/
             build/matrix-results/
+            logs/
             build/renode-matrix/*/elf.sha256
             build/renode-matrix/*/zephyr/zephyr.elf
             build/renode-matrix/*/zephyr/zephyr.sections.txt

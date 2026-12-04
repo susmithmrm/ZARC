@@ -122,3 +122,13 @@ physical network connection, time-sync contract or distributed FD claim. Sources
 Physical comparison, independent acceptance, fully integrated ZARC runtime,
 real-time twin streaming and full synchronized SIL Kit remain separate from this
 bounded experiment. All new tests require actual execution results.
+
+## Ethernet failure disposition
+
+Run 47445354965 built both images, but the client logged IPv6 TCP connection
+refusal (111) and stopped before the payload oracle. The revised test starts
+only the server and waits for both TCP listener markers from Zephyr 4.2.0 before
+creating the client. This addresses the readiness race hypothesis without
+relaxing the payload criterion; the fix still requires a passing run. The
+separate host evidence workflow executes parser tests without installing the
+embedded SDK. Failed simulator log files are preserved alongside Robot results.

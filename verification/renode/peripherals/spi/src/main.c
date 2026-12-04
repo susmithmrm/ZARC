@@ -9,6 +9,7 @@ int main(void)
     struct spi_config cfg = {
         .frequency = 1000000, .operation = SPI_OP_MODE_MASTER | SPI_WORD_SET(8),
         .slave = 0,
+        .cs = {.gpio = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(spi1), cs_gpios, 0)},
     };
     uint8_t tx[] = {0x12, 0x34, 0x56}, rx[3] = {0};
     const uint8_t expected[] = {0xa1, 0xb2, 0xc3};
