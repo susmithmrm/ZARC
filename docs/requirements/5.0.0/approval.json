@@ -2,17 +2,17 @@
   "decision": {
     "acceptance_evidence": "NOT RUN",
     "approval_scope": "Internal requirements-only baseline; implementation and acceptance remain NOT RUN.",
-    "approved_at": null,
+    "approved_at": "2026-12-04T16:14:13Z",
     "artifact_sha256": {
       "SRS-5.0.0.docx": "1fc4d88a67cee6a4dd33e729ed378eb01539b66ca7f2c1ef30a761a5c1c8e7e1",
       "SRS-5.0.0.pdf": "6fb211ecc3e1caeb6601f046760a02ca5305f1339ba092b166a00715b73f9a5e"
     },
     "baseline": "requirements-v5.0.0",
     "change_request": "https://github.com/zarc-labs/ZARC/issues/303",
-    "manifest_sha256": "04cfb82c15e4d705a9f87a14a677fe52a441fbffb18bad5e1e4b088bd1dd4b9f",
-    "selected_scope": null,
-    "signer": null,
-    "status": "PENDING"
+    "manifest_sha256": "90cf73e5e1fbfe0375970d62a3318c89ae39f790aa451d8d7565c036c5a1403b",
+    "selected_scope": "All 380 requirements and 46 scoped clauses for internal requirements-only baselining. LAB and deployment remain subject to their own configuration, authorization, allocated limits and acceptance evidence. Implementation and acceptance remain NOT RUN.",
+    "signer": "zarc-release-delegate-5.0.0",
+    "status": "APPROVED"
   },
-  "signature": null
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgV4gyQKJ2/JPGZ1L84bKN4yN8JL\nih2N2KcC75+oCHFiQAAAAaemFyYy1yZXF1aXJlbWVudHMtYXBwcm92YWwAAAAAAAAABnNo\nYTUxMgAAAFMAAAALc3NoLWVkMjU1MTkAAABAYTf21m04JzoGfjdpaYrE28zWAs9+5R4urH\nkB8hAnKDUjRldywH+JH6+KV6o9zZ7RC5q5wlPD9TLn3AQkTEy4BQ==\n-----END SSH SIGNATURE-----\n"
 }
