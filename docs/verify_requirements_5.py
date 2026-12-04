@@ -293,6 +293,10 @@ def main():
             if signers is None and env_signers:
                 signers = Path(tmp) / "allowed_signers"
                 signers.write_text(env_signers + "\n", encoding="utf-8")
+            if signers is None:
+                repository_signers = ROOT / ".github/allowed-signers" / BASELINE
+                if repository_signers.is_file():
+                    signers = repository_signers
             validate(signers, args.require_approved)
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"requirements 5.0.0: {error}\n")
