@@ -64,6 +64,23 @@ unchanged and no network attempt occurred.
 - No independent reviewer or recipient decision is recorded.
 - Architecture approval is outstanding.
 
+## Scoped clauses and later obligations
+
+DD-006 covers the 15 H0 parent requirements. The frozen clauses register contains no H0-scoped clause rows, but eight clauses attach to these parents with later scopes. Their acceptance remains NOT RUN and is not waived by H0 feasibility:
+
+| Clause | Frozen scope | Disposition |
+| --- | --- | --- |
+| ZARC-VER-003.1 | D | Deferred: build provenance and component inventory |
+| ZARC-VER-021.1 | H1 | Deferred: independent controlled-change handoff |
+| ZARC-R3-AD-01.1 | H1 | Deferred: separate inspection and delivery authorities |
+| ZARC-R3-GV-05.1 | D | Deferred: normative-change identity and migration |
+| ZARC-R3-GV-06.1 | H1 | Deferred: exact peer, transport, configuration and evidence gate |
+| ZARC-R3-GV-07.1 | H1 | Deferred: immutable baseline and amendment dispositions |
+| ZARC-PRF-003.1 | H1 | Deferred: separation of declaration and executed/independent evidence |
+| ZARC-INT-002.1 | H1 | Deferred: independent importer semantics and explicit unknown handling |
+
+These are scope-based dispositions, not a new gate assignment. The frozen clause text and acceptance criteria remain authoritative; see #317 and #319.
+
 ## Document control
 
 These documents are versioned with the code they describe. On change, the affected

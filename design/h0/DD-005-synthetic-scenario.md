@@ -55,7 +55,7 @@ Source evidence states after the change:
 
 No recipient acceptance is recorded for any item.
 
-## 4. Independent expected inventory
+## 4. Separately authored expected inventory (not independently verified)
 
 `fixtures/h0/expected/inventory.json` is a hand-authored oracle. It was written by
 enumerating the workspace files and inventory documents directly, not by copying tool
