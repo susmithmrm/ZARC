@@ -1,20 +1,20 @@
 {
   "approval_scope": "Internal requirements-only baseline; implementation and acceptance remain NOT RUN.",
   "artifact_sha256": {
-    "SRS-5.0.0.docx": "3832f1f62c6297ad90ba1e0385b52fcf857d4b29ad99ab33ccc605e544825305",
-    "SRS-5.0.0.pdf": "5a94264044450588a0ae4973035f4e566622b8facd59552ea0523212bc4952be"
+    "SRS-5.0.0.docx": "1fc4d88a67cee6a4dd33e729ed378eb01539b66ca7f2c1ef30a761a5c1c8e7e1",
+    "SRS-5.0.0.pdf": "6fb211ecc3e1caeb6601f046760a02ca5305f1339ba092b166a00715b73f9a5e"
   },
   "baseline": "requirements-v5.0.0",
   "canonical_register": "docs/requirements/5.0.0/requirements.csv",
   "change_request": "https://github.com/zarc-labs/ZARC/issues/303",
   "controlled_file_git_blobs": {
     "docs/requirements/5.0.0/README.md": "1bb5a7909d121087a449ab2d959db98c4896a685",
-    "docs/requirements/5.0.0/SRS-5.0.0.docx": "46129a2ba7220ae00f4e76bc9179ac42d357e692",
-    "docs/requirements/5.0.0/SRS-5.0.0.pdf": "59a9cf86b34d209ce1124a447b1760642cf20f67",
+    "docs/requirements/5.0.0/SRS-5.0.0.docx": "887a77df5654743e6a412e9b9261478dc22f8436",
+    "docs/requirements/5.0.0/SRS-5.0.0.pdf": "3855eaecec31de7001642d8bea1ef80cd07a02e4",
     "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",
-    "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "c1055957cf5b84c730c10fe1db19345d2ca80fb1",
+    "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "ee825a9c06d02ce580e89f2198ed5e48ba3198e2",
     "docs/requirements/5.0.0/needs.csv": "6791f76f6362de2fc360db328b20dd532c4cab67",
-    "docs/requirements/5.0.0/requirements.csv": "678b4ef805fbf07c3eb2b74e6f6843976d9e2245",
+    "docs/requirements/5.0.0/requirements.csv": "f2c9137091298b9c00f4b457cbe773940de02f67",
     "docs/requirements/5.0.0/trace.csv": "2de7ab245fb60030bf156d7d7eb1c797afcaf5db",
     "docs/requirements/5.0.0/vocabulary.csv": "de62cc458cad49a89a4d188dae93ddd38eff1a6d"
   },

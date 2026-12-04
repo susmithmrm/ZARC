@@ -14,9 +14,9 @@ Candidate only. The project owner has authorized preparation. This is not a free
 
 Structural validation is not a substitute for any open gate. Requirements acceptance criteria may define future evidence; no implementation must be falsely marked complete to freeze requirements. A requirements freeze is distinct from product acceptance. Independent review can lead to additional requirements, consolidation or retirement; no fixed count.
 
-## Canonical migration plan (requirements and design only)
+## Status of this candidate
 
-Current published register: docs/architecture/12-Requirements-Verification.csv. Candidate: docs/requirements-v2/Z12.csv. Before promotion, inventory references to all prior IDs, the hardcoded 267/101 counts and original CSV schema. Resolve retirement links, split links, parent hierarchy, applicability and evidence allocation. Reconcile docs/REQUIREMENT-TRACE.csv, docs/architecture/realization/17-Development-Allocation.csv, architecture realization component catalog, selection model, existing architecture/design documents and test plans. Update docs/architecture/09-Verification-Engineering.md scope semantics, docs/verify_baseline.py, tests/baseline_validation_test.py and all dependent validation, release, site/documentation and manifest paths. Verify no reference remains dangling and no obsolete active parallel normative document remains. Preserve source evidence and Git history, existing vehicle compatibility, and immutable releases. Re-derive architecture after approved outcomes; never simply port an obsolete allocation as a new decision. Publish only after the owner-approved candidate and all required checks are reviewed at the exact revision.
+The 2.0.0 register continues to support the current implementation work and its structural checks. The [5.0.0 review](../requirements/5.0.0/README.md) records the proposed requirements transition. The published 1.1.0 register and its controls are available at [their immutable tag](https://github.com/zarc-labs/ZARC/tree/requirements-v1.1.0/docs/architecture). Do not carry candidate implementation mappings into an approved baseline without reviewing their allocation and evidence.
 
 ## Structural gate
 
@@ -26,7 +26,3 @@ Run from the repository root:
     python docs/requirements-v2/test_verify_candidate.py
 
 The checks verify candidate identity, trace consistency, unique IDs, exact source acceptance conservation, no missing need coverage at either level, declared scopes, and open evidence/review state. Negative tests deliberately remove or corrupt records. Counts are calculated from the data. A structural pass is not semantic approval. Prior source commits must remain available (full checkout); never replace missing evidence with a fabricated pass.
-
-## Integrated development branch migration note
-
-The rewrite branch no longer contains the predecessor architecture tree. Preserve the published baseline through its immutable tag, use the candidate as the only proposed successor, and migrate the approved register to a single canonical current path. Update the actual rewrite-branch CMake and verification workflow, current composition/contract/assurance documents and the implementation allocation. Do not recreate removed predecessor paths solely to satisfy obsolete tooling. Historical port/review records remain explicitly open until justified by the admitted current architecture.
