@@ -68,7 +68,7 @@ Steps:
 3. run the H0 test suite;
 4. run the demo with a fixed `--created` timestamp;
 5. run `verify-package` on the generated package;
-6. run `trace --strict` and fail if validation fails;
+6. run `validate` on the fixture workspace;
 7. upload `build/h0/report.md`, `build/h0/execution-record.json` and the package
    manifest as workflow artifacts.
 

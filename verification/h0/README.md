@@ -53,7 +53,7 @@ not run.
 | `build/h0/execution-record.json` | machine-readable result with `acceptance_state: NOT RUN` |
 | `build/h0/package/manifest.json` | C0 package identity, artifact digests, open items |
 | `build/h0/package/README.md` | recipient-facing contents and limitations |
-| `build/h0/mutations/` | per-stimulus expected/actual comparisons |
+| `build/h0/mutations/` | per-stimulus working area; results are recorded in `execution-record.json` |
 
 ## Limitations
 
