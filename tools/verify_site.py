@@ -309,7 +309,7 @@ def verify(output: Path) -> list[str]:
         if "not run" not in plan.text.lower():
             errors.append("prototype plan: missing NOT RUN boundary")
         with register.open(encoding="utf-8-sig", newline="") as stream:
-            h0_links = {f"requirements/{row[\x27ID\x27]}.html" for row in csv.DictReader(stream) if row["Scope"] == "H0"}
+            h0_links = {f"requirements/{row['ID']}.html" for row in csv.DictReader(stream) if row["Scope"] == "H0"}
         if h0_links - set(plan.links):
             errors.append("prototype plan: missing H0 requirement links")
 
