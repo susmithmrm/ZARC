@@ -8,7 +8,7 @@
   "canonical_register": "docs/requirements/5.0.0/requirements.csv",
   "change_request": "https://github.com/zarc-labs/ZARC/issues/303",
   "controlled_file_git_blobs": {
-    "docs/requirements/5.0.0/README.md": "1bb5a7909d121087a449ab2d959db98c4896a685",
+    "docs/requirements/5.0.0/README.md": "8b864ecae6b1f18114bf25bc3c6d1cbb8dc73aa2",
     "docs/requirements/5.0.0/SRS-5.0.0.docx": "887a77df5654743e6a412e9b9261478dc22f8436",
     "docs/requirements/5.0.0/SRS-5.0.0.pdf": "3855eaecec31de7001642d8bea1ef80cd07a02e4",
     "docs/requirements/5.0.0/clauses.csv": "6a3c80f21acb57b63022d2da17c5518ecadc6719",

@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+name: Publish requirements 5.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/requirements/5.0.0/approval.json
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: requirements-v5.0.0-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the signed approval and release files
+        env:
+          ZARC_REQUIREMENTS_ALLOWED_SIGNERS: ${{ vars.ZARC_REQUIREMENTS_ALLOWED_SIGNERS }}
+        run: python docs/verify_requirements_5.py --require-approved
+      - name: Wait for exact-commit verification and Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gates='["Host verification","Requirements 2.0 candidate validation","Reference lab and optional MDF","Zephyr native reference replay","QEMU reference replay","Two-vendor physical target build candidates","Documentation and GitHub Pages"]'
+          for attempt in $(seq 1 50); do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --event push --limit 100 --json workflowName,status,conclusion,databaseId)
+            latest=$(jq --argjson gates "$gates" '
+              map(select(.workflowName as $name | $gates | index($name))) |
+              group_by(.workflowName) | map(max_by(.databaseId))
+            ' <<<"$runs")
+            jq -r '.[] | [.workflowName,.status,.conclusion] | @tsv' <<<"$latest"
+            if jq -e 'any(.[]; .status == "completed" and .conclusion != "success")' <<<"$latest" >/dev/null; then
+              echo "An exact-commit release gate failed." >&2
+              exit 1
+            fi
+            if jq -e --argjson gates "$gates" '
+              length == ($gates | length) and all(.[]; .status == "completed" and .conclusion == "success")
+            ' <<<"$latest" >/dev/null; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "Exact-commit release gates did not finish in time." >&2
+          exit 1
+      - name: Tag and publish the requirements baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=requirements-v5.0.0
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          if ! tagged=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null); then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+            tagged=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)
+          fi
+          test "$tagged" = "$GITHUB_SHA"
+          cd docs/requirements/5.0.0
+          sha256sum SRS-5.0.0.docx SRS-5.0.0.pdf > SHA256SUMS.txt
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" SRS-5.0.0.docx SRS-5.0.0.pdf SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" --verify-tag --title "ZARC requirements 5.0.0" \
+              --notes "Internal requirements-only baseline with 380 requirements and 46 scoped clauses. Product implementation and acceptance remain NOT RUN. The signed decision, controlled CSV register and manifest are under docs/requirements/5.0.0 at the tagged commit."
+          fi
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,assets,url \
+            --jq 'select(.isDraft == false and ([.assets[].name] | sort) == ["SHA256SUMS.txt","SRS-5.0.0.docx","SRS-5.0.0.pdf"]) | .url' \
+            | grep '^https://'
