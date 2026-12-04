@@ -1,0 +1,14 @@
+{
+  "schema": "zarc.case/1.0.0",
+  "case_id": "H0-04",
+  "title": "Permitted local view and denied synthetic view",
+  "trace": ["ZARC-R3-AD-01", "ZARC-ENG-009"],
+  "workspace": "../supplier-workspace",
+  "permission_case": {
+    "permitted_role": "internal-review",
+    "denied_role": "supplier-export",
+    "protected_field": "ITM-VCU-001.supplier_cost",
+    "forbidden_value": 412.5,
+    "denial_reason": "SENSITIVITY_NOT_PERMITTED"
+  }
+}
