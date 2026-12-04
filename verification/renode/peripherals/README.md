@@ -79,3 +79,19 @@ Zephyr's STM32 IWDG driver rejects an already installed timeout. The replacement
 fixture explicitly disables initialization at boot, installs once, feeds five
  times and requires a fresh boot marker after starvation. It logs error codes;
 no reset time or physical behavior is claimed. See [driver](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/watchdog/wdt_iwdg_stm32.c).
+
+## Additional exact-target experiments
+
+- SPI1 extension uses the real H7 register model at the address and IRQ in the
+  pinned Zephyr DTS, registered to the existing SPI1 RCC alias. This is a candidate
+  model extension, with an explicit mock response, not a physical sensor or a
+  proven chip-select or DMA implementation. No silent SPI4 substitution.
+- ADC-voltage supplies 0, 1.65 and 3.3 V to the pinned model's channel 15,
+  compares exact 16-bit simulated counts, not physical accuracy or calibration.
+- PWM-duty attempts to measure 20 ms period / 50% duty against virtual time
+  and model output. Does not establish physical timing.
+- CAN FD peer fixture uses two virtual ECUs on a local CAN hub, non-loopback,
+  verifying full 64-byte payload on both nodes. No real-world bus connection.
+
+Every new test is pending CI. A failing model experiment remains a failure;
+these additions do not resolve all fidelity, electrical, or qualification gaps.
