@@ -1,9 +1,11 @@
 # Contributing to ZARC
 
-Start with a documented engineering problem, affected requirement IDs, alternatives, assumptions and proposed verification. Keep portable behavior separate from operating-system and physical-resource ownership. Prefer bounded interfaces, native facilities and explicit failure semantics.
+Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/engineering-plan.md).
 
-Before opening a pull request, build the reference, run CTest and the requirements checker as described in [README.md](README.md). Provide nominal, boundary, invalid-input and applicable failure coverage. Retain source, toolchain, dependencies, configuration and raw evidence for any execution claim. Apply `ZARC-R3-GV-07` to changes to the [approved 5.0.0 baseline](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0). Record the versioned change request, affected requirements and allocations, verification impact, and owner decision. Publish approved changes under a new immutable release identity.
+- Record the requirement and scoped clause IDs, the target configuration, the proposed design allocation, and the deciding acceptance criterion.
+- Add an independently derived oracle and exercise the applicable normal and refusal paths. Capture the source revision, configuration, fixture, method, result, and limitations.
+- Keep source authorization, artifact integrity, and the recipient’s acceptance decision attributable to their respective authorities.
+- Record unresolved applicability and unexecuted tests explicitly. Do not copy a result from a different configuration into the new acceptance record.
+- Discuss a proposed change to the signed requirements before editing them. Follow `ZARC-R3-GV-07`, record impact and the owner decision, and publish an approved amendment as a new immutable baseline.
 
-Review semantic compatibility, timing, concurrency, resource bounds, dependency licenses and failure propagation. Update the [documentation](docs/index.md) whenever the implementation or supported evidence changes. Build the public site with python tools/build_pages.py --output build/pages; inspect the result locally.
-
-Never infer independent acceptance from test results or promote a configuration without accountable review. Respect third-party rights; avoid confidential supplier or vehicle data. Follow [SECURITY.md](SECURITY.md) for suspected vulnerabilities.
+Run the [workspace checks](README.md#verify-the-workspace) before submitting changes. Use [private reporting](SECURITY.md) for suspected vulnerabilities.

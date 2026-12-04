@@ -1,5 +1,0 @@
-<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
-<!-- SPDX-License-Identifier: MIT -->
-# Local service lifecycle fixture
-
-SYS-006 / SVC-001/003/004/005/006/007/011: versioned descriptor inventory, declared memory budget, ordered dependency checks, caller-declared hardware/configuration readiness, bounded startup with reverse-order rollback records, quiescent observation refusal, suspend/resume revalidation, stopped startup, epoch reset and no retained-state reuse. All selected services are conservatively required in this fixture, including optional descriptors. Release records describe logical fixture state only, not hardware cleanup. Caller supplies logical time and outcomes; no scheduler, actual device initialization, authority, real deadlines, physical HIL or independent approval. Tests cover failed, delayed, missing and stale initialization and exact logical deadlines. This is a local observation-only reference, not a production service manager or new OS.
