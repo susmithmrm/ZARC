@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import pages, pages2, pages3
+from . import pages, pages2, pages3, architecture_atlas
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -34,6 +34,7 @@ MAIN_PAGES = [
     ("clauses.html", pages.clauses_index),
     ("glossary.html", pages.glossary),
     ("architecture.html", pages2.architecture),
+    *architecture_atlas.routes(),
     ("decisions.html", pages2.decisions),
     ("demonstration.html", pages2.demonstration),
     ("transparency.html", pages2.transparency),

@@ -313,3 +313,22 @@
     }
   });
 })();
+
+/* Architecture register search: records are rendered in HTML and work without JS. */
+(function () {
+  "use strict";
+  var field = document.querySelector("[data-arc-search]");
+  var count = document.querySelector("[data-arc-count]");
+  if (!field || !count) return;
+  var records = Array.prototype.slice.call(document.querySelectorAll("[data-arc-record]"));
+  var label = count.textContent.trim().replace(/^\d+\s+/, "");
+  field.addEventListener("input", function () {
+    var query = field.value.trim().toLowerCase();
+    var shown = 0;
+    records.forEach(function (record) {
+      record.hidden = !!query && record.textContent.toLowerCase().indexOf(query) === -1;
+      if (!record.hidden) shown += 1;
+    });
+    count.textContent = shown + " / " + records.length + " " + label;
+  });
+}());

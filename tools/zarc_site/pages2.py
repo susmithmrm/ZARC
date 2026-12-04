@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .data import ARCH, REPO, SITE, TAG, Site
+from . import architecture_atlas as atlas
 from .layout import (
     badge,
     callout,
@@ -65,17 +66,17 @@ def architecture(site: Site) -> str:
             f'</figcaption></figure>'
         )
     capability_rows = [
-        [f'<span class="mono">{e(row["Capability_ID"])}</span>', e(row["Name"]), f'<span class="mono">{e(row["Owner_Subsystem"])}</span>',
-         req_list(site, row["Components"]), req_list(site, row["Primary_Requirements"])]
+        [f'<span class="mono" id="{e(row["Capability_ID"])}">{e(row["Capability_ID"])}</span>', e(row["Name"]), f'<span class="mono">{e(row["Owner_Subsystem"])}</span>',
+         atlas.component_links(site, row["Components"]), req_list(site, row["Primary_Requirements"])]
         for row in site.capabilities
     ]
     component_rows = [
-        [f'<span class="mono">{e(row["Component_ID"])}</span>', e(row["Name"]), e(row["Subsystem"]), e(row["Type"]),
+        [atlas.component_links(site, row["Component_ID"]), e(row["Name"]), e(row["Subsystem"]), e(row["Type"]),
          e(row["Responsibility"]), f'<span class="mono">{e(row["Capability_IDs"])}</span>']
         for row in site.components
     ]
     interface_rows = [
-        [f'<span class="mono">{e(row["Interface_ID"])}</span>', e(row["Name"]), f'<span class="mono">{e(row["Provider"])}</span>',
+        [atlas.interface_links(site, row["Interface_ID"]), e(row["Name"]), f'<span class="mono">{e(row["Provider"])}</span>',
          f'<span class="mono">{e(row["Consumer"])}</span>', e(row["Purpose"])]
         for row in site.interfaces
     ]
@@ -89,12 +90,13 @@ def architecture(site: Site) -> str:
     chapter_rows = [[f'<span class="mono">{e(name)}</span>', e(title)] for name, title in _chapters()]
     body = hero(
         eyebrow="Architecture 5.0.0 · draft",
-        title="A contract-centric platform, held at the evidence boundary.",
-        lead="The draft architecture allocates every approved requirement to a capability and component, separates contracts from transports, and keeps optional profiles outside the core. It is not approved and contains no product implementation.",
+        title="Explore the ZARC system and software architecture.",
+        lead="From offline engineering exchange to the contract-centric embedded reference: explore the automotive system, software, hardware, simulation and evidence boundaries. Every requirement has a draft allocation; process and outcome obligations need not have a component.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="#views">Open the 22 views</a><a class="btn ghost" href="decisions.html">Read the decisions</a><a class="btn ghost" href="#registers">Registers</a>',
+        actions='<a class="btn primary" href="#architecture-explorer">Explore architecture topics</a><a class="btn ghost" href="architecture-software.html">Software stack</a><a class="btn ghost" href="#views">Controlled views</a>',
         visual="",
     )
+    body += atlas.hub()
     body += section(
         "What “draft” means",
         f"""
@@ -124,8 +126,8 @@ def architecture(site: Site) -> str:
         kicker="Safety · security · AI · V&V",
     )
     body += section("Capabilities", table(["ID", "Capability", "Owner", "Components", "Primary requirements"], capability_rows, caption="Capability register from the draft architecture"), anchor="capabilities", kicker="What the architecture must do")
-    body += section("Components", table(["ID", "Component", "Subsystem", "Type", "Responsibility", "Capability"], component_rows, caption="Component register from the draft architecture"), anchor="components", kicker="Logical architecture")
-    body += section("Interfaces", table(["ID", "Interface", "Provider", "Consumer", "Purpose"], interface_rows, caption="Interface inventory; the ICD plan is in ARC-008"), anchor="interfaces", kicker="Contracts and interfaces")
+    body += section("Components", '<p><a class="btn primary" href="architecture-components.html">Open the full component explorer</a></p>' + table(["ID", "Component", "Subsystem", "Type", "Responsibility", "Capability"], component_rows, caption="Component register from the draft architecture"), anchor="components", kicker="Logical architecture")
+    body += section("Interfaces", '<p><a class="btn primary" href="architecture-interfaces.html">Open the full interface explorer</a></p>' + table(["ID", "Interface", "Provider", "Consumer", "Purpose"], interface_rows, caption="Interface inventory; the ICD plan is in ARC-008"), anchor="interfaces", kicker="Contracts and interfaces")
     body += section(
         "Timing and resource budgets",
         table(["NFR", "Attribute", "Requirement", "Fixed allocation", "Measurement"], nfr_rows, caption="Only values fixed by the approved requirements appear here; all other budgets are product-allocated")

@@ -59,7 +59,7 @@ def automotive_home(site: Site) -> str:
       <h1>One engineering language.<br><em>Across the vehicle.</em></h1>
       <p class="auto-lead">Vendor-neutral engineering interoperability and verifiable evidence for software-defined vehicles. Keep native tools, exchange scoped evidence and evaluate selected embedded platforms through explicit contracts.</p>
       <div class="status-row">{status_tags(site)}</div>
-      <div class="actions"><a class="auto-primary" href="#architecture-overview">Explore the architecture</a><a class="auto-secondary" href="requirements.html">Read the requirements</a></div>
+      <div class="actions"><a class="auto-primary" href="architecture.html">Explore the architecture</a><a class="auto-secondary" href="requirements.html">Read the requirements</a></div>
       <p class="auto-caption">First increment: local, read-only H0 preflight. No vehicle control or hosted account is needed.</p>
     </div>
     <figure class="auto-figure">
@@ -112,7 +112,7 @@ def automotive_home(site: Site) -> str:
       <div><b>Update &amp; diagnostics</b><span>Verified admission, health, fault records and bounded recovery</span></div>
       <div><b>Bounded AI</b><span>Model registry and policy-gated proposals; no direct physical authority</span></div>
     </div>
-    <p class="auto-note">Product authority, native tool licences and independent acceptance remain outside ZARC. No new operating system or vehicle certification claim. <a href="architecture.html">Open all architecture views and registers</a></p>
+    <p class="auto-note">Product authority, native tool licences and independent acceptance remain outside ZARC. No new operating system or vehicle certification claim. <a href="architecture.html#architecture-explorer">Explore detailed architecture</a> · <a href="architecture-software.html">Software architecture</a> · <a href="architecture-hardware.html">Vehicle and hardware</a></p>
   </div>
 </section>
 <section class="wrap auto-section" id="journey">
