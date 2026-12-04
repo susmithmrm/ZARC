@@ -71,6 +71,17 @@ def _journey(current: str) -> str:
     return f'<ol class="journey">{"".join(items)}</ol>'
 
 
+def _audience_label(href: str) -> str:
+    path, _, fragment = href.partition("#")
+    if path.startswith("requirements.html?"):
+        parameter, _, value = path.partition("?")[2].partition("=")
+        return f"{value} {'scope' if parameter == 'scope' else 'requirements'}"
+    name = path.removesuffix(".html")
+    label = "Home" if name == "index" else name.replace("-", " ").title()
+    fragment_label = {"ai": "AI", "nfr": "NFR", "vv": "V&V"}.get(fragment, fragment).replace("-", " ")
+    return f"{label} · {fragment_label}" if fragment else label
+
+
 def _audience_cards() -> str:
     audiences = [
         ("General public", "What ZARC is, why it exists, and what is not claimed.", ["index.html#position", "industry.html", "transparency.html"]),
@@ -89,7 +100,7 @@ def _audience_cards() -> str:
     ]
     cards = []
     for name, text, links in audiences:
-        anchors = "".join(f'<a href="{href}">{e(href.split("#")[0].replace(".html", "").replace("?", " · ") or "home")}</a>' for href in links)
+        anchors = "".join(f'<a href="{href}">{e(_audience_label(href))}</a>' for href in links)
         cards.append(
             f'<article class="card role-card"><h3>{e(name)}</h3><p>{e(text)}</p>'
             f'<div class="link-row">{anchors}</div></article>'
