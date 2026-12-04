@@ -159,7 +159,7 @@ def build() -> tuple[list[dict], list[dict], dict]:
             ("ADR_IDs", rule["ADRs"]),
             ("Disposition", rule["Disposition"]),
             ("Verification_Strategy", parent["Verification_method"]),
-            ("Evidence_Plan", f"Gate {parent['Gate']}: clause evidence planned; acceptance NOT RUN."),
+            ("Evidence_Plan", f"Scope {cl['Scope']}: clause evidence planned; parent gate {parent['Gate']} is contextual only; acceptance NOT RUN."),
             ("Review_Note", f"Inherits parent allocation {rule['Rule_ID']}."),
         ]))
 
