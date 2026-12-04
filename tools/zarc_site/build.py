@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import pages, pages2, pages3, architecture_atlas
+from . import pages, pages2, pages3, architecture_atlas, prototype_plan
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -29,6 +29,7 @@ MAIN_PAGES = [
     ("ecosystem.html", pages.ecosystem),
     ("evolution.html", pages.evolution),
     ("roadmap.html", pages.roadmap),
+    ("prototype.html", prototype_plan.prototype),
     ("requirements.html", pages.requirements_index),
     ("needs.html", pages.needs_index),
     ("clauses.html", pages.clauses_index),

@@ -15,6 +15,7 @@ NAV = [
     ("requirements.html", "Requirements", "requirements"),
     ("architecture.html", "Architecture", "architecture"),
     ("roadmap.html", "Roadmap", "roadmap"),
+    ("prototype.html", "Prototype", "prototype"),
     ("transparency.html", "Transparency", "transparency"),
     ("partners.html", "Partners", "partners"),
     ("documentation.html", "Library", "library"),
@@ -27,6 +28,7 @@ NAV_DE = {
     "requirements": "Anforderungen",
     "architecture": "Architektur",
     "roadmap": "Fahrplan",
+    "prototype": "Prototyp (EN)",
     "transparency": "Transparenz",
     "partners": "Partner",
     "library": "Bibliothek",
@@ -138,7 +140,7 @@ def breadcrumb(root: str, trail: list[tuple[str, str]], current: str) -> str:
 def _nav_html(root: str, active: str, lang: str) -> str:
     links = []
     # The landing page uses a compact navigation; the engineering pages retain all routes.
-    entries = [entry for entry in NAV if entry[2] in {"requirements", "architecture", "roadmap", "transparency", "library"}] if active == "home" else NAV
+    entries = [entry for entry in NAV if entry[2] in {"requirements", "architecture", "roadmap", "prototype", "transparency", "library"}] if active == "home" else NAV
     for href, label, key in entries:
         text = NAV_DE.get(key, label) if lang == "de" else label
         current = ' aria-current="page"' if key == active else ""

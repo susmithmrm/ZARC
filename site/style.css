@@ -2131,3 +2131,27 @@ dialog.zoom-dialog::backdrop {
 @media(max-width:900px){.arc-route-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-chain{grid-auto-flow:row;grid-auto-columns:auto;gap:16px}.arc-chain li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-17px;transform:translateX(-50%);height:17px}}
 @media(max-width:600px){.arc-route-grid,.arc-record-grid,.arc-twin-lanes,.arc-three-lanes,.arc-metrics{grid-template-columns:1fr}.arc-record{padding:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* First raw prototype plan, scoped to the existing portal. */
+.proto-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0}
+.proto-steps li{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);min-width:0}
+.proto-steps li p{margin:5px 0 0;font-size:.84rem;color:var(--muted)}
+.proto-steps .proto-current{border:2px solid var(--accent)}
+.proto-tree{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--surface)}
+.proto-tree dl{display:grid;gap:0;margin:12px 0 0;padding-left:14px;border-left:1px solid var(--line-strong)}
+.proto-tree dl>div{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line)}
+.proto-tree dt{font-weight:600;overflow-wrap:anywhere}
+.proto-tree dd{margin:0;color:var(--muted);font-size:.87rem}
+.proto-timeline{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.proto-timeline table{width:100%;min-width:680px;border-collapse:collapse;table-layout:fixed;margin:0}
+.proto-timeline caption{padding:10px;text-align:left;color:var(--muted);font-size:.85rem}
+.proto-timeline th,.proto-timeline td{border:1px solid var(--line);text-align:center;padding:6px 2px;font-size:.78rem}
+.proto-timeline th:first-child{width:180px;text-align:left;padding:8px}
+.proto-timeline th small{display:block;color:var(--muted);font-weight:400}
+.proto-timeline .proto-active{color:#fff;font-weight:700}
+.proto-timeline .proto-design{background:#465c77}
+.proto-timeline .proto-h0{background:#11666c}
+.proto-timeline .proto-lab{background:#315c89}
+.proto-timeline .proto-demo{background:#89622f}
+@media(max-width:900px){.proto-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.proto-steps{grid-template-columns:1fr}.proto-tree dl>div{grid-template-columns:1fr;gap:3px}}
