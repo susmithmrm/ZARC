@@ -20,7 +20,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Feasibility | Partially demonstrated | FE-001..FE-003 run; no product runtime evidence |
 | Risk register | Ready | RISK-001..RISK-020 |
 | Change-request register | Open by design | CR-001..CR-015 proposed to requirements owner |
-| CI gates | Met on PR #309 | verify, verify-architecture, CodeQL all pass |
+| CI gates | Met at merge commit | verify, verify-architecture, CodeQL all pass on d0545e1 |
 | Independent review | Not performed | No independent human reviewer has reviewed this package |
 | Profile acceptance | NOT RUN | No acceptance verdict exists |
 
@@ -53,19 +53,19 @@ Detailed design may start when:
 | F12 | CI green with gates enabled | PR #309 checks | Met |
 | F13 | Review record with all 11 perspectives | review-record.md | Met (internal role review only) |
 | F14 | Independent human review | signed verdict by named independent reviewer | **Not met** |
-| F15 | PR opened with required sections, not merged | PR #309 | Met (open, not merged) |
+| F15 | PR submitted with required sections; merge state recorded | PR #309 merged as d0545e1 | Met (merge is not approval) |
 
 Freeze means F1-F13 and F15 are met and F14 has a scheduled reviewer. Acceptance (profile claims) remains separate and is NOT RUN.
 
-## 4. Approval process (not yet executed)
+## 4. Approval process (steps 1-2 complete; steps 3-5 not executed)
 
-1. Open PR from `design/5.0.0-system-architecture` with scope, baseline, decisions, traceability, validation, risks, open clarifications, limitations and readiness.
-2. CI runs the three gates; results attached to the PR.
-3. An independent reviewer with a recorded independence declaration reviews the package (ZARC-VER-022).
-4. The reviewer either approves, requests changes, or rejects with findings. Findings enter `review-record.md`.
-5. On approval, the architecture baseline is tagged with an immutable identity and the freeze checklist is signed.
+1. Open PR from `design/5.0.0-system-architecture` with scope, baseline, decisions, traceability, validation, risks, open clarifications, limitations and readiness. Done: PR #309, merged as `d0545e1` in draft state.
+2. CI runs the three gates; results attached to the PR. Done: `verify`, `verify-architecture`, CodeQL and Analyze jobs pass at the merge commit.
+3. An independent reviewer with a recorded independence declaration reviews the package (ZARC-VER-022). Not done.
+4. The reviewer either approves, requests changes, or rejects with findings. Findings enter `review-record.md`. Not done.
+5. On approval, the architecture baseline is tagged with an immutable identity and the freeze checklist is signed. Not done.
 
-No step above has occurred. This document must not be cited as evidence of approval.
+The draft merge is not approval and must not be cited as evidence of approval. The architecture baseline remains `5.0.0-draft.1`.
 
 ## 5. Known limitations carried into detailed design
 
@@ -75,10 +75,9 @@ No step above has occurred. This document must not be cited as evidence of appro
 - Commercial case is untested (RISK-007).
 - The package was prepared with AI assistance under ZARC-ENG-023/024 and ZARC-VER-019 controls; human review is mandatory before any use.
 
-## 6. Immediate next steps
+## 6. Remaining steps
 
-1. Render the 22 views and record their status.
-2. Implement `tools/verify_architecture.py` and the CI workflow; run it.
-3. Address findings of the internal review recorded in `review-record.md`.
-4. Open the PR; request independent review.
-5. Schedule the bounded lab experiments FE-004..FE-006 only after architecture approval.
+1. Assign an independent reviewer with a recorded independence declaration; record the verdict or findings in `review-record.md`.
+2. Address any findings and re-run the CI gates.
+3. Schedule the bounded lab experiments FE-004..FE-006 only after architecture approval.
+4. Tag the architecture baseline on approval; the current identity stays `5.0.0-draft.1` until then.

@@ -58,7 +58,7 @@ Severity: **Blocker** - must be fixed before freeze; **Major** - must be fixed o
 | Review verdict | None |
 | Acceptance of any profile | NOT RUN |
 
-The package is submitted for independent review through the PR. Until that review records a verdict, the status of this architecture is **draft**.
+The package was merged in draft state as `d0545e1` (PR #309). Merge is not sign-off. Until an independent reviewer records a verdict, the status of this architecture is **draft**.
 
 ## 5. Re-review triggers
 

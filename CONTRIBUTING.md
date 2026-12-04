@@ -1,6 +1,6 @@
 # Contributing to ZARC
 
-Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/engineering-plan.md).
+Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/engineering-plan.md). Design allocation and traceability follow the [5.0.0 architecture package](docs/architecture/5.0.0/README.md).
 
 - Record the requirement and scoped clause IDs, the target configuration, the proposed design allocation, and the deciding acceptance criterion.
 - Add an independently derived oracle and exercise the applicable normal and refusal paths. Capture the source revision, configuration, fixture, method, result, and limitations.

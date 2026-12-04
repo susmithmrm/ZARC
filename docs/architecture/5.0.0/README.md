@@ -2,7 +2,7 @@
 
 Status: **DRAFT `5.0.0-draft.1`** - architecture under review; not approved.
 Requirements baseline: **`requirements-v5.0.0`, APPROVED, acceptance NOT RUN** (see [baseline.json](baseline.json)).
-Latest recorded commit: `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`.
+Architecture recorded against commit `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`; merged in draft state as `d0545e1` (PR #309). Merge is not approval.
 
 This package is the architecture for the frozen ZARC 5.0.0 requirements. It does not modify the requirements, does not implement the product, and does not claim any acceptance evidence. Statements in this package are architecture decisions, analyses, or assumptions; they are labelled where the distinction matters.
 
