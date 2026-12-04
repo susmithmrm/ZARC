@@ -75,6 +75,17 @@ jobs:
         run: |
           set -o pipefail
           renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "verification/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
+      - name: Validate and render GPIO observations
+        if: matrix.scenario == 'gpio'
+        run: |
+          python -m unittest discover -s verification/renode -p test_replay.py
+          python verification/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
+      - name: Report ELF section sizes
+        run: |
+          set -euo pipefail
+          for elf in build/renode-matrix/*/zephyr/zephyr.elf; do
+            "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A "$elf" > "${elf%.elf}.sections.txt"
+          done
       - name: Preserve evidence and failures
         if: always()
         uses: actions/upload-artifact@v4
@@ -85,6 +96,7 @@ jobs:
             build/matrix-results/
             build/renode-matrix/*/elf.sha256
             build/renode-matrix/*/zephyr/zephyr.elf
+            build/renode-matrix/*/zephyr/zephyr.sections.txt
             build/renode-matrix/*/zephyr/.config
             build/renode-matrix/*/zephyr/zephyr.dts
           if-no-files-found: warn

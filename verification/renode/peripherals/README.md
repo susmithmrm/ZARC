@@ -43,3 +43,13 @@ is disabled; a failed test remains a failure and artifacts are retained when pos
 - SDK installation uses direct versioned assets with checked SHA-256 rather than rate-limited release listing. Provenance records the resolved manifest and actual checked-out revisions, marking uninstalled projects.
 
 All new checks are unverified until their actual CI results pass.
+
+## Evidence replay
+
+GPIO Robot asserts the UART marker and actual LED state before writing each TSV
+observation. The host replay rejects missing, additional, reordered and mismatched
+observations. JSON and a standalone HTML table are generated from these assertions
+and retained alongside CI evidence. They are not raw UART, timestamped VSS data,
+independent acceptance, or a full 3D twin. ELF section reports are build footprint
+inputs, not proof of dynamic RAM headroom. Host replay tests use explicit synthetic
+inputs; SIL execution is needed before the actual replay artifact can be claimed.

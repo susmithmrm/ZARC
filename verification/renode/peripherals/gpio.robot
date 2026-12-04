@@ -1,4 +1,10 @@
 # SPDX-License-Identifier: MIT
+*** Settings ***
+Library    OperatingSystem
+
+*** Variables ***
+${OBSERVED}    ${CURDIR}/../../../build/matrix-evidence/gpio-observed.tsv
+
 *** Keywords ***
 Create Node
     [Arguments]    ${name}
@@ -14,13 +20,15 @@ Observe Physical Pin Mapping And Ordered Telemetry
     Wait For Line On Uart    ZARC-GPIO READY    timeout=30
     Wait For Line On Uart    ZARC-GPIO 0 button=0 led=0
     Assert LED State    false
+    Create File    ${OBSERVED}    0\t0\t0\n
     Execute Command    sysbus.gpioPortC.button Press
     Wait For Line On Uart    ZARC-GPIO 1 button=1 led=1
     Assert LED State    true
+    Append To File    ${OBSERVED}    1\t1\t1\n
     Execute Command    sysbus.gpioPortC.button Release
     Wait For Line On Uart    ZARC-GPIO 2 button=0 led=0
     Assert LED State    false
-
+    Append To File    ${OBSERVED}    2\t0\t0\n
 Two Nodes Keep Separate State
     Create Node    first
     Create Node    second
