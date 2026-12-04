@@ -2,7 +2,7 @@
 *** Test Cases ***
 Same Target ELF Boots And Executes Fixture
     Execute Command          mach create "zarc-h743"
-    Execute Command          machine LoadPlatformDescription @platforms/cpus/stm32h743.repl
+    Execute Command          machine LoadPlatformDescription @${CURDIR}/nucleo_h743zi.repl
     Execute Command          sysbus LoadELF @${CURDIR}/../../build/renode/zephyr/zephyr.elf
     Create Terminal Tester   sysbus.usart3
     Start Emulation
