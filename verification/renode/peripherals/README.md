@@ -70,3 +70,12 @@ References: [pinned ADC class](https://github.com/renode/renode-infrastructure/b
 CI triggers use pull requests and explicit manual dispatch to avoid duplicate
 push/PR jobs. A newer run for the same PR cancels the superseded run, not other
 matrix cases in the current run. No claim is made from canceled executions.
+
+## Watchdog failure disposition
+
+Run 47445354965 reported "Watchdog install error". The upstream sample requests
+a second timeout after boot initialization because it sets WDT_DISABLE_AT_BOOT=n.
+Zephyr's STM32 IWDG driver rejects an already installed timeout. The replacement
+fixture explicitly disables initialization at boot, installs once, feeds five
+ times and requires a fresh boot marker after starvation. It logs error codes;
+no reset time or physical behavior is claimed. See [driver](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/watchdog/wdt_iwdg_stm32.c).

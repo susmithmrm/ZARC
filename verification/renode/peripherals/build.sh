@@ -4,7 +4,7 @@ set -euo pipefail
 case "${1:?scenario required}" in
   gpio) source="$GITHUB_WORKSPACE/verification/renode/peripherals/gpio" ;;
   pwm) source="$ZEPHYR_BASE/samples/basic/blinky_pwm" ;;
-  watchdog) source="$ZEPHYR_BASE/samples/drivers/watchdog" ;;
+  watchdog) source="$GITHUB_WORKSPACE/verification/renode/peripherals/watchdog" ;;
   can) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
   can-network) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
   canfd|flash|i2c) source="$GITHUB_WORKSPACE/verification/renode/peripherals/$1" ;;
