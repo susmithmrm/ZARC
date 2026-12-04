@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: MIT
+name: Verify parallel Renode peripherals
+on:
+  pull_request:
+    paths:
+      - 'verification/renode/**'
+      - '.github/workflows/verify-renode-peripherals.yml'
+  workflow_dispatch:
+concurrency:
+  group: renode-peripherals-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  peripheral:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [gpio, pwm, watchdog, can, adc, ethernet, can-network, canfd, flash, i2c, spi, adc-voltage, pwm-duty, canfd-peer, integrated, silkit]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          pip install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+      - name: Build scenario for exact board
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/matrix-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          export ZEPHYR_BASE="$PWD/zephyr"
+          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/matrix-evidence/west-manifest.yml")"
+          if [[ "$SCENARIO" == ethernet ]]; then
+            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-server
+            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-client
+          else
+            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" "$SCENARIO"
+          fi
+          cd "$GITHUB_WORKSPACE"
+          git rev-parse HEAD > build/matrix-evidence/source-commit.txt
+          renode --version > build/matrix-evidence/renode-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > build/matrix-evidence/compiler-version.txt
+          sha256sum verification/renode/nucleo_h743zi.repl "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/matrix-evidence/model.sha256
+          printf 'SIL\nAcceptance: NOT RUN\nConformance: C0 unchanged\n' > build/matrix-evidence/scope.txt
+      - name: Execute isolated scenario
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -o pipefail
+          if [[ "$SCENARIO" == silkit ]]; then
+            bash verification/renode/peripherals/silkit.sh
+          else
+            renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "verification/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
+          fi
+      - name: Validate and render GPIO observations
+        if: matrix.scenario == 'gpio'
+        run: |
+          python -m unittest discover -s verification/renode -p test_replay.py
+          python verification/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
+      - name: Validate raw UART and render integrated replay
+        if: matrix.scenario == 'integrated'
+        run: |
+          python -m unittest discover -s verification/renode -p test_twin.py
+          python verification/renode/twin.py build/matrix-evidence/integrated-a.uart build/matrix-evidence/integrated-b.uart build/matrix-evidence
+      - name: Report ELF section sizes
+        run: |
+          set -euo pipefail
+          for elf in build/renode-matrix/*/zephyr/zephyr.elf; do
+            "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A "$elf" > "${elf%.elf}.sections.txt"
+          done
+      - name: Preserve evidence and failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renode-${{ matrix.scenario }}-${{ github.run_id }}
+          path: |
+            build/matrix-evidence/
+            build/matrix-results/
+            logs/
+            build/renode-matrix/*/elf.sha256
+            build/renode-matrix/*/zephyr/zephyr.elf
+            build/renode-matrix/*/zephyr/zephyr.sections.txt
+            build/renode-matrix/*/zephyr/.config
+            build/renode-matrix/*/zephyr/zephyr.dts
+          if-no-files-found: warn

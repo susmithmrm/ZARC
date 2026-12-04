@@ -1,0 +1,13 @@
+{
+  "schema": "zarc.case/1.0.0",
+  "case_id": "H0-01",
+  "title": "Read-only offline inventory inspection against an independent oracle",
+  "trace": ["ZARC-R3-AD-01", "ZARC-ENG-001", "ZARC-INT-002"],
+  "workspace": "../supplier-workspace",
+  "expected_inventory": "../expected/inventory.json",
+  "limits": {
+    "network": "blocked",
+    "workspace_access": "read-only",
+    "host": "Python standard library on the declared supported host"
+  }
+}

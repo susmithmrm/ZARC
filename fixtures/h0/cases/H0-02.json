@@ -1,0 +1,88 @@
+{
+  "schema": "zarc.case/1.0.0",
+  "case_id": "H0-02",
+  "title": "Mandatory refusals and one reported unknown optional value",
+  "trace": ["ZARC-VER-003", "ZARC-ENG-002", "ZARC-INT-002"],
+  "workspace": "../supplier-workspace",
+  "stimuli": [
+    {
+      "stimulus_id": "digest-mismatch",
+      "description": "A source file is modified without updating the workspace digest.",
+      "mutation": {
+        "op": "corrupt_bytes",
+        "path": "inventory.rev2.json"
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "required_codes": ["DIGEST_MISMATCH"]
+      }
+    },
+    {
+      "stimulus_id": "missing-required-data",
+      "description": "A required fact value is removed.",
+      "mutation": {
+        "op": "delete_pointer",
+        "path": "inventory.rev2.json",
+        "pointer": "/facts/1/value"
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "required_codes": ["MISSING_REQUIRED"]
+      }
+    },
+    {
+      "stimulus_id": "incompatible-schema",
+      "description": "The inventory declares an incompatible major schema version.",
+      "mutation": {
+        "op": "set_pointer",
+        "path": "inventory.rev2.json",
+        "pointer": "/schema",
+        "value": "zarc.inventory/2.0.0"
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "required_codes": ["SCHEMA_INCOMPATIBLE"]
+      }
+    },
+    {
+      "stimulus_id": "conflicting-revision",
+      "description": "Two independent sources declare different values at the same revision.",
+      "mutation": {
+        "op": "append_pointer",
+        "path": "inventory.rev2.json",
+        "pointer": "/facts",
+        "value": {
+          "fact_id": "FACT-BAT-MAXCHG-CONFLICT",
+          "subject_id": "ITM-BAT-001",
+          "attribute": "max_charge_current",
+          "value": 290,
+          "unit": "A",
+          "value_type": "number",
+          "authority": "SUP-BETA",
+          "authority_kind": "source",
+          "revision": "rev-2",
+          "sensitivity": "contract"
+        }
+      },
+      "expected": {
+        "verdict": "FAIL",
+        "required_codes": ["CONFLICTING_REVISION"]
+      }
+    },
+    {
+      "stimulus_id": "unknown-optional-value",
+      "description": "An optional value outside the known set is reported, not refused.",
+      "mutation": {
+        "op": "set_pointer",
+        "path": "inventory.rev2.json",
+        "pointer": "/facts/0/optional_status",
+        "value": "unverified"
+      },
+      "expected": {
+        "verdict": "PASS",
+        "required_warnings": ["UNKNOWN_OPTIONAL_VALUE"],
+        "forbidden_codes": ["SCHEMA_INVALID"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "zarc.case/1.0.0",
+  "case_id": "H0-03",
+  "title": "Controlled change impact against the independent expected set",
+  "trace": ["ZARC-ENG-007", "ZARC-ENG-008", "ZARC-VER-021"],
+  "workspace": "../supplier-workspace",
+  "change_case": "CR-H0-003",
+  "expected_affected": ["REQ-CHARGE-001"],
+  "expected_unaffected": ["REQ-THERM-001"],
+  "expected_unresolved": ["REQ-COMMS-001", "REQ-DIAG-001"],
+  "expected_invalidated_evidence": ["EVD-CHARGE-001"],
+  "expected_preserved_evidence": ["EVD-THERM-001"],
+  "expected_held_evidence": ["EVD-COMMS-001"]
+}

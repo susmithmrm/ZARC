@@ -8,10 +8,11 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
 | Review the 5.0.0 system architecture (draft) | [Architecture package](docs/architecture/5.0.0/README.md) |
 | Download the signed release publications | [Requirements 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) |
-| Prepare the first implementation | [H0 engineering plan](docs/engineering-plan.md) · [Contributing](CONTRIBUTING.md) |
+| Prepare the first implementation | [H0 engineering plan](docs/engineering-plan.md) · [H0 detailed design](design/h0/README.md) · [Contributing](CONTRIBUTING.md) |
+| Run candidate virtual tests | [Renode verification](verification/renode/README.md) |
 | Operate the public portal | [Website operations](docs/website.md) |
 
-This active tree begins with the baseline, its verification tools, the public engineering portal, and the draft 5.0.0 architecture package. Application implementation and product acceptance remain `NOT RUN`.
+This active tree contains the signed requirements, draft architecture, H0 synthetic host prototype and candidate Renode virtual verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](verification/integration-status.md).
 
 ## Verify the workspace
 

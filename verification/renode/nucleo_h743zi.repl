@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+// Pin mapping from the Zephyr v4.2.0 nucleo_h743zi DTS.
+// PHY register defaults are a provisional LAN8742-style model; not board validation.
+using "platforms/cpus/stm32h743.repl"
+
+green: Miscellaneous.LED @ gpioPortB 0
+yellow: Miscellaneous.LED @ gpioPortE 1
+red: Miscellaneous.LED @ gpioPortB 14
+button: Miscellaneous.Button @ gpioPortC 13
+    -> gpioPortC@13
+
+gpioPortB:
+    0 -> green@0
+    14 -> red@0
+gpioPortE:
+    1 -> yellow@0
+rcc:
+    hseFrequency: 8_000_000
+
+phy: Network.EthernetPhysicalLayer @ ethernet 0
+    BasicControl: 0x3100
+    BasicStatus: 0x782D
+    Id1: 0x0007
+    Id2: 0xC130
+    AutoNegotiationAdvertisement: 0x01E1
+    AutoNegotiationLinkPartnerBasePageAbility: 0x0001
+    AutoNegotiationExpansion: 0x0004
+    VendorSpecific15: 0x1058
