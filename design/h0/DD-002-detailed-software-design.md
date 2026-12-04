@@ -189,10 +189,10 @@ not a verifier failure; it is a recipient decision that has not been made.
 | `verify-package` | PASS | FAIL/MISSING/INCONCLUSIVE | input error |
 | `demo` | all checks | any check failed | input error |
 
-`demo` copies the fixture to a writable temporary tree, removes write bits where the
-host permits, runs H0-01 against the copy under a network guard, runs H0-02 mutations
-against the writable source fixture, and writes the package, verification, execution
-record and report to `build/h0/`.
+`demo` copies the fixture to `build/h0/workspace-readonly`, removes write bits where
+the host permits, runs H0-01 against the copy under a network guard, runs H0-02
+mutations against the writable source fixture, and writes the package, verification,
+execution record and report to `build/h0/`.
 
 ## 11. Error behaviour
 

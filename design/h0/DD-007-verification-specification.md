@@ -116,7 +116,7 @@ contains 58 tests:
 | `execution-record.json` | machine-readable result, cases, package verification, `acceptance_state: NOT RUN` |
 | `package/` | C0 exchange package |
 | `package/manifest.json` | artifact identities and digests |
-| `mutations/` | per-stimulus expected/actual and copies |
+| `mutations/` | per-stimulus working copies; copies are removed after each run and the expected/actual result is recorded in `execution-record.json` and `report.md` |
 | `workspace-readonly/` | inspected copy with write bits removed where permitted |
 
 `build/` is git-ignored; evidence is regenerated, not committed.
