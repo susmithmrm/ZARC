@@ -1,0 +1,5 @@
+docs/requirements/5.0.0/*.csv text eol=lf
+docs/requirements/5.0.0/*.json text eol=lf
+docs/requirements/5.0.0/*.md text eol=lf
+docs/requirements/5.0.0/*.docx binary
+docs/requirements/5.0.0/*.pdf binary

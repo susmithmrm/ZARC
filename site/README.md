@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Public engineering portal
 
-The static portal renders all tracked Markdown with local full-text search, joins the candidate requirements and implementation register, publishes actual oracle-checked host recordings and host process measurements, and exposes the original portable C controller as an optional WebAssembly module. No physical or product qualification is claimed.
+The static portal renders tracked Markdown with local full-text search, links the 5.0.0 controlled requirements and exact approval record, joins the separate 2.0.0 candidate and implementation registers, publishes actual oracle-checked host recordings and host process measurements, and exposes the original portable C controller as an optional WebAssembly module. No physical or product qualification is claimed.
 
 ## Build locally (Linux)
 

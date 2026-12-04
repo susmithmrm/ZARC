@@ -1,0 +1,55 @@
+ID,Need
+N01,Repeated non-differentiating software work
+N02,Hardware coupling and silicon migration
+N03,Architecture fragmentation
+N04,Runtime overhead and constrained resources
+N05,Customer-specific variants and supplier integration
+N06,Configuration and dependency integration errors
+N07,Debugging and integration effort
+N08,Late hardware availability
+N09,Repeated validation across products and changes
+N10,Variant explosion
+N11,Toolchain fragmentation and engineering trace loss
+N12,Onboarding and skills barriers
+N13,Migration and coexistence risk
+N14,Data semantics fragmentation
+N15,Fault propagation and dependence on host
+N16,Timing and isolation in consolidated compute
+N17,"Network throughput, timing and power constraints"
+N18,Host and accelerator dependence
+N19,Security across open and proprietary components
+N20,Safety assurance and change-impact expense
+N21,Update compatibility and recovery
+N22,Long lifecycle and obsolescence
+N23,Offline fleet rollout and partial availability
+N24,Diagnostics and repair access
+N25,"Data rights, privacy and provenance"
+N26,Factory and end-of-line traceability
+N27,Hardware errata and substitution impact
+N28,"Electrification, energy and thermal budgets"
+N29,Off-highway cross-manufacturer compatibility
+N30,Multistage and retrofit responsibilities
+N31,"AI uncertainty, compute budgets and model evolution"
+N32,Licensing and lifecycle economics
+N33,Ecosystem governance and longevity
+N34,Regional compliance and assurance
+N35,Future technologies and standards changes
+N36,Incomplete stakeholder evidence
+N37,Supplier substitution and IP
+N38,"Configuration, deployment and observation divergence"
+N39,Independent evidence acceptance across organizations
+N40,Conflicting engineering changes and parallel integration
+N41,Simulation provider replacement and fidelity
+N42,Field issue reproduction and closed-loop engineering
+N43,Evidence applicability under variant changes
+N44,Loss of data when changing engineering tools
+N45,Remote and air-gapped engineering environments
+N46,Intellectual property in AI-assisted engineering
+N47,Conformance and extension ecosystem trust
+N48,Maintenance continuity after dependency end of life
+N49,Customer release approval with incomplete evidence
+N50,End-to-end engineering cost attribution
+N51,Operational availability and maintainability for work vehicles
+N52,Safety of intended functionality and insufficient sensing or judgment
+N53,Controlled reconfiguration in evolving compute architectures
+N54,End-to-end timing and freshness across distributed function chains

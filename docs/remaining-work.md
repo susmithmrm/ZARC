@@ -1,6 +1,6 @@
 # Implementation status and open gates
 
-The authoritative development inventory is [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv). The ledger records each of the 329 candidate obligations and its current mapping status. Use the generated [requirements explorer](https://zarc-labs.github.io/ZARC/requirements.html) for the published view, or run `python tools/workstream_inventory.py --lanes 30` at the exact revision under review. Every acceptance is NOT RUN; independent review is OPEN. A partial mapping is not a completed requirement.
+The authoritative development inventory is [CURRENT-IMPLEMENTATION.csv](../requirements/CURRENT-IMPLEMENTATION.csv). The ledger records the 2.0.0 implementation candidate obligations and current mappings. The [5.0.0 requirements register](requirements/5.0.0/README.md) has its own scope and evidence state. These mappings apply only to the 2.0.0 candidate. Use the generated [requirements explorer](https://zarc-labs.github.io/ZARC/requirements.html) for the published view, or run `python tools/workstream_inventory.py --lanes 30` at the exact revision under review. Every acceptance is NOT RUN; independent review is OPEN. A partial mapping is not a completed requirement.
 
 The [port progress ledger](../requirements/PORT-PROGRESS.csv) records a proposed replacement or historical-only disposition for all 25 deferred paths; ten feature paths have scoped replacements. The source ledger, not the label, determines remaining obligations.
 

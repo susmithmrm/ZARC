@@ -14,7 +14,7 @@ ZARC uses existing operating systems and selected upstream technologies. It is n
 | Run a local demonstration | [Demonstration guide](docs/demo.md) · [Reference laboratory](docs/reference-lab.md) |
 | Compare execution environments | [Combined provider workflow](docs/combined-provider.md) · [Provider inventory](docs/provider-inventory.md) |
 | Observe reference behavior | [3D observation](docs/twin-reference.md) · [Running reference](docs/live-reference.md) |
-| Understand the development status | [Requirements and evidence](requirements/README.md) · [Open work](docs/remaining-work.md) |
+| Understand the development status | [Requirements and evidence](requirements/README.md) · [Requirements 5.0.0](docs/requirements/5.0.0/README.md) · [Open work](docs/remaining-work.md) |
 | Contribute engineering evidence | [Quality and verification](docs/quality.md) · [Assurance](docs/assurance.md) · [Contributing](CONTRIBUTING.md) |
 
 [**Browse the complete documentation**](docs/index.md) · [GitHub Actions](https://github.com/zarc-labs/ZARC/actions)
@@ -48,6 +48,6 @@ The controller validates temperature, time, sequence and quality and emits a sim
 | Engineering lifecycle | Facts, change impact, offline topology, incident reproduction, logical coordination, scoped evidence, [component exchange](docs/component-exchange.md) and [release review inputs](docs/release-review-inputs.md) |
 | Verification | Fixed and seeded fixtures, same-revision comparisons, host timing samples and structural coverage candidates |
 
-These are scoped development and verification candidates, not production admission. The published [requirements 1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0) remains authoritative; the [2.0.0 candidate](docs/requirements-v2/Z12.csv) is not frozen. The [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) identifies partial implementation paths and unmapped obligations. Passing CI does not close independent acceptance.
+These are scoped development and verification candidates, not production admission. See the [published requirements releases](https://github.com/zarc-labs/ZARC/releases) and the [5.0.0 approval record](docs/requirements/5.0.0/approval.json) for baseline authority. The [2.0.0 candidate](docs/requirements-v2/Z12.csv) describes the scope of the existing implementation mappings. The [current mapping](requirements/CURRENT-IMPLEMENTATION.csv) identifies partial implementation paths and unmapped obligations. Passing CI does not close independent acceptance.
 
 ZARC is distributed under the [MIT license](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md) for external components.

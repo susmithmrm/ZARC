@@ -93,3 +93,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"
 SPDX-License-Identifier = "MIT"
+
+
+[[annotations]]
+path = ["docs/requirements/5.0.0/**", "docs/verify_requirements_5.py", ".gitattributes"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"
+SPDX-License-Identifier = "MIT"
