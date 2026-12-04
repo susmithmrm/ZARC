@@ -1,7 +1,6 @@
 name: Verify H0 prototype
 on:
   pull_request:
-    branches: [main]
     paths:
       - "engineering/**"
       - "schemas/**"
