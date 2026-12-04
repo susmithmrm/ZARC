@@ -571,7 +571,7 @@ def roadmap(site: Site) -> str:
         title="A gated path from one handoff to an ecosystem.",
         lead="The vision is evidence that crosses organisational and tool boundaries without surrendering authority. The mission starts with one bounded, local preflight. Progress is measured by gates and evidence, never by a promised date.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="#scopes">Follow the scope ladder</a><a class="btn ghost" href="transparency.html">Check readiness</a>',
+        actions='<a class="btn primary" href="#scopes">Follow the scope ladder</a><a class="btn ghost" href="prototype.html">First raw prototype plan</a><a class="btn ghost" href="transparency.html">Check readiness</a>',
         visual="",
     )
     body += section(

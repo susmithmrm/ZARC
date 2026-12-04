@@ -97,6 +97,7 @@ def architecture(site: Site) -> str:
         visual="",
     )
     body += atlas.hub()
+    body += section("From architecture to prototype", '<p>Prepare the scoped H0 detailed design before implementing the first local workflow; laboratory experiments depend on architecture approval.</p><p><a class="btn primary" href="prototype.html">Open the first raw prototype plan</a></p>', anchor="prototype-plan", kicker="Next engineering phase")
     body += section(
         "What “draft” means",
         f"""

@@ -297,6 +297,22 @@ def verify(output: Path) -> list[str]:
             if "not run" not in explorer_page.text.lower():
                 errors.append(f"architecture atlas: {url(key)} missing NOT RUN boundary")
 
+    # Proposed prototype plan must remain reachable and complete.
+    plan = pages.get("prototype.html")
+    if not plan:
+        errors.append("prototype plan: page missing")
+    else:
+        expected = {f"DD-{i:03}" for i in range(1, 11)} | {"position", "h0", "lab", "hardware", "repository", "deliverables", "schedule", "next"}
+        missing = expected - set(plan.ids)
+        if missing:
+            errors.append(f"prototype plan: missing anchors {sorted(missing)}")
+        if "not run" not in plan.text.lower():
+            errors.append("prototype plan: missing NOT RUN boundary")
+        with register.open(encoding="utf-8-sig", newline="") as stream:
+            h0_links = {f"requirements/{row['ID']}.html" for row in csv.DictReader(stream) if row["Scope"] == "H0"}
+        if h0_links - set(plan.links):
+            errors.append("prototype plan: missing H0 requirement links")
+
     return errors
 
 
