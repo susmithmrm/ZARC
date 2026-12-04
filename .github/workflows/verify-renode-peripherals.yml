@@ -39,7 +39,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          west sdk install --version 0.17.2 --toolchains arm-zephyr-eabi --install-dir "$RUNNER_TEMP/zephyr-sdk"
+          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -56,7 +56,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build/matrix-evidence"
           cd "$RUNNER_TEMP/zephyr-workspace"
           export ZEPHYR_BASE="$PWD/zephyr"
-          west manifest --freeze > "$GITHUB_WORKSPACE/build/matrix-evidence/west-manifest.yml"
+          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/matrix-evidence/west-manifest.yml")"
           if [[ "$SCENARIO" == ethernet ]]; then
             bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-server
             bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-client

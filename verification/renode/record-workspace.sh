@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+set -euo pipefail
+out="${1:?output directory required}"
+mkdir -p "$out"
+west manifest --resolve > "$out/west-manifest-resolved.yml"
+west list -f '{name}|{abspath}|{revision}' > "$out/west-projects.txt"
+while IFS='|' read -r name path revision; do
+  if [[ -d "$path/.git" || -f "$path/.git" ]]; then
+    printf '%s\t%s\t%s\n' "$name" "$revision" "$(git -C "$path" rev-parse HEAD)"
+  else
+    printf '%s\t%s\tUNCLONED\n' "$name" "$revision"
+  fi
+done < "$out/west-projects.txt" > "$out/west-checkouts.tsv"
+test "$(git -C zephyr rev-parse HEAD)" = "$(git -C zephyr rev-parse 'v4.2.0^{commit}')"

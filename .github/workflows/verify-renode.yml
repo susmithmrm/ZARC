@@ -35,7 +35,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          west sdk install --version 0.17.2 --toolchains arm-zephyr-eabi --install-dir "$RUNNER_TEMP/zephyr-sdk"
+          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -49,7 +49,7 @@ jobs:
           set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/build/renode-evidence"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          west manifest --freeze > "$GITHUB_WORKSPACE/build/renode-evidence/west-manifest.yml"
+          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/renode-evidence/west-manifest.yml")"
           west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/verification/renode/firmware" -d "$GITHUB_WORKSPACE/build/renode"
           cd "$GITHUB_WORKSPACE"
           sha256sum build/renode/zephyr/zephyr.elf > build/renode-evidence/elf.sha256
