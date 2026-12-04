@@ -1,31 +1,18 @@
-name: Host verification
+name: Verify 5.0.0 requirements
 on:
-  push:
-    branches: [main, foundation, zarc_ng]
   pull_request:
-    branches: [main, foundation, zarc_ng]
+    branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  host:
+  verify:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        compiler: [gcc, clang]
-    env:
-      CC: ${{ matrix.compiler }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-      - run: cmake --build build --parallel
-      - run: ctest --test-dir build --output-on-failure
-      - run: python docs/requirements-v2/test_verify_candidate.py
-      - name: Verify requirements 5.0.0 snapshot
-        env:
-          ZARC_REQUIREMENTS_ALLOWED_SIGNERS: ${{ vars.ZARC_REQUIREMENTS_ALLOWED_SIGNERS }}
-        run: python docs/verify_requirements_5.py
+      - run: python tools/build_requirements_site.py --output build/requirements-site

@@ -1,5 +1,0 @@
-cmake_minimum_required(VERSION 3.20)
-find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(zarc_reference_replay)
-target_sources(app PRIVATE main.c ../../../src/control.c ../../../src/observation_codec.c)
-target_include_directories(app PRIVATE ../../../include ../../../examples/thermal)

@@ -1,5 +1,0 @@
-<!-- SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors -->
-<!-- SPDX-License-Identifier: MIT -->
-# Native link-time memory evidence
-
-RT-012 preparation: the actual ST and NXP board-build jobs retain GNU linker FLASH/RAM region origin and declared capacity, upstream readelf LOAD ranges, exact source/build identities and separate interval-union/extent measures. Initialized RAM data consumes both its RAM destination and flash image where mapped; overlapping ranges are counted once. Holes count toward extent but not the union; unresolved ranges are explicitly retained. Compute remaining extent in bytes and integer permille against linker region sizes only, not the physical board or approved product budget. The workflow retains raw readelf output and tests malformed, overlapping and out-of-range fixture cases. Non-loadable reservations, runtime stack and pool high-water observations, approved budgets and physical execution remain OPEN. No 20% headroom acceptance or qualification claim is produced.

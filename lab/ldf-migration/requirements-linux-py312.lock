@@ -1,7 +1,0 @@
-# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
-# SPDX-License-Identifier: MIT
-ldfparser==0.26.0 --hash=sha256:b8ac077653df30c27835ec5c0b0e5f9499d763eafb3834e6aab57b9b79f4d6a1
-lark==1.2.2 --hash=sha256:c2276486b02f0f1b90be155f2c8ba4a8e194d42775786db622faccd652d8e80c
-bitstruct==8.21.0 --hash=sha256:a8c18a9d6f5b5164ce18c2b764b0974f36809419f7084def7882b9ba411614bf
-Jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
-MarkupSafe==3.0.2 --hash=sha256:e17c96c14e19278594aa4841ec148115f9c7615a47382ecb6b82bd8fea3ab0c8

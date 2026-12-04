@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #142a36;
+  background: #f2f6f7;
+  line-height: 1.55;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: #0c5d68; text-underline-offset: .18em; }
+a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #a34a10;
+  outline-offset: 3px;
+}
+.wrap { width: min(100% - 2rem, 75rem); margin-inline: auto; }
+header { background: #112e3a; color: white; }
+header .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1rem; }
+header a { color: #f3fbfc; }
+.brand { font-weight: 750; letter-spacing: .16em; text-decoration: none; }
+nav, .downloads, footer { display: flex; gap: .75rem 1.25rem; flex-wrap: wrap; }
+.skip { position: absolute; transform: translateY(-200%); background: white; padding: .5rem; }
+.skip:focus { transform: none; }
+.intro { padding-block: clamp(2rem, 6vw, 4.5rem) 2rem; }
+h1 { margin: 0; font-size: clamp(2.15rem, 6vw, 4.1rem); line-height: 1.05; letter-spacing: -.045em; }
+.lead { font-size: clamp(1.05rem, 2.4vw, 1.45rem); max-width: 46rem; }
+.downloads { margin-top: 1.25rem; }
+.filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+label { display: grid; gap: .4rem; font-weight: 650; }
+input, select { font: inherit; color: inherit; border: 1px solid #74919c; padding: .65rem; background: white; border-radius: .35rem; min-width: 0; }
+.catalog { display: grid; gap: 1rem; }
+.requirement { background: white; border: 1px solid #d5e0e4; border-radius: .65rem; padding: clamp(1rem, 3vw, 1.6rem); overflow-wrap: anywhere; }
+.requirement h2, .clause h3 { margin-top: 0; font-size: 1.15rem; }
+.requirement h2 span, .clause h3 span { color: #24515c; font-size: .83em; margin-left: .5em; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .65rem; margin-bottom: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+.clause { border-left: .2rem solid #66a5a8; padding-left: 1em; margin-top: 1rem; }
+footer { padding-block: 2rem; }
+@media (max-width: 40rem) { .filters { grid-template-columns: 1fr; } }
