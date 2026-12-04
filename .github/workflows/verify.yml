@@ -16,3 +16,4 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python tools/build_requirements_site.py --output build/requirements-site
+      - run: python tools/verify_site.py build/requirements-site

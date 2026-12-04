@@ -14,6 +14,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python tools/build_requirements_site.py --output build/requirements-site
+      - run: python tools/verify_site.py build/requirements-site
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: build/requirements-site
