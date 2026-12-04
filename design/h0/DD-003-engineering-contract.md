@@ -1,0 +1,140 @@
+# DD-003 — Engineering contract and data model
+
+Status: Draft. Schemas under `schemas/h0/`; fixture under `fixtures/h0/`.
+
+## 1. Principles
+
+1. Every record is a UTF-8 JSON object with an explicit schema identifier of the form
+   `zarc.<name>/<major>.<minor>.<patch>`.
+2. Identity is separate from value: records carry stable IDs, revisions and authority.
+3. Source facts and derived facts are distinguishable (`authority_kind`).
+4. Unknown, unavailable and not-applicable are distinct states; unknown is never
+   silently treated as satisfied.
+5. Nothing is accepted merely because it parsed. Schema validity and semantic validity
+   are separate results.
+6. Digests are computed over canonical JSON, not over authoring whitespace.
+
+## 2. Identifier grammar
+
+| Kind | Pattern | Example |
+| --- | --- | --- |
+| Workspace | `WS-[A-Z0-9-]+` | `WS-H0-SYNTHETIC-001` |
+| Configuration | `CFG-[A-Z0-9-]+` | `CFG-H0-001` |
+| Source authority | `SUP-[A-Z0-9-]+` | `SUP-ALPHA` |
+| Inventory | `INV-[A-Z0-9-]+` | `INV-ALPHA-001` |
+| Item | `ITM-[A-Z0-9-]+` | `ITM-BAT-001` |
+| Fact | `FACT-[A-Z0-9-]+` | `FACT-BAT-MAXCHG` |
+| Requirement | `REQ-[A-Z0-9-]+` | `REQ-CHARGE-001` |
+| Design | `DES-[A-Z0-9-]+` | `DES-CHARGE-001` |
+| Verification | `VER-[A-Z0-9-]+` | `VER-CHARGE-001` |
+| Evidence | `EVD-[A-Z0-9-]+` | `EVD-CHARGE-001` |
+| Change request | `CR-[A-Z0-9-]+` | `CR-H0-001` |
+| Conformance declaration | `CD-[A-Z0-9-]+` | `CD-H0-0001` |
+| Package | `PKG-H0-<12 hex>` | `PKG-H0-31CEABE8C798` |
+| Artifact | `ART-[A-Z0-9_-]+` | `ART-SOURCE_EVIDENCE` |
+| View / audit | `VIEW-<ROLE>-<CFG>` | `VIEW-SUPPLIER-EXPORT-CFG-H0-001` |
+
+Identifiers are opaque strings. No meaning may be derived from a prefix other than the
+kind checks above.
+
+## 3. Schema catalog (`registry.json`, all 1.0.0)
+
+| Schema | Role | Key content |
+| --- | --- | --- |
+| `zarc.workspace/1.0.0` | workspace manifest | identity, profiles, revisions, sources, pinned files with digests |
+| `zarc.needs/1.0.0` | stakeholder needs | need IDs, statements, owners |
+| `zarc.inventory/1.0.0` | versioned inventory | items, facts, typed values, provenance, sensitivity, optional status |
+| `zarc.requirements/1.0.0` | requirement subset | requirement IDs, need links, statements, owners |
+| `zarc.design/1.0.0` | design allocations | design IDs, requirement links, responsibilities |
+| `zarc.verification/1.0.0` | verification records | verification IDs, requirement links, methods |
+| `zarc.evidence/1.0.0` | source evidence | evidence IDs, verification links, artifact digest, class, verdict, state |
+| `zarc.permissions/1.0.0` | disclosure policy | roles, allowed sensitivities, field classification, audit visibility |
+| `zarc.change-request/1.0.0` | controlled change | change ID, revisions, declared changes, owner |
+| `zarc.conformance/1.0.0` | conformance declaration | level, profile, configuration, evidence IDs, verdicts, deviations |
+| `zarc.exchange-package/1.0.0` | package manifest | package identity, scope, schema registry, artifacts, evidence, decisions, open items, exit record |
+| `zarc.case/1.0.0` | test case manifest | workspace pointer, stimulus, expected result, oracle |
+
+Schema resolution is by exact identity. A document whose major version is outside the
+supported range is refused (`SCHEMA_INCOMPATIBLE`); an unknown identity is refused
+(`SCHEMA_UNKNOWN`); a document whose `$id` does not match the resolved schema is
+refused (`SCHEMA_ID_MISMATCH`).
+
+## 4. Entity model
+
+```
+workspace 1---* source-authority
+workspace 1---* pinned-file (role -> document)
+document(role) 1---* record
+need 1---* requirement
+requirement 1---* design
+requirement 1---* verification
+verification 1---* evidence
+evidence *---1 artifact digest (sha256)
+change-request 1---* declared-change (JSON pointer + value)
+conformance *---1 profile, configuration, requirement set
+package 1---* artifact
+package 1---* evidence-claim
+package 1---* open-item, decision
+```
+
+### 4.1 Fact record
+
+| Field | Meaning | Constraint |
+| --- | --- | --- |
+| `fact_id` | stable fact identity across revisions | unique per revision |
+| `subject_id` | item the fact describes | item must exist |
+| `attribute` | snake_case attribute name | `^[a-z][a-z0-9_]*$` |
+| `value` | typed value | string, number, integer or boolean |
+| `unit` | engineering unit when numeric | optional |
+| `value_type` | declared type | must match `value` |
+| `authority` | which source owns the value | must resolve to a declared source |
+| `authority_kind` | `source` or `derived` | derived facts cite `derived_from` |
+| `derived_from` | upstream fact IDs | unique |
+| `revision` | revision in which the value holds | must be declared |
+| `sensitivity` | `public`, `contract`, `restricted` | controls disclosure |
+| `optional_status` | `verified`, `not_applicable`, `unknown` | `unknown` yields a warning |
+| `note` | free text | non-normative |
+
+### 4.2 Revisions and change
+
+The workspace declares `revisions`, a `baseline_revision` and an `active_revision`.
+A change request declares `from_revision`, `to_revision` and a list of changes
+(`pointer`, `expected`, `value`). The validator recomputes the fact-level diff between
+the two revisions and requires the declaration to match exactly. Any observed
+difference that is not declared is `CHANGE_DECLARATION_MISMATCH`.
+
+### 4.3 Evidence versus decision
+
+An evidence record carries the source's `result_state` (`PASS`, `FAIL`, `SKIPPED`,
+`UNAVAILABLE`, `PARTIAL`), a free-text `source_verdict`, and an `evidence_class`
+(`SYNTHETIC_HOST`, `SUPPLIER_RECORD`, `INDEPENDENT`, `SIL`, `HIL`, `PHYSICAL`). A
+recipient decision is never stored in the evidence record. H0 records decisions as
+`NOT_RECORDED` or `DEFERRED` only. C1–C3 conformance may not cite synthetic-only
+evidence; C0 cites no evidence at all.
+
+## 5. Canonicalisation and digests
+
+- Object keys sorted ascending; no insignificant whitespace; UTF-8; trailing newline
+  added only for file output.
+- `sha256` is lowercase hex over the canonical bytes.
+- The workspace manifest pins each file by its raw-byte SHA-256. Inspection compares
+  raw bytes before parsing.
+- The package manifest is hashed canonically (excluding nothing) to derive the
+  `package_id`; the README carries no absolute path, so package identity is
+  location-independent.
+
+## 6. Disclosure contract
+
+A filtered view has `default_visibility: deny`, includes only permitted facts, and
+reports `denied_count` plus reason codes. The denial audit is separate and is only
+visible at `internal-audit`. A denial entry contains the field reference and reason
+but never the value.
+
+## 7. Compatibility rules
+
+- Adding an optional field with a new minor schema version is compatible.
+- Removing a field, changing a type or changing meaning requires a major version.
+- A workspace pin and a document declaration must agree; disagreement is refused
+  rather than migrated automatically.
+- The package schema version is independent of the workspace schema versions; the
+  package manifest lists both so a verifier can bind them.
