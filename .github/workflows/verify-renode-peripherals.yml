@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [gpio, pwm, watchdog, can, adc, ethernet, can-network, canfd, flash, i2c, spi, adc-voltage, pwm-duty, canfd-peer]
+        scenario: [gpio, pwm, watchdog, can, adc, ethernet, can-network, canfd, flash, i2c, spi, adc-voltage, pwm-duty, canfd-peer, integrated, silkit]
     defaults:
       run:
         shell: bash
@@ -74,12 +74,21 @@ jobs:
           SCENARIO: ${{ matrix.scenario }}
         run: |
           set -o pipefail
-          renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "verification/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
+          if [[ "$SCENARIO" == silkit ]]; then
+            bash verification/renode/peripherals/silkit.sh
+          else
+            renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "verification/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
+          fi
       - name: Validate and render GPIO observations
         if: matrix.scenario == 'gpio'
         run: |
           python -m unittest discover -s verification/renode -p test_replay.py
           python verification/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
+      - name: Validate raw UART and render integrated replay
+        if: matrix.scenario == 'integrated'
+        run: |
+          python -m unittest discover -s verification/renode -p test_twin.py
+          python verification/renode/twin.py build/matrix-evidence/integrated-a.uart build/matrix-evidence/integrated-b.uart build/matrix-evidence
       - name: Report ELF section sizes
         run: |
           set -euo pipefail

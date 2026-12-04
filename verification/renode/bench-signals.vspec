@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Private bench extension; not part of COVESA's vehicle catalog.
+Zarc:
+  type: branch
+  description: Private ZARC laboratory fixture namespace.
+Zarc.Bench:
+  type: branch
+  description: Non-vehicle bench observations.
+Zarc.Bench.Button:
+  type: sensor
+  datatype: boolean
+  description: Observed native GPIO button state.
+Zarc.Bench.GreenLed:
+  type: sensor
+  datatype: boolean
+  description: Native firmware's GPIO output command.
+Zarc.Bench.AdcRaw:
+  type: sensor
+  datatype: uint16
+  description: Native ADC conversion result in counts.
+Zarc.Bench.PwmDuty:
+  type: sensor
+  datatype: uint8
+  unit: percent
+  min: 0
+  max: 100
+  description: Native firmware's commanded duty cycle.

@@ -95,3 +95,30 @@ no reset time or physical behavior is claimed. See [driver](https://github.com/z
 
 Every new test is pending CI. A failing model experiment remains a failure;
 these additions do not resolve all fidelity, electrical, or qualification gaps.
+
+## Integrated runtime and SIL Kit experiments
+
+Integrated fixture uses one native H743ZI image to read GPIO and ADC, command GPIO
+and PWM, and emit timestamped USART3 telemetry. Two isolated executions save raw
+UART with immediate flush. The host rejects malformed or inconsistent observations,
+compares the exact logical sequence and generates an interactive offline 3D-style
+vehicle visualization. This is a bench visualization, not actual vehicle state;
+only observed GPIO is independently asserted in this combined test. ADC counts
+and commanded PWM are logged, and separate PWM tests attempt independent timing.
+Private signal identifiers are provided in bench-signals.vspec, not represented
+as standard VSS catalog signals; full VSS tool validation remains pending. Replay
+compares logical state only, not exact timing or full emulator determinism.
+
+SIL Kit candidate integration uses a dedicated ephemeral Linux vcan interface,
+Renode SocketCAN bridge, Vector adapter pinned at 417268f4, SIL Kit 5.0.8 package
+with verified checksum, and Vector's echo participant. Firmware must receive a
+transformed four-byte response, not merely see a running process. If the hosted
+runner lacks vcan or dependency compatibility, the job fails explicitly. No
+physical network connection, time-sync contract or distributed FD claim. Sources:
+[Renode SocketCAN](https://renode.readthedocs.io/en/latest/host-integration/can.html),
+[Vector vcan adapter](https://github.com/vectorgrp/sil-kit-adapters-vcan),
+[COVESA extensions](https://covesa.github.io/vehicle_signal_specification/extensions/).
+
+Physical comparison, independent acceptance, fully integrated ZARC runtime,
+real-time twin streaming and full synchronized SIL Kit remain separate from this
+bounded experiment. All new tests require actual execution results.
