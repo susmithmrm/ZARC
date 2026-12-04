@@ -1,0 +1,52 @@
+# ARC-022 - Technical feasibility assessment
+
+Status: draft. Evidence date: 2026-12-04.
+
+## 1. Scope
+
+This chapter assesses whether the architecture can be realised, and records the limited, isolated experiments permitted in this phase. No production implementation has begun. "Demonstrated" below means an experiment ran in this repository; "assessed" means an argument without execution; "not tested" means no evidence exists.
+
+## 2. Experiment log
+
+| ID | Experiment | Command / method | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| FE-001 | Frozen baseline integrity and approval verification | `python docs/verify_requirements_5.py --require-approved` | PASS; 380 requirements, 46 clauses, 267 historical dispositions; DOCX and hashes match; approval APPROVED; acceptance NOT RUN. Runtime 0.676 s. | Command output recorded in PR; verifier exit 0 |
+| FE-002 | Deterministic requirement allocation over the full corpus | `python tools/gen_architecture_traceability.py --check` | PASS; 380/380 requirements and 46/46 clauses allocated, zero unallocated; runtime 0.24 s. | traceability-report.md; exit 0 |
+| FE-003 | Diagram toolchain availability | `npm install --prefix build/mermaid @mermaid-js/mermaid-cli` | Exit 0; CLI present, browser download path noted as an environment dependency | build/mermaid (untracked tooling) |
+
+FE-001 and FE-002 demonstrate that the evidence and traceability approach scales to the full requirement corpus on ordinary hardware. They do not demonstrate product runtime behaviour.
+
+## 3. Feasibility by architectural concern
+
+| Concern | Assessment | Basis | Status |
+| --- | --- | --- | --- |
+| Minimal core on a single MCU | Feasible: Zephyr provides kernel, drivers and MPU support; profile composition keeps non-core code out of the image (ZARC-PRF-002) | Architecture analysis; upstream capability | Assessed, not built |
+| 10 ms G1 deadline and 100 ms UART admission | Plausible on Cortex-M class silicon with static allocation; must be measured on the reference board under interference | ZARC-RT-010/011 requirements; no measurement yet | Not tested |
+| 20 percent headroom and 80 percent queue targets | Achievable with explicit budgets and admission; depends on final feature selection | ZARC-RT-012/013 | Not tested |
+| Contract runtime and generated mappings | Demonstrated in analogue by the traceability generator; runtime codec cost remains to be measured | FE-002; ZARC-CON-022/023 | Partially assessed |
+| Evidence verification independent of producer | Feasible: records are self-describing and hashable; verifier is a separate process | Baseline verifier exists for requirements (FE-001) | Assessed |
+| SIL with deterministic replay | Feasible with Renode/SIL Kit/QEMU as providers behind INT-016; determinism depends on controlled time and seed | ZARC-ADOPT-047; tool licences verified (ARC-016) | Assessed |
+| Twin/telemetry export | Feasible as an outbound-only contract with provenance; no inbound authority | ZARC-ADOPT-019/046, ZARC-HOST-014 | Assessed |
+| AI proposal gate | Feasible: proposal + deterministic gate + deterministic control path; no runtime dependency on inference | ZARC-ADOPT-054 | Assessed |
+| Multi-vendor portability | Feasible in principle; requires reference ports on two silicon families (ZARC-PL-006) | Not attempted | Not tested |
+| Safety profile | Mechanisms exist; certification outcome depends on product programme | ZARC-SAF-001 | Assessed, no claim |
+
+## 4. Principal feasibility risks
+
+1. **Timing under interference.** Meeting 10 ms with DMA, cache and flash contention is the classic failure mode. Mitigation: interference analysis (ZARC-RT-009), budget admission, measurement on target before any claim.
+2. **Codec and contract overhead.** Generated codecs and validation can consume more CPU than expected on small MCUs. Mitigation: bounded decoder (ZARC-CON-023), profiling (ZARC-RT-033), minimal core profile.
+3. **Simulation fidelity.** Building a credible virtual-to-physical correlation programme is expensive. Mitigation: start with one behaviour, predefine tolerances (ZARC-ENG-012).
+4. **Tool licensing.** Renode, SIL Kit and CARLA licences are workable, but CARLA's Unreal dependency and ASAM/AUTOSAR document access need commercial review before commitments.
+5. **Evidence culture.** Independent acceptance requires named reviewers and independence declarations; this is organisational, not technical.
+
+## 5. What would falsify the approach
+
+- A target class where the minimal core cannot meet its deadline with any profile selection.
+- A contract-binding overhead that consumes the entire timing budget on the smallest admitted MCU.
+- An inability to verify evidence independently without private tooling (would violate ZARC-EVD-001).
+
+None of these has been observed; none has been excluded by measurement either. They are tracked in ARC-023.
+
+## 6. Phase boundary
+
+This assessment authorises no implementation. The next permitted step after architecture approval is a bounded lab experiment on one reference board covering FE-004 (boot and deadline measurement), FE-005 (contract round-trip and codec cost), FE-006 (evidence record and verifier), each with recorded configuration and raw observations.

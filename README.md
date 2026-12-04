@@ -6,6 +6,7 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 | --- | --- |
 | Read or search the requirements | [Requirements portal](https://zarc-labs.github.io/ZARC/) |
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
+| Review the 5.0.0 system architecture (draft) | [Architecture package](docs/architecture/5.0.0/README.md) |
 | Download the signed release publications | [Requirements 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) |
 | Prepare the first implementation | [H0 engineering plan](docs/engineering-plan.md) · [Contributing](CONTRIBUTING.md) |
 

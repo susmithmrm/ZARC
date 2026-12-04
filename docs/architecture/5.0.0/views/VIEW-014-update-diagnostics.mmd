@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph UPDATE["Update lifecycle"]
+    ADMIT["Admission<br/>authenticity, identity, target, compatibility"]
+    STAGE["Stage and verify"]
+    ACTIVATE["Activate atomically"]
+    HEALTH["Post-activation health check"]
+    ROLLBACK["Approved recovery path"]
+  end
+  subgraph DIAG["Diagnostics lifecycle"]
+    FAULT["Fault record<br/>source, epoch, quality, correlation"]
+    SESSION["Diagnostic session<br/>ISO-TP or DoIP"]
+    EXPORT["Versioned engineering records"]
+  end
+  ADMIT --> STAGE --> ACTIVATE --> HEALTH
+  HEALTH -->|"pass"| EXPORT
+  HEALTH -->|"fail"| ROLLBACK
+  ROLLBACK --> ADMIT
+  FAULT --> SESSION
+  SESSION --> EXPORT
+  EXPORT --> EVIDENCE["Evidence and telemetry<br/>CMP-012"]

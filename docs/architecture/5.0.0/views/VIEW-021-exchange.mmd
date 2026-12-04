@@ -1,0 +1,16 @@
+flowchart LR
+  SUPPLIER["Supplier description<br/>signals, diagnostics, components"]
+  ADAPTER["Engineering adapter<br/>CMP-024 read-only"]
+  TRANSLATE["Translation with loss report<br/>SUP-006"]
+  PACKAGE["Exchange package<br/>CMP-025 INT-021"]
+  VALIDATE["Native validation"]
+  RECORD["Provenance and licence<br/>CMP-029"]
+  ACCEPT["Recipient acceptance"]
+
+  SUPPLIER --> ADAPTER
+  ADAPTER --> TRANSLATE
+  TRANSLATE --> PACKAGE
+  PACKAGE --> VALIDATE
+  VALIDATE -->|"valid, no silent loss"| ACCEPT
+  RECORD --> PACKAGE
+  VALIDATE -->|"semantic loss reported"| ACCEPT

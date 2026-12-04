@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "architecture_baseline": "5.0.0-draft.1",
+  "requirements_baseline": {
+    "version": "5.0.0",
+    "tag": "requirements-v5.0.0",
+    "tag_commit": "ceec6f6",
+    "approval_decision": "APPROVED",
+    "approval_scope": "Internal requirements-only baseline; implementation and acceptance remain NOT RUN.",
+    "approved_at": "2026-12-04T16:14:13Z",
+    "approval_signer": "zarc-release-delegate-5.0.0",
+    "approval_change_request": "https://github.com/zarc-labs/ZARC/issues/303",
+    "acceptance_evidence": "NOT RUN",
+    "counts": {
+      "requirements": 380,
+      "clauses": 46,
+      "stakeholder_needs": 54,
+      "activation_conditions": 111,
+      "scope_qualifiers": 20,
+      "trace_rows": 380,
+      "historical_mapping_rows": 267
+    }
+  },
+  "recorded_commit": "7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c",
+  "recorded_commit_date": "2026-12-04T17:58:32+01:00",
+  "recorded_branch": "design/5.0.0-system-architecture",
+  "artifact_sha256": {
+    "docs/requirements/5.0.0/SRS-5.0.0.pdf": "6fb211ecc3e1caeb6601f046760a02ca5305f1339ba092b166a00715b73f9a5e",
+    "docs/requirements/5.0.0/SRS-5.0.0.docx": "1fc4d88a67cee6a4dd33e729ed378eb01539b66ca7f2c1ef30a761a5c1c8e7e1",
+    "docs/requirements/5.0.0/manifest.json": "90cf73e5e1fbfe0375970d62a3318c89ae39f790aa451d8d7565c036c5a1403b",
+    "docs/requirements/5.0.0/approval.json": "de1d89024d57e4c9d45b7d93ca41775036ca9c373ed3f54a2c66a426f826879d",
+    "docs/requirements/5.0.0/requirements.csv": "a491ee0e68a5798dae36c0045548ae1a31ec5cac57a40eee1005a3eda0c5b462",
+    "docs/requirements/5.0.0/clauses.csv": "aaf3b914aba2546ef631f83d3d732e98658753041bf5cf816dbd0fc77fcd14d0",
+    "docs/requirements/5.0.0/needs.csv": "3f05b32c99e2910703ef389c79f4115a1592d64fc35fc60732e1f60d1929bc61",
+    "docs/requirements/5.0.0/trace.csv": "509a4a5ffed6b468ded311d22b2d8504543739d691816379d477273c9af6a803",
+    "docs/requirements/5.0.0/vocabulary.csv": "65c0800e33ba71ea03084a970a9355050bffedc581a4b0448570a57e0a9f37b6",
+    "docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv": "74d5d982c19835432e88e5573aa49b648aea42b6ca0efa422c56fd1cf6a4be65"
+  },
+  "verification": {
+    "command": "python docs/verify_requirements_5.py --require-approved",
+    "result": "PASS",
+    "result_summary": "380 requirements, 46 clauses, 267 historical dispositions; DOCX rendering and artifact hashes match. Approval: APPROVED; acceptance: NOT RUN.",
+    "verified_at": "2026-12-04",
+    "environment": "Python 3.14.0 (Windows), Git 2.x, OpenSSH"
+  },
+  "constraints": [
+    "The frozen requirements baseline is the sole authoritative source.",
+    "No requirement may be modified, removed, reinterpreted or silently weakened; findings are recorded in change-requests.md.",
+    "The architecture package is a draft until the review record in review-record.md is complete for all 27 deliverables.",
+    "No architecture artefact claims acceptance evidence; all product acceptance remains NOT RUN."
+  ]
+}

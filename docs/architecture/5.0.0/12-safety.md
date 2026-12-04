@@ -1,0 +1,64 @@
+# ARC-012 - Safety architecture
+
+Status: draft. View: VIEW-013.
+
+## 1. Scope and honesty statement
+
+ZARC provides an **ASIL-ready safety profile** (ZARC-SAF-001): the architecture offers the decomposition, timing, interference and documentation mechanisms a product safety programme needs. ZARC does not perform a vehicle-level safety assessment, does not claim an ASIL, and does not claim certification. Every safety claim depends on agreed item assumptions (ZARC-ASR-001) and product-allocated analysis. This document describes the mechanisms, not the outcome of any safety case.
+
+## 2. Assumptions of use
+
+A safety claim is only meaningful under recorded assumptions:
+
+- The product defines the safety item, its intended functionality, FTTI and hazardous events.
+- The product allocates hardware safety mechanisms (PMIC, clock, voltage, thermal monitors) and their independent responsibilities (ZARC-ASR-013).
+- The product allocates communication fault models and residual error targets (ZARC-ASR-010).
+- Silicon safety-manual allocations and errata tracking are maintained (ZARC-ADOPT-010).
+- Calibration and safety assumptions live in domain packs, separate from framework code (ZARC-ADOPT-074).
+
+These assumptions are inputs to the assurance argument, never outputs of it.
+
+## 3. ASIL decomposition support
+
+The architecture supports decomposition by keeping safety functions separable:
+
+- Each safety-relevant function is owned by a component with an explicit capability boundary (CAP-xx).
+- Shared resources are visible through the resource ownership contract (INT-027) so independence claims can be examined.
+- Timing budgets are attributed to individual paths (INT-007), allowing detection-to-response budgets to be checked per allocated fault reaction (ZARC-ASR-028).
+- Freedom from interference is addressed by partitioning services, bounded queues, memory protection where supported, and containment of failures between components (ZARC-SVC-013).
+
+The decomposition itself is a product decision recorded against these mechanisms; ZARC supplies the structure and evidence.
+
+## 4. Safety lifecycle placement
+
+Reset, startup, update and shutdown are in scope of safety analysis (ZARC-ASR-009). The lifecycle state machine (ARC-006) therefore reports each phase transition as observed state, and the update architecture (ARC-011) requires approved recovery paths and staged verification. A fault during update must not silently degrade a safety function: update admission and post-activation health checks are explicit gates.
+
+## 5. Fault reaction and supervision
+
+INT-011 (Safety supervision) carries the contract by which a supervisory function observes health, timing and state, and requests a reaction. Reaction mechanisms allocated by the product include safe-state entry, degraded mode, restart and containment. The architecture guarantees:
+
+- A reaction can be requested with bounded latency against the product FTTI.
+- Supervision sees observed state, not only intended state.
+- A reaction is traceable to a triggering condition and produces evidence.
+
+The architecture does not choose the reaction; the product allocates it.
+
+## 6. End-to-end protection
+
+For selected safety-related communication paths, end-to-end protection (counter, timeout, identifier, CRC where allocated) is implemented through approved providers and contracts (ZARC-CON-029). The fault model and residual error are product-allocated (ZARC-ASR-010). Where end-to-end protection is not allocated, the architecture does not imply it exists.
+
+## 7. AI-related safety
+
+Where AI contributes to a safety-related function, the system-level assurance argument must cover output insufficiency, operating domain, integration assumptions and the boundary of permitted influence (ZARC-ADOPT-069). ARC-015 defines the AI boundary: AI output is a proposal subject to a policy gate and never direct physical authority. The safety case must treat the AI as one element whose failure and insufficiency modes are allocated and checked.
+
+## 8. Tool and process confidence
+
+Tool confidence and qualification needs are assessed for every safety-relevant toolchain (ZARC-ADOPT-033). Generators (traceability, manifests, evidence verifiers) declare their role: a generated artifact used in a safety argument must have a qualified or independently reviewed generation path. Where a tool is not qualified, its output is reviewed by an independent human, and that review is recorded.
+
+## 9. Work products and independence
+
+The safety profile defines required work products, responsibilities and independence, plus change-impact review for safety-related configuration changes (ZARC-ADOPT-025). The certification evidence pack contains only evidence allocated to the selected profile (ZARC-EVD-003). Independent review is a role, not a claim: this architecture package states which reviews have occurred and never asserts an approval that has not happened.
+
+## 10. Verification linkage
+
+Every safety mechanism maps to requirements and to a verification strategy in the traceability register (ARC-019). Safety-related requirements are verified at the level the product allocates (unit, integration, HIL, analysis). Simulated results are labelled simulated and never promoted to physical evidence without a physical run.

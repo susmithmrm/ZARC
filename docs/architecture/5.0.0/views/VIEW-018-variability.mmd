@@ -1,0 +1,16 @@
+flowchart TB
+  MANIFEST["Composition manifest<br/>CMP-007"]
+  RULES["Versioned selection rules"]
+  VALIDATE["Configuration validator<br/>CMP-008"]
+  ADMIT["Admission decision"]
+  CORE["Core image"]
+  PROFILES["Selected profile services"]
+  REJECT["Rejected configuration<br/>reason recorded"]
+
+  MANIFEST --> RULES
+  RULES --> VALIDATE
+  VALIDATE -->|"consistent and within budgets"| ADMIT
+  VALIDATE -->|"conflict, unknown, over budget"| REJECT
+  ADMIT --> CORE
+  ADMIT --> PROFILES
+  REJECT --> EVIDENCE["Evidence record CMP-012"]

@@ -1,0 +1,24 @@
+sequenceDiagram
+  participant APP as Application service
+  participant RT as CMP-002 Contract Runtime
+  participant REG as CMP-001 Contract Registry
+  participant BIND as CMP-009 Transport Abstraction
+  participant PEER as Peer or binding
+
+  APP->>RT: typed invoke or event (contract version)
+  RT->>REG: resolve schema and major version
+  alt incompatible major version
+    REG-->>RT: incompatible
+    RT-->>APP: refuse write, report reason
+  else compatible
+    REG-->>RT: schema and constraints
+    RT->>RT: validate bounds, roles, time window
+    RT->>BIND: encoded request
+    BIND->>PEER: transport frame or message
+    PEER-->>BIND: acknowledgement
+    BIND-->>RT: accepted for delivery
+    RT-->>APP: acknowledgement (not completion)
+    PEER-->>BIND: completion feedback
+    BIND-->>RT: observed result
+    RT-->>APP: completion confirmed or unknown outcome
+  end

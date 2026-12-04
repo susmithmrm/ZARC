@@ -1,0 +1,42 @@
+# ARC-024 - Requirements change-request register
+
+Status: draft.
+
+## 1. Rules
+
+The frozen SRS (`requirements-v5.0.0`, approved) is not modified by this package. When architecture work exposes an ambiguity, omission, contradiction or infeasibility, it is recorded here with evidence. A CR is a proposal to the requirements owner; it is not a decision. Status values: **Open** (recorded, no disposition), **Proposed** (architecture recommendation attached), **Dispositioned** (requirements board decided, record updated), **Withdrawn**.
+
+No requirement text in this repository has been changed to make a CR disappear.
+
+## 2. Register
+
+| ID | Type | Affected | Issue | Evidence | Impact if unresolved | Proposed disposition | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CR-001 | Ambiguity | ZARC-SAF-001 | "ASIL-ready" has no acceptance criteria; it states mechanisms but not how readiness is judged | ARC-012 section 1; no measurable criterion in SRS | Safety profile cannot be accepted or rejected objectively | Define a readiness checklist per work product, referenced by the profile catalog | Requirements board | Proposed |
+| CR-002 | Ambiguity | ZARC-RT-010, ZARC-RT-011 | 10 ms and 100 ms values are "initial" with re-approval required, but the approval authority and workload definition are unspecified | ARC-020 NFR-001/002; SRS text | Timing claims cannot be baselined | Fix the workload definition and the approving role per profile | Requirements board | Proposed |
+| CR-003 | Omission | ZARC-CON-001..023 | The contract schema language and encoding are not pinned | ARC-008 open topics; interfaces.csv | Each binding could invent a schema dialect, breaking portability | Select one schema language and one encoding family per binding, with a conformance kit | Architecture board | Proposed |
+| CR-004 | Omission | ZARC-CON-021, ZARC-HOST-006 | SOME/IP binding version/profile and service-ID allocation authority are not pinned | ARC-008, ARC-009 | Interop with independent peers cannot be claimed | Pin SOME/IP revision and ID range policy per deployment | Architecture board | Proposed |
+| CR-005 | Ambiguity | ZARC-CON-019, ZARC-CON-020 | Both ISO-TP and DoIP are admitted "selected" diagnostics, but selection criteria and coexistence on one target are not stated | ARC-008 diagnostic binding topic | Diagnostic architecture could double footprint or conflict on authority | State per-profile diagnostic binding and transition rules | Requirements board | Proposed |
+| CR-006 | Omission | ZARC-VER-004, ZARC-HOST-014, ZARC-EVD-002 | Retention duration and deletion rules for evidence records and telemetry are unspecified | ARC-010 data issues; RISK-004 | Privacy compliance and evidence reuse cannot be bounded | Define retention classes and minimum/maximum durations per data class | Data owner + legal | Proposed |
+| CR-007 | Omission | ZARC-ASR-005 | Attestation scheme and evidence format for device identity are unspecified | ARC-013 open decisions | Security claims and host trust decisions have no fixed evidence shape | Allocate an attestation profile per configuration with an evidence schema | Security board | Proposed |
+| CR-008 | Omission | ZARC-ADOPT-054, ZARC-OUT-014 | The policy gate's expression language and configurability boundary are unspecified | ARC-015 open items | Different products could implement incompatible gates; review cannot compare them | Define a minimal gate predicate set and a review checklist | Architecture board | Proposed |
+| CR-009 | Ambiguity | ZARC-EVD-003 | "Certification evidence pack" could be read as the product's safety/security case rather than a platform evidence subset | ARC-012, ARC-013 | Risk of over-claiming compliance (RISK-019) | Clarify that the pack is a platform subset and the product owns the case | Requirements board | Proposed |
+| CR-010 | Ambiguity | ZARC-ADP-001 | "Paid pilots" lack timing, minimum contract value and acceptance criteria | ARC-026 | Commercial gate cannot be evaluated | Define pilot acceptance per segment before the gate | Commercial lead | Proposed |
+| CR-011 | Ambiguity | ZARC-DX-001 | "Supported host" is undefined (OS versions, hardware, network assumptions) | ARC-016, ARC-020 NFR-023 | The 30-minute claim is untestable | Publish a host support matrix used by the timed run | Developer experience lead | Proposed |
+| CR-012 | Ambiguity | ZARC-NET-001 | "Independent peer" is undefined (different vendor? different stack? different team?) | ARC-009 | Interop evidence could be self-referential | Define independence levels for interop evidence | Verification lead | Proposed |
+| CR-013 | Ambiguity | ZARC-R3-GV-04 | "Lawful interface access" has no evidence standard | ARC-027 H1 review | Handoff claims could rest on assumptions | Require a dated legal-access record per interface | Adoption lead | Proposed |
+| CR-014 | Ambiguity | ZARC-CON-017 | "Separate console access" is not defined for targets with a single debug UART | ARC-007 | Lab and manufacturing workflows could conflict | State the allowed multiplexing policy per target class | Hardware lead | Proposed |
+| CR-015 | Omission | ZARC-VER-014 | The FMI version and the tool qualification expectation for safety-related co-simulation are unspecified | ARC-014 open items | Safety-related simulation evidence could be inadmissible | Pin FMI version per profile and state qualification needs | Verification lead | Proposed |
+
+## 3. Contradiction check
+
+No direct contradiction between frozen requirements was found during allocation of all 380 requirements and 46 clauses. Cases that looked contradictory were conditional ("selected", "applicable", "allocated") and are recorded as ambiguities above rather than contradictions. If a genuine contradiction is later found, it is added here with the two clause references and is not resolved by architecture fiat.
+
+## 4. Process
+
+1. Architecture work records a CR with evidence and a proposed disposition.
+2. The requirements owner evaluates impact against the frozen baseline and decides.
+3. If approved, a new baseline revision is produced through the approved change process (ZARC-R3-GV-07) with immutable publication identity.
+4. This register is updated to Dispositioned with the decision reference.
+
+Until step 3 completes, the frozen baseline and every hash in `baseline.json` remain authoritative.

@@ -1,0 +1,55 @@
+flowchart TB
+  subgraph People["Stakeholder perspectives"]
+    S1["S1 OEM / recipient"]
+    S2["S2 Tier supplier"]
+    S3["S3 Platform provider"]
+    S4["S4 Safety engineer"]
+    S5["S5 Security engineer"]
+    S6["S6 Independent assessor"]
+    S7["S7 Programme manager"]
+    S8["S8 Application developer"]
+    S9["S9 Regulator / standards"]
+    S10["S10 Operations / maintenance"]
+    S11["S11 Legal / commercial"]
+  end
+
+  subgraph Concerns["Primary concerns"]
+    C1["Verifiable scope and evidence independence"]
+    C2["Native tools, licensing, portability"]
+    C3["Stable contracts and support matrix"]
+    C4["Interference, supervision, assumptions of use"]
+    C5["Identity, access, update integrity"]
+    C6["Reproducible evidence and verdict separation"]
+    C7["Gates, cost, risk, adoption"]
+    C8["SDK, determinism, diagnostics"]
+    C9["Traceable obligations and neutral governance"]
+    C10["Update, service transitions, repair rights"]
+    C11["Licence obligations, data rights, claim discipline"]
+  end
+
+  V["Architecture views VIEW-001..VIEW-022"]
+  R["Review record RF-001..RF-020"]
+
+  S1 --> C1
+  S2 --> C2
+  S3 --> C3
+  S4 --> C4
+  S5 --> C5
+  S6 --> C6
+  S7 --> C7
+  S8 --> C8
+  S9 --> C9
+  S10 --> C10
+  S11 --> C11
+  C1 --> V
+  C2 --> V
+  C3 --> V
+  C4 --> V
+  C5 --> V
+  C6 --> V
+  C7 --> V
+  C8 --> V
+  C9 --> V
+  C10 --> V
+  C11 --> V
+  V --> R

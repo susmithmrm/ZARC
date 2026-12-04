@@ -1,0 +1,19 @@
+stateDiagram-v2
+  [*] --> Reset
+  Reset --> Boot : power on
+  Boot --> Admission : manifest and configuration
+  Admission --> Startup : admitted
+  Admission --> Faulted : rejected configuration
+  Startup --> Ready : services ready
+  Startup --> Faulted : startup failure
+  Ready --> Maintenance : quiesce requested
+  Maintenance --> Ready : maintenance complete
+  Maintenance --> Updating : update approved
+  Updating --> Startup : activation complete
+  Updating --> Faulted : activation failed
+  Ready --> Faulted : supervision reaction
+  Faulted --> Reset : approved recovery
+  Faulted --> SafeState : allocated safe state
+  SafeState --> Reset : recovery approved
+  Ready --> Shutdown : power down
+  Shutdown --> [*]

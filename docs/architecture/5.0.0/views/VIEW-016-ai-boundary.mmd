@@ -1,0 +1,19 @@
+flowchart LR
+  MODEL["Model registry<br/>CMP-023"]
+  INPUT["Input with provenance, quality, age"]
+  INFER["Inference provider"]
+  PROPOSAL["Proposal<br/>identity, validity, confidence"]
+  GATE["Policy gate<br/>CMP-022"]
+  CONTROL["Deterministic control path"]
+  EVIDENCE["Evidence record CMP-012"]
+  TELEM["Telemetry INT-017"]
+
+  MODEL --> INFER
+  INPUT --> INFER
+  INFER --> PROPOSAL
+  PROPOSAL --> GATE
+  GATE -->|"accepted"| CONTROL
+  GATE -->|"rejected, stale, low confidence"| TELEM
+  GATE --> EVIDENCE
+  CONTROL --> EVIDENCE
+  PROPOSAL -.->|"never direct authority"| CONTROL
