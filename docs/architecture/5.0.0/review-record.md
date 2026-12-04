@@ -30,7 +30,7 @@ Severity: **Blocker** - must be fixed before freeze; **Major** - must be fixed o
 | RF-016 | S1 OEM recipient | Minor | Component requirement counts in ARC-005 could drift from the traceability register | manual counts vs CSV | Counts are derived from traceability.csv; validator to check | Fixed (needs CI check) |
 | RF-017 | S10 Operations | Minor | Update recovery described generically; per-target recovery paths must be product-allocated | ARC-011 | Explicitly stated as product allocation; RISK-016 | Accepted limitation |
 | RF-018 | S9 Regulator | Observation | Regional compliance kits exist as requirements but are not content in this package | ZARC-GOV-003 | Out of architecture phase scope; noted in ARC-013 | Accepted limitation |
-| RF-019 | S6 Verification | Blocker | No architecture validator or CI gate existed yet, so package consistency was unchecked by machine | repo workflow listing | Validator and workflow to be added before PR; not yet run | Open |
+| RF-019 | S6 Verification | Blocker | No architecture validator or CI gate existed yet, so package consistency was unchecked by machine | repo workflow listing | `tools/verify_architecture.py` and `.github/workflows/verify-architecture.yml` added; PASS on PR #309 | Fixed |
 | RF-020 | S7/S11 | Major | Feasibility experiments are tooling-only; no runtime evidence | ARC-022 | Stated plainly; FE-004..006 deferred until approval | Accepted limitation |
 
 ## 3. Perspective coverage

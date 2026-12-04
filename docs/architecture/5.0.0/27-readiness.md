@@ -12,7 +12,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Capability, component, interface registers | Ready | 23 capabilities, 30 components, 28 interfaces |
 | ADR set | Ready | ADR-0001..ADR-0020 |
 | Narrative architecture chapters | Ready for review | ARC-001..ARC-027 drafted |
-| Views | Pending render | 22 VIEW sources required; rendering status recorded in views/README.md |
+| Views | Ready | 22 sources and SVGs rendered 2026-12-04 |
 | NFR allocation | Ready | Values fixed only where SRS fixes them |
 | Safety/security concepts | Ready as concepts | No certification, assessment or acceptance claimed |
 | Technology evaluation | Ready with open licence items | DEP-003/008/022 open |
@@ -20,7 +20,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Feasibility | Partially demonstrated | FE-001..FE-003 run; no product runtime evidence |
 | Risk register | Ready | RISK-001..RISK-020 |
 | Change-request register | Open by design | CR-001..CR-015 proposed to requirements owner |
-| CI gates | Pending implementation | Requirements verifier + trace check + architecture validator |
+| CI gates | Met on PR #309 | verify, verify-architecture, CodeQL all pass |
 | Independent review | Not performed | No independent human reviewer has reviewed this package |
 | Profile acceptance | NOT RUN | No acceptance verdict exists |
 
@@ -42,18 +42,18 @@ Detailed design may start when:
 | F1 | Frozen SRS untouched and verified | verifier PASS, hashes match | Met (recorded) |
 | F2 | Full allocation, no orphans or duplicates | generator check, report | Met (generated) |
 | F3 | Bidirectional traceability present | report sections | Met (structure) |
-| F4 | All deliverables ARC-001..ARC-027 present | README register, file links resolve | Pending final render/validator |
-| F5 | 22 views authored and rendered | views/ artifacts | Pending |
+| F4 | All deliverables ARC-001..ARC-027 present | README register, file links resolve | Met |
+| F5 | 22 views authored and rendered | views/ artifacts | Met |
 | F6 | Interface inventory and ICD plan complete | interfaces.csv, ARC-008 | Met |
 | F7 | NFR allocation with no invented thresholds | ARC-020 | Met |
 | F8 | Safety/security/sim/AI boundaries documented without over-claiming | ARC-012..ARC-015 | Met |
 | F9 | Technology evaluation and alternatives with sources | ARC-016, ARC-017 | Met with open licence items |
 | F10 | Risk and CR registers populated | ARC-023, ARC-024 | Met |
 | F11 | Commercial and feasibility honesty | ARC-022, ARC-026 | Met (negative results stated) |
-| F12 | CI green with gates enabled | workflow run on branch | Pending |
+| F12 | CI green with gates enabled | PR #309 checks | Met |
 | F13 | Review record with all 11 perspectives | review-record.md | Met (internal role review only) |
 | F14 | Independent human review | signed verdict by named independent reviewer | **Not met** |
-| F15 | PR opened with required sections, not merged | PR link | Pending |
+| F15 | PR opened with required sections, not merged | PR #309 | Met (open, not merged) |
 
 Freeze means F1-F13 and F15 are met and F14 has a scheduled reviewer. Acceptance (profile claims) remains separate and is NOT RUN.
 
