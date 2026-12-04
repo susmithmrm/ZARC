@@ -1987,3 +1987,89 @@ dialog.zoom-dialog::backdrop {
     padding-block: 18pt;
   }
 }
+
+/* Automotive overview: instrument-panel visual language, not live telemetry. */
+.automotive-home .auto-hero {
+  color: #e8f4fc;
+  background: radial-gradient(ellipse at 82% 24%, #193e50 0%, transparent 58%), #091522;
+  border-bottom: 1px solid #2f4658;
+  padding: clamp(36px, 6vw, 82px) 0;
+}
+.automotive-home .auto-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  gap: clamp(24px, 4vw, 58px);
+  align-items: center;
+}
+.automotive-home .auto-eyebrow, .automotive-home .auto-code {
+  font: 650 .72rem/1.5 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.automotive-home .auto-eyebrow {color:#81e7e1; display:flex; align-items:center; gap:9px}
+.automotive-home .auto-eyebrow span {width:9px;height:9px;border-radius:50%;background:#66dfd9}
+.automotive-home .auto-hero h1 {color:#f3f9ff;font-size:clamp(2.5rem,5vw,4.35rem);letter-spacing:-.055em;line-height:1.04}
+.automotive-home .auto-hero h1 em {color:#77e1dc;font-style:normal}
+.automotive-home .auto-lead {color:#c6d8e6;font-size:clamp(1rem,1.5vw,1.16rem);max-width:51ch}
+.automotive-home .auto-hero .status-chip {background:#16283a;color:#e5f1fc;border:1px solid #546b7e}
+.automotive-home .auto-hero .status-approved {color:#b7f4cf}
+.automotive-home .auto-hero .status-draft {color:#ffda9d}
+.automotive-home .auto-primary,.automotive-home .auto-secondary {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border-radius:7px;text-decoration:none;font-weight:700;font-size:.88rem}
+.automotive-home .auto-primary {color:#09262a;background:#78e3dc;border:1px solid #78e3dc}
+.automotive-home .auto-secondary {color:#e6f4ff;border:1px solid #7890a3;background:#152838}
+.automotive-home .auto-primary:hover {background:#c2f6f1}
+.automotive-home .auto-secondary:hover {background:#294459}
+.automotive-home .auto-caption,.automotive-home .auto-figure figcaption {color:#bdcfdd;font-size:.82rem;margin-top:12px}
+.automotive-home .auto-figure {margin:0;min-width:0}
+.automotive-home .auto-vehicle {display:block;width:100%;height:auto}
+.automotive-home .auto-figure a {color:#87ece4}
+.automotive-home .auto-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:0 0 13px 13px;background:var(--surface);margin-bottom:14px}
+.automotive-home .auto-metrics div {padding:20px;display:grid;gap:3px;min-width:0}
+.automotive-home .auto-metrics div+div {border-inline-start:1px solid var(--line)}
+.automotive-home .auto-metrics strong {color:var(--accent);font:700 clamp(1.7rem,3vw,2.4rem)/1.15 var(--mono);letter-spacing:-.06em}
+.automotive-home .auto-metrics span {color:var(--muted);font-size:.83rem;line-height:1.3}
+.automotive-home .auto-section {padding-block:clamp(32px,5vw,62px)}
+.automotive-home .auto-section-heading {max-width:70ch;margin-bottom:24px}
+.automotive-home .auto-section-heading h2 {margin-bottom:9px}
+.automotive-home .auto-section-heading p:not(.kicker) {color:var(--muted);margin:0}
+.automotive-home .auto-flow,.automotive-home .auto-stages {display:grid;list-style:none;padding:0;gap:15px;margin:0}
+.automotive-home .auto-flow {grid-template-columns:repeat(4,minmax(0,1fr))}
+.automotive-home .auto-flow li,.automotive-home .auto-stages li {position:relative;margin:0;padding:16px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);display:grid;gap:7px;min-width:0}
+.automotive-home .auto-flow li:not(:last-child)::after {content:"→";position:absolute;right:-14px;top:43%;width:14px;text-align:center;color:var(--accent);font-weight:800}
+.automotive-home .auto-code {color:var(--accent)}
+.automotive-home .auto-flow small,.automotive-home .auto-stages span:not(.auto-code) {color:var(--muted);font-size:.82rem;line-height:1.45}
+.automotive-home .auto-note {font-size:.88rem;color:var(--muted);margin:16px 0 0}
+.automotive-home .auto-architecture {background:var(--surface-2);border-block:1px solid var(--line)}
+.automotive-home .auto-system {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.automotive-home .auto-panel {background:var(--surface);border:1px solid var(--line-strong);border-radius:13px;padding:20px;min-width:0;box-shadow:var(--shadow)}
+.automotive-home .auto-panel h3 {margin-bottom:16px;font-size:1.25rem}
+.automotive-home .auto-layer {display:grid;gap:3px;padding:12px 13px;background:var(--surface-3);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:6px;min-width:0}
+.automotive-home .auto-layer+.auto-layer {margin-top:8px}
+.automotive-home .auto-layer span,.automotive-home .auto-profile-grid span {color:var(--muted);font-size:.84rem;line-height:1.45}
+.automotive-home .auto-bridge {margin-top:16px;padding:16px 20px;display:grid;gap:4px;background:var(--accent-soft);border:1px solid var(--line-strong);border-radius:9px;text-align:center}
+.automotive-home .auto-bridge span:last-child {font-size:.84rem;color:var(--muted)}
+.automotive-home .auto-profile-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;justify-content:space-between;margin-top:28px}
+.automotive-home .auto-profile-heading span {color:var(--muted);font-size:.84rem}
+.automotive-home .auto-profile-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.automotive-home .auto-profile-grid>div,.automotive-home .auto-profile-grid>a {border:1px solid var(--line);border-radius:9px;background:var(--surface);padding:15px;display:grid;gap:5px;text-decoration:none;min-width:0}
+.automotive-home .auto-profile-grid>a:hover {border-color:var(--accent);box-shadow:var(--shadow)}
+.automotive-home .auto-stages {grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.automotive-home .auto-stages li {border-top:3px solid var(--accent);padding:12px}
+.automotive-home .auto-stages strong {font-size:.9rem;line-height:1.3}
+.automotive-home .auto-library {border-top:1px solid var(--line)}
+@media(max-width:900px) {
+  .automotive-home .auto-hero-grid {grid-template-columns:1fr}
+  .automotive-home .auto-figure {max-width:680px}
+  .automotive-home .auto-stages {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:680px) {
+  .automotive-home .auto-system,.automotive-home .auto-flow {grid-template-columns:1fr}
+  .automotive-home .auto-flow li:not(:last-child)::after {content:"↓";right:auto;left:50%;top:auto;bottom:-16px;height:16px}
+  .automotive-home .auto-profile-grid,.automotive-home .auto-stages,.automotive-home .auto-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .automotive-home .auto-metrics div:nth-child(3) {border-inline-start:0}
+  .automotive-home .auto-metrics div:nth-child(n+3) {border-top:1px solid var(--line)}
+  .automotive-home .auto-panel {padding:15px}
+}
+@media(max-width:360px) {
+  .automotive-home .auto-profile-grid,.automotive-home .auto-stages {grid-template-columns:1fr}
+}

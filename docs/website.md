@@ -78,3 +78,7 @@ Every public page must remain consistent with `transparency.html`. In particular
 - Evidence plans are not results. The register contains no executed evidence.
 - Commercial figures are hypotheses with tests and falsifiers.
 - No organisation is listed as a sponsor or partner without recorded publication authorisation.
+
+## Automotive overview
+
+The public English landing page is rendered by `tools/zarc_site/overview.py`. Its vehicle drawing is a conceptual selected topology, not a deployment claim or live telemetry. The overview keeps offline H0/H1 separate from LAB/P runtime and uses the frozen register for scope and requirement counts. The complete engineering portal, German summary and controlled architecture views remain available. Styles for the overview are scoped to `automotive-home` in `site/style.css`.
