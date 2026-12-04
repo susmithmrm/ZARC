@@ -10,6 +10,7 @@ on:
       - 'include/**'
       - 'tools/**'
       - 'tests/**'
+      - 'docs/minimal-zephyr-closure.md'
       - 'CMakeLists.txt'
       - '.github/workflows/native-replay.yml'
   push:
@@ -54,6 +55,31 @@ jobs:
       - name: Build native reference
         working-directory: ${{ runner.temp }}/zephyr-workspace
         run: west build -b native_sim/native/64 -d "$RUNNER_TEMP/native-build" "$GITHUB_WORKSPACE/ports/zephyr/replay"
+      - name: Build and verify minimal native kernel dependency closure
+        working-directory: ${{ runner.temp }}/zephyr-workspace
+        run: |
+          E="$GITHUB_WORKSPACE/build/native-minimal-closure"
+          B="$RUNNER_TEMP/native-minimal-build"
+          mkdir -p "$E"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$E/source.txt"
+          git -C "$GITHUB_WORKSPACE" ls-files -s ports/zephyr/main.c ports/zephyr/CMakeLists.txt ports/zephyr/prj.conf src/control.c include/zarc/control.h > "$E/zarc-paths.txt"
+          cp "$RUNNER_TEMP/zephyr-commit.txt" "$RUNNER_TEMP/zephyr-frozen.yml" "$E/"
+          test "$(cat "$E/zephyr-commit.txt")" = 413b789deb391d3a37d06b463288a5fe765ee57e
+          west build -b native_sim/native/64 -d "$B" "$GITHUB_WORKSPACE/ports/zephyr" -- -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cp "$B/compile_commands.json" "$B/zephyr/zephyr.map" "$E/"
+          cp "$B/zephyr/.config" "$E/native.config"
+          cc --version > "$E/compiler.txt"
+          nm --defined-only "$B/zephyr/zephyr.elf" > "$E/zephyr-nm.txt"
+          nm --defined-only "$B/zephyr/zephyr.exe" > "$E/runner-nm.txt"
+          ninja -C "$B" -t query zephyr/zephyr.elf > "$E/link-inputs.txt"
+          (cd "$B/zephyr" && sha256sum zephyr.elf zephyr.exe) > "$E/binary-sha256.txt"
+          python "$GITHUB_WORKSPACE/tests/test_minimal_zephyr_closure.py"
+          python "$GITHUB_WORKSPACE/tools/minimal_zephyr_closure.py" "$GITHUB_WORKSPACE" "$B" "$RUNNER_TEMP/zephyr-workspace/zephyr" "$E" > "$E/report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-minimal-kernel-closure
+          path: build/native-minimal-closure/
+          if-no-files-found: error
       - name: Build and verify host reference
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug

@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Purpose-limited synthetic diagnostic tally
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/fault_tally_privacy.py'
+      - 'tests/test_fault_tally_privacy.py'
+      - 'docs/fault-tally-privacy.md'
+      - 'tools/reference_lab.py'
+      - 'tools/lab_recording.py'
+      - 'src/control.c'
+      - 'include/zarc/control.h'
+      - 'examples/thermal/**'
+      - '.github/workflows/fault-tally-privacy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python tests/test_fault_tally_privacy.py
+          mkdir -p build/fault-tally-privacy
+          cc -std=c17 -Wall -Wextra -Wpedantic -Werror -Iinclude src/control.c examples/thermal/record.c -o build/fault-tally-privacy/recorder
+          python tools/fault_tally_privacy.py build/fault-tally-privacy/recorder > build/fault-tally-privacy/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fault-tally-privacy
+          path: build/fault-tally-privacy/report.json
+          if-no-files-found: error
