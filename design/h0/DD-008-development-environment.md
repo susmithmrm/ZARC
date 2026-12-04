@@ -9,8 +9,8 @@ Status: Draft.
 | Python | 3.10 or newer (CI uses 3.12); CPython |
 | Runtime dependencies | none beyond the standard library |
 | Development dependencies | none; `unittest` is the test framework |
-| Operating systems | Windows, Linux or macOS; the demo was validated on Windows 11 and is CI-run on Ubuntu |
-| Network | not required and blocked during inspection |
+| Operating systems | Candidate Windows, Linux or macOS; Ubuntu CI feasibility evidence on PR #316; supported-host qualification remains open |
+| Network | not required; external network isolation required for qualification |
 
 No package manager, virtual environment or lock file is required. `pip install` is not
 part of the workflow.
@@ -57,7 +57,7 @@ python -m engineering.h0 verify-package --package build/h0/package
 
 ## 4. Continuous integration
 
-`.github/workflows/verify-h0.yml` runs on pull requests that touch
+The proposed workflow `.github/workflows/verify-h0.yml` (implemented on PR #316, not this design-only tree) runs on pull requests that touch
 `engineering/**`, `schemas/**`, `fixtures/**`, `tests/**`, `design/**`,
 `verification/**` or the workflow itself, and on manual dispatch.
 

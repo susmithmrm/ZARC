@@ -10,7 +10,7 @@ Status: Draft. Readiness statement for the H0 increment only.
 | System architecture | Draft `5.0.0-draft.1`; internal review complete; independent review NOT performed | `docs/architecture/5.0.0/review-record.md` |
 | Software architecture | Draft; same review status | architecture package |
 | H0 detailed design | Draft (DD-001..DD-010) | this directory |
-| H0 prototype | Implemented and executed on host | `engineering/h0/`, `build/h0/` |
+| H0 prototype | Not present on design-only branch; synthetic feasibility run recorded on dependent PR #316 | [Prototype CI at 97b58f5](https://github.com/zarc-labs/ZARC/actions/runs/47427465575) |
 | Requirement acceptance | NOT RUN | requirements register |
 | Independent reviewer named | No | review record §4 |
 | LAB hardware admission | Not approved | DD-009 |
@@ -28,18 +28,20 @@ in this package substitutes for it.
 | 4 | Detailed software design | DONE (draft) | DD-002 |
 | 5 | ICDs for interfaces actually used | DONE (draft) | DD-004 |
 | 6 | Data model | DONE (draft) | DD-003 |
-| 7 | Synthetic fixture and independent expected inventory | DONE | DD-005, `fixtures/h0/expected/` |
+| 7 | Synthetic fixture and expected inventory | PLANNED HERE | DD-005; fixture and same-author oracle on PR #316; independent review pending |
 | 8 | Verification specification | DONE (draft) | DD-007 |
-| 9 | CI, quality gates and traceability checks | DONE | `.github/workflows/verify-h0.yml`, DD-008 |
+| 9 | CI, quality gates and traceability checks | SPECIFIED HERE | DD-008; implementation workflow on PR #316 |
 | 10 | Architecture approval recorded | OPEN | blocked on item 1 |
 
 Readiness: **conditionally ready for controlled H0 feasibility execution; not ready
 for LAB and not ready for any release claim.**
 
-## 3. What the H0 execution supports
+## 3. What the dependent H0 execution reports
+
+The following observations refer to PR #316 at `97b58f50fc0a8017dc0d5674f4fa29441b4fdab1`, not this design-only tree. CI passed; the fixture and oracle share an author. OS-enforced read-only and network isolation have not been established.
 
 - The ten H0 functions can be implemented offline with no third-party dependency.
-- A read-only workspace can be inspected against an independently written oracle
+- A synthetic workspace can be inspected against a separately authored, same-author oracle
   without changing source bytes (H0-01, synthetic).
 - Digest, missing-data, schema-major and revision conflicts can be refused with stable
   codes (H0-02).
