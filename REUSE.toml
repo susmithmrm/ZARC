@@ -12,8 +12,14 @@ path = [
   "REUSE.toml",
   "SECURITY.md",
   "docs/**",
+  "design/**",
+  "engineering/**",
+  "fixtures/**",
+  "schemas/**",
   "site/**",
+  "tests/**",
   "tools/**",
+  "verification/**",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"

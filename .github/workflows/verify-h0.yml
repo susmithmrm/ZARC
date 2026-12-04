@@ -1,0 +1,53 @@
+name: Verify H0 prototype
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "engineering/**"
+      - "schemas/**"
+      - "fixtures/**"
+      - "tests/**"
+      - "design/**"
+      - "verification/**"
+      - ".github/workflows/verify-h0.yml"
+  push:
+    branches: [main, "design/**", "feat/**"]
+    paths:
+      - "engineering/**"
+      - "schemas/**"
+      - "fixtures/**"
+      - "tests/**"
+      - "design/**"
+      - "verification/**"
+      - ".github/workflows/verify-h0.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-h0:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run H0 test suite
+        run: python -m unittest discover -s tests/h0 -t . -v
+      - name: Execute H0 demonstration
+        run: python -m engineering.h0 demo --created 2026-01-01T00:00:00Z
+      - name: Verify exchange package offline
+        run: python -m engineering.h0 verify-package --package build/h0/package
+      - name: Validate fixture workspace
+        run: python -m engineering.h0 validate
+      - name: Upload H0 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h0-evidence
+          path: |
+            build/h0/report.md
+            build/h0/execution-record.json
+            build/h0/package/manifest.json
+          if-no-files-found: ignore
