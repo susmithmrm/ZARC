@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: MIT
+name: Verify Renode virtual prototype
+on:
+  pull_request:
+    paths:
+      - 'verification/renode/**'
+      - '.github/workflows/verify-renode.yml'
+  push:
+    branches:
+      - test/renode-virtual-prototype
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sil:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          west sdk install --version 0.17.2 --toolchains arm-zephyr-eabi --install-dir "$RUNNER_TEMP/zephyr-sdk"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          pip install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+      - name: Build exact physical-board firmware
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/renode-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west manifest --freeze > "$GITHUB_WORKSPACE/build/renode-evidence/west-manifest.yml"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/verification/renode/firmware" -d "$GITHUB_WORKSPACE/build/renode"
+          cd "$GITHUB_WORKSPACE"
+          sha256sum build/renode/zephyr/zephyr.elf > build/renode-evidence/elf.sha256
+          git rev-parse HEAD > build/renode-evidence/source-commit.txt
+          renode --version > build/renode-evidence/renode-version.txt
+          west --version > build/renode-evidence/west-version.txt
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > build/renode-evidence/compiler-version.txt
+          sha256sum "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/renode-evidence/model.sha256
+          cp build/renode/zephyr/.config build/renode-evidence/zephyr.config
+          cp build/renode/zephyr/zephyr.dts build/renode-evidence/
+          printf 'SIL\nAcceptance: NOT RUN\nConformance: C0 unchanged\n' > build/renode-evidence/scope.txt
+      - name: Execute Renode Robot smoke test
+        run: |
+          set -o pipefail
+          renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" verification/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+      - name: Preserve virtual evidence including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renode-sil-${{ github.run_id }}
+          path: |
+            build/renode-evidence/
+            build/renode-results/
+            build/renode/zephyr/zephyr.elf
+          if-no-files-found: warn
