@@ -155,6 +155,8 @@ def build(output):
                           f'<a href="{source}/manifest.json">Release manifest</a></p>'),
         "documentation.html": ("Project documentation",
                                f'<p><a href="{guide}">H0 engineering plan</a></p>'
+                               f'<p><a href="{REPO}/blob/{checkout}/docs/architecture/5.0.0/README.md">'
+                               f'System architecture 5.0.0 (draft)</a></p>'
                                f'<p><a href="{source}/README.md">Controlled requirements and scope</a></p>'),
     }
     for name, (title, body) in auxiliary.items():

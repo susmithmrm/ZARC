@@ -1,7 +1,7 @@
 # Architecture phase execution report
 
 Phase: ZARC 5.0.0 System Architecture and High-Level Design.
-Branch: `design/5.0.0-system-architecture`. Pull request: #309 (open, not merged).
+Branch: `design/5.0.0-system-architecture` (deleted after merge). Pull request: #309, merged as `d0545e1` in draft state by the repository owner. Merge is not approval.
 Evidence date: 2026-12-04. No item below claims acceptance; acceptance is NOT RUN.
 
 ## 1. Frozen baseline verified and recorded
@@ -96,12 +96,12 @@ Evidence: `26-commercial.md`; depends on ZARC-ADP-001 and ZARC-R3-EC-01/03.
 
 ## 19. CI quality gates added, existing gates unchanged
 
-New workflow `.github/workflows/verify-architecture.yml` runs the requirements verifier, traceability check and architecture validator. On PR #309: `verify`, `verify-architecture`, CodeQL and all Analyze jobs pass. No gate was disabled or bypassed.
+New workflow `.github/workflows/verify-architecture.yml` runs the requirements verifier, traceability check and architecture validator. On PR #309 and at merge commit `d0545e1`: `verify`, `verify-architecture`, CodeQL and all Analyze jobs pass. No gate was disabled or bypassed.
 Evidence: PR #309 checks; workflow file.
 
 ## 20. Readiness, review and PR
 
-Freeze criteria F1-F15 defined; F1-F13 and F15 met, F14 (independent human review) not met. Review record contains RF-001..RF-020 from 11 perspectives; this is internal role review, not independent approval. PR #309 is open with scope, baseline, decisions, traceability, validation, risks, clarifications, limitations and readiness; it is not merged.
+Freeze criteria F1-F15 defined; F1-F13 and F15 met, F14 (independent human review) not met. Review record contains RF-001..RF-020 from 11 perspectives; this is internal role review, not independent approval. PR #309 was opened with scope, baseline, decisions, traceability, validation, risks, clarifications, limitations and readiness, and merged as `d0545e1` in draft state by the repository owner. The merge is not approval; the architecture baseline remains `5.0.0-draft.1`.
 Evidence: `27-readiness.md`, `review-record.md`, PR #309.
 
 ## Summary
