@@ -186,7 +186,14 @@ if len(clause_trace) != 46:
 ct_ids = [r["Clause_ID"] for r in clause_trace]
 if set(ct_ids) != set(clause_ids):
     err("clause-traceability.csv: clause IDs do not match clauses.csv")
+frozen_clauses = {r["Clause_ID"]: r for r in clause_rows}
 for r in clause_trace:
+    frozen = frozen_clauses.get(r["Clause_ID"])
+    if frozen is not None:
+        if r["Parent_ID"] != frozen["Parent_ID"] or r["Scope"] != frozen["Scope"]:
+            err(f"clause-traceability {r['Clause_ID']}: frozen parent or scope mismatch")
+        if not r["Evidence_Plan"].startswith(f"Scope {frozen['Scope']}:"):
+            err(f"clause-traceability {r['Clause_ID']}: evidence plan must preserve clause scope")
     if r["Capability_ID"].strip() not in cap_set:
         err(f"clause-traceability {r['Clause_ID']}: invalid capability")
 
