@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Susmith Manalil Radhakrishnan and ZARC contributors
+# SPDX-License-Identifier: MIT
+name: Host observation broker quota
+on:
+  pull_request:
+    branches: [main]
+    paths: ['tools/observation_broker_quota.py','tests/test_observation_broker_quota.py','docs/host-observation-broker-quota.md','.github/workflows/host-observation-broker-quota.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -o pipefail
+          mkdir -p build/host-broker-evidence
+          git rev-parse HEAD > build/host-broker-evidence/source.txt
+          python3 --version > build/host-broker-evidence/python.txt
+          python3 -B tests/test_observation_broker_quota.py -v 2>&1 | tee build/host-broker-evidence/run.txt
+          grep -F 'ZARC_BROKER_QUOTA_OK peer_quota=1 reserve=1 core_admit=1 restored=1' build/host-broker-evidence/run.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: host-observation-broker-quota-evidence
+          path: build/host-broker-evidence/
+          if-no-files-found: warn
