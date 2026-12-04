@@ -7,13 +7,13 @@ uses. The architecture's ICD catalogue remains the authority for the full interf
 
 | H0 ICD | Architecture reference | Direction | Format | Status |
 | --- | --- | --- | --- | --- |
-| ICD-H0-01 Workspace import | ARC ICD-020 (adapter) | supplier workspace → ZARC | JSON files + manifest | Implemented |
-| ICD-H0-02 Validation report | ARC ICD-006 (validation report) | ZARC → reviewer | JSON + CLI exit code | Implemented |
-| ICD-H0-03 Exchange package | ARC ICD-021 (package) | ZARC → recipient | directory, JSON manifest + artifacts | Implemented |
-| ICD-H0-04 Offline verification result | ARC ICD-009 (verifier) | verifier → recipient | JSON + exit code | Implemented |
-| ICD-H0-05 Command surface | — | operator → ZARC | argparse CLI | Implemented |
+| ICD-H0-01 Workspace import | ARC ICD-020 (adapter) | supplier workspace → ZARC | JSON files + manifest | Draft; dependent PR #316 |
+| ICD-H0-02 Validation report | ARC ICD-006 (validation report) | ZARC → reviewer | JSON + CLI exit code | Draft; dependent PR #316 |
+| ICD-H0-03 Exchange package | ARC ICD-021 (package) | ZARC → recipient | directory, JSON manifest + artifacts | Draft; dependent PR #316 |
+| ICD-H0-04 Offline verification result | ARC ICD-009 (verifier) | verifier → recipient | JSON + exit code | Draft; dependent PR #316 |
+| ICD-H0-05 Command surface | — | operator → ZARC | argparse CLI | Draft; dependent PR #316 |
 | ICD-H0-06 Embedded contract | ARC ICD-001..005 | runtime → runtime | not exercised | Deferred to LAB |
-| ICD-H0-07 Timing observation | ARC ICD-0xx (timing) | runtime → evidence | not exercised | Deferred to LAB |
+| ICD-H0-07 Timing observation | ARC ICD-007 (timing record); ICD-028 (time API where applicable) | runtime → evidence | not exercised | Deferred to LAB |
 
 H0 does not modify or extend the architecture ICD semantics. Where H0 needs only a
 subset (for example, no transport binding), it says so in the section below.

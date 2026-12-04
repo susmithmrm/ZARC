@@ -12,7 +12,7 @@ Status: Draft. Schemas under `schemas/h0/`; fixture under `fixtures/h0/`.
    silently treated as satisfied.
 5. Nothing is accepted merely because it parsed. Schema validity and semantic validity
    are separate results.
-6. Digests are computed over canonical JSON, not over authoring whitespace.
+6. Digests have distinct domains: source-file and package-artifact pins cover exact bytes; derived object identity uses canonical JSON. Do not substitute one for the other.
 
 ## 2. Identifier grammar
 
@@ -81,7 +81,7 @@ package 1---* open-item, decision
 
 | Field | Meaning | Constraint |
 | --- | --- | --- |
-| `fact_id` | stable fact identity across revisions | unique per revision |
+| `fact_id` | versioned fact record identity | unique per revision; cross-revision comparison uses the semantic key `(subject_id, attribute)` |
 | `subject_id` | item the fact describes | item must exist |
 | `attribute` | snake_case attribute name | `^[a-z][a-z0-9_]*$` |
 | `value` | typed value | string, number, integer or boolean |
