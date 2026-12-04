@@ -23,4 +23,4 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 
 Open [the local requirements portal](http://127.0.0.1:8760/).
 
-The [prior implementation tree](https://github.com/zarc-labs/ZARC/tree/3fda58e488a9d8a1a8d0e7a99bfb3946b0339213) is available in Git history. ZARC is distributed under the [MIT license](LICENSE).
+ZARC is distributed under the [MIT license](LICENSE).
