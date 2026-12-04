@@ -137,7 +137,9 @@ def breadcrumb(root: str, trail: list[tuple[str, str]], current: str) -> str:
 
 def _nav_html(root: str, active: str, lang: str) -> str:
     links = []
-    for href, label, key in NAV:
+    # The landing page uses a compact navigation; the engineering pages retain all routes.
+    entries = [entry for entry in NAV if entry[2] in {"requirements", "architecture", "roadmap", "transparency", "library"}] if active == "home" else NAV
+    for href, label, key in entries:
         text = NAV_DE.get(key, label) if lang == "de" else label
         current = ' aria-current="page"' if key == active else ""
         links.append(f'<a href="{root}{href}"{current}>{e(text)}</a>')
