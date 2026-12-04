@@ -9,6 +9,7 @@
 | Guide | Purpose |
 |---|---|
 | [Quick demonstration](demo.md) | Build, record, observe and compare the reference |
+| [Requirements 5.0.0](requirements/5.0.0/README.md) | Controlled register, publications, approval and scope |
 | [Architecture](architecture.md) | System boundaries, responsibilities and placement |
 | [Quality and verification](quality.md) | Test layers, repeatability and evidence limits |
 | [Implementation status](remaining-work.md) | Candidate mappings, gaps and next priorities |
@@ -59,8 +60,8 @@ The [public engineering portal](https://zarc-labs.github.io/ZARC/) renders this 
 | Supplier evidence, recipient decisions and correlation | [Scoped evidence](scoped-evidence.md) |
 | Component metadata and fixture compatibility | [Component exchange](component-exchange.md) |
 | Release-review declarations and dependency transition | [Release review inputs](release-review-inputs.md) |
-| Requirements and source trace | [Registers](../requirements/README.md) · [Candidate model](requirements-v2/REQUIREMENTS-MODEL.md) |
-| Baseline and acceptance decisions | [Freeze gates](requirements-v2/FREEZE-GATES.md) · [Assurance](assurance.md) |
+| Requirements and source trace | [5.0.0 controlled register](requirements/5.0.0/README.md) · [Implementation registers](../requirements/README.md) · [2.0.0 candidate model](requirements-v2/REQUIREMENTS-MODEL.md) |
+| Baseline and acceptance decisions | [5.0.0 approval record](requirements/5.0.0/approval.json) · [2.0.0 candidate review](requirements-v2/FREEZE-GATES.md) · [Assurance](assurance.md) |
 | Provenance and review preparation | [Integration](integration.md) · [Review readiness](review-readiness.md) |
 | Physical target preparation | [Build candidates](physical-build-candidates.md) · [Native build facts](native-build-facts.md) |
 | Zonal allocations | [Zonal graph](zonal-graph.md) · [Observation catalog](observation-catalog.md) |

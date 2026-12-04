@@ -1,6 +1,6 @@
 # Requirements and evidence
 
-ZARC maintains one approved requirements baseline: [1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0). The integrated [2.0.0 candidate](../docs/requirements-v2/Z12.csv) is a development proposal pending [review and freeze](../docs/requirements-v2/FREEZE-GATES.md). The [5.0.0 controlled register](../docs/requirements/5.0.0/README.md) is under signed freeze review.
+The [5.0.0 controlled register](../docs/requirements/5.0.0/README.md) links to the hash-bound approval record and reviewed publications. Use the [published requirements releases](https://github.com/zarc-labs/ZARC/releases) to identify tagged baselines, including [1.1.0](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v1.1.0). The tables below describe implementation mappings for the [2.0.0 candidate](../docs/requirements-v2/Z12.csv).
 
 | Register | Role |
 |---|---|
