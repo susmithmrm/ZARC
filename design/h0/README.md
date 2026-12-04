@@ -26,8 +26,7 @@ system acceptance.
 
 ## What exists and what does not
 
-The prototype under `engineering/h0/`, `schemas/h0/`, `fixtures/h0/` and `tests/h0/`
-implements the ten H0 functions named in the programme brief:
+The dependent prototype PR #316 proposes `engineering/h0/`, `schemas/h0/`, `fixtures/h0/` and `tests/h0/`; those paths are not part of this design-only branch. The candidate implements the ten H0 functions named in the programme brief:
 
 1. read-only input adapter,
 2. versioned schema registry,
@@ -44,7 +43,9 @@ It does **not** implement Zephyr, embedded contracts, a demonstrator, a hosted s
 or any physical measurement. Those belong to Phase B and remain gated on architecture
 approval (DD-009).
 
-## Reproduce
+## Reproduce on the implementation branch
+
+The following commands require the dependent prototype checkout, not this design-only tree.
 
 ```sh
 python -m unittest discover -s tests/h0 -t . -v
@@ -57,7 +58,7 @@ unchanged and no network attempt occurred.
 
 ## Evidence boundary
 
-- All evidence is `SYNTHETIC_HOST`.
+- No H0 execution evidence originates from this design-only tree. Dependent PR #316 reports `SYNTHETIC_HOST` evidence only.
 - Requirement acceptance remains `NOT RUN`.
 - Package conformance is `C0`: no evidence identifier is cited, no verdict is asserted.
 - No independent reviewer or recipient decision is recorded.

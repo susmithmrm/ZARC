@@ -1,7 +1,6 @@
 # DD-007 — H0 verification specification
 
-Status: Draft. Execution status: synthetic prototype verification executed on the host;
-requirement acceptance **NOT RUN**.
+Status: Draft. Execution status on this design-only branch: NOT RUN. Synthetic feasibility results are recorded separately on dependent PR #316; requirement acceptance **NOT RUN**.
 
 ## 1. Scope and evidence class
 
@@ -25,8 +24,7 @@ must not be cited as one.
 | Negative | stimulus cases that must be refused | `fixtures/h0/cases/H0-02.json` |
 | Oracle | hand-authored expected inventory and impact classification | `fixtures/h0/expected/`, `cases/H0-03.json` |
 
-No test uses the network. The demo installs a socket guard and fails if any attempt is
-observed.
+The intended demo uses an application-level socket guard. This is not proof of OS-enforced network isolation. Qualification requires an externally isolated execution environment and a read-only mount; record the actual configuration and observed controls.
 
 ## 3. Acceptance scenarios
 
@@ -34,8 +32,8 @@ observed.
 
 Procedure:
 
-1. Copy the fixture workspace; remove write permission where the host permits.
-2. Block the network.
+1. Mount the fixture workspace read-only using a host-enforced mechanism; keep generated output separate.
+2. Enforce network isolation outside the application. Record the isolation mechanism and verify it independently.
 3. Inspect and compare against `fixtures/h0/expected/inventory.json`.
 4. Snapshot before and after; compare bytes.
 
@@ -92,8 +90,7 @@ reference recorded in the audit; `value_disclosed` false.
 
 ## 5. Requirement-level verification
 
-Each row of DD-006 names at least one automated test or scenario. The suite currently
-contains 58 tests:
+Each row of DD-006 names at least one automated test or scenario. The dependent prototype PR reports 58 tests. The planned test modules are:
 
 | Test module | Focus |
 | --- | --- |
