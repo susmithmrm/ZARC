@@ -5,10 +5,10 @@ on:
     paths:
       - 'verification/renode/**'
       - '.github/workflows/verify-renode.yml'
-  push:
-    branches:
-      - test/renode-virtual-prototype
   workflow_dispatch:
+concurrency:
+  group: renode-smoke-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

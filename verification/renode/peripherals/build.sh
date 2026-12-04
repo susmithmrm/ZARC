@@ -7,7 +7,7 @@ case "${1:?scenario required}" in
   watchdog) source="$ZEPHYR_BASE/samples/drivers/watchdog" ;;
   can) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
   can-network) source="$ZEPHYR_BASE/samples/drivers/can/counter" ;;
-  canfd|flash) source="$GITHUB_WORKSPACE/verification/renode/peripherals/$1" ;;
+  canfd|flash|i2c) source="$GITHUB_WORKSPACE/verification/renode/peripherals/$1" ;;
   adc) source="$ZEPHYR_BASE/tests/drivers/adc/adc_api" ;;
   ethernet-server) source="$ZEPHYR_BASE/samples/net/sockets/echo_server" ;;
   ethernet-client) source="$ZEPHYR_BASE/samples/net/sockets/echo_client" ;;

@@ -53,3 +53,20 @@ and retained alongside CI evidence. They are not raw UART, timestamped VSS data,
 independent acceptance, or a full 3D twin. ELF section reports are build footprint
 inputs, not proof of dynamic RAM headroom. Host replay tests use explicit synthetic
 inputs; SIL execution is needed before the actual replay artifact can be claimed.
+
+## I2C and explicit model limitations
+
+I2C1 uses the stock board pin mapping and a Renode mock target at 0x42. The
+firmware must match both bytes. This is a declared mock, not a sensor model or
+bus electrical validation. SPI1 is enabled on the physical candidate board but
+the pinned common STM32H7 model declares SPI4 and QSPI, not SPI1. Do not silently
+substitute SPI4 for SPI1; a reviewed SPI1 model addition or different admitted
+configuration is required. The pinned H7 ADC implementation declares 19 channels
+and can be incompatible with channel 19 used in Zephyr internal-reference
+calibration; review the model and actual CI logs before choosing a workaround.
+
+References: [pinned ADC class](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Analog/STM32H7_ADC.cs), [testing API](https://renode.readthedocs.io/en/latest/basic/renode-testing-api.html).
+
+CI triggers use pull requests and explicit manual dispatch to avoid duplicate
+push/PR jobs. A newer run for the same PR cancels the superseded run, not other
+matrix cases in the current run. No claim is made from canceled executions.
