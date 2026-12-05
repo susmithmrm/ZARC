@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(zarc_vehicle_fixture)
+if(NOT ZARC_ROLE MATCHES "^[0-3]$")
+  message(FATAL_ERROR "ZARC_ROLE must be 0..3")
+endif()
+if(NOT ZARC_DUTY MATCHES "^(25|50)$")
+  message(FATAL_ERROR "ZARC_DUTY must be 25 or 50")
+endif()
+target_compile_definitions(app PRIVATE ZARC_ROLE=${ZARC_ROLE} ZARC_DUTY=${ZARC_DUTY})
+target_sources(app PRIVATE src/main.c)

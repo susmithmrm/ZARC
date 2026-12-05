@@ -19,3 +19,10 @@ cleanup; no open PRs remained at that checkpoint. Combined run 47449360810
 confirmed 13/16 peripheral cases, with SPI/watchdog failed and Ethernet pending
 at this checkpoint. The failed tests are not acceptance evidence. The corrective
 branch retains the exact payload and native reboot criteria.
+
+## Virtual vehicle development integration — 2026-12-05
+
+- PR #321 merged SPI and watchdog corrections; PR #323 merged the Ethernet oracle correction. All 16 Renode peripheral jobs passed on 8b8d5e9, run 47452609513.
+- PR #324 merged reproducible preparation of 426 unsigned requirement/clause review entries and the candidate physical correlation plan. Independent architecture approval remains outstanding.
+- The owner requested development integration of PRs #322 and #325. Both original native variants passed their Robot scenarios, but their artifact collection failed after execution: the aggregate report is generated at the repository root rather than in the requested results directory (runs 47453508635 and 47453519613). The collector is corrected; the complete evidence exchange is not verified until a fresh successful run. No product acceptance is inferred from this merge.
+- QEMU shared logical fixture, SIL Kit coordinated time grants, VSS catalog mapping and host tests passed on cf998e5 (run 47453519572). Cross-provider Renode/SIL Kit lockstep, system-wide resource measurements, physical correlation and independent H1 acceptance remain open. Architecture is draft; C0 and NOT RUN are unchanged.
