@@ -1,0 +1,18 @@
+"""Validate the one candidate standard projection against the official VSS export."""
+# SPDX-License-Identifier: MIT
+import json
+import sys
+from pathlib import Path
+from engineering.virtual.vss import SIGNAL, project
+
+catalog=json.loads(Path(sys.argv[1]).read_text())
+node=catalog
+for part in SIGNAL.split("."):
+    node=node[part] if part in node else node["children"][part]
+if node["type"]!="actuator" or node["datatype"]!="boolean":
+    raise ValueError("standard signal type or datatype changed")
+for value in (False,True):
+    p=project({"role":"body","button":value,"device_uptime_ms":1})
+    if p["value"] is not value or p["reverse_authority"] or p["identifier"]!=SIGNAL:
+        raise ValueError("invalid projection")
+print("Standard catalog path and datatype match; projection is simulated command only.")

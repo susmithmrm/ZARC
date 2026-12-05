@@ -7,6 +7,7 @@
 #include <zephyr/sys/printk.h>
 #include <stdint.h>
 #include <string.h>
+#include "contract.h"
 
 #define SENSOR_ID 0x321
 #define ROUTED_ID 0x322
@@ -42,11 +43,8 @@ static struct can_frame packet(uint8_t seq, uint8_t input)
 static bool valid(const struct can_frame *frame, unsigned int seq, uint32_t id)
 {
     return frame->id == id && frame->dlc == 8 &&
-           (frame->flags & CAN_FRAME_FDF) && frame->data[0] == 0x5a &&
-           frame->data[1] == 1 && frame->data[2] == seq &&
-           frame->data[3] <= 1 && frame->data[4] == 0x11 &&
-           frame->data[5] == 0x22 && frame->data[6] == 0x33 &&
-           frame->data[7] == 0x44;
+           (frame->flags & CAN_FRAME_FDF) &&
+           zarc_fixture_payload_valid(frame->data, seq);
 }
 
 int main(void)
@@ -126,7 +124,7 @@ int main(void)
                     return fail("gateway-send");
                 }
             } else if (ZARC_ROLE == BODY) {
-                duty = input ? ZARC_DUTY : 0;
+                duty = zarc_fixture_duty(input, ZARC_DUTY);
                 if (gpio_pin_set_dt(&led, input) ||
                     pwm_set_dt(&pwm, PWM_MSEC(20), PWM_MSEC(20) * duty / 100)) {
                     return fail("output");

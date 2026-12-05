@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from .provider import parse_event, MAX_CAPTURE
+from .vss import project
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -89,7 +90,7 @@ def events(path: Path, follow: bool, idle_timeout: float = 30):
             yield {**e, "environment":"SIL", "quality":"UNVERIFIED_OBSERVATION",
                    "mode":"LIVE_CAPTURE" if follow else "RECORDED_REPLAY",
                    "source":"native USART3", "host_observed_utc":datetime.now(timezone.utc).isoformat(),
-                   "acceptance":"NOT RUN", "mapping":"zarc.bench/1"}
+                   "acceptance":"NOT RUN", "mapping":"zarc.bench/1", "vss_projection":project(e)}
 
 
 def handler(path: Path, follow: bool):
