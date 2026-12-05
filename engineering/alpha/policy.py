@@ -17,7 +17,7 @@ def gate(proposal, registry, *, now_ms, authorized, minimum_confidence_permille=
         raise ValueError("proposal outside bounded advisory format")
     model=registry.get(p["model_id"])
     reasons=[]
-    if not authorized: reasons.append("UNAUTHORIZED")
+    if authorized is not True: reasons.append("UNAUTHORIZED")
     if not model or model.get("digest")!=p["model_sha256"] or model.get("domain")!=p["domain"]: reasons.append("MODEL_NOT_ADMITTED")
     if p["kind"] not in ALLOWED: reasons.append("FORBIDDEN_AUTHORITY")
     if not p["created_ms"]<=now_ms<=p["expires_ms"]: reasons.append("STALE_OR_FUTURE")

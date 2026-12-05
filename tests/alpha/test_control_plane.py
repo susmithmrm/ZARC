@@ -52,7 +52,11 @@ class PolicyTests(unittest.TestCase):
         self.assertFalse(result["execution_authority"])
         for change in ({"kind":"actuate"},{"confidence_permille":100},{"expires_ms":14},{"model_sha256":"c"*64}):
             self.assertEqual(gate({**proposal,**change},registry,now_ms=15,authorized=True)["decision"],"REJECT")
-        self.assertEqual(gate(proposal,registry,now_ms=15,authorized=False)["decision"],"REJECT")
+        for authorization in (False, None, 1, "false", "true", [], {"allowed": True}):
+            with self.subTest(authorization=authorization):
+                decision=gate(proposal,registry,now_ms=15,authorized=authorization)
+                self.assertEqual(decision["decision"],"REJECT")
+                self.assertIn("UNAUTHORIZED",decision["reasons"])
 class DeploymentTests(unittest.TestCase):
     def test_stage_health_recovery(self):
         original=State("a"*64,1)

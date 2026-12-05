@@ -212,7 +212,6 @@ for r in rules:
     except ValueError:
         err(f"rule {r['Rule_ID']}: non-integer priority")
 
-
 # Cross-register checks: primary allocation must be a declared component
 # capability; a provider must actually declare the interface it provides.
 def refs(value):

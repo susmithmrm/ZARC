@@ -16,13 +16,12 @@ record and removes that ambiguity.
 1. An activity is **MET** only when its evidence exists in this repository and is
    reproducible at a named commit. A green check on an unrelated branch is not
    evidence for a candidate commit.
-2. "Reviewed" means independently reviewed unless the evidence cell says
-   "internal role review" or "mechanical check". The internal role review in
+2. Candidate technical review, owner disposition and independent review are distinct. AI-assisted records are review inputs, not independent review. The internal role review in
    [review-record.md](review-record.md) is neither independent nor an approval.
 3. A change request is not dispositioned by this package. Disposition belongs to
-   the requirements owner; an approved normative change to the frozen SRS
-   requires a new baseline revision under ZARC-R3-GV-07. Rejection, withdrawal or
-   clarification that does not change normative text does not itself revise the baseline.
+   the requirements owner; only an approved normative amendment changes the frozen SRS and
+   requires a new baseline revision under ZARC-R3-GV-07. Clarification,
+   rejection or deferral can be recorded without changing the SRS.
 4. A merge is not approval. CI success is not approval. A generated but unsigned
    review pack is not a review.
 5. Closing AF-04, AF-06, AF-09 or AF-11 changes architecture content. AF-14 must
@@ -45,28 +44,25 @@ record and removes that ambiguity.
 
 | AF | Activity | Required outcome | Evidence in repository | Reproduce | State | Blocking dependency |
 | --- | --- | --- | --- | --- | --- | --- |
-| AF-01 | Complete semantic requirement audit | Every requirement and clause semantically audited with findings, by an independent reviewer | traceability.csv 380 rows, clause-traceability.csv 46 rows, RF-001..RF-020 from internal role review | `python tools/gen_architecture_traceability.py --check` | PARTIAL | Independent semantic audit under ZARC-VER-022 |
-| AF-02 | Review component responsibilities | All 30 components responsibility-reviewed, not only referenced | components.csv, 05-system-architecture.md, zero-orphan validator output | `python tools/verify_architecture.py` | PARTIAL | Independent review of component responsibilities |
-| AF-03 | Review interface boundaries | All 28 interface boundaries specified and reviewed | interfaces.csv, 08-interfaces.md; ICD-001..ICD-028 are planned, not authored | `python tools/verify_architecture.py` | PARTIAL | ICD authoring; CR-003 and CR-004 |
-| AF-04 | Resolve existing change requests | All 15 CRs dispositioned by the requirements owner with decision references | 24-change-requests.md: CR-001..CR-015 all Proposed | `python tools/verify_architecture.py` | NOT MET | Requirements board decision; re-baseline under ZARC-R3-GV-07 |
-| AF-05 | Review architectural decisions | All 20 ADRs reviewed beyond authoring | adr/ 20 records, adr/README.md mapping, internal role review | `python tools/verify_architecture.py` | PARTIAL | Independent review of ADR decisions |
-| AF-06 | Finalize virtual-first architecture | Provider, wiring, time and fidelity contracts fixed in the baseline | 14-simulation-twin.md principles; DD-003 contract principles; clock and binding candidates #326, #327, #329, #330 | `python tools/verify_architecture.py` | NOT MET | Merge and reconcile #326, #329, #330, then codify contracts |
-| AF-07 | Review non-functional architecture | Budgets, scalability and timing constraints reviewed against measurement | 20-nfr-allocation.md 26 NFRs; timing and scalability recorded as Not tested in 22-feasibility.md; RISK-001 and RISK-002 | `python tools/verify_architecture.py` | NOT MET | FE-004..FE-006 after approval |
-| AF-08 | Review safety and cybersecurity | Authority, isolation and failure boundaries reviewed as concepts without certification claim | 12-safety.md, 13-security.md; internal concept review RF-002, RF-010; open CR-001, CR-005, CR-007, CR-009 | `python tools/verify_architecture.py` | MET | Concept scope only; no ASIL, certification or compliance claim |
-| AF-09 | Review implementation alignment | All current prototypes and pull requests reconciled into one baseline | Merged #320..#325; alpha #326..#332 included in integration candidate; semantic reconciliation not complete | `python tools/verify_architecture.py` | NOT MET | Merge and reconcile all open alpha pull requests |
-| AF-10 | Review technology and licensing | Dependencies and alternatives approved with licences resolved | 16-technology-evaluation.md 28 technologies; 25-dependencies-licensing.md; open DEP-003, DEP-008, DEP-022 | `python tools/verify_architecture.py` | NOT MET | Legal and architecture review of open licence items |
-| AF-11 | Update architecture feasibility | Actual native and simulation results incorporated into ARC-022 | 22-feasibility.md includes development SIL evidence; native and SIL candidates #329, #330, #331 require integrated evidence review | `python tools/verify_architecture.py` | NOT MET | Merge measured results; rerun FE; update ARC-022 |
-| AF-12 | Review architecture risks | All existing risks reviewed and new risks from increments captured | 23-risks.md RISK-001..RISK-020 | `python tools/verify_architecture.py` | PARTIAL | Risk review against merged alpha increments |
-| AF-13 | Regenerate architecture views | Diagrams and machine registers regenerated from the final content | views/ 22 Mermaid sources and SVGs rendered 2026-12-04; validator PASS | `python tools/verify_architecture.py` | PARTIAL | Regenerate after AF-06 and AF-09 |
-| AF-14 | Run final architecture verification | Passing CI on the exact candidate commit | CI green on branches; no candidate commit defined until AF-04, AF-06, AF-09 and AF-11 close | `python tools/verify_architecture.py` | NOT MET | A named candidate commit after all content changes |
-| AF-15 | Independent architecture approval | Recorded independent verdict and immutable baseline tag | review-record.md section 4: reviewer not named; unsigned pack from #324; baseline remains 5.0.0-draft.1 | `python tools/verify_architecture.py` | NOT MET | Named independent reviewer and verdict under ZARC-VER-022 |
+| AF-01 | Complete semantic requirement audit | 380 requirements and 46 clauses individually reviewed; independent disposition before approval | freeze-closure/requirements-*.csv and clause-review.csv: 426 AI-assisted candidate records | `python tools/verify_requirement_review.py` and `python tools/verify_clause_review.py` | PARTIAL | Authorized disposition of findings and independent review |
+| AF-02 | Review component responsibilities | 30 reviewed component responsibilities and capability consistency | freeze-closure/boundary-review.md; corrected CAP-19 and CAP-23 declarations | `python tools/verify_architecture.py` | PARTIAL | Owner confirmation of candidate responsibilities |
+| AF-03 | Review interface boundaries | 28 reviewed interface boundaries and sufficient architecture-level contract choices | freeze-closure/boundary-review.md; corrected interface authority and anchors | `python tools/verify_architecture.py` | PARTIAL | Resolve architecture-blocking schema/protocol/authority choices; detailed ICD work remains planned |
+| AF-04 | Resolve existing change requests | 15 authorized dispositions, with normative changes rebaselined if required | 24-change-requests.md; freeze-closure/README.md contains 15 proposed dispositions | `python tools/verify_architecture.py` | BLOCKED | Requirements and architecture owners decide; only normative amendment requires SRS revision |
+| AF-05 | Review architectural decisions | 20 ADRs reviewed and decisions confirmed | freeze-closure/decision-risk-review.md; ADR-0014 anchor corrected | `python tools/verify_architecture.py` | PARTIAL | Owner disposition and independent review |
+| AF-06 | Finalize virtual-first architecture | Provider, wiring, time, fidelity and authority contracts established | 14-simulation-twin.md and ARC-022; synchronized clock PR #329 merged; remaining alpha work tracked | `python tools/verify_architecture.py` | PARTIAL | Reconcile candidate contracts and remaining alpha increments; approve boundaries |
+| AF-07 | Review non-functional architecture | Budget allocations, credible feasibility and physical verification plan with residual risks accepted | 20-nfr-allocation.md; ARC-022 development feasibility; RISK-001/002 physical measurement open | `python tools/verify_architecture.py` | PARTIAL | Owner disposition of pre-freeze feasibility; FE-004..006 are later physical gates, not silently waived |
+| AF-08 | Review safety and cybersecurity | Authority, isolation and failure boundaries reviewed as concepts without certification claim | 12-safety.md, 13-security.md; corrected scope/qualification language; candidate risk review | `python tools/verify_architecture.py` | PARTIAL | Confirm allocation, safety/security evidence boundary and authorized risk/CR disposition |
+| AF-09 | Review implementation alignment | Reconcile implementation and architecture changes without conflating acceptance | ARC-022 addendum; merged #320–#325 and #329; #330/#332 merged into their parent branches; remaining alpha PRs tracked | `python tools/verify_architecture.py` | PARTIAL | Finalize implementation alignment on exact candidate; future feature work need not all be complete before architecture approval |
+| AF-10 | Review technology and licensing | Pinned technology selection and scoped dependency obligations reviewed | 25-dependencies-licensing.md; corrected MPL-2.0 VSS and OpenSSL dependency; remaining DEP-003/008/022 | `python tools/verify_architecture.py` | PARTIAL | Qualified distribution/licence review and disposition of open mandatory dependencies |
+| AF-11 | Update architecture feasibility | Actual development evidence recorded with precise revision, configuration and limitations | 22-feasibility.md addendum links native, simulation, exchange and candidate alpha CI runs | `python tools/verify_architecture.py` | PARTIAL | Reconcile exact candidate after integration; later physical acceptance remains separate |
+| AF-12 | Review architecture risks | 20 risk records assessed and residual architecture blockers dispositioned | freeze-closure/decision-risk-review.md contains 20 candidate risk assessments | `python tools/verify_architecture.py` | PARTIAL | Risk owners accept or mitigate with evidence; independent review |
+| AF-13 | Regenerate architecture views | Machine registers and views consistent with final candidate | 22 existing Mermaid/SVG pairs; corrected capability and interface registers | `python tools/verify_architecture.py` | PARTIAL | Regenerate and inspect affected views after owner decisions and final contract changes |
+| AF-14 | Run final architecture verification | Passing applicable CI on the exact final candidate | Parallel review PR checks; consolidated candidate is not yet a final approved revision | `python tools/verify_architecture.py` | NOT MET | Complete architecture blockers and verify exact final commit |
+| AF-15 | Independent architecture approval | Named independent reviewer verdict and immutable approved baseline | review-record.md and unsigned independent-review inputs; 5.0.0-draft.1 remains | `python tools/verify_architecture.py` | BLOCKED | Authorized human approval and signature under ZARC-VER-022 |
 
 ## 4. Contradictions this register resolves
 
-1. **AF-01 must match the baseline after AF-04.** The frozen SRS remains
-   untouched unless an authorized disposition changes normative requirements.
-   If that occurs, a new baseline revision is required and AF-01 must be
-   re-audited against that revision. Other dispositions still require an owner record.
+1. **AF-01 and AF-04 are compatible when no normative amendment is approved.** An approved normative amendment requires the separate SRS change-control process and a renewed audit of the affected scope. Owner disposition of architecture findings alone does not rewrite the frozen SRS.
 2. **AF-15 is downstream of F14.** No immutable architecture tag may be created
    until an independent reviewer records a verdict. Until then the identity stays
    `5.0.0-draft.1`.
@@ -77,7 +73,7 @@ record and removes that ambiguity.
 
 ## 5. Unreconciled increments
 
-The following alpha increments were identified in the earlier status snapshot. They are integrated in the combined candidate tree for reconciliation and CI; inclusion does not establish approval or requirement acceptance:
+The following alpha increments are assessed in ARC-022. Individual branch results are not final candidate evidence. PR #329 is merged to main; #330 and #332 are integrated into their respective parent branches. Other alpha PRs require final reconciliation.
 
 - #326 alpha native core: typed contract, lifecycle, resources and bounded observations.
 - #327 alpha engineering control plane: composition, change plan, advisory policy and recovery.
@@ -87,11 +83,11 @@ The following alpha increments were identified in the earlier status snapshot. T
 - #331 four-ECU live automotive telemetry and stream evidence.
 - #332 detached signed evidence and verified candidate update admission.
 
-These are the source material for AF-06, AF-09 and AF-11. They are not evidence for a closed baseline until their integrated results have been reviewed against the applicable acceptance criteria.
+These are the source material for AF-06, AF-09 and AF-11. They are development evidence only; final alignment is evaluated on the exact candidate.
 
 ## 6. Exit rule
 
-1. AF-01..AF-13 are closed with evidence at one commit.
+1. Resolve architecture-blocking AF-01..AF-13 findings and record authorized residual-risk dispositions at one commit. Later profile acceptance, physical experiments and commercial pilots remain separate; do not make post-approval physical experiments a circular prerequisite.
 2. That commit is named as the candidate commit and CI is run on it; AF-14 is
    evaluated there and nowhere else.
 3. An independent reviewer with a recorded independence declaration reviews the

@@ -38,7 +38,6 @@ Status: draft. Licence facts checked 2026-12-04 where marked.
 | DEP-023 | Mermaid CLI (`@mermaid-js/mermaid-cli`) | Doc tooling | MIT | Attribution | None material; not shipped | Verified via npm install success | Doc owner |
 | DEP-024 | Python standard library + verifier scripts | Tooling | PSF-2.0 | Notice | None material | Cited | Tooling owner |
 | DEP-025 | Node.js / npm | Tooling | MIT-style | Notice | None material | Cited | Tooling owner |
-
 | DEP-026 | OpenSSL 3.0.13 | Host tooling/test (candidate signature provider, PR 332) | Apache-2.0 upstream | Review exact distribution package, notices, provider modules and maintenance | No mandatory production crypto provider selected | Upstream licence verified; distro component review open | Security lead |
 
 ## 3. Copyleft boundary rule
