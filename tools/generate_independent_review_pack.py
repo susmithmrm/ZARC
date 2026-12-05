@@ -58,8 +58,8 @@ def pack(root):
     registers={k:[{"path":p.relative_to(root).as_posix(),"sha256":sha(p),"state":"NOT REVIEWED"}
                    for p in sorted((root/rel).glob(glob))] for k,(rel,glob) in sections.items()}
     for key,file,pattern,expected in [
-        ("risks","23-risks.md",r"RISK-\d{3}",20),
-        ("change_requests","24-change-requests.md",r"CR-\d{3}",15),
+        ("risks","23-risks.md",r"RISK-\d{3}",23),
+        ("change_requests","24-change-requests.md",r"CR-\d{3}",17),
         ("self_review_findings","review-record.md",r"RF-\d{3}",20),
     ]:
         path=root/ARC/file
