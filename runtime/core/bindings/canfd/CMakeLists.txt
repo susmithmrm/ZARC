@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(zarc_native_binding_fixture)
+if(NOT ZARC_ROLE MATCHES "^[01]$")
+  message(FATAL_ERROR "ZARC_ROLE must be 0 (client) or 1 (receiver)")
+endif()
+target_compile_definitions(app PRIVATE ZARC_ROLE=${ZARC_ROLE})
+target_include_directories(app PRIVATE ../../include)
+target_sources(app PRIVATE ../../src/core.c src/main.c)
