@@ -30,7 +30,7 @@ Simulation results are labelled simulated. A simulation claim states model limit
 
 ## 5. CI and regression
 
-All admitted release configurations plus an approved feature-interaction coverage set build and verify in CI with pinned inputs and enforced regression/resource budgets (ZARC-VER-016). Toolchains and upstream inputs are pinned (ZARC-VER-002). Coverage is tracked at the allocated assurance level with justified unreachable code and reviewed exclusions (ZARC-VER-012). For this architecture package, CI verifies the requirements baseline, traceability and architecture consistency; it does not pretend to verify product software.
+All admitted release configurations plus an approved feature-interaction coverage set build and verify in CI with pinned inputs and enforced regression/resource budgets (ZARC-VER-016). Toolchains and upstream inputs are pinned (ZARC-VER-002). Coverage is tracked at the allocated assurance level with justified unreachable code and reviewed exclusions (ZARC-VER-012). CI verifies requirements integrity, traceability, architecture consistency and scoped candidate software. Host coverage is collected with branch information; native host coverage is collected separately. Neither substitutes for approved profile coverage or independent acceptance.
 
 ## 6. Gates
 
@@ -54,7 +54,7 @@ The accountable reviewer and required independence are identified per acceptance
 | Requirements baseline integrity | PASS (recorded) | baseline.json verifier output |
 | Traceability structure | PASS (generated) | traceability-report.md |
 | Architecture package consistency | Executed in CI | tools/verify_architecture.py; structural verification only |
-| Product software verification | NOT RUN | none |
+| Candidate software development verification | Executed in scoped workflows | Exact revision CI and implementation register; qualification and acceptance NOT RUN |
 | Acceptance of any profile | NOT RUN | none |
 
 No row above may be promoted to "accepted" without an independent human verdict.

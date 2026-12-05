@@ -11,3 +11,11 @@ description = "Automotive software engineering reference implementation"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["engineering*"]
+
+[tool.coverage.run]
+branch = true
+source = ["engineering"]
+relative_files = true
+
+[tool.coverage.report]
+show_missing = true

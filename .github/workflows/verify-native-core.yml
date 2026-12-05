@@ -26,6 +26,12 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
           set -o pipefail
           build/core-test | tee build/core-evidence/host.txt
+          # Separate host instrumentation; not target timing or target coverage.
+          cc -std=c11 -Wall -Wextra -Werror -pedantic --coverage -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-coverage
+          build/core-coverage
+          gcov -b -c -o build/core-coverage-core.gcno src/runtime/core/src/core.c | tee build/core-evidence/coverage.txt
+          cp core.c.gcov build/core-evidence/
+          git rev-parse HEAD > build/core-evidence/commit.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
