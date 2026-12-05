@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 from pathlib import Path
 from engineering.h0.canonical import load_json, sha256_file, write_json
 from engineering.h0.verify_package import verify_package
+from verification.vehicle.verify_stream import verify_stream
 from .provider import ROLES, VARIANTS, RenodeArtifactProvider, compare_replays, change_impact
 
 HEX = re.compile(r"[0-9a-f]{64}")
@@ -87,6 +88,7 @@ def evaluate(root: Path) -> dict:
             any(t.find("status") is None or t.find("status").get("status") != "PASS" for t in tests)):
             raise ValueError("native Robot tests did not both pass")
         provenance_records[variant] = record
+        verify_stream(folder, variant)
         a, b = [provider.observe(folder / run, variant) for run in ("a", "b")]
         observations[variant] = {"first": a, "second": b, "replay": compare_replays(a,b)}
     first, second = (provenance_records[v] for v in VARIANTS)
@@ -125,7 +127,7 @@ def build(h0: Path, evidence: Path, scenario: Path, output: Path) -> str:
         source = evidence / variant
         target = output / variant
         target.mkdir()
-        for name in ("provenance.json", "robot.xml", "west-checkouts.tsv"):
+        for name in ("provenance.json", "robot.xml", "west-checkouts.tsv", "live.sse"):
             shutil.copyfile(source / name, target / name)
         for run in ("a", "b", "elfs", "models"):
             shutil.copytree(source / run, target / run)
