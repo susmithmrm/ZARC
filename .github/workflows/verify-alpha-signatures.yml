@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT
+name: Verify alpha detached signatures and update admission
+on:
+  pull_request:
+    paths:
+      - 'engineering/alpha/**'
+      - 'tests/alpha/**'
+      - '.github/workflows/verify-alpha-signatures.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  signatures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: openssl version
+      - run: python3 -m unittest -v tests.alpha.test_signed_evidence
