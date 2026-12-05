@@ -10,3 +10,5 @@ Use the [active 5.0.0 requirements revision](docs/requirements/5.0.0/README.md) 
 - Discuss a proposed change to the active requirements before editing them. Follow `ZARC-R3-GV-07`, record impact and the owner decision, and publish an approved amendment as a new immutable baseline.
 
 Run the [workspace checks](README.md#verify-the-workspace) before submitting changes. Use [private reporting](SECURITY.md) for suspected vulnerabilities.
+
+Follow the [change and review process](docs/guides/change-and-review-process.md) and [candidate project plan](docs/overview/project-plan.md). The [measurement plan](docs/verification/measurement-plan.md), [qualification plan](docs/verification/qualification-plan.md), [dependency maintenance](docs/guides/dependency-maintenance.md) and [release criteria](docs/verification/release-plan.md) define development controls and outstanding approval boundaries.

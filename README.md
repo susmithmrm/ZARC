@@ -12,7 +12,7 @@ ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients 
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
 
-This active tree contains the active requirements, draft architecture, H0 synthetic host prototype and candidate Renode virtual verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
+This active tree contains the controlled requirements, draft architecture, H0 synthetic host prototype, engineering services, portable native runtime, and candidate Renode, QEMU and SIL Kit verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
 
 ## Engineering standards
 
@@ -20,13 +20,16 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 
 ## Verify the workspace
 
-Use a full Git checkout with the published tags, Python 3.10+, and OpenSSH. Install the local Python package with `python -m pip install -e .` before running the engineering workflows.
+Use a full Git checkout with the published tags, Python 3.10+, OpenSSH and Poppler. From the repository root set the source path before running engineering workflows. In a POSIX shell use `export PYTHONPATH="$PWD/src:$PWD"`; in PowerShell use `$env:PYTHONPATH = "$PWD/src;$PWD"`. Standalone wheel installation is not supported because the candidate reads controlled schemas and fixtures from the checkout. The Python software version (0.1.0) is independent of the requirements revision (5.0.0). See [development environment](docs/design/local-engineering/DD-008-development-environment.md).
 
 ```sh
 python docs/verify_requirements_5.py
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 python tools/check_terminology.py --enforce
+python tools/verify_publications.py
+python -m unittest discover -s tests -t . -v
+python tools/verify_development_commands.py
 python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
