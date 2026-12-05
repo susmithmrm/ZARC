@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/runtime/core/**'
       - '.github/workflows/verify-native-binding.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

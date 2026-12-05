@@ -6,6 +6,8 @@ on:
       - 'src/engineering/services/**'
       - 'tests/engineering_services/**'
       - '.github/workflows/verify-signed-records.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

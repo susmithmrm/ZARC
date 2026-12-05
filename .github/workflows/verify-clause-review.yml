@@ -7,6 +7,8 @@ on:
       - 'docs/requirements/5.0.0/**'
       - 'tools/verify_clause_review.py'
       - '.github/workflows/verify-clause-review.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

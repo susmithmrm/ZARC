@@ -6,6 +6,8 @@ on:
       - 'docs/requirements/5.0.0/**'
       - 'tools/verify_requirement_review.py'
       - '.github/workflows/verify-requirement-review.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

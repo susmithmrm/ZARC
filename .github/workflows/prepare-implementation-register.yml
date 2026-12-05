@@ -8,6 +8,8 @@ on:
       - 'docs/architecture/5.0.0/**'
       - 'docs/requirements/5.0.0/**'
       - '.github/workflows/prepare-implementation-register.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

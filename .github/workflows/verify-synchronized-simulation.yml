@@ -5,6 +5,8 @@ on:
     paths:
       - 'simulation/providers/lockstep/**'
       - '.github/workflows/verify-synchronized-simulation.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
