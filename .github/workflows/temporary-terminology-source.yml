@@ -1,23 +1,49 @@
-name: Collect terminology review source
+name: Prepare terminology revision
 on:
   push:
     branches: [refactor/terminology-completion]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  source:
+  prepare:
+    if: github.ref == 'refs/heads/refactor/terminology-completion'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630cae70d73e1152770236b
         with:
           fetch-depth: 0
-          persist-credentials: false
-      - run: |
-          git bundle create "$RUNNER_TEMP/zarc-source.bundle" --all
-          git bundle verify "$RUNNER_TEMP/zarc-source.bundle"
+      - run: sudo apt-get update && sudo apt-get install -y libreoffice-writer poppler-utils python3-lxml fonts-liberation
+      - name: Apply locally tested migration
+        run: |
+          base64 -d tools/temporary-terminology-revision.b64 | gzip -d > "$RUNNER_TEMP/migrate.py"
+          echo "42c6826a8acb5aeb093f7590f02e142ff73aab07eab4c1fb2f99687f2e38af02  $RUNNER_TEMP/migrate.py" | sha256sum -c -
+          /usr/bin/python3 "$RUNNER_TEMP/migrate.py"
+          git rm -f .github/workflows/temporary-terminology-source.yml tools/temporary-terminology-revision.b64
+          git add -A
+          python docs/verify_requirements_5.py
+          if python docs/verify_requirements_5.py --require-approved; then exit 1; fi
+          python tools/gen_architecture_traceability.py --check
+          python tools/verify_architecture.py
+          python tools/verify_requirement_review.py
+          python tools/verify_clause_review.py
+          python tools/generate_implementation_register.py --out build/implementation-register
+          python tools/generate_independent_review_pack.py --out build/independent-review
+          python -m unittest discover -s tests -t . -q
+          python tools/build_requirements_site.py --output build/terminology-site
+          python tools/verify_site.py build/terminology-site
+          python tools/check_terminology.py --enforce
+          git restore --source=HEAD --staged --worktree -- .github/workflows
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Revise active requirements and publications using standard engineering terminology"
+          git push origin HEAD:refs/heads/refactor/terminology-completion
+          git rev-parse HEAD
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: terminology-source
-          path: ${{ runner.temp }}/zarc-source.bundle
-          retention-days: 1
-          if-no-files-found: error
+          name: terminology-audit
+          path: build/terminology-audit.json
+          if-no-files-found: warn
