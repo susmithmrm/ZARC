@@ -22,3 +22,13 @@ jobs:
           name: terminology-audit
           path: build/terminology-audit.json
           if-no-files-found: error
+      - name: Archive the exact source for repository review
+        if: github.event_name == 'pull_request' && github.head_ref == 'refactor/repository-terminology'
+        run: git archive --format=zip -o build/terminology-source.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.head_ref == 'refactor/repository-terminology'
+        with:
+          name: terminology-source
+          path: build/terminology-source.zip
+          retention-days: 3
+          if-no-files-found: error

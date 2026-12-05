@@ -10,7 +10,7 @@ ZARC-EVD-001 requires an executable, versioned conformance kit usable without pr
 ## Decision
 
 - CMP-027 executes profile conformance tests and emits signed, reproducible results; it is usable offline and does not require ZARC-hosted services.
-- CMP-013 verifies evidence bundles. Conformance results and evidence bundles are different artefacts; a passing conformance run is not an acceptance decision.
+- CMP-013 verifies evidence packages. Conformance results and evidence packages are different artefacts; a passing conformance run is not an acceptance decision.
 - Harness, oracle and test versions are pinned to the specification edition; results record both.
 - Assessor qualification, appeals and mark control are governance processes (ADR-0016) outside the kit.
 - Claims cite exact edition, scope and evidence; no recognition is asserted by the kit.

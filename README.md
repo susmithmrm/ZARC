@@ -16,7 +16,7 @@ This active tree contains the signed requirements, draft architecture, H0 synthe
 
 ## Engineering standards
 
-All tracked content is governed by the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md). The repository-wide migration is in progress; the audit records unresolved review items.
+All tracked content must follow the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md). The repository-wide migration is in progress; the audit records unresolved review items.
 
 ## Verify the workspace
 

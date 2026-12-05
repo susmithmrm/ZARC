@@ -283,7 +283,7 @@ def documentation(site: Site) -> str:
         ["Architecture", "architecture.html", "24 views and registers"],
         ["Decisions", "decisions.html", "20 ADRs"],
         ["Demonstration", "demonstration.html", "Labelled conceptual walkthrough"],
-        ["Transparency", "transparency.html", "Claim ledger, risks, AI policy"],
+        ["Transparency", "transparency.html", "Project status, risks, AI policy"],
         ["Commercial", "commercial.html", "Hypotheses and falsifiers"],
         ["Partners", "partners.html", "Contribution routes and rules"],
         ["Participate", "participate.html", "Contribution and governance"],
@@ -484,7 +484,7 @@ python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site
 python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site</code></pre>
 <p class="tiny muted">Generated pages contain no build timestamp; the same commit and registers produce the same content. Hosting adds no server-side logic.</p>
-<p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify workflow</a> · <a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish workflow</a> · <a href="transparency.html">Claim ledger</a></p>""",
+<p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify workflow</a> · <a href="{REPO}/actions/workflows/pages.yml" rel="external noopener">Publish workflow</a> · <a href="transparency.html">Project status</a></p>""",
         anchor="reproduce",
         kicker="Commands",
     )
@@ -537,7 +537,7 @@ def releases(site: Site) -> str:
     body += section("Version history", table(["Tag", "Commit", "Meaning", "Release"], [[f'<span class="mono">{e(a)}</span>', b, e(c), f'<a href="{d}" rel="external noopener">Open</a>'] for a, b, c, d in history], caption="Requirements tags; historical tags are never moved or rewritten"), anchor="history", kicker="Tags")
     body += section(
         "No product release exists",
-        callout("warning", "Requirements approval is not a product", "<p>There is no application release, deployment package, hardware qualification or accepted profile. The architecture package is a draft. Review the <a href=\"transparency.html\">claim ledger</a> before describing the project externally.</p>"),
+        callout("warning", "Requirements approval is not a product", "<p>There is no application release, deployment package, hardware qualification or accepted profile. The architecture package is a draft. Review the <a href=\"transparency.html\">project status</a> before describing the project externally.</p>"),
         anchor="product",
         kicker="Claim boundary",
     )

@@ -118,7 +118,7 @@ def automotive_home(site: Site) -> str:
 <section class="wrap auto-section" id="journey">
   <div class="auto-section-heading"><p class="kicker">03 / Scope progression</p><h2>From local preflight to independently assessed scope.</h2><p>Every requirement belongs to a declared scope; deployment and portfolio claims need their own evidence.</p></div>
   <ol class="auto-stages">{stages}</ol>
-  <p class="auto-note">Requirements are internally approved. Architecture remains draft; candidate implementation exists. Verification: {counts['evidence_run']} of {counts['requirements']} RUN. Independent acceptance: NOT RUN. <a href="prototype.html">Prototype plan</a> · <a href="roadmap.html">Read the gates</a> · <a href="transparency.html">Check the claim ledger</a></p>
+  <p class="auto-note">Requirements are internally approved. Architecture remains draft; candidate implementation exists. Verification: {counts['evidence_run']} of {counts['requirements']} RUN. Independent acceptance: NOT RUN. <a href="prototype.html">Prototype plan</a> · <a href="roadmap.html">Read the gates</a> · <a href="transparency.html">Check the project status</a></p>
 </section>
 <section class="wrap auto-section auto-library" id="inspect">
   <div class="auto-section-heading"><p class="kicker">04 / Engineering library</p><h2>Inspect the source of truth.</h2></div>

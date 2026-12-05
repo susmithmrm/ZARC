@@ -31,7 +31,7 @@ Applies to every tracked path and every line of repository content, including re
 
 ## Controlled terms in the frozen baseline
 
-`capability manifest` in ZARC-VER-023 names the approved deployment-applicability mechanism, and `evidence bundle` names the INT-008 contract verified by CMP-013. A review entry for either term records a context decision; it does not authorise a textual substitution in signed requirements or allocated architecture content. Signed changes follow ZARC-R3-GV-07 and require a new baseline.
+`capability manifest` in ZARC-VER-023 names the approved deployment-applicability mechanism, and `evidence package` names the INT-008 contract verified by CMP-013. A review entry for either term records a context decision; it does not authorise a textual substitution in signed requirements or allocated architecture content. Signed changes follow ZARC-R3-GV-07 and require a new baseline.
 
 ## Requirements and contracts
 

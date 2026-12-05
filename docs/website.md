@@ -46,7 +46,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 1. Requirement and clause text is never edited in the generator. An approved amendment is a new immutable baseline and a corresponding change to the generated views.
 2. Architecture content is read from the draft package. Regenerate rendered views with Mermaid before building; the Mermaid source remains normative.
-3. Narrative pages may be edited in the page modules under `tools/zarc_site/` (for example, `pages.py`, `architecture_pages.py` and `project_pages.py`). Keep claims inside the ledger: requirements are approved as an internal requirements-only baseline; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
+3. Narrative pages may be edited in the page modules under `tools/zarc_site/` (for example, `pages.py`, `architecture_pages.py` and `project_pages.py`). Keep statements consistent with the project status: requirements are approved as an internal requirements-only baseline; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
 4. Cite external context with a publisher, title, date and URL from `data.py`. Never imply that a cited organisation endorses ZARC.
 5. Do not add external scripts, fonts, images or analytics. Prefer inline SVG and system fonts.
 
