@@ -52,8 +52,8 @@ def _journey(current: str) -> str:
         ("needs", "Stakeholder needs", "54 reviewed needs"),
         ("requirements", "Requirements", "380 approved"),
         ("architecture", "Architecture", "draft 5.0.0-draft.1"),
-        ("design", "Detailed design", "not started"),
-        ("implementation", "Implementation", "not started"),
+        ("design", "Detailed design", "draft"),
+        ("implementation", "Implementation", "candidate"),
         ("verification", "Verification", "NOT RUN"),
         ("acceptance", "Independent acceptance", "NOT RUN"),
         ("pilots", "Pilots", "none"),
@@ -129,7 +129,7 @@ def start(site: Site) -> str:
         callout(
             "warning",
             "Status before story",
-            "<p>The requirements are approved as an internal requirements-only baseline. The architecture is a draft. Implementation, verification and acceptance are <strong>NOT RUN</strong>. This portal never upgrades a plan into a result.</p>",
+            "<p>The requirements are approved as an internal requirements-only baseline. The architecture is a draft. Candidate implementation and development verification exist. Product acceptance is <strong>NOT RUN</strong>. This portal never upgrades a plan into a result.</p>",
         ),
         anchor="rule",
         kicker="Orientation",
@@ -571,7 +571,7 @@ def roadmap(site: Site) -> str:
         title="A gated path from one handoff to an ecosystem.",
         lead="The vision is evidence that crosses organisational and tool boundaries without surrendering authority. The mission starts with one bounded, local preflight. Progress is measured by gates and evidence, never by a promised date.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="#scopes">Follow the scope ladder</a><a class="btn ghost" href="prototype.html">First raw prototype plan</a><a class="btn ghost" href="transparency.html">Check readiness</a>',
+        actions='<a class="btn primary" href="#scopes">Follow the scope ladder</a><a class="btn ghost" href="prototype.html">Prototype plan</a><a class="btn ghost" href="transparency.html">Check readiness</a>',
         visual="",
     )
     body += section(
@@ -592,7 +592,7 @@ def roadmap(site: Site) -> str:
         anchor="gates",
         kicker="Gates",
     )
-    body += section("Current position", _journey("architecture") + '<p class="note">Requirements are approved. Architecture is draft. Detailed design has not started. No evidence run or acceptance verdict exists.</p>', anchor="position", kicker="Where we are")
+    body += section("Current position", _journey("architecture") + '<p class="note">Requirements are approved. Architecture is draft. Candidate detailed design and implementation exist. Product acceptance has not run.</p>', anchor="position", kicker="Where we are")
     body += section(
         "Readiness and freeze criteria",
         table(["#", "Criterion", "Evidence required", "Status"], freeze_rows, caption="Architecture readiness from ARC-027; merge is not approval") if freeze_rows else "<p>Readiness table unavailable.</p>",

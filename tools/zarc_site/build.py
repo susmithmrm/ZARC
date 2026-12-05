@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import pages, pages2, pages3, architecture_atlas, prototype_plan
+from . import pages, architecture_pages, project_pages, architecture_atlas, prototype_plan
 from .data import ARCH, BASELINE, ROOT, SITE, TAG, load
 
 FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZARC">
@@ -34,19 +34,19 @@ MAIN_PAGES = [
     ("needs.html", pages.needs_index),
     ("clauses.html", pages.clauses_index),
     ("glossary.html", pages.glossary),
-    ("architecture.html", pages2.architecture),
+    ("architecture.html", architecture_pages.architecture),
     *architecture_atlas.routes(),
-    ("decisions.html", pages2.decisions),
-    ("demonstration.html", pages2.demonstration),
-    ("transparency.html", pages2.transparency),
-    ("commercial.html", pages3.commercial),
-    ("partners.html", pages3.partners),
-    ("participate.html", pages3.participate),
-    ("documentation.html", pages3.documentation),
-    ("design.html", pages3.design),
-    ("releases.html", pages3.releases),
-    ("de/index.html", pages3.german),
-    ("404.html", pages3.not_found),
+    ("decisions.html", architecture_pages.decisions),
+    ("demonstration.html", architecture_pages.demonstration),
+    ("transparency.html", architecture_pages.transparency),
+    ("commercial.html", project_pages.commercial),
+    ("partners.html", project_pages.partners),
+    ("participate.html", project_pages.participate),
+    ("documentation.html", project_pages.documentation),
+    ("design.html", project_pages.design),
+    ("releases.html", project_pages.releases),
+    ("de/index.html", project_pages.german),
+    ("404.html", project_pages.not_found),
 ]
 
 DOWNLOADS = [
@@ -127,7 +127,7 @@ def build(output: Path) -> dict:
         for index, row in enumerate(site.requirements)
     }
     page_count = len(main) + 1 + len(detail)
-    main["qa.html"] = pages3.qa(site, page_count)
+    main["qa.html"] = project_pages.qa(site, page_count)
 
     for path, html in main.items():
         _write(output, path, html)

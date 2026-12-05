@@ -14,7 +14,7 @@ from .layout import (
     status_tags,
     table,
 )
-from .pages2 import _chapters
+from .architecture_pages import _chapters
 
 
 def commercial(site: Site) -> str:
@@ -185,7 +185,7 @@ def participate(site: Site) -> str:
 <div class="grid cols-2">
   <div class="card"><h3>Review a requirement</h3><p>Test the wording, acceptance criterion, applicability and verification method against a real workflow. Record the configuration and the unresolved question.</p></div>
   <div class="card"><h3>Propose a change</h3><p>Discuss the change before editing the signed register. Record impact, the owner decision and a new immutable baseline if approved.</p></div>
-  <div class="card"><h3>Design verification</h3><p>Contribute fixtures, independent oracles and negative cases. Keep simulated, HIL and physical evidence distinct.</p></div>
+  <div class="card"><h3>Design verification</h3><p>Contribute fixtures, independently derived expected results and negative cases. Keep simulated, HIL and physical evidence distinct.</p></div>
   <div class="card"><h3>Review the architecture</h3><p>Challenge allocations, interfaces, timing budgets, safety/security boundaries and the rejected alternatives.</p></div>
   <div class="card"><h3>Improve access</h3><p>Accessibility, translation and beginner explanations are engineering work. German is the priority secondary language.</p></div>
   <div class="card"><h3>Scope a pilot</h3><p>Agree a bounded task, owner, budget, measured outcome and publication rule. A negative result is still evidence.</p></div>
@@ -514,7 +514,7 @@ def releases(site: Site) -> str:
     body = hero(
         eyebrow="Release",
         title="A signed requirements baseline—not a product release.",
-        lead="The requirements release binds the controlled register and publications to an approved decision. Implementation, verification and acceptance remain separate and unexecuted.",
+        lead="The requirements release binds the controlled register and publications to an approved decision. Candidate implementation and development tests remain separate from product acceptance.",
         tags=status_tags(site),
         actions=f'<a class="btn primary" href="{REPO}/releases/tag/{TAG}" rel="external noopener">Open the signed release</a><a class="btn ghost" href="#approval">Approval record</a>',
         visual="",

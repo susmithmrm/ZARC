@@ -9,7 +9,7 @@ from .data import REPO, SITE, TAG, Site, Source
 
 
 NAV = [
-    ("start.html", "Start", "start"),
+    ("start.html", "Getting Started", "start"),
     ("industry.html", "Industry", "industry"),
     ("ecosystem.html", "Ecosystem", "ecosystem"),
     ("requirements.html", "Requirements", "requirements"),
@@ -18,7 +18,7 @@ NAV = [
     ("prototype.html", "Prototype", "prototype"),
     ("transparency.html", "Transparency", "transparency"),
     ("partners.html", "Partners", "partners"),
-    ("documentation.html", "Library", "library"),
+    ("documentation.html", "Documentation", "library"),
 ]
 
 NAV_DE = {
@@ -62,7 +62,7 @@ def status_tags(site: Site) -> str:
     return (
         f'<span class="status-chip status-approved">Requirements {e(decision["status"].title())}</span>'
         '<span class="status-chip status-draft">Architecture DRAFT</span>'
-        '<span class="status-chip status-notrun">Implementation NOT STARTED</span>'
+        '<span class="status-chip status-notrun">Candidate implementation</span>'
         '<span class="status-chip status-notrun">Acceptance NOT RUN</span>'
     )
 
@@ -173,7 +173,7 @@ def _footer(lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">A vendor-neutral way to exchange engineering evidence while keeping existing tools.</p>
-      <p class="tiny muted">Requirements approved (internal baseline) · Architecture draft · Implementation not started · Acceptance not run.</p>
+      <p class="tiny muted">Requirements approved (internal baseline) · Architecture draft · Candidate implementation · Acceptance not run.</p>
     </div>
     <div><p class="footer-title">Inspect</p><a href="{root}requirements.html">Requirements</a><a href="{root}architecture.html">Architecture</a><a href="{root}transparency.html">Transparency</a><a href="{root}qa.html">Site QA</a></div>
     <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Signed release</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>
