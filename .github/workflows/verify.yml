@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p build/coverage
           python -m coverage run --data-file=build/coverage/.coverage -m unittest discover -s tests -t . -v
-          python -m coverage report --data-file=build/coverage/.coverage
+          python -m coverage report --data-file=build/coverage/.coverage --fail-under=75
           python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
           git rev-parse HEAD > build/coverage/commit.txt
       - uses: actions/upload-artifact@v4
@@ -36,8 +36,8 @@ jobs:
         with:
           name: python-unit-coverage
           path: build/coverage/
-      - name: Verify documented source checkout command
-        run: test "$(python -m engineering.local_exchange --version)" = "0.1.0"
+      - name: Verify documented source checkout commands
+        run: python tools/verify_development_commands.py
       - run: python tools/check_terminology.py --enforce
       - run: python tools/verify_publications.py
       - run: python tools/build_requirements_site.py --output build/requirements-site
