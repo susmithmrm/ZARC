@@ -212,6 +212,43 @@ for r in rules:
     except ValueError:
         err(f"rule {r['Rule_ID']}: non-integer priority")
 
+
+# Cross-register checks: primary allocation must be a declared component
+# capability; a provider must actually declare the interface it provides.
+def refs(value):
+    return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
+
+component_by_id = {r["Component_ID"]: r for r in comps}
+for r in caps:
+    for cid in refs(r["Components"]):
+        if cid in component_by_id and r["Capability_ID"] not in refs(component_by_id[cid]["Capability_IDs"]):
+            err(f"capability {r['Capability_ID']}: {cid} missing reciprocal declaration")
+for r in ints:
+    for cid in refs(r["Provider"]):
+        if cid not in component_by_id:
+            err(f"interface {r['Interface_ID']}: unknown provider {cid}")
+        elif r["Interface_ID"] not in refs(component_by_id[cid]["Interface_IDs"]):
+            err(f"interface {r['Interface_ID']}: provider {cid} does not declare interface")
+    for cid in refs(r["Consumer"]):
+        if re.fullmatch(r"CMP-\\d{3}", cid) and cid not in component_by_id:
+            err(f"interface {r['Interface_ID']}: unknown consumer {cid}")
+for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
+    for r in rows:
+        cid = r["Component_ID"].strip()
+        if cid in component_by_id:
+            if r["Capability_ID"] not in refs(component_by_id[cid]["Capability_IDs"]):
+                err(f"{r[key]}: {cid} does not declare {r['Capability_ID']}")
+            if r["Subsystem"] != component_by_id[cid]["Subsystem"]:
+                err(f"{r[key]}: component subsystem mismatch")
+        elif cid not in ("", "-") or r["Disposition"] == "COMPONENT":
+            err(f"{r[key]}: missing or invalid primary component")
+        if not refs(r["Interface_IDs"]) <= int_set:
+            err(f"{r[key]}: invalid interface reference")
+        if not refs(r["ADR_IDs"]) <= adr_ids:
+            err(f"{r[key]}: invalid ADR reference")
+        if r["Disposition"] not in allowed_disp or not r["Verification_Strategy"].strip() or not r["Evidence_Plan"].strip():
+            err(f"{r[key]}: incomplete disposition or evidence plan")
+
 # ---------- E. views ----------
 views = sorted((ARCH / "views").glob("VIEW-*.mmd"))
 svgs = sorted((ARCH / "views").glob("VIEW-*.svg"))
