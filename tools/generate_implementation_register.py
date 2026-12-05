@@ -47,6 +47,34 @@ def make(root):
                          "design":"simulation/vehicle/README.md",
                          "test_reference":"Run A/B Native Four Node Scenario",
                          "scope":"scenario context only; not full requirement evidence"}
+    # Explicit reviewed candidate links to additional implemented functions.
+    # A linked test is a test reference, not an execution or acceptance claim.
+    extra_path = Path("docs/design/engineering-services/candidate-implementation-links.json")
+    extra = json.loads((root / extra_path).read_text(encoding="utf-8"))
+    if extra["schema"] != 1:
+        raise ValueError("unknown candidate link format")
+    seen = set()
+    for link in extra["links"]:
+        rid = link["requirement_id"]
+        if rid not in known or rid in seen:
+            raise ValueError("unknown or duplicate candidate link: " + rid)
+        seen.add(rid)
+        for key in ("design", "workflow", "scope"):
+            if not isinstance(link[key], str) or not link[key].strip():
+                raise ValueError("incomplete candidate link: " + rid)
+        for key in ("source_paths", "test_paths"):
+            if not isinstance(link[key], list) or not link[key] or len(set(link[key])) != len(link[key]):
+                raise ValueError("missing or duplicate candidate paths: " + rid)
+        for rel in [link["design"], link["workflow"], *link["source_paths"], *link["test_paths"]]:
+            if rel not in tracked or not (root / rel).is_file():
+                raise ValueError("candidate path not tracked: " + rel)
+        if rid not in candidates:
+            candidates[rid] = {"paths": link["source_paths"], "design": link["design"],
+                               "test_reference": "; ".join(link["test_paths"]),
+                               "scope": link["scope"]}
+        else:
+            candidates[rid]["paths"] = sorted(set(candidates[rid]["paths"] + link["source_paths"]))
+        candidates[rid]["additional_links"] = link
     rows=[]
     for item in source["requirements_and_clauses"]:
         key=item["id"];s=item["source"];a=item["allocation"]
@@ -87,6 +115,7 @@ def make(root):
             "rows":rows,"component_worklists":component_work,"interface_worklists":icds,
             "limitations":["candidate links are not a semantic review or a passed requirement",
               "unassessed means no reviewed link, not proof of absent implementation",
+              "candidate source/test links describe partial implementation, not test execution or full acceptance",
               "clause assessment is independent of its parent",
               "review and actual evidence must be recorded by accountable reviewers"]}
 
