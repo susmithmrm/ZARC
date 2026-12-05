@@ -21,7 +21,7 @@ Status: draft. Licence facts checked 2026-12-04 where marked.
 | DEP-006 | Renode | Tooling/test (virtual execution provider) | MIT per repo LICENSE; GitHub metadata reports NOASSERTION | Attribution; read licence file, not badge | None material for MIT use | Verified | Verification lead |
 | DEP-007 | QEMU | Tooling/test | GPL-2.0 | Copyleft for QEMU itself; not linked into image | Distribution of modified QEMU triggers source obligations | Cited | Verification lead |
 | DEP-008 | CARLA | Tooling/test (scenario simulation) | MIT simulator; Unreal Engine under Epic terms | UE licence terms apply to engine and assets | Commercial use of UE requires review; not for safety evidence | Verified (repo) + Assumption (UE terms) | Verification lead |
-| DEP-009 | COVESA VSS | Interop/schema | Apache-2.0 | Attribution | None material | Cited | Data lead |
+| DEP-009 | COVESA VSS 5.0 | Interop/schema | MPL-2.0 (pinned repository LICENSE) | Review covered files, notices and source obligations for distribution of covered material | No blanket redistribution approval; generated catalog and tooling must be reviewed separately | Upstream licence verified; distribution review open | Data lead |
 | DEP-010 | SOME/IP specification | Interop | Open specification (COVESA) | Conformance to spec; no code obligation | None material | Cited | Network lead |
 | DEP-011 | MQTT (OASIS) / Eclipse Paho | Interop / optional runtime | OASIS spec; Paho EPL-2.0 | EPL reciprocity for Paho modifications; separate distribution | Keep off-board only to avoid EPL in image | Cited | Network lead |
 | DEP-012 | DDS (OMG) + implementation | Interop / optional runtime | Spec free; implementation licences vary (e.g. Apache-2.0, EPL) | Per implementation | Choose per deployment; record in manifest | Cited | Network lead |
@@ -39,11 +39,13 @@ Status: draft. Licence facts checked 2026-12-04 where marked.
 | DEP-024 | Python standard library + verifier scripts | Tooling | PSF-2.0 | Notice | None material | Cited | Tooling owner |
 | DEP-025 | Node.js / npm | Tooling | MIT-style | Notice | None material | Cited | Tooling owner |
 
+| DEP-026 | OpenSSL 3.0.13 | Host tooling/test (candidate signature provider, PR 332) | Apache-2.0 upstream | Review exact distribution package, notices, provider modules and maintenance | No mandatory production crypto provider selected | Upstream licence verified; distro component review open | Security lead |
+
 ## 3. Copyleft boundary rule
 
-GPL, LGPL and EPL dependencies are permitted only where their obligations are contained:
+GPL, LGPL, EPL and MPL dependencies are permitted only where their exact obligations are identified and satisfied; the approved distribution model, not process separation alone, determines the analysis:
 
-- Tooling-only use does not reach the controller image.
+- Tooling-only use is not itself linkage into the controller image. Inspect generated or embedded material, runtime libraries and distributed tool bundles separately.
 - HPC guest use is separated from the MCU core.
 - Any runtime copyleft component must be named in the deployment manifest and reviewed before a support claim (ZARC-PRF-003).
 
@@ -59,3 +61,15 @@ GPL, LGPL and EPL dependencies are permitted only where their obligations are co
 - Epic/Unreal terms for CARLA in commercial scenarios (DEP-008).
 - Vendor NPU runtime redistribution terms per silicon vendor (DEP-022).
 - Membership cost model for ASAM/AUTOSAR access (DEP-014/015) as input to ARC-026.
+
+
+## 6. Pinned upstream checks — 2026-12-05
+
+Checked actual repository licence texts: [Zephyr 4.2.0](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/LICENSE) Apache-2.0; [Renode 1.17.1](https://github.com/renode/renode/blob/v1.17.1/LICENSE) MIT (explicitly notes libraries under separate licences); [SIL Kit 5.0.8](https://github.com/vectorgrp/sil-kit/blob/v5.0.8/LICENSE) MIT; [COVESA VSS 5.0](https://github.com/COVESA/vehicle_signal_specification/blob/v5.0/LICENSE) MPL-2.0, correcting the previous mistaken Apache-2.0 entry. Candidate signature test [47457278376](https://github.com/zarc-labs/ZARC/actions/runs/47457278376) reported OpenSSL 3.0.13; its [upstream licence](https://github.com/openssl/openssl/blob/openssl-3.0.13/LICENSE.txt) is Apache-2.0. These are upstream licence checks, not a component-by-component distribution audit or legal opinion.
+
+Before admitting a stable profile, resolve exact SDK/runtime library inventory,
+Renode and SIL Kit bundled dependencies, VSS export/tooling obligations,
+OpenSSL distribution patches and update/security maintenance. CARLA/Unreal and
+vendor NPU terms remain unresolved; none becomes mandatory for the reference
+core merely because listed as an option. No third-party code redistribution
+or commercial terms are approved by this note.

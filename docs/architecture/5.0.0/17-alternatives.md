@@ -18,7 +18,7 @@ QNX or equivalent hypervisor as the primary composition boundary; each function 
 
 ## 2. Decision gates
 
-These are pass/fail. Failing any gate eliminates an alternative regardless of weighted score, because the gate restates a frozen requirement.
+These are design-screening judgments, not executed conformance verdicts. A failing gate eliminates an alternative regardless of weighted score; partial or unverified capability requires a documented mitigation. The table compares the stated mandatory base configurations, not every possible product using those technologies.
 
 | Gate | Requirement | ALT-A | ALT-B | ALT-C | ALT-D |
 | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ These are pass/fail. Failing any gate eliminates an alternative regardless of we
 | G7 Host presence never gates real-time core | ZARC-HOST-007, ZARC-SYS-001 | Pass | Pass | Fail: host carries core functions | Pass |
 | G8 Update recovery with approved paths only | ZARC-TEC-004, ZARC-ASR-017 | Pass | Partial | Partial | Partial |
 
-ALT-C and ALT-D are eliminated by G1/G4/G7. ALT-B is not eliminated outright but fails G4 and is weak on G2/G3; it remains an interop target, not the base.
+ALT-C and ALT-D are eliminated by G1/G4/G7. ALT-B is eliminated as the mandatory base by G4 and is weak on G2/G3; it remains an interop target, not the base.
 
 ## 3. Requirement-derived criteria and weights
 
@@ -63,7 +63,7 @@ Weighted totals (sum of weight x score, maximum 84):
 
 ## 4. Decision
 
-ALT-A is selected. The decisive factors are the gates, not the totals: only ALT-A satisfies all eight gates simultaneously. ALT-B remains the reference for interoperability semantics (RTE, diagnostic descriptions); ALT-C remains the reference for host-side cloud-native integration; ALT-D remains the reference for isolation mechanisms in HPC deployments. None of them is prohibited as a *provider* behind admitted boundaries (ZARC-TEC-010).
+ALT-A is selected. The decisive factors are the gates, not the totals: ALT-A is the only candidate rated Pass on all eight design-screening gates. Actual conformance to those gates remains subject to verification. ALT-B remains the reference for interoperability semantics (RTE, diagnostic descriptions); ALT-C remains the reference for host-side cloud-native integration; ALT-D remains the reference for isolation mechanisms in HPC deployments. None of them is prohibited as a *provider* behind admitted boundaries (ZARC-TEC-010).
 
 ## 5. Sensitivity
 

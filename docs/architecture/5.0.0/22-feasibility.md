@@ -4,7 +4,7 @@ Status: draft. Evidence date: 2026-12-04.
 
 ## 1. Scope
 
-This chapter assesses whether the architecture can be realised, and records the limited, isolated experiments permitted in this phase. No production implementation has begun. "Demonstrated" below means an experiment ran in this repository; "assessed" means an argument without execution; "not tested" means no evidence exists.
+This chapter assesses whether the architecture can be realised, and records the limited, isolated experiments permitted in this phase. The original feasibility assessment was prepared before development experiments. The addendum below distinguishes subsequent candidate execution from production acceptance. "Demonstrated" below means an experiment ran in this repository; "assessed" means an argument without execution; "not tested" means no evidence exists.
 
 ## 2. Experiment log
 
@@ -50,3 +50,21 @@ None of these has been observed; none has been excluded by measurement either. T
 ## 6. Phase boundary
 
 This assessment authorises no implementation. The next permitted step after architecture approval is a bounded lab experiment on one reference board covering FE-004 (boot and deadline measurement), FE-005 (contract round-trip and codec cost), FE-006 (evidence record and verifier), each with recorded configuration and raw observations.
+
+## 7. Development feasibility addendum — 2026-12-05
+
+The following CI results were checked directly. Each is scoped to the executed revision; successful results are not a physical or independent acceptance decision. Runs on unmerged branches are explicitly development candidates.
+
+| Experiment | Executed result | Boundary |
+| --- | --- | --- |
+| Renode peripheral matrix | [47452609513](https://github.com/zarc-labs/ZARC/actions/runs/47452609513): 16/16 jobs successful; merged via PR 323 | SIL models, not electrical or physical timing evidence |
+| Four-node vehicle baseline, revision and offline exchange | [47454509592](https://github.com/zarc-labs/ZARC/actions/runs/47454509592): four jobs successful; merged via PR 325 | Native SIL and synthetic H0 envelope; no independent recipient |
+| Portable QEMU, SIL Kit grants and VSS mapping | [47454509601](https://github.com/zarc-labs/ZARC/actions/runs/47454509601): three jobs successful; merged via PR 325 | Shared logical functions, coordinated time and one simulated command projection |
+| Native typed core | [47455655554](https://github.com/zarc-labs/ZARC/actions/runs/47455655554): host and H743ZI SIL successful; PR 326 | Fixed candidate codec, logical resource ownership; not approved ICD or full lifecycle |
+| Control plane | [47455884209](https://github.com/zarc-labs/ZARC/actions/runs/47455884209): four host jobs successful; PR 327 | Composition, planning, policy and recovery models; not production control |
+| Native CAN FD request/response | [47456699601](https://github.com/zarc-labs/ZARC/actions/runs/47456699601): binding job successful; PR 330 | Isolated eight-case fixture; fixture principal, not authenticated production identity |
+| Cross-provider clock | [47457356697](https://github.com/zarc-labs/ZARC/actions/runs/47457356697): clock job successful; PR 329 | Bounded virtual time-only experiment, not synchronized data exchange |
+| Four-ECU telemetry | [47456917805](https://github.com/zarc-labs/ZARC/actions/runs/47456917805): four jobs successful; PR 331 | Read-only native UART/SSE observation, not physical state |
+| Detached signature and update admission | [47457278376](https://github.com/zarc-labs/ZARC/actions/runs/47457278376): signature job successful; PR 332 | Ephemeral keys, candidate state model, no production PKI or flash recovery |
+
+The original physical FE-004..006 gate is not closed by these experiments. Physical G1 workload, 24-hour observations, exact UART ingress/response instrumentation, system-wide headroom, second-silicon portability, safety/security qualification and H1 recipient acceptance remain outstanding.
