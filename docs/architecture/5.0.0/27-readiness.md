@@ -15,7 +15,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Views | Ready | 24 sources and SVGs rendered 2026-12-05 |
 | NFR allocation | Ready | NFR-001..NFR-027; values fixed only where SRS fixes them |
 | Safety/security concepts | Ready as concepts | No certification, assessment or acceptance claimed |
-| Technology evaluation | Ready with open licence items | DEP-003/008/022/026 open |
+| Technology evaluation | Ready with open licence items | DEP-003/008/022/026/027 open |
 | External alignment | Recorded, not conformance | ARC-029 and ARC-030; no certification or validated profile claim |
 | Alternatives | Ready | Gate-driven decision recorded |
 | Feasibility | Partially demonstrated | FE-001..FE-003 and subsequent development SIL experiments; physical FE-004..FE-006 not run |
