@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+*** Test Cases ***
+Native Portable Core Executes Bounded Conformance Fixtures
+    Execute Command    mach create "core"
+    Execute Command    machine LoadPlatformDescription @${CURDIR}/nucleo_h743zi.repl
+    Execute Command    sysbus LoadELF @${CURDIR}/../../build/native-core/zephyr/zephyr.elf
+    Create Terminal Tester    sysbus.usart3
+    Wait For Line On Uart    ZARC-CORE PASS    timeout=30
+    Wait For Line On Uart    ZARC-CORE EXIT 0    timeout=10
