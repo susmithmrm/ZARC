@@ -12,8 +12,7 @@ Status: Draft.
 | Operating systems | Candidate Windows, Linux or macOS; Ubuntu CI feasibility evidence on PR #316; supported-host qualification remains open |
 | Network | not required; external network isolation required for qualification |
 
-No package manager, virtual environment or lock file is required. `pip install` is not
-part of the workflow.
+No package manager, virtual environment or lock file is required for the checkout-based workflow. Standalone wheel installation is not supported: schemas, demonstration fixtures and requirements data currently live in the repository. Run from the repository root using the source path shown below. The package metadata and H0 CLI use candidate software version 0.1.0; requirements version 5.0.0 is a separate document identity.
 
 ## 2. Repository layout used by H0
 
@@ -21,19 +20,33 @@ part of the workflow.
 | --- | --- |
 | `src/engineering/local_exchange/` | prototype engines and CLI |
 | `interfaces/schemas/local-engineering/` | versioned JSON schemas and `registry.json` |
-| `tests/fixtures/local-engineering/` | synthetic workspace, cases, independent oracle |
+| `tests/fixtures/local-engineering/` | synthetic workspace, cases, same-author expected inventory |
 | `tests/local_exchange/` | unit and integration tests |
 | `docs/design/local-engineering/` | DD-001..DD-010 |
 | `docs/verification/local-engineering/` | verification procedure and status |
 | `build/h0/` | generated evidence (git-ignored) |
 
 Directories are created only when they hold work. No empty placeholder directories are
-committed. The prototype does not import or modify `site/`, `docs/` or `tools/`.
+committed. The prototype does not import or modify `website/`, `docs/` or `tools/`.
 
 ## 3. Commands
 
+Set the source path from the repository root. In a POSIX shell:
+
 ```sh
-# full test suite
+export PYTHONPATH="$PWD/src:$PWD"
+```
+
+In PowerShell:
+
+```powershell
+$env:PYTHONPATH = "$PWD/src;$PWD"
+```
+
+Then use the following commands in either shell:
+
+```sh
+# H0 test suite
 python -m unittest discover -s tests/local_exchange -t . -v
 
 # single module
@@ -57,9 +70,9 @@ python -m engineering.local_exchange verify-package --package build/h0/package
 
 ## 4. Continuous integration
 
-The proposed workflow `.github/workflows/verify-local-engineering.yml` (implemented on PR #316, not this design-only tree) runs on pull requests that touch
+The integrated workflow `.github/workflows/verify-local-engineering.yml` runs on pull requests that touch
 `src/engineering/**`, `interfaces/schemas/**`, `tests/fixtures/**`, `tests/**`, `docs/design/**`,
-`verification/**` or the workflow itself, and on manual dispatch.
+`docs/verification/**` or the workflow itself, and on manual dispatch.
 
 Steps:
 
@@ -91,7 +104,7 @@ credentials persist on checkout.
 
 Repository code and documentation are MIT. H0 adds no third-party code. `REUSE.toml`
 is extended with aggregate annotations for `docs/design/**`, `src/engineering/**`, `interfaces/schemas/**`,
-`tests/fixtures/**`, `tests/**` and `verification/**` so every file has an SPDX expression.
+`tests/fixtures/**`, `tests/**` and `docs/verification/**` so every file has an SPDX expression.
 
 The exchange package records `dependencies: "Python standard library only; no hosted
 account or network service."` in its exit record.

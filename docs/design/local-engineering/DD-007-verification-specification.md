@@ -1,6 +1,6 @@
 # DD-007 — H0 verification specification
 
-Status: Draft. Execution status on this design-only branch: NOT RUN. Synthetic feasibility results are recorded separately on dependent PR #316; requirement acceptance **NOT RUN**.
+Status: Draft. Synthetic development verification has run on integrated source; historical PR #316 results and exact-revision results remain separately identified; requirement acceptance **NOT RUN**.
 
 ## 1. Scope and evidence class
 
@@ -90,7 +90,7 @@ reference recorded in the audit; `value_disclosed` false.
 
 ## 5. Requirement-level verification
 
-Each row of DD-006 names at least one automated test or scenario. The dependent prototype PR reports 58 tests. The planned test modules are:
+Each row of DD-006 names at least one automated test or scenario. The original prototype PR reported 58 tests. The implemented test modules are:
 
 | Test module | Focus |
 | --- | --- |

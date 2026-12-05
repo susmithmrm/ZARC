@@ -43,9 +43,9 @@ def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
         ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
-        ["Architecture 5.0.0", badge("DRAFT", "draft"), "23 capabilities, 30 components, 28 interfaces, 24 views, 20 ADRs", "Under review. Merge is not approval."],
+        ["Architecture 5.0.0", badge("DRAFT", "draft"), f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("CANDIDATE", "draft"), "Host prototype, native runtime and virtual ECU tests", "No production release, physical validation or product acceptance."],
-        ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "Every register row is NOT RUN", "Plans are not results. No test evidence has been accepted."],
+        ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "All acceptance records are NOT RUN", "Plans are not results. No test evidence has been accepted."],
         ["Independent acceptance", badge("NOT RUN", "notrun"), "No verdict exists", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
     ]
@@ -167,7 +167,7 @@ def architecture(site: Site) -> str:
     return page(
         site,
         title="Architecture",
-        description="The draft ZARC 5.0.0 architecture: 24 views, 23 capabilities, 30 components, 28 interfaces, timing budgets, ADRs and machine-readable traceability. Draft, not approved.",
+        description="The draft ZARC 5.0.0 architecture: " + f"{site.counts['capabilities']} capabilities, {site.counts['components']} components, {site.counts['interfaces']} interfaces, {site.counts['views']} views, {site.counts['adrs']} ADRs" + ", timing budgets and machine-readable traceability. Draft, not approved.",
         path="architecture.html",
         body=body,
         nav="architecture",
@@ -278,7 +278,7 @@ def demonstration(site: Site) -> str:
   <div class="card"><h3>Advisory AI</h3><p>An AI proposal is logged and checked by a deterministic policy gate. It cannot act on a physical resource or accept evidence.</p><p class="tiny muted">Conceptual · <a href="transparency.html#ai">AI policy</a></p></div>
 </div>""",
         anchor="scenarios",
-        kicker="Not implemented",
+        kicker="Target scenarios; partial candidate demonstrations",
     )
     body += section(
         "What a real H0 acceptance run would require",
@@ -292,7 +292,7 @@ def demonstration(site: Site) -> str:
         """
 <div class="grid cols-3">
   <div class="card"><h3>No live telemetry</h3><p>The site does not stream, simulate or imply a running system.</p></div>
-  <div class="card"><h3>No test result</h3><p>Acceptance cases are plans. A plan is not a verdict.</p></div>
+  <div class="card"><h3>No acceptance verdict</h3><p>Scoped development tests exist separately; acceptance cases are plans, not independent verdicts.</p></div>
   <div class="card"><h3>No hardware claim</h3><p>No board, bus, ECU or lab configuration is admitted.</p></div>
 </div>""",
         anchor="absent",
@@ -394,7 +394,7 @@ python tools/verify_site.py build/requirements-site"""
 <div class="grid cols-2">
   <div><p>The repository runs the requirements verifier, the traceability check, the architecture validator, the site build and the site verifier. The portal is deployed only from <span class="mono">main</span> after the deployment ref check.</p>
   <pre><code>{e(ci_commands)}</code></pre>
-  <p class="tiny muted">CI verifies documents, allocation and site structure. It does not verify product software.</p></div>
+  <p class="tiny muted">CI verifies documents, allocation and site structure; other workflows execute scoped candidate software and simulation tests. None establishes product acceptance.</p></div>
   <div class="card"><h3>Workflow links</h3>
     <p><a href="{REPO}/actions/workflows/verify.yml" rel="external noopener">Verify requirements</a></p>
     <p><a href="{REPO}/actions/workflows/verify-architecture.yml" rel="external noopener">Verify architecture</a></p>
@@ -409,8 +409,8 @@ python tools/verify_site.py build/requirements-site"""
         "Known limitations",
         """
 <ul class="crosslist">
-  <li>No application source, runtime, hardware admission or lab configuration</li>
-  <li>No executed verification, correlation campaign or conformance result</li>
+  <li>Candidate application source and runtime exist; no approved physical hardware or laboratory configuration</li>
+  <li>Scoped development verification has run; no physical correlation campaign or independent product acceptance</li>
   <li>No independent human review of the architecture package</li>
   <li>No accepted profile, deployment, portfolio outcome or formal recognition</li>
   <li>No confirmed sponsor, partner, pilot, customer or production user</li>

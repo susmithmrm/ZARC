@@ -41,8 +41,8 @@
   },
   "verification": {
     "command": "python docs/verify_requirements_5.py",
-    "result": "PENDING",
-    "result_summary": "Active terminology revision requires verification; product acceptance NOT RUN."
+    "result": "PASS",
+    "result_summary": "Requirements integrity verified on the integrated terminology revision; approval PENDING and acceptance NOT RUN. See CI run 47520454998 at fa15a99d75411d4f70d7fd1866c48ac8d5a37931."
   },
   "constraints": [
     "Active requirements are the controlling draft for design review; approval is pending.",
