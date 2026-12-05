@@ -37,6 +37,7 @@ This package is the architecture for the frozen ZARC 5.0.0 requirements. It does
 | ARC-025 | Dependency and licensing register | [25-dependencies-licensing.md](25-dependencies-licensing.md) | Draft |
 | ARC-026 | Commercial feasibility and differentiation | [26-commercial.md](26-commercial.md) | Draft |
 | ARC-027 | Detailed-design readiness and review record | [27-readiness.md](27-readiness.md), [review-record.md](review-record.md) | Draft |
+| ARC-028 | Architecture finalization work package and status register | [28-architecture-finalization.md](28-architecture-finalization.md) | Draft |
 
 ## Reproduce the checks
 

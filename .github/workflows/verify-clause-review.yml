@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+name: Verify architecture clause review inventory
+on:
+  pull_request:
+    paths:
+      - 'docs/architecture/5.0.0/**'
+      - 'docs/requirements/5.0.0/**'
+      - 'tools/verify_clause_review.py'
+      - '.github/workflows/verify-clause-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clause-review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 tools/verify_clause_review.py

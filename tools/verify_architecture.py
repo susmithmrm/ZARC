@@ -212,6 +212,42 @@ for r in rules:
     except ValueError:
         err(f"rule {r['Rule_ID']}: non-integer priority")
 
+# Cross-register checks: primary allocation must be a declared component
+# capability; a provider must actually declare the interface it provides.
+def refs(value):
+    return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
+
+component_by_id = {r["Component_ID"]: r for r in comps}
+for r in caps:
+    for cid in refs(r["Components"]):
+        if cid in component_by_id and r["Capability_ID"] not in refs(component_by_id[cid]["Capability_IDs"]):
+            err(f"capability {r['Capability_ID']}: {cid} missing reciprocal declaration")
+for r in ints:
+    for cid in refs(r["Provider"]):
+        if cid not in component_by_id:
+            err(f"interface {r['Interface_ID']}: unknown provider {cid}")
+        elif r["Interface_ID"] not in refs(component_by_id[cid]["Interface_IDs"]):
+            err(f"interface {r['Interface_ID']}: provider {cid} does not declare interface")
+    for cid in refs(r["Consumer"]):
+        if re.fullmatch(r"CMP-\\d{3}", cid) and cid not in component_by_id:
+            err(f"interface {r['Interface_ID']}: unknown consumer {cid}")
+for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
+    for r in rows:
+        cid = r["Component_ID"].strip()
+        if cid in component_by_id:
+            if r["Capability_ID"] not in refs(component_by_id[cid]["Capability_IDs"]):
+                err(f"{r[key]}: {cid} does not declare {r['Capability_ID']}")
+            if r["Subsystem"] != component_by_id[cid]["Subsystem"]:
+                err(f"{r[key]}: component subsystem mismatch")
+        elif cid not in ("", "-") or r["Disposition"] == "COMPONENT":
+            err(f"{r[key]}: missing or invalid primary component")
+        if not refs(r["Interface_IDs"]) <= int_set:
+            err(f"{r[key]}: invalid interface reference")
+        if not refs(r["ADR_IDs"]) <= adr_ids:
+            err(f"{r[key]}: invalid ADR reference")
+        if r["Disposition"] not in allowed_disp or not r["Verification_Strategy"].strip() or not r["Evidence_Plan"].strip():
+            err(f"{r[key]}: incomplete disposition or evidence plan")
+
 # ---------- E. views ----------
 views = sorted((ARCH / "views").glob("VIEW-*.mmd"))
 svgs = sorted((ARCH / "views").glob("VIEW-*.svg"))
@@ -280,6 +316,37 @@ for doc in all_docs:
     text = read_text(doc)
     if re.search(r"\b(TODO|TBD|FIXME|lorem ipsum)\b", text, re.I):
         err(f"{doc.relative_to(ARCH)}: placeholder marker present")
+
+# ---------- H. finalization register ----------
+fin_path = ARCH / "28-architecture-finalization.md"
+if not fin_path.exists():
+    err("28-architecture-finalization.md: missing")
+else:
+    fin_text = read_text(fin_path)
+    allowed_states = {"MET", "PARTIAL", "NOT MET", "BLOCKED"}
+    af_rows = {}
+    for line in fin_text.splitlines():
+        if not re.match(r"\|\s*AF-\d{2}\s*\|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 7:
+            err(f"28-architecture-finalization.md: {cells[0]} row has {len(cells)} columns, expected 7")
+            continue
+        af_rows[cells[0]] = {"state": cells[5], "evidence": cells[3] + " " + cells[4]}
+    expected_af = {f"AF-{i:02d}" for i in range(1, 16)}
+    if set(af_rows) != expected_af:
+        err(f"28-architecture-finalization.md: expected AF-01..AF-15, found {sorted(af_rows)}")
+    for aid in sorted(af_rows):
+        row = af_rows[aid]
+        if row["state"] not in allowed_states:
+            err(f"28-architecture-finalization.md: {aid} has invalid state {row['state']!r}")
+        elif row["state"] == "MET" and not re.search(r"\]\(|`", row["evidence"]):
+            err(f"28-architecture-finalization.md: {aid} is MET without a link or reproduce command")
+    if "acceptance is not run" not in fin_text.lower():
+        err("28-architecture-finalization.md: must state that acceptance is NOT RUN")
+    if str(baseline.get("architecture_baseline", "")).startswith("5.0.0-draft"):
+        if af_rows.get("AF-15", {}).get("state") == "MET":
+            err("28-architecture-finalization.md: AF-15 cannot be MET while the architecture baseline is a draft")
 
 # ---------- summary ----------
 print(f"Checked {len(arc_docs)} chapters, {len(caps)} capabilities, {len(comps)} components, "
