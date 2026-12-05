@@ -13,7 +13,7 @@ system acceptance.
 
 | ID | Title | File | Status |
 | --- | --- | --- | --- |
-| DD-001 | Prototype scope and architecture | `DD-001-raw-prototype-scope.md` | Draft |
+| DD-001 | Prototype scope and architecture | `DD-001-prototype-scope.md` | Draft |
 | DD-002 | H0 detailed software design | `DD-002-detailed-software-design.md` | Draft |
 | DD-003 | Engineering contract and data model | `DD-003-engineering-contract.md` | Draft |
 | DD-004 | Applicable Interface Control Documents | `DD-004-interface-control-documents.md` | Draft |
@@ -85,5 +85,5 @@ These are scope-based dispositions, not a new gate assignment. The frozen clause
 
 These documents are versioned with the code they describe. On change, the affected
 document and `DD-006` allocation are updated in the same pull request. Documents do
-not override the frozen requirements or the architecture; where they conflict, the
-frozen requirement wins and the conflict is raised as a change request.
+not override the active requirements or the architecture; where they conflict, the
+active requirement wins and the conflict is raised as a change request.

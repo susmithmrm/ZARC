@@ -5,7 +5,7 @@ Decision owners: Programme Owner, Quality Owner.
 
 ## Context
 
-The ZARC 5.0.0 register is approved and frozen: 380 requirements, 46 scoped clauses, 54 stakeholder needs, with acceptance evidence NOT RUN. The architecture must allocate every requirement without rewriting it. A large part of the register is process, governance and portfolio scope, not software behaviour.
+The active ZARC 5.0.0 terminology revision is pending approval: 380 requirements, 46 scoped clauses, 54 stakeholder needs, with acceptance evidence NOT RUN. The architecture must allocate every requirement without rewriting it. A large part of the register is process, governance and portfolio scope, not software behaviour.
 
 ## Decision
 
@@ -22,7 +22,7 @@ The ZARC 5.0.0 register is approved and frozen: 380 requirements, 46 scoped clau
 
 ## Alternatives considered
 
-- Hand-written trace table: rejected because it drifts from the frozen register and cannot be regenerated.
+- Hand-written trace table: rejected because it drifts from the active register and cannot be regenerated.
 - Allocating only "architecture-relevant" requirements: rejected because it hides unallocated process and portfolio obligations.
 
 ## Requirements addressed

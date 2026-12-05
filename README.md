@@ -1,18 +1,18 @@
 # ZARC
 
-ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The signed release is the requirements baseline for the new implementation.
+ZARC 5.0.0 defines a vendor-neutral way for automotive suppliers and recipients to exchange engineering evidence using their existing tools. The active requirements terminology revision is pending approval; the previous signed release is a historical record.
 
 | Start here | Source |
 | --- | --- |
 | Read or search the requirements | [Engineering portal](https://zarc-labs.github.io/ZARC/) |
 | Inspect the controlled register and approval | [Requirements, clauses and trace](docs/requirements/5.0.0/README.md) |
 | Review the 5.0.0 system architecture (draft) | [Architecture package](docs/architecture/5.0.0/README.md) |
-| Download the signed release publications | [Requirements 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) |
+| Download the historical signed release publications | [Requirements 5.0.0 release](https://github.com/zarc-labs/ZARC/releases/tag/requirements-v5.0.0) |
 | Review implementation and design | [H0 engineering plan](docs/overview/development-plan.md) · [H0 detailed design](docs/design/local-engineering/README.md) · [Contributing](CONTRIBUTING.md) |
 | Run candidate virtual tests | [Renode verification](simulation/renode/README.md) |
 | Operate the public portal | [Website operations](docs/guides/website-guide.md) |
 
-This active tree contains the signed requirements, draft architecture, H0 synthetic host prototype and candidate Renode virtual verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
+This active tree contains the active requirements, draft architecture, H0 synthetic host prototype and candidate Renode virtual verification fixtures. Their integration into main is for development, not independent architecture approval, physical validation or requirement acceptance. Product acceptance remains `NOT RUN` and conformance C0. See the [integration status](docs/verification/integration-status.md).
 
 ## Engineering standards
 
@@ -23,7 +23,7 @@ All tracked content must follow the [terminology standard](docs/standards/termin
 Use a full Git checkout with the published tags, Python 3.10+, and OpenSSH. Install the local Python package with `python -m pip install -e .` before running the engineering workflows.
 
 ```sh
-python docs/verify_requirements_5.py --require-approved
+python docs/verify_requirements_5.py
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 python tools/check_terminology.py --enforce

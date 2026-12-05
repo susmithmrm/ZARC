@@ -2,7 +2,7 @@
 
 The repository owner requested integration into main before further development on 2026-12-05. This combines PRs #315 (H0 detailed design), #316 (H0 host prototype) and #320 (Renode feasibility), following the merge of #317 (clause evidence-planning correction). This is source integration only, superseding the earlier draft-branch merge hold for development purposes; it is not an independent review, baseline approval, or a release authorization.
 
-- Frozen SRS 5.0.0 remains unchanged.
+- Active SRS 5.0.0 remains unchanged.
 - Architecture 5.0.0-draft.1 remains a draft. Independent review issue #318 and H1 handoff issue #319 remain open.
 - H0 evidence is synthetic host only. Requirements acceptance NOT RUN; C0 remains unchanged.
 - Renode head 8e49ff5: GitHub reported successful native smoke, host tooling, GPIO, PWM, ADC, ADC voltage, classic CAN, peer CAN, CAN FD, peer CAN FD, flash, I2C, PWM duty, integrated telemetry and SIL Kit jobs. SPI and watchdog failed; Ethernet was in progress at the integration check. These are development results on the named head, not evidence for the combined commit or physical hardware.

@@ -60,7 +60,7 @@ def badge(text: str, kind: str = "neutral") -> str:
 def status_tags(site: Site) -> str:
     decision = site.approval["decision"]
     return (
-        f'<span class="status-chip status-approved">Requirements {e(decision["status"].title())}</span>'
+        f'<span class="status-chip status-{"approved" if decision["status"] == "APPROVED" else "draft"}">Requirements {e(decision["status"].title())}</span>'
         '<span class="status-chip status-draft">Architecture DRAFT</span>'
         '<span class="status-chip status-draft">Candidate implementation</span>'
         '<span class="status-chip status-notrun">Acceptance NOT RUN</span>'
@@ -156,7 +156,7 @@ def _footer(lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">Herstellerneutraler Austausch von Engineering-Nachweisen unter Beibehaltung der vorhandenen Werkzeuge.</p>
-      <p class="tiny muted">Anforderungen genehmigt (interne Baseline) · Architektur Entwurf · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
+      <p class="tiny muted">Anforderungen: Genehmigung ausstehend · Architektur Entwurf · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
     </div>
     <div><p class="footer-title">Prüfen</p><a href="{root}requirements.html">Anforderungen</a><a href="{root}architecture.html">Architektur</a><a href="{root}transparency.html">Transparenz</a></div>
     <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Signierte Version</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT-Lizenz</a></div>
@@ -173,7 +173,7 @@ def _footer(lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">A vendor-neutral way to exchange engineering evidence while keeping existing tools.</p>
-      <p class="tiny muted">Requirements approved (internal baseline) · Architecture draft · Candidate implementation · Acceptance not run.</p>
+      <p class="tiny muted">Requirements pending approval · Architecture draft · Candidate implementation · Acceptance not run.</p>
     </div>
     <div><p class="footer-title">Inspect</p><a href="{root}requirements.html">Requirements</a><a href="{root}architecture.html">Architecture</a><a href="{root}transparency.html">Transparency</a><a href="{root}qa.html">Site QA</a></div>
     <div><p class="footer-title">Project</p><a href="{REPO}" rel="external noopener">Repository</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Signed release</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT licence</a><a href="{root}participate.html">Contribute</a></div>

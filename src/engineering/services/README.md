@@ -18,4 +18,4 @@ cryptographic implementation. No actual target flashing or boot manager.
 Evidence records bind exact bytes to a trusted record digest, retain source
 result separately from integrity and acceptance. No authenticity or signature
 claim is made. Full signing, disclosure policy, physical authority, persisted
-recovery and independent decision handling remain open. No frozen SRS changes.
+recovery and independent decision handling remain open. No active SRS changes.

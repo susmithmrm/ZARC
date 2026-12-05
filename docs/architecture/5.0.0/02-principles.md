@@ -6,7 +6,7 @@ Deliverable: ARC-002. Status: draft for review.
 
 | ID | Principle | Rationale (requirement source) |
 | --- | --- | --- |
-| P-01 | The frozen SRS is the only normative requirement source; architecture allocates but never rewrites requirements. | ZARC-R3-GV-01..04; baseline approval record. |
+| P-01 | The active SRS is the only normative requirement source; architecture allocates but never rewrites requirements. | ZARC-R3-GV-01..04; baseline approval record. |
 | P-02 | Requirements are allocated explicitly - to a component, an engineering process, a controlled document or a portfolio outcome - with a recorded reason. Nothing is silently dropped. | ZARC-ENG-001, ZARC-ENG-002, ZARC-R3-GV-02. |
 | P-03 | The platform is a native Zephyr system; host, hypervisor, Linux and virtual environments are optional profiles behind the same service contracts. | ZARC-RT-001, ZARC-SYS-001, ZARC-SYS-002, ZARC-HOST-* (P). |
 | P-04 | Contracts are typed, versioned and vendor-neutral; transport is an interchangeable binding. | ZARC-CON-001..030, ZARC-STD-008, ZARC-TEC-002. |

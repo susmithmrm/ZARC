@@ -162,7 +162,10 @@ def generate_package(
         _artifact(package, "ART-VALIDATION", "artifacts/validation.json", "validation"),
         _artifact(package, "ART-TRACEABILITY", "artifacts/traceability.json", "traceability"),
         _artifact(package, "ART-IMPACT", "artifacts/impact.json", "impact"),
-        _artifact(package, "ART-SOURCE-EVIDENCE", "artifacts/source-evidence.json", "source_evidence"),
+        _artifact(
+            package, "ART-SOURCE-EVIDENCE",
+            "artifacts/source-evidence.json", "source_evidence",
+        ),
         _artifact(package, "ART-CHANGE-REQUEST", "artifacts/change-request.json", "change_request"),
         _artifact(package, "ART-CONFORMANCE", "artifacts/conformance.json", "conformance"),
     ]

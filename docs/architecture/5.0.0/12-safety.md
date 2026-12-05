@@ -53,7 +53,7 @@ Where AI contributes to a safety-related function, the system-level assurance ar
 
 ### 7.1 SOTIF analysis lens
 
-ISO 21448 (SOTIF) is used as an analysis lens for performance limitations and reasonably foreseeable misuse; it is not a ZARC requirement and does not create a compliance claim. For each safety-relevant AI or perception function, the product should record the intended operating domain, triggering conditions, known performance limits and the validation strategy. The architecture supplies the separation, policy gate and evidence path needed to support that analysis (ZARC-SAF-001, ZARC-ADOPT-069). Whether SOTIF work products are mandatory is not stated in the frozen SRS and is raised as CR-017.
+ISO 21448 (SOTIF) is used as an analysis lens for performance limitations and reasonably foreseeable misuse; it is not a ZARC requirement and does not create a compliance claim. For each safety-relevant AI or perception function, the product should record the intended operating domain, triggering conditions, known performance limits and the validation strategy. The architecture supplies the separation, policy gate and evidence path needed to support that analysis (ZARC-SAF-001, ZARC-ADOPT-069). Whether SOTIF work products are mandatory is not stated in the active SRS and is raised as CR-017.
 
 ## 8. Tool and process confidence
 

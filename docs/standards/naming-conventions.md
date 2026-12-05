@@ -19,7 +19,7 @@ Apply these rules to all tracked paths and content. Use established toolchain co
 | Web APIs | resource nouns, versioned when needed | /api/v1/vehicles |
 | Vehicle signals | established COVESA VSS names where applicable | Vehicle.Speed |
 
-Use standard filenames required by GitHub, Git, SPDX/REUSE, CMake, Zephyr and Python, including README.md, LICENSE, CMakeLists.txt, prj.conf and __init__.py. Preserve exact external protocol names and distinguish their semantics.
+Use standard filenames required by GitHub, Git, SPDX/REUSE, CMake, Zephyr and Python, including README.md, LICENSE, CMakeLists.txt, prj.conf and __init__.py. Preserve exact external protocol names and distinguish their semantics. The automated filename check permits root Git and project metadata names, README.md, CMakeLists.txt, the REUSE LICENSES directory and MIT.txt, version-number directories, Python package names, traceable ADR/DD/ICD/VIEW document IDs, H0/H1 test-case IDs in fixtures, and the Renode board-definition filename simulation/renode/nucleo_h743zi.repl. These formatting conventions do not exempt any file from content scanning.
 
 ## Repository layout
 

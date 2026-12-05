@@ -1,10 +1,10 @@
 # ARC-001 - Architecture context and scope
 
-Status: draft. Baseline: `requirements-v5.0.0` (APPROVED, acceptance NOT RUN), recorded commit `7b8192f`.
+Status: draft. Active revision: `requirements-v5.0.0-terminology-draft.1` (PENDING, acceptance NOT RUN), recorded commit `7b8192f`.
 
 ## 1. What is being architected
 
-The frozen SRS defines ZARC as a vendor-neutral engineering interoperability and evidence specification with a reference workflow and an embedded reference implementation (SRS §2.1). The architecture therefore covers two intertwined products:
+The active SRS defines ZARC as a vendor-neutral engineering interoperability and evidence specification with a reference workflow and an embedded reference implementation (SRS §2.1). The architecture therefore covers two intertwined products:
 
 1. **The specification product** - versioned rules, profiles, contract semantics, conformance assets, and the evidence model that lets two organisations exchange verifiable engineering evidence (scopes D, R).
 2. **The reference implementation product** - a native Zephyr-based runtime, its services, contracts, manifest, evidence harness and optional deployment profiles that demonstrate the specification under LAB (G1-G3) and selected P profiles (G4-G5).
@@ -29,7 +29,7 @@ Outside the architecture: native tools and licences, the recipient's right to di
 | PORT Portfolio outcome | 40 | Outcomes are programme claims supported by sampled configurations. |
 | R Formal recognition | 5 | Evidence must be portable to external assessment routes. |
 
-Counts are computed from the frozen register (`requirements.csv`), not from prose.
+Counts are computed from the active register (`requirements.csv`), not from prose.
 
 ## 4. Profile structure assumed by the architecture
 
@@ -68,7 +68,7 @@ Assumptions are reviewed in `27-readiness.md` and tracked in `23-risks.md`.
 
 ## 8. Out of scope for this phase
 
-Production source code, hardware selection for a specific vehicle programme, certification evidence, commercial contracts, and any change to the frozen SRS. Findings requiring SRS change are in `24-change-requests.md`.
+Production source code, hardware selection for a specific vehicle programme, certification evidence, commercial contracts, and any change to the active SRS. Findings requiring SRS change are in `24-change-requests.md`.
 
 Public SDV and AI-defined vehicle sources are non-normative and outside the requirements baseline. Their use is limited to the alignment assessment in ARC-029; no source text is adopted as a requirement and no third-party product claim is endorsed.
 

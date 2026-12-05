@@ -9,7 +9,7 @@ ZARC-PRF-001/002/003 require a versioned profile catalog, a buildable Core profi
 
 ## Decision
 
-- The specification site, catalog and conformance declaration are generated from the frozen register and profile metadata; no parallel hand-maintained copy exists.
+- The specification site, catalog and conformance declaration are generated from the active register and profile metadata; no parallel hand-maintained copy exists.
 - Profiles declare required/optional requirements, dependencies, gates and evidence.
 - The SDK pins toolchain, west/CMake workflows and offline caches; templates avoid core changes.
 - Normative text, schemas and non-normative material are explicitly separated, with errata rules.

@@ -1,6 +1,7 @@
-"""Publish the signed requirements and engineering portal as static HTML."""
+"""Publish the current requirements and engineering portal as static HTML."""
 
 import argparse
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -20,15 +21,13 @@ def _git(*args: str) -> str:
 
 def verify_baseline() -> None:
     subprocess.run(
-        [sys.executable, str(ROOT / "docs/verify_requirements_5.py"), "--require-approved"],
+        [sys.executable, str(ROOT / "docs/verify_requirements_5.py")],
         check=True,
     )
-    tag = _git("rev-parse", f"{TAG}^{{commit}}")
-    subprocess.run(
-        ["git", "diff", "--quiet", tag, "--", str(BASELINE.relative_to(ROOT))],
-        cwd=ROOT,
-        check=True,
-    )
+    decision = json.loads((BASELINE / "approval.json").read_text())["decision"]
+    if decision["status"] == "APPROVED":
+        tag = _git("rev-parse", f"{decision['baseline']}^{{commit}}")
+        subprocess.run(["git", "diff", "--quiet", tag, "--", str(BASELINE.relative_to(ROOT))], cwd=ROOT, check=True)
 
 
 def build(output: Path) -> None:
@@ -37,7 +36,7 @@ def build(output: Path) -> None:
     site = result["site"]
     counts = site.counts
     print(
-        f"Built {result['pages']} pages from {counts['requirements']} approved requirements "
+        f"Built {result['pages']} pages from {counts['requirements']} requirements "
         f"and {counts['clauses']} scoped clauses at {site.checkout[:12]}."
     )
 

@@ -21,7 +21,7 @@
       "path": "conformance.json",
       "role": "conformance",
       "schema": "zarc.conformance/1.0.0",
-      "sha256": "f0f4681f20afff05936216c4eb6fa942734ccd5ae9404d30b674d60c328fb67a"
+      "sha256": "217909389f7a3c2e9f1f6ed915b84641c7edae3452945d75b1f509dd07a20284"
     },
     {
       "path": "evidence.json",

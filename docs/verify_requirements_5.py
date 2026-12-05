@@ -17,7 +17,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = Path("docs/requirements/5.0.0")
-BASELINE = "requirements-v5.0.0"
+BASELINE = "requirements-v5.0.0-terminology-draft.1"
 LEGACY_COMMITS = {
     "requirements-v1.0.0": "f0ba658a7eab25bd46f705deddf9e4dcb538dbbd",
     "requirements-v1.1.0": "c0bd2c392af986df052a8f0bfbf2a965702c7801",
@@ -39,9 +39,9 @@ COLUMNS = {
         "Statement", "Acceptance", "Review", "Rationale",
     ),
 }
-ARTIFACTS = {"SRS-5.0.0.docx", "SRS-5.0.0.pdf"}
+ARTIFACTS = {"software-requirements.docx", "software-requirements.pdf"}
 FILES = {*COLUMNS, *ARTIFACTS, "README.md"}
-SCOPE = "Internal requirements-only baseline; implementation and acceptance remain NOT RUN."
+SCOPE = "Requirements-only terminology revision; product acceptance NOT RUN."
 COUNTS = {
     "requirements": 380, "clauses": 46, "needs": 54,
     "activation_conditions": 111, "scope_qualifiers": 20, "trace_rows": 380,
@@ -208,7 +208,7 @@ def validate(allowed_signers=None, require_approved=False):
             manifest["canonical_register"] == (DIR / "requirements.csv").as_posix() and
             manifest["approval_scope"] == SCOPE and manifest["counts"] == COUNTS and
             manifest["historical_baselines"] == LEGACY_COMMITS and
-            manifest["change_request"] == "https://github.com/zarc-labs/ZARC/issues/303",
+            manifest["change_request"] == "https://github.com/zarc-labs/ZARC/issues/345",
             "manifest identity, scope, provenance or counts")
     actual_blobs = {(DIR / name).as_posix(): git_blob((directory / name).read_bytes())
                     for name in sorted(FILES)}
@@ -231,6 +231,7 @@ def validate(allowed_signers=None, require_approved=False):
     require(set(need_ids) == {f"N{i:02}" for i in range(1, 55)}, "need IDs must be N01–N54")
     require(all((row["Kind"] == "activation") == row["Condition"].startswith("SELECTED:")
                 for row in vocab), "vocabulary kind")
+    approval_status = json.loads((directory / "approval.json").read_bytes())["decision"]["status"]
     for row in req:
         identifier = row["ID"]
         links = row["Stakeholder_needs"].split(";")
@@ -238,7 +239,7 @@ def validate(allowed_signers=None, require_approved=False):
                 set(links) <= need_ids.keys() and len(links) == len(set(links)), f"{identifier}: ID or needs")
         require(set(row["Applicability"].split(" / ")) <= vocabulary.keys(),
                 f"{identifier}: unknown applicability condition")
-        require(row["Status"] == "BASELINED" and row["Evidence"] == "NOT RUN" and
+        require(row["Status"] == ("DRAFT" if approval_status == "PENDING" else "BASELINED") and row["Evidence"] == "NOT RUN" and
                 "shall" in row["Requirement"].casefold(), f"{identifier}: baseline or normative field")
     for row in clauses:
         identifier = row["Clause_ID"]
@@ -266,7 +267,7 @@ def validate(allowed_signers=None, require_approved=False):
             comparison = "IDENTICAL" if old_ids[key][source_field] == req_ids[primary][source_field] else "REVISED"
             require(row[field] == comparison, f"{key}: stale {field.lower()} comparison")
 
-    doc_req, doc_clauses, doc_needs, doc_vocab, full_text = publication(directory / "SRS-5.0.0.docx")
+    doc_req, doc_clauses, doc_needs, doc_vocab, full_text = publication(directory / "software-requirements.docx")
     compare_fields = set(COLUMNS["requirements.csv"]) - {"Status", "Evidence"}
     require(doc_req == [{k: row[k] for k in compare_fields} for row in req],
             "DOCX requirement text or metadata differs from canonical register")

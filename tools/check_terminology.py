@@ -52,6 +52,37 @@ def normalized(text):
     return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
 
 
+# These are format conventions, not exemptions from content scanning.
+ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
+                   "LICENSE", "REUSE.toml", "README.md", "SECURITY.md"}
+TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt"}
+
+
+def valid_directory(root, rel):
+    name = Path(rel).name
+    if rel in {".github", "LICENSES"}:
+        return True
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", name):
+        return True
+    if re.fullmatch(r"[a-z][a-z0-9_]*", name) and (root / rel / "__init__.py").is_file():
+        return True
+    return re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) is not None
+
+
+def valid_filename(rel):
+    path = Path(rel)
+    name = path.name
+    if rel in ROOT_FILE_NAMES or rel in TOOLCHAIN_NAMES or name in {"README.md", "CMakeLists.txt"}:
+        return True
+    if path.suffix in {".py", ".c", ".cpp", ".h", ".hpp"}:
+        return re.fullmatch(r"[a-z0-9_]+", path.stem) is not None
+    if re.fullmatch(r"(?:ADR|DD|ICD|VIEW)-[A-Z0-9]+(?:-[a-z0-9]+)*\.(?:md|csv|json|mmd|svg)", name):
+        return True
+    if re.fullmatch(r"H[01]-[0-9]+\.json", name) and rel.startswith("tests/fixtures/"):
+        return True
+    return re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", name) is not None
+
+
 def scan(root):
     policy = json.loads((root / POLICY).read_text(encoding="utf-8"))
 
@@ -92,6 +123,14 @@ def scan(root):
         except (OSError, ValueError, UnicodeError, ET.ParseError,
                 subprocess.SubprocessError) as error:
             errors.append({"path": rel, "error": str(error)})
+    for rel in paths:
+        if not valid_filename(rel):
+            findings.append({"path": rel, "line": 0, "term": "filename convention",
+                             "preferred": "standard descriptive filename", "action": "avoid"})
+    for rel in directories:
+        if not valid_directory(root, rel):
+            findings.append({"path": rel, "line": 0, "term": "directory convention",
+                             "preferred": "standard descriptive directory", "action": "avoid"})
     for rel in paths + directories:
         if re.search(r"(?:^|/)pages\d+\.py$", rel):
             findings.append({"path": rel, "line": 0, "term": "numbered page module",
@@ -113,7 +152,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("build/terminology-audit.json"))
     parser.add_argument("--enforce", action="store_true",
-                        help="fail on avoid-classified terms as well as incomplete extraction")
+                        help="fail on naming violations, unresolved mapped terms, or incomplete extraction")
     args = parser.parse_args()
     report = scan(ROOT)
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -122,9 +161,9 @@ def main():
                      "scanned_files", "scanned_lines", "counts", "errors")}, indent=2))
     print("Semantic review is pending; automated scanning is not approval.")
     for finding in report["findings"]:
-        if finding["action"] == "avoid":
+        if finding["action"] in {"avoid", "review"}:
             print(f"{finding['path']}:{finding['line']}: {finding['term']} -> {finding['preferred']}")
-    return int(bool(report["errors"] or (args.enforce and report["counts"]["avoid"])))
+    return int(bool(report["errors"] or (args.enforce and (report["counts"]["avoid"] or report["counts"]["review"]))))
 
 
 if __name__ == "__main__":

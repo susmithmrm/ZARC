@@ -13,7 +13,7 @@ ZARC-VER-001/003/004/006/008/009/022 require traceable requirements, verifiable 
 - CMP-013 verifies bundles offline: schema, digests, signatures, provenance, configuration binding and replay preconditions. Its verdicts are `PASS`, `FAIL`, `INCONCLUSIVE` and `MISSING`; `INCONCLUSIVE`/`MISSING` cannot be treated as acceptance.
 - Result state (skipped, failed, unavailable, partial, passed) is stored separately from the recipient's acceptance decision.
 - Evidence reuse has an explicit contract (scope, validity, invalidation triggers). Simulation and physical evidence carry distinct environment tags.
-- NOT RUN remains the frozen register's evidence value until actual execution occurs.
+- NOT RUN remains the active register's evidence value until actual execution occurs.
 
 ## Consequences
 
