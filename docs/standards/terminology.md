@@ -1,6 +1,8 @@
 # Engineering terminology standard
 
-Applies to every tracked path and every line of repository content, including requirements, publications, diagrams, source, configuration, interfaces, tests, documentation, website sources and CI. The same rules apply to contributors and automated coding tools. Approval status is not a terminology exemption.
+Status: first migration increment. These rules govern new and changed content; the repository-wide semantic review and directory migration are incomplete. This standard does not confer approval or compliance.
+
+Applies to every tracked path and every line of repository content, including requirements, publications, diagrams, source, configuration, interfaces, tests, documentation, website sources and continuous integration (CI). The same rules apply to contributors and automated coding tools. Approval status is not a terminology exemption.
 
 ## Rules
 
@@ -26,6 +28,10 @@ Applies to every tracked path and every line of repository content, including re
 | Deployment | Build, package, container, deployment, release, OTA update, rollback, monitoring, logging, diagnostics |
 | AI | AI model, AI agent, inference, training, prediction, decision support, model evaluation |
 | Systems engineering | Stakeholder requirement, system requirement, software requirement, architecture, detailed design, traceability, verification, validation |
+
+## Controlled terms in the frozen baseline
+
+`capability manifest` in ZARC-VER-023 names the approved deployment-applicability mechanism, and `evidence bundle` names the INT-008 contract verified by CMP-013. A review entry for either term records a context decision; it does not authorise a textual substitution in signed requirements or allocated architecture content. Signed changes follow ZARC-R3-GV-07 and require a new baseline.
 
 ## Requirements and contracts
 

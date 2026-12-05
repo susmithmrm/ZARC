@@ -16,7 +16,7 @@ This active tree contains the signed requirements, draft architecture, H0 synthe
 
 ## Engineering standards
 
-All tracked content follows the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md). The repository-wide migration is in progress; the audit records unresolved review items.
+All tracked content is governed by the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md). The repository-wide migration is in progress; the audit records unresolved review items.
 
 ## Verify the workspace
 
@@ -33,5 +33,7 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 ```
 
 Open [the local engineering portal](http://127.0.0.1:8760/).
+
+The terminology audit extracts text from the signed Word and PDF publications. Install `pdftotext` from poppler-utils before running it locally; the CI workflow installs that package.
 
 ZARC is distributed under the [MIT license](LICENSE).

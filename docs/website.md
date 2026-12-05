@@ -34,7 +34,7 @@ The output directory must be empty. The build contains no clock value; the same 
 | `tools/zarc_site/layout.py` | Page shell, navigation, metadata, footer, shared components |
 | `tools/zarc_site/pages.py` | Home, audience start, industry, ecosystem, evolution, roadmap, requirements, needs, clauses, glossary |
 | `tools/zarc_site/architecture_pages.py` | Architecture, decisions, conceptual demonstration, transparency |
-| `tools/zarc_site/project_pages.py` | Commercial, partners, participate, library, design, QA, release, German, 404 |
+| `tools/zarc_site/project_pages.py` | Commercial, partners, participate, documentation, design, QA, release, German, 404 |
 | `tools/zarc_site/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
 | `tools/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
 | `site/style.css` | Design tokens, themes, components, responsive and print styles |
@@ -46,13 +46,13 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 1. Requirement and clause text is never edited in the generator. An approved amendment is a new immutable baseline and a corresponding change to the generated views.
 2. Architecture content is read from the draft package. Regenerate rendered views with Mermaid before building; the Mermaid source remains normative.
-3. Narrative pages may be edited in `tools/zarc_site/pages modules`. Keep claims inside the ledger: requirements are approved as an internal requirements-only baseline; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
+3. Narrative pages may be edited in the page modules under `tools/zarc_site/` (for example, `pages.py`, `architecture_pages.py` and `project_pages.py`). Keep claims inside the ledger: requirements are approved as an internal requirements-only baseline; architecture is draft; candidate implementation exists; product acceptance has not run; no sponsor is confirmed.
 4. Cite external context with a publisher, title, date and URL from `data.py`. Never imply that a cited organisation endorses ZARC.
 5. Do not add external scripts, fonts, images or analytics. Prefer inline SVG and system fonts.
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying.
+`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying. They also run the terminology audit in `.github/workflows/terminology-check.yml`.
 
 ## Checks
 

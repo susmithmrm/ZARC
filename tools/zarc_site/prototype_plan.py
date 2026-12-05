@@ -1,4 +1,4 @@
-"""Proposed first raw prototype plan, not an approved design or executed test."""
+"""Proposed prototype plan, not an approved design or executed test."""
 from __future__ import annotations
 
 from .data import REPO, Site
@@ -66,9 +66,9 @@ def prototype(site: Site) -> str:
         h0_rows.append([req_list(site,r["ID"]), e(r["Requirement"]), e(r["Verification_method"]), e(alloc["Component_ID"]), e(r["Evidence"])])
     base = f"{REPO}/blob/{e(site.checkout)}/docs/"
     body = f"""<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 5.0.0 / IMPLEMENTATION PLAN</p>
-<h1>First raw prototype</h1><p class="lead">From the frozen requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
+<h1>Prototype plan</h1><p class="lead">From the frozen requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
 <div class="status-row">{status_tags(site)}</div>
-<p class="arc-figure-note">Proposed preparation plan · DD-001–010 are planning identifiers, not approved work products. No prototype capability is demonstrated yet.</p></div></section>
+<p class="arc-figure-note">Proposed preparation plan · DD-001–010 are draft planning work products, not approved design. H0 candidate host workflow and virtual ECU fixtures exist; no LAB prototype, physical validation or product acceptance is demonstrated.</p></div></section>
 <div class="wrap"><nav class="arc-subnav" aria-label="Prototype plan sections">
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
@@ -76,10 +76,10 @@ def prototype(site: Site) -> str:
         ("System requirements", "5.0.0 approved and frozen; product acceptance NOT RUN."),
         ("System architecture", "Draft; independent review pending."),
         ("Software architecture", "Draft; independent review pending."),
-        ("Detailed design", "NEXT · prepare scoped design and review artifacts."),
-        ("Raw prototype", "Not started."),
+        ("Detailed design", "Draft DD-001–010 are present; independent review is pending."),
+        ("Raw prototype", "H0 candidate is implemented and synthetically tested; LAB is not started."),
         ("Software/hardware integration", "Not started."),
-        ("System verification", "Not started."),
+        ("System verification", "H0 synthetic tests pass; requirement acceptance is NOT RUN."),
         ("Independent validation", "Not started."),
     ]
     body += section("Where we are in the SDLC", '<ol class="proto-steps">'+"".join(f'<li class="{"proto-current" if i==4 else ""}"><span class="arc-index">{i+1:02}</span><div><strong>{e(t)}</strong><p>{e(s)}</p></div></li>' for i,(t,s) in enumerate(steps))+'</ol><p class="note">Independent architecture review is outstanding. Review findings and any blocking change requests must be dispositioned before the applicable implementation or laboratory gate. See <a href="roadmap.html#readiness">readiness criteria</a>.</p>',anchor="position",kicker="01 / readiness")
@@ -98,9 +98,9 @@ def prototype(site: Site) -> str:
         ("Engineering report", "Findings, limitations and traceability"),
     ],vertical=True),"No hosted account or network dependency during inspection. A local verifier is not an independent H1 recipient.")
     body += section("Phase A — local engineering prototype",roadmap+workflow+
-        '<p>Proposed implementation: Python, versioned JSON schemas and a CLI; pin the actual host, schema format, versions and dependencies during detailed design. Existing verification tooling is not product implementation.</p>'+
+        '<p>H0 candidate implementation: Python, versioned JSON schemas and a CLI; the host, schema format, versions and dependencies remain pinned in DD-008. Existing verification tooling is not product implementation.</p>'+
         table(["Module","Proposed responsibility"],[[e(a),e(b)] for a,b in MODULES],caption="Initial module decomposition; subject to design review")+
-        table(["Case","Focus","Expected outcome"],[[e(x) for x in row] for row in CASES],caption="Four starting acceptance cases from the first delivery plan; not executed")+
+        table(["Case","Focus","Expected outcome"],[[e(x) for x in row] for row in CASES],caption="Four starting cases from the first delivery plan; synthetic candidate results do not constitute acceptance")+
         f'<h3>All {len(h0)} H0 requirements</h3><p>Selection and applicability are decided in the configuration, including conditional requirements. Map the applicable clauses and all obligations, not only the four cases. <a href="requirements.html?scope=H0">Open H0 explorer</a>.</p>'+
         table(["Requirement","Normative statement","Method","Draft component","Evidence"],h0_rows,caption="Generated from the frozen register and draft allocations")+
         f'<p class="arc-source"><a href="{base}engineering-plan.md">Controlled first delivery plan</a> · <a href="architecture-components.html">Component explorer</a> · <a href="architecture-interfaces.html">Interface explorer</a></p>',anchor="h0",kicker="02 / first implementation")
@@ -136,8 +136,8 @@ def prototype(site: Site) -> str:
     body += section("Detailed design work packages",'<p>Ten proposed work products for review. Each requires a controlled identity, traceable content and a recorded disposition. No completion is implied by listing it here.</p>'+
         '<div class="arc-record-grid">'+"".join(f'<article class="arc-record" id="{ident}"><p class="arc-index">{ident} / PROPOSED</p><h3>{e(title)}</h3><p>{e(desc)}</p></article>' for ident,title,desc in DELIVERABLES)+'</div>'+
         '<h3>Readiness checklist</h3>'+bullets(["Assign an independent architecture reviewer and record the independence declaration and findings.","Map H0 requirements and applicable clauses; identify blocking CRs and named owners.","Pin the host, schema and fixture/oracle, permission rules, interface details and verification specification.","Configure CI and traceability checks; record architecture approval and the authorized implementation start."]),anchor="deliverables",kicker="06 / immediate work")
-    body += section("Indicative development schedule",timeline()+'<p class="note">An illustrative 12-week engineering scenario from the proposal, not a deadline or commitment. H0 implementation is gated by readiness and review. LAB experiments require architecture approval; H1 needs genuine independent participation and may take substantially longer. Replan whenever gates, availability or evidence dictate.</p>',anchor="schedule",kicker="07 / sequencing")
-    body += section("Next action and definition of success",'<div class="card"><h3>Prepare DD-001 through DD-010</h3><p>Proposed working branch: <code>design/h0-prototype-detailed-design</code>. This page records the plan; it does not create that branch, approve the design or start implementation.</p><p>Resolve architecture review, schema language, supported host, applicable ICDs and physical lab admission. Record accountable decisions, then implement the H0 slice from scratch.</p></div>'+
-        '<h3>What a meaningful raw prototype should demonstrate</h3>'+bullets(["Exchange authorized engineering artifacts without modifying the original workspace.","Detect incompatible configurations and conflicting engineering inputs.","Trace changes to affected verification evidence while preserving unresolved states.","Execute portable embedded software using native Zephyr at the admitted LAB scope.","Capture actual observations and enable independently reproducible verification.","Keep simulated and physical evidence distinguishable; recipient acceptance remains a separate decision."])+
+    body += section("Indicative development schedule",timeline()+'<p class="note">An illustrative 12-week engineering scenario from the proposal, not a deadline or commitment. The H0 candidate is development evidence only; LAB experiments require architecture approval; H1 needs genuine independent participation and may take substantially longer. Replan whenever gates, availability or evidence dictate.</p>',anchor="schedule",kicker="07 / sequencing")
+    body += section("Next action and definition of success",'<div class="card"><h3>Review DD-001 through DD-010</h3><p>Working branch: <code>design/h0-prototype-detailed-design</code> (merged for development). This page records the plan; it does not approve the design or authorize product implementation.</p><p>Resolve architecture review, schema language, supported host, applicable ICDs and physical lab admission. Record accountable decisions before extending the H0 slice or admitting LAB work.</p></div>'+
+        '<h3>What a meaningful prototype should demonstrate</h3>'+bullets(["Exchange authorized engineering artifacts without modifying the original workspace.","Detect incompatible configurations and conflicting engineering inputs.","Trace changes to affected verification evidence while preserving unresolved states.","Execute portable embedded software using native Zephyr at the admitted LAB scope.","Capture actual observations and enable independently reproducible verification.","Keep simulated and physical evidence distinguishable; recipient acceptance remains a separate decision."])+
         f'<p class="arc-source"><a href="{base}engineering-plan.md">First delivery plan</a> · <a href="{base}architecture/5.0.0/27-readiness.md">ARC-027 readiness</a> · <a href="{base}architecture/5.0.0/24-change-requests.md">ARC-024 open decisions</a> · <a href="transparency.html">Claim ledger</a></p>',anchor="next",kicker="08 / decision gate")
-    return page(site,title="First raw prototype plan",description="Proposed ZARC 5.0.0 H0 detailed design, conditional embedded laboratory prototype, work packages and gate-driven schedule. Acceptance NOT RUN.",path="prototype.html",body=body,nav="prototype",body_class="architecture-atlas prototype-plan")
+    return page(site,title="Prototype plan",description="Prototype plan for the ZARC 5.0.0 H0 detailed design, conditional embedded laboratory prototype, work packages and gate-driven schedule. Acceptance NOT RUN.",path="prototype.html",body=body,nav="prototype",body_class="architecture-atlas prototype-plan")

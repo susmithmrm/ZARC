@@ -287,14 +287,14 @@ def documentation(site: Site) -> str:
         ["Commercial", "commercial.html", "Hypotheses and falsifiers"],
         ["Partners", "partners.html", "Contribution routes and rules"],
         ["Participate", "participate.html", "Contribution and governance"],
-        ["Library", "documentation.html", "This page"],
+        ["Documentation", "documentation.html", "This page"],
         ["Design system", "design.html", "Tokens and components"],
         ["Site QA", "qa.html", "Build checks and limits"],
         ["Release", "releases.html", "Signed requirements release"],
         ["Deutsch", "de/index.html", "German summary"],
     ]
     body = hero(
-        eyebrow="Library",
+        eyebrow="Documentation",
         title="Every authoritative file, and the site that derives from it.",
         lead="The portal is generated from the controlled registers. This library links the source documents, architecture chapters, downloads and the public site map.",
         tags=status_tags(site),
@@ -332,7 +332,7 @@ def documentation(site: Site) -> str:
     )
     return page(
         site,
-        title="Library",
+        title="Documentation",
         description="ZARC controlled requirements documents, draft architecture chapters, engineering documents, downloads and the public site map.",
         path="documentation.html",
         body=body,
@@ -555,7 +555,7 @@ def german(site: Site) -> str:
     tags = (
         '<span class="status-chip status-approved">Anforderungen genehmigt</span>'
         '<span class="status-chip status-draft">Architektur Entwurf</span>'
-        '<span class="status-chip status-notrun">Umsetzung nicht begonnen</span>'
+        '<span class="status-chip status-draft">Kandidatenumsetzung</span>'
         '<span class="status-chip status-notrun">Abnahme nicht durchgeführt</span>'
     )
     body = hero(
@@ -580,7 +580,7 @@ def german(site: Site) -> str:
   {stat(site.counts['clauses'], 'Klauseln', 'eigene Abnahmekriterien')}
   {stat(site.counts['needs'], 'Stakeholder-Bedarfe', 'geprüfte Grundlage')}
 </div>
-<p>Die Anforderungen sind als interne, ausschließlich auf Anforderungen bezogene Baseline genehmigt. Die Architektur ist ein Entwurf. Umsetzung, Verifikation und unabhängige Abnahme sind <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
+<p>Die Anforderungen sind als interne, ausschließlich auf Anforderungen bezogene Baseline genehmigt. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
         anchor="status",
         kicker="Heute",
     )
@@ -631,7 +631,7 @@ def german(site: Site) -> str:
     return page(
         site,
         title="Überblick auf Deutsch",
-        description="Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen genehmigt, Architektur Entwurf, Abnahme nicht durchgeführt.",
+        description="Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen genehmigt, Architektur Entwurf, Kandidatenumsetzung, Abnahme nicht durchgeführt.",
         path="de/index.html",
         body=body,
         nav="home",
