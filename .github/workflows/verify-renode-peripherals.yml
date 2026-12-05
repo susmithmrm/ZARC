@@ -5,6 +5,8 @@ on:
     paths:
       - 'simulation/renode/**'
       - '.github/workflows/verify-renode-peripherals.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 concurrency:
   group: renode-peripherals-${{ github.ref }}

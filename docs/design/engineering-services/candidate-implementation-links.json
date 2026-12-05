@@ -1,0 +1,382 @@
+{
+  "schema": 1,
+  "scope": "Manually identified partial implementation links. Each describes a specific candidate behavior and remaining obligation; no acceptance or independent review.",
+  "links": [
+    {
+      "requirement_id": "ZARC-CON-023",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Fixed 20-byte decoder checks exact length and value bounds without mutation on invalid input; general nested schema codec and maximum-size coverage remain open."
+    },
+    {
+      "requirement_id": "ZARC-CON-012",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Link close rejects subsequent requests and preserves another link; remote-observation invalidation and recovery policy remain open."
+    },
+    {
+      "requirement_id": "ZARC-CON-015",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Reconciliation rejects wrong epoch and generation gaps; complete snapshot/event recovery remains open."
+    },
+    {
+      "requirement_id": "ZARC-CON-016",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Single retained request, repeated identity and conflict handling; declared general capacity, eviction and stress verification remain open."
+    },
+    {
+      "requirement_id": "ZARC-SYS-002",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Exclusive resource bit claims and ownership queries reject conflicts; actual DMA/peripheral authority and physical arbitration remain open."
+    },
+    {
+      "requirement_id": "ZARC-SVC-003",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Logical readiness depends on declared hardware readiness and service dependencies; actual initialization and timing evidence remain open."
+    },
+    {
+      "requirement_id": "ZARC-SVC-004",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Logical rollback clears readiness and ownership on failure; resource-release side effects are not demonstrated."
+    },
+    {
+      "requirement_id": "ZARC-SVC-006",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Quiescence and resume check dependency readiness; feedback and hardware reinitialization remain open."
+    },
+    {
+      "requirement_id": "ZARC-SVC-013",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Logical fault propagation leaves independent service ownership; time/resource/restart isolation on admitted hardware remains open."
+    },
+    {
+      "requirement_id": "ZARC-RT-010",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Timing counter detects a fixture deadline miss; no physical 24-hour workload or response-time assessment."
+    },
+    {
+      "requirement_id": "ZARC-RT-013",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Bounded FIFO and high-water counter tested at saturation; nominal workload below 80 percent is not measured."
+    },
+    {
+      "requirement_id": "ZARC-SYS-003",
+      "design": "docs/design/engineering-services/native-core.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Typed admission rejects mismatched principal and absent authorization; local physical authority and raw-device negative test remain open."
+    },
+    {
+      "requirement_id": "ZARC-PL-003",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Exact-budget and one-over declared allocations, capability/dependency conflicts and invalid fixtures; native resource measurements and full applicability remain open."
+    },
+    {
+      "requirement_id": "ZARC-SVC-002",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Missing and cyclic dependency refusal in strict host composition; full native build dependency selection remains open."
+    },
+    {
+      "requirement_id": "ZARC-SYS-006",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Host composition rejects missing required features and invalid configuration; controller readiness integration remains open."
+    },
+    {
+      "requirement_id": "ZARC-VER-023",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Strict capability and dependency selection from a candidate configuration; does not yet resolve every requirement applicability across all selected profiles."
+    },
+    {
+      "requirement_id": "ZARC-ENG-032",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/composition.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Invalid configuration raises specific rejection reasons; complete placement source-constraint report and preservation proof remain open."
+    },
+    {
+      "requirement_id": "ZARC-ENG-008",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/planner.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Affected tasks and prerequisites selected while mandatory tests retained; independent missed-test/false-exclusion assessment remains open."
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-054",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/policy.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Advisory gate never returns execution authority and rejects unauthorized/stale proposals; provider failure and deterministic physical budgets remain open."
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-059",
+      "design": "docs/design/engineering-services/engineering-control.md",
+      "source_paths": [
+        "src/engineering/services/policy.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_services.py"
+      ],
+      "workflow": ".github/workflows/verify-engineering-services.yml",
+      "scope": "Versioned proposal lineage, validity and confidence checked in host model; full provider restart, quality and schema coverage remain open."
+    },
+    {
+      "requirement_id": "ZARC-ASR-006",
+      "design": "src/engineering/services/signed-evidence.md",
+      "source_paths": [
+        "src/engineering/services/signed_update.py",
+        "src/engineering/services/trust.py",
+        "src/engineering/services/deployment.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_signed_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Detached signature, trust anchor, target/configuration and bytes checked before candidate staging; production key custody, dependency compatibility and physical activation remain open."
+    },
+    {
+      "requirement_id": "ZARC-ASR-007",
+      "design": "src/engineering/services/signed-evidence.md",
+      "source_paths": [
+        "src/engineering/services/signed_update.py",
+        "src/engineering/services/deployment.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_signed_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Logical health failure and prior digest recovery are tested; power-loss persistence, flash and boot evidence remain open."
+    },
+    {
+      "requirement_id": "ZARC-ASR-017",
+      "design": "src/engineering/services/signed-evidence.md",
+      "source_paths": [
+        "src/engineering/services/signed_update.py",
+        "src/engineering/services/deployment.py"
+      ],
+      "test_paths": [
+        "tests/engineering_services/test_signed_evidence.py"
+      ],
+      "workflow": ".github/workflows/verify-signed-records.yml",
+      "scope": "Monotonic counter, scope and recovery precursor; distinct approved release/interface/security-epoch policy and physical recovery remain open."
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-019",
+      "design": "simulation/providers/README.md",
+      "source_paths": [
+        "src/engineering/simulation/vss.py",
+        "simulation/providers/verify_vss.py"
+      ],
+      "test_paths": [
+        "simulation/providers/verify_vss.py"
+      ],
+      "workflow": ".github/workflows/verify-simulator-readiness.yml",
+      "scope": "Pinned VSS boolean command projection verified; full schema evolution, units, quality and authority mapping remain open."
+    },
+    {
+      "requirement_id": "ZARC-ADOPT-046",
+      "design": "simulation/vehicle/multi-telemetry.md",
+      "source_paths": [
+        "src/engineering/simulation/multi_telemetry.py",
+        "src/engineering/simulation/telemetry.py",
+        "src/engineering/simulation/provider.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_multi_telemetry.py",
+        "tests/simulation/test_telemetry.py",
+        "simulation/vehicle/verify_multi_stream.py",
+        "simulation/vehicle/verify_stream.py"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+      "scope": "Four native simulated captures compared to read-only visualization; device-local clocks, stale and unavailable states distinguished; no physical feedback or complete topology acceptance."
+    },
+    {
+      "requirement_id": "ZARC-HOST-014",
+      "design": "simulation/vehicle/multi-telemetry.md",
+      "source_paths": [
+        "src/engineering/simulation/multi_telemetry.py",
+        "src/engineering/simulation/telemetry.py"
+      ],
+      "test_paths": [
+        "tests/simulation/test_multi_telemetry.py",
+        "tests/simulation/test_telemetry.py"
+      ],
+      "workflow": ".github/workflows/verify-vehicle-demonstrator.yml",
+      "scope": "Read-only local observation identities and terminal state clearing; fleet configuration, data policy, authenticated peer and buffering acceptance remain open."
+    },
+    {
+      "requirement_id": "ZARC-VER-014",
+      "design": "simulation/providers/lockstep/README.md",
+      "source_paths": [
+        "simulation/providers/lockstep/main.cpp",
+        "simulation/providers/lockstep/run-isolated.sh"
+      ],
+      "test_paths": [
+        "simulation/providers/lockstep/lockstep.robot"
+      ],
+      "workflow": ".github/workflows/verify-synchronized-simulation.yml",
+      "scope": "Isolated synchronized clock experiment; no full synchronized data exchange, selected FMI profile or independent tolerance verdict."
+    },
+    {
+      "requirement_id": "ZARC-PL-002",
+      "design": "src/runtime/core/README.md",
+      "source_paths": [
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/tests/test_core.c"
+      ],
+      "workflow": ".github/workflows/verify-native-core.yml",
+      "scope": "Generic C library built host and on native simulated Zephyr fixture; audited admitted physical pair and actual provider substitution remain open."
+    },
+    {
+      "requirement_id": "ZARC-CON-010",
+      "design": "src/runtime/core/bindings/canfd/README.md",
+      "source_paths": [
+        "src/runtime/core/bindings/canfd/src/main.c",
+        "src/runtime/core/src/core.c",
+        "src/runtime/core/include/zarc/core.h"
+      ],
+      "test_paths": [
+        "src/runtime/core/bindings/canfd/binding.robot"
+      ],
+      "workflow": ".github/workflows/verify-native-binding.yml",
+      "scope": "Isolated CAN FD request/response admission, bounded errors and local diagnostic fixture; full transport lifecycle and conformance remain open."
+    }
+  ]
+}

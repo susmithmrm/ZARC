@@ -8,6 +8,8 @@ on:
       - 'tests/simulation/**'
       - '.github/workflows/verify-vehicle-demonstrator.yml'
       - 'simulation/renode/nucleo_h743zi.repl'
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

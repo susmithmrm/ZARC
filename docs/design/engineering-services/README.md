@@ -22,3 +22,7 @@ exit criteria. The [core design increment](native-core.md) and
 candidate design inputs, not approved interface specifications. These relate
 to separate implementation PRs #326/#327; the generator does not treat them
 as merged or verified until actual review and evidence are recorded.
+
+## Candidate implementation links
+
+The [candidate implementation links](candidate-implementation-links.json) identify specific partial functions and tests outside the original H0 scope, including native core, configuration, policy, signed update and simulation. The implementation register validates tracked source, design, test and workflow references. A link is not a full requirement assessment; each link records its remaining obligations. Do not infer clause completion from parent links or treat a workflow reference as an executed result. Issue #378 tracks the outstanding complete assessment and revision-bound test trace.

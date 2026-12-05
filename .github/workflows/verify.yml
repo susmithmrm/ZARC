@@ -19,9 +19,26 @@ jobs:
           persist-credentials: false
       - name: Install PDF text extractor if needed
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
-      - run: python -m unittest discover -s tests -t . -v
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned development coverage tool
+        run: python -m pip install --disable-pip-version-check coverage==7.6.12
+      - name: Run unit tests with structural coverage
+        run: |
+          mkdir -p build/coverage
+          python -m coverage run --data-file=build/coverage/.coverage -m unittest discover -s tests -t . -v
+          python -m coverage report --data-file=build/coverage/.coverage
+          python -m coverage json --data-file=build/coverage/.coverage -o build/coverage/python.json
+          git rev-parse HEAD > build/coverage/commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-unit-coverage
+          path: build/coverage/
       - name: Verify documented source checkout command
         run: test "$(python -m engineering.local_exchange --version)" = "0.1.0"
       - run: python tools/check_terminology.py --enforce
+      - run: python tools/verify_publications.py
       - run: python tools/build_requirements_site.py --output build/requirements-site
       - run: python tools/verify_site.py build/requirements-site

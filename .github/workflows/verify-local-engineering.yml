@@ -11,16 +11,7 @@ on:
       - "docs/verification/**"
       - ".github/workflows/verify-local-engineering.yml"
   push:
-    branches: [main, "design/**", "feat/**"]
-    paths:
-      - "src/engineering/**"
-      - "interfaces/schemas/**"
-      - "tests/fixtures/**"
-      - "tests/**"
-      - "docs/design/**"
-      - "simulation/**"
-      - "docs/verification/**"
-      - ".github/workflows/verify-local-engineering.yml"
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
