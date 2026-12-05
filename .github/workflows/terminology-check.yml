@@ -19,7 +19,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: python3 -m unittest tests.test_repository_naming -v
       - run: python3 tools/check_terminology.py --enforce
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: terminology-audit

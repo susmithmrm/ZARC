@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
 import unittest
+import threading
+import time
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from tests.simulation.test_provider import synthetic
@@ -23,3 +25,31 @@ class MultiTests(unittest.TestCase):
             with self.assertRaises(ValueError):list(stream(p,"revised",False))
             (p/"observer.uart").unlink()
             with self.assertRaises(ValueError):list(stream(p,"baseline",False))
+
+    def test_delayed_partial_gateway_capture(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for role in ROLES:
+                (p / f"{role}.uart").write_bytes(synthetic(role))
+            gateway = p / "gateway.uart"
+            raw = synthetic("gateway")
+            gateway.write_bytes(raw[:len(raw)//2])
+            def complete_capture():
+                time.sleep(.075)
+                gateway.write_bytes(raw)
+            writer = threading.Thread(target=complete_capture)
+            writer.start()
+            try:
+                rows = list(stream(p, "baseline", True, idle_timeout=2))
+                self.assertEqual(len([r for r in rows if r["observation"] is not None]), 12)
+            finally:
+                writer.join()
+
+    def test_incomplete_capture_reports_role(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            for role in ROLES:
+                (p / f"{role}.uart").write_bytes(synthetic(role))
+            (p / "gateway.uart").write_bytes(b"partial")
+            with self.assertRaisesRegex(ValueError, "gateway: incomplete UART line"):
+                list(stream(p, "baseline", True, idle_timeout=.1))
