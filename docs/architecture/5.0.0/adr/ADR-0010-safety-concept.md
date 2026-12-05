@@ -14,12 +14,14 @@ ZARC-SAF-001 requires allocated safety obligations and evidence interfaces for s
 - Safety supervision (CMP-015) provides heartbeat, plausibility and safe-state interfaces; each supervised function declares its fault reaction and time budget derived from the product FTTI.
 - Diagnostic and monitor status is reported with validity; a monitor that cannot report valid status is treated as failed.
 - Every safety claim requires a configuration-specific argument with named assumptions of use and an accountable reviewer.
+- ISO 21448/SOTIF is used as an analysis lens for performance limitations and reasonably foreseeable misuse, not as a ZARC requirement or certification claim; applicability is tracked as CR-017.
 
 ## Consequences
 
 - Safety-profile evidence can be assembled without ZARC asserting ASIL achievement.
 - The architecture must carry safety assumptions from the product; it cannot invent them.
 - Fault injection and analysis are mandatory verification methods for safety mechanisms.
+- SOTIF analysis enriches the product argument but does not change the frozen baseline or create a normative work product until CR-017 is dispositioned.
 
 ## Alternatives considered
 

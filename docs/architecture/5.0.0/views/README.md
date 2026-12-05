@@ -1,6 +1,6 @@
 # Architecture views
 
-Status: draft. All 22 views rendered 2026-12-04.
+Status: draft. All 24 views rendered 2026-12-05.
 
 ## 1. What is normative
 
@@ -45,6 +45,8 @@ Rendering requires the Chromium binary downloaded by puppeteer during install. I
 | VIEW-020 | VIEW-020-gates.mmd | yes | S1,S7,S9 | gates G0-G5 |
 | VIEW-021 | VIEW-021-exchange.mmd | yes | S1,S2,S11 | adapters, packages, provenance |
 | VIEW-022 | VIEW-022-states.mmd | yes | S4,S10 | boot, fault, shutdown |
+| VIEW-023 | VIEW-023-zonal-hpc-topology.mmd | yes | S1,S3,S4,S8 | central, zonal, HPC boundaries |
+| VIEW-024 | VIEW-024-ai-data-loop.mmd | yes | S4,S5,S9 | external data loop, advisory authority |
 
 ## 4. Consistency rules
 

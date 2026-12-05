@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph VEH["Vehicle compute and I/O"]
+    HPC["Central compute P-HPC<br/>broker CMP-019<br/>lifecycle CMP-003"]
+    AAOS["AAOS guest P-AAOS<br/>no real-time or safety authority"]
+    ZA["Zone A P-ZONAL<br/>CMP-010 CAN, CMP-011 Ethernet"]
+    ZB["Zone B P-ZONAL<br/>CMP-010 CAN, CMP-011 Ethernet"]
+    ECU["Legacy ECU P-LEGACY<br/>adapter CMP-024"]
+    SA["Sensors A"]
+    SB["Sensors B"]
+    ACT["Actuators and safe-state path<br/>CMP-015"]
+  end
+
+  HPC <-->|"Ethernet TSN INT-026"| ZA
+  HPC <-->|"Ethernet TSN INT-026"| ZB
+  ZA <-->|"CAN/CAN FD INT-025"| ECU
+  ZA --> SA
+  ZB --> SB
+  ZA --> ACT
+  ZB --> ACT
+  HPC -.->|"host adapter INT-015"| AAOS
+
+  EVID["Evidence CMP-012<br/>timing, admission, reactions"]
+  ZA --> EVID
+  ZB --> EVID
+  HPC --> EVID
+
+  HANDOFF["Fleet and update handoff<br/>INT-013, INT-014<br/>external backend boundary"]
+  HPC --> HANDOFF

@@ -50,7 +50,7 @@ def pack(root):
                       "review":{"state":"NOT REVIEWED","reviewer":"","rationale":"","finding_id":"","evidence_reference":""}})
     readme=(root/ARC/"README.md").read_text()
     deliverables=re.findall(r"^\| (ARC-\d{3}) \| ([^|]+) \| (.+?) \| Draft \|$",readme,re.M)
-    if len(deliverables)!=28 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,29)}:
+    if len(deliverables)!=30 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,31)}:
         raise ValueError("deliverable register incomplete")
     docs=[{"id":i,"title":t.strip(),"artifact_links":links,"state":"NOT REVIEWED",
            "reviewer":"","finding_id":"","rationale":""} for i,t,links in deliverables]
@@ -58,8 +58,8 @@ def pack(root):
     registers={k:[{"path":p.relative_to(root).as_posix(),"sha256":sha(p),"state":"NOT REVIEWED"}
                    for p in sorted((root/rel).glob(glob))] for k,(rel,glob) in sections.items()}
     for key,file,pattern,expected in [
-        ("risks","23-risks.md",r"RISK-\d{3}",20),
-        ("change_requests","24-change-requests.md",r"CR-\d{3}",15),
+        ("risks","23-risks.md",r"RISK-\d{3}",23),
+        ("change_requests","24-change-requests.md",r"CR-\d{3}",17),
         ("self_review_findings","review-record.md",r"RF-\d{3}",20),
     ]:
         path=root/ARC/file

@@ -90,10 +90,13 @@ Dependency rules:
 | Resource-constrained MCU | Reduced core with minimal services | P-PLATFORM | Budget admission rejects configurations without headroom (ZARC-ADOPT-053). |
 | Heterogeneous SoC | Real-time domain plus accelerators/DSP/NPU | P-PLATFORM/P-ACCEL | Accelerator contracts and admission (ZARC-RT-029, ZARC-PL-018). |
 | Zonal/hybrid | Multiple controllers and gateway bindings | P-ZONAL | End-to-end budgets (ZARC-ENG-038), zonal traffic classes (ZARC-NET-007). |
-| HPC + hypervisor | ZARC services in guest partitions | P-HPC | Broker-mediated host link, substantiated isolation (ZARC-HOST-011). |
+| HPC + hypervisor | ZARC services in guest partitions | P-HPC, P-AAOS | Broker-mediated host link, substantiated isolation (ZARC-HOST-011); AAOS has no real-time authority (ZARC-HOST-012). |
+| Service-oriented vehicle | Broker, contracted services and Ethernet bindings | P-SDV, P-BROKER | Binding edition remains open under CR-004 (ZARC-CON-018). |
 | SIL/virtual | Host build plus simulated environment | P-VIRTUAL, LAB | Simulated evidence tagged; no physical correlation claim. |
 | HIL | Target plus fixtures | LAB, P | Physical evidence; fixture control interface. |
 | Offline engineering host | Adapters, packages, spec tooling, verifier | H0, H1, D | No network or hosted account required. |
+
+Profile names map to concrete component and interface selections in ARC-030. VIEW-023 shows central, zonal and HPC compute placement. A profile is an architecture selection, not a pre-validated product configuration; evidence remains configuration-specific.
 
 ## 5. End-to-end flows
 
@@ -108,6 +111,10 @@ Dependency rules:
 **AI (P-AI):** model registry → CMP-022 authentication and policy gate → typed proposal → consumer/safety policy. Inference failure leaves independent functions running (ZARC-ADOPT-054).
 
 **Diagnostics (P-DIAG):** CMP-018 fault records → declared diagnostic binding → tester; retention and availability policy enforced (ZARC-SVC-009/025/026).
+
+**Fleet handoff (P-FLEET):** CMP-012 selected telemetry → disclosure control → external backend; update campaign state is exchanged through INT-013/INT-014. No mandatory embedded fleet cloud is assumed (ZARC-HOST-014/015).
+
+**Manufacturing (P-MANUFACTURING):** unit identity and configuration → CMP-016 provisioning → CMP-008 binding validation → CMP-030 end-of-line checks → provisioning record. Line equipment and MES remain external (ZARC-ADOPT-009/077).
 
 ## 6. Physical and logical consistency
 

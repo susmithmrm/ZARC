@@ -15,12 +15,15 @@ ZARC-SEC-001 requires allocated security obligations and evidence interfaces. ZA
 - Crypto interfaces abstract algorithms and key formats so migration does not change application logic or silently weaken policy.
 - Verified boot, update authenticity, debug lifecycle and data disposition are profile-selected and tied to the product trust chain.
 - Vulnerability handling is an organisational process; architecture provides component-level version identity to scope impact.
+- Security monitoring, where selected, is allocated to CMP-016 and reports through INT-012; it has no direct actuation authority. Scope and response obligations are not explicit in the frozen SRS and are raised as CR-016.
+- Device attestation is an INT-012 query with a product-selected scheme; the evidence format remains open under CR-007. UNECE R155/R156 support is an evidence-interface position, not a type-approval claim.
 
 ## Consequences
 
 - Security-profile evidence is configuration-specific and provider-dependent.
 - A weak or missing provider blocks admission rather than degrading silently.
 - Key management and provisioning responsibility must be assigned by the product, not assumed by the platform.
+- Monitoring and attestation claims are configuration- and provider-specific; a monitoring event is evidence, not proof of a secure state.
 
 ## Alternatives considered
 

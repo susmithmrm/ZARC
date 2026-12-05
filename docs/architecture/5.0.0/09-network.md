@@ -23,7 +23,7 @@ Status: draft. View: VIEW-010.
 | Host link | INT-015 | broker-mediated, quota-controlled | P-HPC | ZARC-HOST-001..003 |
 | LIN | INT-025 variant | controller/responder roles and schedule | body/actuator zones | ZARC-ADOPT-012 |
 
-Transport selection is recorded in the manifest; an unsupported combination fails admission.
+Transport selection is recorded in the manifest; an unsupported combination fails admission. SOME/IP, DDS and MQTT are candidate Ethernet bindings; their editions, feature sets and service-ID authority are not yet pinned (CR-004). The schema language and encoding are likewise open (CR-003). No binding may claim interoperability closure while these items are unresolved.
 
 ## 3. Time-sensitive networking
 
@@ -35,6 +35,7 @@ Where TSN is selected, bandwidth, latency, queue mapping, switch/offload and tim
 - Traffic classes are admitted per interface, application and direction with congestion disposition (ZARC-NET-007).
 - Distributed function chains receive end-to-end response and freshness budgets across execution and communication (ZARC-ENG-038).
 - Redundant paths define duplicate handling, path quality, recovery and delivery guarantees independently (ZARC-NET-010).
+- An AAOS guest reaches the network only through the host adapter and broker; it does not own a bus controller or a real-time traffic class (ZARC-HOST-012).
 
 ## 5. Network management and power
 
@@ -52,4 +53,5 @@ Each binding is tested against an independent peer under its admitted profile (Z
 
 - Exact frame layouts and signal tables are ICD work (ICD-025/026).
 - No bus timing measurement has been executed; timing budgets are allocations, not results.
-- Middleware edition pinning is a profile decision and remains open (CR-004).
+- Middleware edition pinning is a profile decision and remains open (CR-004); the schema language and encoding remain open (CR-003).
+- AAOS and other guest network access is broker-mediated; guest network isolation evidence is host-specific and not measured.

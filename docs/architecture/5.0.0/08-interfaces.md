@@ -73,6 +73,7 @@ Each ICD will be a controlled document at detailed design. The architecture fixe
 - Binding-specific interfaces (INT-025/026) inherit the semantics of INT-003/004 and may not redefine types.
 - The evidence format (INT-008) is independent of transport; bundles must survive copy between media without re-encoding.
 - Security interfaces must be available before dependent services start; the lifecycle manager enforces that ordering.
+- INT-012 carries security service calls and, where a product selects monitoring, the monitoring event and response records. Monitoring does not create a new authority path; it reports to the security service and evidence recorder (CR-016).
 
 ## 5. Open ICD topics (tracked, not silently assumed)
 
@@ -83,3 +84,5 @@ Each ICD will be a controlled document at detailed design. The architecture fixe
 | Diagnostic binding selection per profile | Product decision | ICD-014, `24-change-requests.md` |
 | Twin protocol binding | Profile selection depends on consumer | ICD-017 |
 | Signature/key management format | Depends on product trust chain | ICD-008/013, security concept |
+| Security monitoring event and response interface | Scope not explicit in frozen SRS | INT-012, CR-016 |
+| Device attestation evidence format | Scheme not pinned | INT-012, CR-007 |

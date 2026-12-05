@@ -457,9 +457,9 @@ def _check(site: Site) -> None:
         raise ValueError("the catalog and the portal scope labels differ")
     if set(site.requirement_by_id) != set(site.allocation_by_id):
         raise ValueError("architecture allocation does not cover the register exactly")
-    if len(site.views) != 22 or len(site.adrs) != 20:
+    if len(site.views) != 24 or len(site.adrs) != 20:
         raise ValueError("the architecture view or ADR set changed")
-    if len(site.risks) != 20:
+    if len(site.risks) != 23:
         raise ValueError("the risk register size changed")
     for view in site.views:
         if not (ARCH / "views" / view.svg).exists():

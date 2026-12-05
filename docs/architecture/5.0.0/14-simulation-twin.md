@@ -35,6 +35,7 @@ INT-017 defines what leaves the controller toward a twin or visualization consum
 - Provenance attached to telemetry (ZARC-ADOPT-046).
 - Approved data only, with freshness and bounded buffering (ZARC-HOST-014).
 - No reverse authority: twin inputs do not act on physical resources; any inbound command uses the normal contract, authority and policy gates.
+- The AI data loop reuses INT-017 for outbound data and evaluation; an approved model returns through CMP-023 and CMP-022, not through the twin channel (VIEW-024).
 
 ## 7. What simulation cannot prove
 

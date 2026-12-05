@@ -1,0 +1,25 @@
+flowchart LR
+  VEH["Vehicle data and events<br/>INT-004, INT-017"]
+  EXP["Telemetry and twin export<br/>INT-017<br/>disclosure-controlled"]
+  EXT["External MLOps, evaluation<br/>and drift analysis<br/>not a ZARC component"]
+  REG["Model registry<br/>CMP-023"]
+  GATE["Policy gate<br/>CMP-022"]
+  PROP["Typed proposal<br/>INT-018<br/>identity, confidence, limits"]
+  CONS["Deterministic consumer<br/>contract path"]
+  SAFE["Allocated safety path<br/>CMP-015"]
+  EVID["Evidence CMP-012"]
+
+  VEH --> EXP
+  EXP --> EXT
+  EXT -->|"approved model revision"| REG
+  REG --> GATE
+  GATE -->|"accepted"| PROP
+  PROP --> CONS
+  CONS --> SAFE
+  GATE -->|"rejected, stale, out of domain"| EVID
+  REG --> EVID
+  PROP --> EVID
+  SAFE --> EVID
+
+  EXT -.->|"no inbound command path"| SAFE
+  PROP -.->|"never direct authority"| SAFE

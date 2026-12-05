@@ -43,7 +43,7 @@ def _claim_ledger(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
         ["Requirements 5.0.0", badge(decision["status"], "approved"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, signed approval record", "An internal requirements-only baseline. It is not product acceptance."],
-        ["Architecture 5.0.0", badge("DRAFT", "draft"), "23 capabilities, 30 components, 28 interfaces, 22 views, 20 ADRs", "Under review. Merge is not approval."],
+        ["Architecture 5.0.0", badge("DRAFT", "draft"), "23 capabilities, 30 components, 28 interfaces, 24 views, 20 ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("NOT STARTED", "notrun"), "No product source in this baseline tree", "No runtime, hardware or deployment capability exists yet."],
         ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "Every register row is NOT RUN", "Plans are not results. No test evidence has been accepted."],
         ["Independent acceptance", badge("NOT RUN", "notrun"), "No verdict exists", "No profile, product or claim has been accepted."],
@@ -111,7 +111,7 @@ def architecture(site: Site) -> str:
         anchor="draft",
         kicker="Status",
     )
-    body += section("Architecture views", f'<div class="view-grid">{"".join(view_figures)}</div><p class="tiny muted">The Mermaid source is normative; the SVG is a rendered artifact. Views are draft and require human visual review.</p>', anchor="views", kicker="22 rendered views")
+    body += section("Architecture views", f'<div class="view-grid">{"".join(view_figures)}</div><p class="tiny muted">The Mermaid source is normative; the SVG is a rendered artifact. Views are draft and require human visual review.</p>', anchor="views", kicker="24 rendered views")
     body += section(
         "Cross-cutting concerns",
         f"""
@@ -167,7 +167,7 @@ def architecture(site: Site) -> str:
     return page(
         site,
         title="Architecture",
-        description="The draft ZARC 5.0.0 architecture: 22 views, 23 capabilities, 30 components, 28 interfaces, timing budgets, ADRs and machine-readable traceability. Draft, not approved.",
+        description="The draft ZARC 5.0.0 architecture: 24 views, 23 capabilities, 30 components, 28 interfaces, timing budgets, ADRs and machine-readable traceability. Draft, not approved.",
         path="architecture.html",
         body=body,
         nav="architecture",
@@ -194,7 +194,7 @@ def decisions(site: Site) -> str:
     body += section("ADRs", table(["ID", "Decision", "Summary", "Primary requirements", "Alternatives rejected"], rows, caption="Architecture decision records, draft architecture", cls="adr-table"), anchor="decisions", kicker="ADR-0001..0020")
     body += section(
         "How a decision can change",
-        "<p>A decision is revisited through the architecture review process. A change that requires different requirement text is raised as a change request; the frozen requirements are not edited silently. The draft records 15 change requests proposed to the requirements owner.</p>"
+        "<p>A decision is revisited through the architecture review process. A change that requires different requirement text is raised as a change request; the frozen requirements are not edited silently. The draft records 17 change requests proposed to the requirements owner.</p>"
         f'<p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/24-change-requests.md">Read the change-request register</a> · <a href="transparency.html#risks">Risks</a></p>',
         anchor="change",
         kicker="Change control",
@@ -365,10 +365,10 @@ python tools/verify_site.py build/requirements-site"""
     body += section("Freeze criteria", table(["#", "Criterion", "Status"], freeze_rows, caption="Draft architecture freeze criteria; F14 independent review is not met") if freeze_rows else "<p class=\"muted\">Freeze table unavailable.</p>", anchor="freeze", kicker="F1–F15")
     body += section(
         "Risk register",
-        table(["ID", "Risk", "P/I", "Mitigation", "Owner", "Anchor"], risk_rows, caption="Twenty draft architecture risks; none accepted or closed", cls="risk-table")
+        table(["ID", "Risk", "P/I", "Mitigation", "Owner", "Anchor"], risk_rows, caption="Twenty-three draft architecture risks; none accepted or closed", cls="risk-table")
         + '<p class="tiny muted">Probability and impact are qualitative classes, not a numeric score. Closure requires evidence, not elapsed time.</p>',
         anchor="risks",
-        kicker="20 open risks",
+        kicker="23 open risks",
     )
     body += section(
         "AI-assisted engineering policy",

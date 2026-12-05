@@ -107,3 +107,9 @@ Evidence: `27-readiness.md`, `review-record.md`, PR #309.
 ## Summary
 
 Architecture deliverables are complete as a draft: full coverage, machine-checked consistency, honest limitations, open clarifications routed to the requirements owner, and no acceptance claim. The remaining gates are independent human review and, after approval, the bounded lab experiments FE-004..FE-006.
+
+## Addendum 2026-12-05 - external alignment and profile catalogue
+
+Adds ARC-029 (external SDV and AI-defined vehicle alignment) and ARC-030 (deployment profile catalogue), VIEW-023/024, NFR-027, CR-016/017, RISK-021/022/023 and DEP-027/028/029; amends ADR-0007/0010/0011/0014 and the chapters that carry the affected flows. The current registers are 24 views, 23 risks, 17 CRs and 27 NFRs; the counts recorded in sections 9-10, 12, 16 and 20 above describe the 2026-12-04 package and are retained as history.
+
+This addendum does not change the frozen SRS, does not disposition any CR, does not perform independent review and does not create acceptance or physical evidence. AF-15 and F14 remain NOT MET; the baseline remains `5.0.0-draft.1`.

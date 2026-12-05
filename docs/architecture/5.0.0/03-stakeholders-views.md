@@ -46,6 +46,8 @@ The review in `review-record.md` uses these eleven perspectives. They are derive
 | VIEW-020 | Lifecycle and gates G0-G5 | S1,S7,S9 | evidence gates and decisions | `views/VIEW-020-gates.mmd` |
 | VIEW-021 | Exchange and supply chain | S1,S2,S11 | adapters, packages, provenance | `views/VIEW-021-exchange.mmd` |
 | VIEW-022 | Operational states and failure behaviour | S4,S10 | boot, quiescence, fault, shutdown | `views/VIEW-022-states.mmd` |
+| VIEW-023 | Central, zonal and HPC topology | S1,S3,S4,S8 | compute placement, zone boundaries, external handoff | `views/VIEW-023-zonal-hpc-topology.mmd` |
+| VIEW-024 | AI-defined vehicle data and authority loop | S4,S5,S9 | external data loop, model admission, advisory authority | `views/VIEW-024-ai-data-loop.mmd` |
 
 ## 3. View consistency rules
 

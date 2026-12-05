@@ -33,7 +33,7 @@ Counts are computed from the frozen register (`requirements.csv`), not from pros
 
 ## 4. Profile structure assumed by the architecture
 
-Profiles named in the register include Core, Engineering handoff, Public specification, Programme/Governance, Programme/Adoption, Programme/Economics, Programme/Manufacturing, Programme/Supplier, P-PLATFORM, P-HPC, P-ZONAL, P-SAFETY, P-SECURITY, P-AI, P-VIRTUAL, P-INTEROP (+ P-DIAG, P-SDV, P-BROKER, P-LEGACY, P-AAOS, P-FLEET, P-MIGRATION), P-UPDATE, P-TOOLING, P-INDUSTRIAL, and provider/accelerator/power/calibration/data/companion/SMP/ZBUS sub-profiles. The architecture treats these as variation points (`VIEW-018`), not as separate products.
+Profiles named in the register include Core, Engineering handoff, Public specification, Programme/Governance, Programme/Adoption, Programme/Economics, Programme/Manufacturing, Programme/Supplier, P-PLATFORM, P-HPC, P-ZONAL, P-SAFETY, P-SECURITY, P-AI, P-VIRTUAL, P-INTEROP (+ P-DIAG, P-SDV, P-BROKER, P-LEGACY, P-AAOS, P-FLEET, P-MIGRATION), P-UPDATE, P-TOOLING, P-INDUSTRIAL, and provider/accelerator/power/calibration/data/companion/SMP/ZBUS sub-profiles. The architecture treats these as variation points (`VIEW-018`), not as separate products. Deployment profiles are catalogued in ARC-030; programme and document profiles remain in their registers.
 
 ## 5. External actors and systems
 
@@ -69,6 +69,8 @@ Assumptions are reviewed in `27-readiness.md` and tracked in `23-risks.md`.
 ## 8. Out of scope for this phase
 
 Production source code, hardware selection for a specific vehicle programme, certification evidence, commercial contracts, and any change to the frozen SRS. Findings requiring SRS change are in `24-change-requests.md`.
+
+Public SDV and AI-defined vehicle sources are non-normative and outside the requirements baseline. Their use is limited to the alignment assessment in ARC-029; no source text is adopted as a requirement and no third-party product claim is endorsed.
 
 ## 9. Architecture context view
 
