@@ -311,6 +311,16 @@ for name, ids in (("NFR", nfr_ids), ("RISK", risk_ids), ("CR", cr_ids), ("DEP", 
         err(f"{name}: duplicate definitions")
     else:
         check_range(name, ids, ARCH)
+# Each registered risk and change request must have one candidate review row.
+# Completeness of these records does not establish owner or independent approval.
+for prefix, registered, rel in (
+    ("RISK", risk_ids, "review/decision-risk-review.md"),
+    ("CR", cr_ids, "review/README.md"),
+):
+    reviewed = re.findall(r"^\| (" + prefix + r"-\d{3}) \|", read_text(ARCH / rel), re.M)
+    if len(reviewed) != len(set(reviewed)) or set(reviewed) != set(registered):
+        err(f"{rel}: candidate review coverage differs from {prefix} register")
+
 defined = {"NFR": set(nfr_ids), "RISK": set(risk_ids), "CR": set(cr_ids), "DEP": set(dep_ids), "RF": set(rf_ids)}
 cite_pat = re.compile(r"\b(NFR|RISK|CR|DEP|RF)-(\d{3})\b")
 for doc in all_docs:

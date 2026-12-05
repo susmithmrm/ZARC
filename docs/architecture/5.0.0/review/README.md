@@ -6,7 +6,7 @@ The architecture identity remains 5.0.0-draft.1. No approval or acceptance is gr
 
 ## Candidate decisions for owner review
 
-All 15 original change requests remain formally Proposed until their named
+All 17 change requests remain formally Proposed until their named
 authority records a disposition. These recommendations avoid changing the SRS.
 
 | CR | Proposed decision or bounded configuration parameter | Required exit evidence |
@@ -26,6 +26,8 @@ authority records a disposition. These recommendations avoid changing the SRS.
 | CR-013 | Record dated legal basis, permitted interface/version/data/use, geographic restrictions, authorized parties, scope and exit. | Adoption/legal owner and independent stakeholder confirm lawful access. |
 | CR-014 | Exclusive UART owner and separate console access; any multiplexing requires an explicit admitted design proving isolation and recovery, not an implicit waiver. | Hardware/platform owner approves target-specific arrangement. |
 | CR-015 | FMI or equivalent versioned co-simulation profile; explicit solver/time owner, input/output types, ordering, resets and fidelity; tool qualification decided by safety tool-confidence assessment. | Verification/safety owner pins version and admissible use. |
+| CR-016 | Recommend a scoped security-monitoring profile only where the product's cybersecurity risk analysis requires it. Define event classes, source identity, timestamp, buffering, authorized access, retention, detection criteria and response interface. Fail closed on unresolved authority; monitoring must not create direct actuation authority. Do not prescribe one detector, universal retention period or claim type approval. | Security board selects the applicable configurations, data-policy owner, monitored threats, required detection/response tests and independently assessed residual risk. If normative scope changes, revise the active requirements and associated clauses and verification plan before approval. |
+| CR-017 | Recommend explicit applicability assessment of ISO 21448 (SOTIF) for selected safety-relevant functions where functional insufficiency or foreseeable misuse is relevant, not a blanket requirement on every AI model. Record intended operating domain, triggering conditions, known limits, scenario coverage, interactions with functional safety and residual risk. Preserve the advisory-only AI authority boundary. | Safety board determines product-specific applicability, applicable standard edition, responsibilities, work products and independent assessment criteria; revise the active requirements if normative obligations change. |
 
 ## Architecture-blocking review items
 
@@ -33,11 +35,12 @@ authority records a disposition. These recommendations avoid changing the SRS.
   needed to define interoperable boundaries; bounded profile-specific choices
   are acceptable only when owner, allowed values and admission rules are fixed.
 - Resolve CR-001, CR-002, CR-009 and CR-012 as approval and evidence rules.
+- Resolve CR-016 and CR-017 with the security and safety boards before making monitoring or SOTIF claims.
 - Remaining CRs may be explicit profile/programme parameters only with approved
   ownership and due gates.
 - Full semantic audit of 380 requirements and 46 clauses remains open. Machine
   allocation is not sufficient. Review 30 component responsibilities, 28
-  interfaces, 20 ADRs and 22 views against actual interactions and failure paths.
+  interfaces, 20 ADRs and 24 views against actual interactions and failure paths.
 - Dependency admission is conditional on exact version, distribution model and
   reviewed per-component obligations. SDK, CARLA/Unreal and vendor NPU terms
   remain open; OpenSSL used in development signatures needs its own inventory.
