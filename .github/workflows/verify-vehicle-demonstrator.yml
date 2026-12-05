@@ -147,7 +147,7 @@ jobs:
       - name: Verify recipient envelope in isolated network namespace
         run: |
           set -euo pipefail
-          sudo unshare --net runuser -u "$(id -un)" -- "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
+          sudo unshare --net runuser -u "$(id -un)" -- env PYTHONPATH="$GITHUB_WORKSPACE/src:$GITHUB_WORKSPACE" "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
       - uses: actions/upload-artifact@v4
         with:
           name: vehicle-engineering-exchange
