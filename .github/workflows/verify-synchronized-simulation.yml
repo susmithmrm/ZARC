@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+name: Verify isolated Renode SIL Kit clock bridge
+on:
+  pull_request:
+    paths:
+      - 'verification/providers/lockstep/**'
+      - '.github/workflows/verify-synchronized-simulation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
+          echo 'ac94177678f0ad8f76f0a95bb1b8ad666b448d9a71545b1a06c80b3a847f8d9c  renode.tar.gz' | sha256sum -c -
+          mkdir renode
+          tar xf renode.tar.gz -C renode --strip-components=1
+          pip install -r renode/tests/requirements.txt
+          echo "$RUNNER_TEMP/renode" >> "$GITHUB_PATH"
+      - name: Build target firmware and pinned client
+        run: |
+          set -euxo pipefail
+          mkdir -p build/lockstep-evidence build/lockstep-results
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/lockstep-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/verification/renode/firmware" -d "$GITHUB_WORKSPACE/build/lockstep-firmware"
+          cd "$GITHUB_WORKSPACE"
+          sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
+          git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
+          test "$(git -C "$RUNNER_TEMP/renode-src" rev-parse HEAD)" = e91f8232b77f0b73d8f0804da6d2b231be4af046
+          mkdir -p "$RUNNER_TEMP/lockstep-silkit"
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/lockstep-silkit/archive.zip"
+          echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $RUNNER_TEMP/lockstep-silkit/archive.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/lockstep-silkit/archive.zip" -d "$RUNNER_TEMP/lockstep-silkit/package"
+          registry="$(find "$RUNNER_TEMP/lockstep-silkit/package" -type f -name sil-kit-registry -print -quit)"
+          test -n "$registry"
+          pkg="$(dirname "$(dirname "$registry")")"
+          cmake -S verification/providers/lockstep -B build/lockstep -DCMAKE_PREFIX_PATH="$pkg" -DRENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/lockstep --parallel 2
+          echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$pkg/lib" >> "$GITHUB_ENV"
+      - name: Execute only inside isolated local network namespace
+        run: |
+          set -euo pipefail
+          sudo unshare --net bash -euo pipefail -c '
+            ip link set lo up
+            runuser -u "$1" -- env "PATH=$2" "REGISTRY=$3" "LD_LIBRARY_PATH=$4" bash verification/providers/lockstep/run-isolated.sh
+          ' _ "$(id -un)" "$PATH" "$REGISTRY" "$LD_LIBRARY_PATH"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renode-silkit-clock-evidence
+          path: |
+            build/lockstep-evidence/
+            build/lockstep-results/
+            robot_output.xml
+            logs/
+          if-no-files-found: ignore
