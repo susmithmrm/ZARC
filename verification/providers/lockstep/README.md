@@ -18,3 +18,9 @@ Dependency source Renode v1.17.1 commit e91f8232b77f0b73d8f0804da6d2b231be4af046
 See [upstream client](https://github.com/renode/renode/tree/v1.17.1/tools/external_control_client)
 and [SIL Kit time API](https://github.com/vectorgrp/sil-kit/blob/v5.0.8/SilKit/include/silkit/services/orchestration/ITimeSyncService.hpp).
 No acceptance or actual result is asserted until execution.
+
+Initial CI 47456464669 failed compiling the pinned upstream C client in Release
+with GCC maybe-uninitialized diagnostics promoted to errors by upstream flags.
+Use Debug for this isolated feasibility build and preserve all upstream -Werror
+flags. This is not a disposition of possible upstream defects or optimized
+production admission; execution and dependency review remain required.

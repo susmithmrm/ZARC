@@ -58,7 +58,7 @@ jobs:
           registry="$(find "$RUNNER_TEMP/lockstep-silkit/package" -type f -name sil-kit-registry -print -quit)"
           test -n "$registry"
           pkg="$(dirname "$(dirname "$registry")")"
-          cmake -S verification/providers/lockstep -B build/lockstep -DCMAKE_PREFIX_PATH="$pkg" -DRENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" -DCMAKE_BUILD_TYPE=Release
+          cmake -S verification/providers/lockstep -B build/lockstep -DCMAKE_PREFIX_PATH="$pkg" -DRENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/lockstep --parallel 2
           echo "REGISTRY=$registry" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$pkg/lib" >> "$GITHUB_ENV"
