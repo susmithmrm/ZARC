@@ -131,3 +131,7 @@ account or network service."` in its exit record.
 - A recipient environment for H1.
 
 Those belong to the LAB increment and require architecture approval (DD-009).
+
+## 10. Checkout command regression check
+
+Run `python tools/verify_development_commands.py` from the repository root. CI executes the documented H0 command set in subprocesses with an explicit checkout source path, isolated output directory, version comparison and expected blocked strict trace. Standalone installation is not part of this candidate's support scope.
