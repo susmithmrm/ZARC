@@ -1,5 +1,7 @@
 # Naming conventions
 
+Status: first migration increment. The current layout does not yet match the target; migration must keep callers, imports, links, tests and CI coherent.
+
 Apply these rules to all tracked paths and content. Use established toolchain conventions when they impose a filename, identifier or directory structure. Document any necessary exception with its exact path, reason and owner; an exception is not a blanket exclusion from review.
 
 | Element | Rule | Example |
@@ -31,7 +33,7 @@ Use the following descriptive names when the corresponding document exists: conc
 
 ## Identifiers and migration
 
-Use domain-specific stable identifiers. For new catalogs prefer STK, SYS, SWR, INT, SAF, SEC, SIM, COM, PERF, AI, UI, OPS, TC, ADR and DEF as applicable. Existing requirement identifiers, architecture IDs and schema keys require a complete migration map and updated references if renamed. A textual improvement alone does not require renumbering a stable identifier.
+Use domain-specific stable identifiers. For new catalogs, use a namespace that is unique across the repository. Existing requirement families use `ZARC-<FAMILY>`; architecture records use `CAP`, `CMP`, `INT`, `ADR`, `DEP`, `RISK`, `CR`, `NFR` and `VIEW`. Do not create an unprefixed catalog that reuses `INT`, `ADR`, `SYS`, `SAF` or `SEC`; these prefixes already bind architecture or requirement families. New catalogs may use STK, SWR, SIM, COM, PERF, AI, UI, OPS, TC or DEF with a distinct catalog prefix. Existing requirement identifiers, architecture IDs and schema keys require a complete migration map and updated references if renamed; a changed requirements baseline requires coordinated publication, traceability and approval metadata. A textual improvement alone does not require renumbering a stable identifier.
 
 Prefer clear website navigation such as Getting Started, Architecture, Documentation, Vehicle Simulation, Virtual ECUs, Vehicle Signals, Test Results, Developer Guide, API Reference and Roadmap. Labels must reflect available features and must not invent pages or implemented APIs.
 

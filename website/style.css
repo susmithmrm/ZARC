@@ -2132,7 +2132,7 @@ dialog.zoom-dialog::backdrop {
 @media(max-width:600px){.arc-route-grid,.arc-record-grid,.arc-twin-lanes,.arc-three-lanes,.arc-metrics{grid-template-columns:1fr}.arc-record{padding:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* First raw prototype plan, scoped to the existing portal. */
+/* Prototype plan, scoped to the existing portal. */
 .proto-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0}
 .proto-steps li{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--surface);min-width:0}
 .proto-steps li p{margin:5px 0 0;font-size:.84rem;color:var(--muted)}

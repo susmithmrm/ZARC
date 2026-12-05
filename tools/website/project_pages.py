@@ -1,4 +1,4 @@
-"""Commercial, participation, library, design, QA and release pages."""
+"""Commercial, participation, documentation, design, QA and release pages."""
 
 from __future__ import annotations
 
@@ -176,7 +176,7 @@ def participate(site: Site) -> str:
         title="Challenge the requirements. Strengthen the evidence.",
         lead="ZARC is in architecture phase. The most useful contributions now are rigorous review, independent verification design, accessibility and translation, and pilot scoping—not product claims.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="#ways">Ways to contribute</a><a class="btn ghost" href="documentation.html">Read the library</a>',
+        actions='<a class="btn primary" href="#ways">Ways to contribute</a><a class="btn ghost" href="documentation.html">Read the documentation</a>',
         visual="",
     )
     body += section(
@@ -287,16 +287,16 @@ def documentation(site: Site) -> str:
         ["Commercial", "commercial.html", "Hypotheses and falsifiers"],
         ["Partners", "partners.html", "Contribution routes and rules"],
         ["Participate", "participate.html", "Contribution and governance"],
-        ["Library", "documentation.html", "This page"],
+        ["Documentation", "documentation.html", "This page"],
         ["Design system", "design.html", "Tokens and components"],
         ["Site QA", "qa.html", "Build checks and limits"],
         ["Release", "releases.html", "Signed requirements release"],
         ["Deutsch", "de/index.html", "German summary"],
     ]
     body = hero(
-        eyebrow="Library",
+        eyebrow="Documentation",
         title="Every authoritative file, and the site that derives from it.",
-        lead="The portal is generated from the controlled registers. This library links the source documents, architecture chapters, downloads and the public site map.",
+        lead="The portal is generated from the controlled registers. This documentation page links the source documents, architecture chapters, downloads and the public site map.",
         tags=status_tags(site),
         actions='<a class="btn primary" href="#requirements">Requirements documents</a><a class="btn ghost" href="#architecture">Architecture package</a><a class="btn ghost" href="#map">Site map</a>',
         visual="",
@@ -332,7 +332,7 @@ def documentation(site: Site) -> str:
     )
     return page(
         site,
-        title="Library",
+        title="Documentation",
         description="ZARC controlled requirements documents, draft architecture chapters, engineering documents, downloads and the public site map.",
         path="documentation.html",
         body=body,
@@ -555,7 +555,7 @@ def german(site: Site) -> str:
     tags = (
         '<span class="status-chip status-approved">Anforderungen genehmigt</span>'
         '<span class="status-chip status-draft">Architektur Entwurf</span>'
-        '<span class="status-chip status-notrun">Umsetzung nicht begonnen</span>'
+        '<span class="status-chip status-draft">Kandidatenumsetzung</span>'
         '<span class="status-chip status-notrun">Abnahme nicht durchgeführt</span>'
     )
     body = hero(
@@ -580,7 +580,7 @@ def german(site: Site) -> str:
   {stat(site.counts['clauses'], 'Klauseln', 'eigene Abnahmekriterien')}
   {stat(site.counts['needs'], 'Stakeholder-Bedarfe', 'geprüfte Grundlage')}
 </div>
-<p>Die Anforderungen sind als interne, ausschließlich auf Anforderungen bezogene Baseline genehmigt. Die Architektur ist ein Entwurf. Umsetzung, Verifikation und unabhängige Abnahme sind <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
+<p>Die Anforderungen sind als interne, ausschließlich auf Anforderungen bezogene Baseline genehmigt. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
         anchor="status",
         kicker="Heute",
     )
@@ -605,7 +605,7 @@ def german(site: Site) -> str:
         "Die ersten Schritte",
         """
 <ol class="steps-list">
-  <li><strong>H0 — lokaler Preflight.</strong> Ein synthetischer, lokaler, schreibgeschützter Ablauf auf einem deklarierten Host.</li>
+  <li><strong>H0 — lokale Eingabeprüfung.</strong> Ein synthetischer, lokaler, schreibgeschützter Ablauf auf einem deklarierten Host.</li>
   <li><strong>H1 — unabhängige Übergabe.</strong> Ein autorisierter Export, ein unabhängiger Empfänger, eine kontrollierte Änderung, ein Vergleich und ein nachgewiesener Ausstieg.</li>
   <li><strong>D — stabile Spezifikation.</strong> Unabhängig implementierbare Regeln, Profile und Konformitätsmittel.</li>
   <li><strong>LAB, P, PORT, R.</strong> Eingebettete Referenz, Einsatzprofile, Portfolio-Ergebnisse und formale Anerkennung — jeweils mit eigener Abnahme.</li>

@@ -34,7 +34,7 @@ def extract(path):
             raise ValueError("no Word text extracted")
         return "word-paragraphs", lines
     if path.suffix.lower() == ".pdf":
-        result = subprocess.run(["pdftotext", "-layout", str(path), "-"],
+        result = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(path), "-"],
                                 check=True, capture_output=True)
         lines = result.stdout.decode("utf-8").splitlines()
         if not any(line.strip() for line in lines):
@@ -54,14 +54,16 @@ def normalized(text):
 
 def scan(root):
     policy = json.loads((root / POLICY).read_text(encoding="utf-8"))
-    patterns = [(entry, re.compile(r"(?<!\w)" + re.escape(normalized(entry["term"])) +
-                                  r"(?!\w)")) for entry in policy["terms"]]
-    review = [(word, re.compile(r"(?<!\w)" + re.escape(normalized(word)) + r"(?!\w)"))
-              for word in policy["review_words"]]
+
+    def phrase(word):
+        return re.compile(r"(?<!\w)" + re.escape(normalized(word)) + r"(?:s|es)?(?!\w)")
+
+    patterns = [(entry, phrase(entry["term"])) for entry in policy["terms"]]
+    review = [(word, phrase(word)) for word in policy["review_words"]]
     files, findings, errors = [], [], []
     paths = tracked_paths(root)
-    directories = sorted({str(parent) for rel in paths for parent in Path(rel).parents
-                          if str(parent) != "."})
+    directories = sorted({str(parent).replace("\\", "/") for rel in paths
+                          for parent in Path(rel).parents if str(parent) != "."})
     for rel in paths:
         path = root / rel
         try:
@@ -111,7 +113,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("build/terminology-audit.json"))
     parser.add_argument("--enforce", action="store_true",
-                        help="fail on discouraged terms as well as incomplete extraction")
+                        help="fail on avoid-classified terms as well as incomplete extraction")
     args = parser.parse_args()
     report = scan(ROOT)
     args.out.parent.mkdir(parents=True, exist_ok=True)

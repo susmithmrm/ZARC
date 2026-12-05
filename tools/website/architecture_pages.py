@@ -210,11 +210,11 @@ def decisions(site: Site) -> str:
 
 
 DEMO_STEPS = [
-    ("01", "Keep the native tool", "The supplier exports from its existing authoring or test tool. The source stays read-only; permissions and identity are recorded separately from the facts.", ["ZARC-ENG-001", "ZARC-ENG-002"], "No adapter is implemented."),
-    ("02", "Map facts with provenance", "An adapter maps the export to exchange records, preserving units, authorship, revision and the exact source identity.", ["ZARC-ENG-010", "ZARC-ENG-020"], "The adapter toolkit is a draft component, not code."),
-    ("03", "Bind a scoped package", "The package carries identity, scope, content digests, decisions and the exit record. It does not carry authority to reuse.", ["ZARC-ENG-006", "ZARC-EVD-001"], "No package format is implemented."),
-    ("04", "Verify independently", "The recipient checks schema, digests, provenance, configuration binding and replay preconditions. The verifier checks integrity; the recipient still decides acceptance.", ["ZARC-VER-001", "ZARC-EVD-002"], "No run or independent verdict exists."),
-    ("05", "Invalidate on change", "A controlled change marks affected evidence and leaves unaffected evidence usable under a declared scope. Unresolved claims stay open.", ["ZARC-VER-021", "ZARC-EVD-002"], "Invalidation behaviour is planned only."),
+    ("01", "Keep the native tool", "The supplier exports from its existing authoring or test tool. The source stays read-only; permissions and identity are recorded separately from the facts.", ["ZARC-ENG-001", "ZARC-ENG-002"], "No supplier-tool adapter is admitted; H0 uses a synthetic read-only adapter."),
+    ("02", "Map facts with provenance", "An adapter maps the export to exchange records, preserving units, authorship, revision and the exact source identity.", ["ZARC-ENG-010", "ZARC-ENG-020"], "H0 maps synthetic facts; the general adapter toolkit remains a draft component."),
+    ("03", "Bind a scoped package", "The package carries identity, scope, content digests, decisions and the exit record. It does not carry authority to reuse.", ["ZARC-ENG-006", "ZARC-EVD-001"], "H0 has a candidate package format and offline verifier; no independent H1 exchange is demonstrated."),
+    ("04", "Verify independently", "The recipient checks schema, digests, provenance, configuration binding and replay preconditions. The verifier checks integrity; the recipient still decides acceptance.", ["ZARC-VER-001", "ZARC-EVD-002"], "H0 runs a candidate verifier; no independent recipient verdict exists."),
+    ("05", "Invalidate on change", "A controlled change marks affected evidence and leaves unaffected evidence usable under a declared scope. Unresolved claims stay open.", ["ZARC-VER-021", "ZARC-EVD-002"], "H0 synthetic change analysis passes; no cross-organisation invalidation is demonstrated."),
     ("06", "Exit without loss", "The supplier removes the integration and keeps access to its own records. The recipient retains the decision record within its authority.", ["ZARC-ENG-035", "ZARC-OUT-004"], "No exit has been demonstrated."),
 ]
 
@@ -253,7 +253,7 @@ def demonstration(site: Site) -> str:
         actions='<a class="btn primary" href="#walkthrough">Walk the exchange</a><a class="btn ghost" href="requirements.html?scope=H0">Read the H0 requirements</a>',
         visual="",
     )
-    body += section("Read the label first", callout("warning", "Illustration, not implementation", "<p>No telemetry is live. No test has run. No hardware is connected. The architecture is draft and candidate implementation exists separately from this illustration. This page demonstrates intent so that reviewers can challenge it early.</p>"), anchor="label", kicker="Claim boundary")
+    body += section("Read the label first", callout("warning", "Illustration, not implementation", "<p>No telemetry is live. No live test is shown here. No hardware is connected. The architecture is draft and candidate implementation exists separately from this illustration. This page demonstrates intent so that reviewers can challenge it early.</p>"), anchor="label", kicker="Claim boundary")
     body += section("Three lanes, one boundary", f'<figure class="figure">{diagram}<figcaption>Conceptual H0/H1 exchange. The package carries evidence and decisions, not authority to reuse.</figcaption></figure>', anchor="lanes", kicker="Model")
     body += f"""
 <section class="wrap section" id="walkthrough">
@@ -281,11 +281,11 @@ def demonstration(site: Site) -> str:
         kicker="Not implemented",
     )
     body += section(
-        "What a real H0 run would require",
-        table(["Case", "Planned acceptance", "State"], [[e(a), e(b), c] for a, b, c in h0_rows], caption="First coverage from the H0 engineering plan; not executed")
-        + f'<p><a href="{REPO}/blob/{site.checkout}/docs/overview/development-plan.md">Read the H0 engineering plan</a> · <a href="transparency.html">Check the project status</a></p>',
+        "What a real H0 acceptance run would require",
+        table(["Case", "Planned acceptance", "State"], [[e(a), e(b), c] for a, b, c in h0_rows], caption="H0 acceptance criteria from the development plan; synthetic development evidence exists separately; no acceptance verdict")
+        + f'<p><a href="{REPO}/blob/{site.checkout}/docs/overview/development-plan.md">Read the H0 development plan</a> · <a href="{REPO}/blob/{site.checkout}/docs/verification/local-engineering/README.md">H0 verification record</a> · <a href="transparency.html">Check the project status</a></p>',
         anchor="h0",
-        kicker="Planned, not run",
+        kicker="Acceptance not run",
     )
     body += section(
         "What is deliberately absent",
@@ -330,6 +330,7 @@ def transparency(site: Site) -> str:
     ci_commands = """python docs/verify_requirements_5.py --require-approved
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
+python tools/check_terminology.py --enforce
 python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site"""
     body = hero(

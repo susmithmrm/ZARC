@@ -1,6 +1,8 @@
 # Engineering terminology standard
 
-Applies to every tracked path and every line of repository content, including requirements, publications, diagrams, source, configuration, interfaces, tests, documentation, website sources and CI. The same rules apply to contributors and automated coding tools. Approval status is not a terminology exemption.
+Status: first migration increment. These rules govern all tracked content, including existing content. The repository-wide semantic review and directory migration are incomplete. This standard does not confer approval or compliance.
+
+Applies to every tracked path and every line of repository content, including requirements, publications, diagrams, source, configuration, interfaces, tests, documentation, website sources and continuous integration (CI). The same rules apply to contributors and automated coding tools. Approval status is not a terminology exemption.
 
 ## Rules
 
@@ -26,6 +28,10 @@ Applies to every tracked path and every line of repository content, including re
 | Deployment | Build, package, container, deployment, release, OTA update, rollback, monitoring, logging, diagnostics |
 | AI | AI model, AI agent, inference, training, prediction, decision support, model evaluation |
 | Systems engineering | Stakeholder requirement, system requirement, software requirement, architecture, detailed design, traceability, verification, validation |
+
+## Terminology decisions
+
+Use deployment configuration for selected services, capabilities and applicability rules; use service configuration for a particular service. Use evidence package for a collection of records, and verification report for the report alone. These distinctions apply to requirements, schemas, implementation and documentation alike. An existing approval is not a reason to retain confusing terminology. Revise the active baseline and regenerate its publications and approval metadata whenever the text changes.
 
 ## Requirements and contracts
 

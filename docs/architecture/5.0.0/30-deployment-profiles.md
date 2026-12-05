@@ -23,7 +23,7 @@ not runtime configurations.
 
 | Profile | Purpose | Primary components and interfaces | Evidence focus | Principal limit |
 | --- | --- | --- | --- | --- |
-| P-PLATFORM | Minimum contract, lifecycle, resource and evidence core | CMP-001..009, CMP-012, INT-001..008 | manifest, lifecycle trace, timing and evidence bundles | no vehicle network or AI |
+| P-PLATFORM | Minimum contract, lifecycle, resource and evidence core | CMP-001..009, CMP-012, INT-001..008 | manifest, lifecycle trace, timing and evidence packages | no vehicle network or AI |
 | P-SDV | Service-oriented vehicle functions over Ethernet | CMP-002, CMP-003, CMP-009, CMP-011, CMP-019, INT-002..004, INT-026 | service contracts, binding profile, admission report | middleware edition remains a CR-004 decision |
 | P-BROKER | Central service broker and transport mediation | CMP-003, CMP-009, CMP-011, CMP-019, INT-003, INT-004, INT-015, INT-026 | broker configuration, partition and transport evidence | broker product is external |
 | P-ZONAL | Zone controller terminating I/O and local functions | CMP-005, CMP-010, CMP-011, CMP-012, CMP-015, INT-007, INT-011, INT-025, INT-026 | local timing, gateway and safe-state evidence | zone partitioning is product-specific |

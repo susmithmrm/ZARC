@@ -34,4 +34,6 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site
 
 Open [the local engineering portal](http://127.0.0.1:8760/).
 
+The terminology audit scans the active requirements, Word and PDF publications as well as all other tracked files. Install Poppler (`pdftotext`) locally before running the audit. No signed or unsigned file is exempt from terminology review.
+
 ZARC is distributed under the [MIT license](LICENSE).

@@ -13,7 +13,7 @@
     },
     {
       "term": "Capability Manifest",
-      "preferred": "Service Configuration",
+      "preferred": "Deployment Configuration or Service Configuration, according to scope",
       "action": "review"
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "term": "Evidence Bundle",
-      "preferred": "Verification Report",
+      "preferred": "Evidence Package",
       "action": "review"
     },
     {

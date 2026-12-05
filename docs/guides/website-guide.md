@@ -34,7 +34,7 @@ The output directory must be empty. The build contains no clock value; the same 
 | `tools/website/layout.py` | Page shell, navigation, metadata, footer, shared components |
 | `tools/website/overview_pages.py` | Home, audience start, industry, ecosystem, evolution, roadmap, requirements, needs, clauses, glossary |
 | `tools/website/architecture_pages.py` | Architecture, decisions, conceptual demonstration, transparency |
-| `tools/website/project_pages.py` | Commercial, partners, participate, library, design, QA, release, German, 404 |
+| `tools/website/project_pages.py` | Commercial, partners, participate, documentation, design, QA, release, German, 404 |
 | `tools/website/build.py` | Orchestrates pages, record pages, downloads, views, sitemap and assets |
 | `tools/verify_site.py` | Link, anchor, identifier, metadata, sitemap and claim checks |
 | `website/style.css` | Design tokens, themes, components, responsive and print styles |
@@ -52,7 +52,7 @@ One HTML page is generated per requirement at `requirements/<ID>.html`. The expl
 
 ## Publishing
 
-`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying.
+`.github/workflows/pages.yml` builds and verifies on every push to `main`, then deploys the artifact only when the triggering commit is still the head of `main`. Pull requests run the same build and verifier in `.github/workflows/verify.yml` without deploying. They also run `.github/workflows/terminology-check.yml`.
 
 ## Checks
 

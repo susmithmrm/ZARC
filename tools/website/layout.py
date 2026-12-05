@@ -31,7 +31,7 @@ NAV_DE = {
     "prototype": "Prototyp (EN)",
     "transparency": "Transparenz",
     "partners": "Partner",
-    "library": "Bibliothek",
+    "library": "Dokumentation",
 }
 
 CSP = (
@@ -62,7 +62,7 @@ def status_tags(site: Site) -> str:
     return (
         f'<span class="status-chip status-approved">Requirements {e(decision["status"].title())}</span>'
         '<span class="status-chip status-draft">Architecture DRAFT</span>'
-        '<span class="status-chip status-notrun">Candidate implementation</span>'
+        '<span class="status-chip status-draft">Candidate implementation</span>'
         '<span class="status-chip status-notrun">Acceptance NOT RUN</span>'
     )
 
@@ -156,7 +156,7 @@ def _footer(lang: str, root: str) -> str:
     <div>
       <p class="brand-line"><span class="brand-mark" aria-hidden="true">Z</span> ZARC</p>
       <p class="muted small">Herstellerneutraler Austausch von Engineering-Nachweisen unter Beibehaltung der vorhandenen Werkzeuge.</p>
-      <p class="tiny muted">Anforderungen genehmigt (interne Baseline) · Architektur Entwurf · Umsetzung nicht begonnen · Abnahme nicht durchgeführt.</p>
+      <p class="tiny muted">Anforderungen genehmigt (interne Baseline) · Architektur Entwurf · Kandidatenumsetzung · Abnahme nicht durchgeführt.</p>
     </div>
     <div><p class="footer-title">Prüfen</p><a href="{root}requirements.html">Anforderungen</a><a href="{root}architecture.html">Architektur</a><a href="{root}transparency.html">Transparenz</a></div>
     <div><p class="footer-title">Projekt</p><a href="{REPO}" rel="external noopener">Quellcode</a><a href="{REPO}/releases/tag/{TAG}" rel="external noopener">Signierte Version</a><a href="{REPO}/blob/main/LICENSE" rel="external noopener">MIT-Lizenz</a></div>

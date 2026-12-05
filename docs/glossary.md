@@ -21,7 +21,7 @@
 | H1 | Project identifier for the first independent supplier-recipient workflow. |
 | HARA | Hazard analysis and risk assessment. |
 | HIL | Hardware-in-the-loop testing. |
-| HPC | High-performance computing. |
+| HPC | High-performance computer; a central compute node. |
 | ICD | Interface control document. |
 | Interface | Defined interaction between software or system components. |
 | LIN | Local Interconnect Network. |
