@@ -1,0 +1,147 @@
+"""Build and independently verify a portable development-only evidence envelope."""
+# SPDX-License-Identifier: MIT
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+from pathlib import Path
+from engineering.h0.canonical import load_json, sha256_file, write_json
+from engineering.h0.verify_package import verify_package
+from .provider import ROLES, VARIANTS, RenodeArtifactProvider, compare_replays, change_impact
+
+HEX = re.compile(r"[0-9a-f]{64}")
+COMMIT = re.compile(r"[0-9a-f]{40}")
+MAX_FILE = 16 * 1024 * 1024
+MAX_FILES = 256
+
+
+def inventory(root: Path) -> dict:
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("invalid bundle root")
+    records = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_symlink():
+            raise ValueError("symlinks are not admitted")
+        if p.is_dir():
+            continue
+        if not p.is_file() or p.stat().st_size > MAX_FILE:
+            raise ValueError("invalid or oversized artifact")
+        name = p.relative_to(root).as_posix()
+        if name != "manifest.json":
+            records[name] = sha256_file(p)
+        if len(records) > MAX_FILES:
+            raise ValueError("artifact count exceeded")
+    return records
+
+
+def provenance(path: Path, variant: str) -> dict:
+    record = load_json(path)
+    if (set(record) != {"source_commit", "variant", "renode_version", "zephyr_version",
+                        "sdk_version", "models", "elfs", "scenario_sha256", "workspace_sha256", "robot_sha256"}
+        or record["variant"] != variant or not COMMIT.fullmatch(record["source_commit"])
+        or record["renode_version"] != "1.17.1" or record["zephyr_version"] != "4.2.0"
+        or record["sdk_version"] != "0.17.2" or set(record["elfs"]) != set(ROLES)
+        or set(record["models"]) != {"board", "soc", "common"}):
+        raise ValueError("invalid provenance")
+    for value in [*record["elfs"].values(), *record["models"].values(),
+                  record["scenario_sha256"], record["workspace_sha256"], record["robot_sha256"]]:
+        if not isinstance(value, str) or not HEX.fullmatch(value):
+            raise ValueError("invalid provenance digest")
+    return record
+
+
+def evaluate(root: Path) -> dict:
+    h0 = verify_package(root / "h0")
+    if h0["verdict"] != "PASS" or load_json(root / "h0/manifest.json")["conformance"]["level"] != "C0":
+        raise ValueError("H0 package failed verification or is outside C0")
+    provider = RenodeArtifactProvider()
+    observations = {}
+    provenance_records = {}
+    for variant in VARIANTS:
+        folder = root / variant
+        record = provenance(folder / "provenance.json", variant)
+        if record["scenario_sha256"] != sha256_file(root / "scenario.json"):
+            raise ValueError("scenario digest mismatch")
+        if record["robot_sha256"] != sha256_file(folder / "robot.xml"):
+            raise ValueError("Robot result digest mismatch")
+        provenance_records[variant] = record
+        a, b = [provider.observe(folder / run, variant) for run in ("a", "b")]
+        observations[variant] = {"first": a, "second": b, "replay": compare_replays(a,b)}
+    first, second = (provenance_records[v] for v in VARIANTS)
+    for k in ("source_commit","renode_version","zephyr_version","sdk_version","models",
+              "scenario_sha256","workspace_sha256"):
+        if first[k] != second[k]:
+            raise ValueError(f"configuration drift: {k}")
+    # Rebuilds can differ by paths or generated metadata. Require the body image
+    # to differ, and report actual other image equality rather than assume it.
+    if first["elfs"]["body"] == second["elfs"]["body"]:
+        raise ValueError("changed body image has identical hash")
+    impact = change_impact()
+    impact["unchanged_image_hashes"] = [r for r in ROLES if first["elfs"][r] == second["elfs"][r]]
+    return {"schema": "zarc.development-envelope/1", "environment": "SIL",
+            "acceptance": "NOT RUN", "conformance": "C0", "h0_package_id": h0["package_id"],
+            "h0_evidence_class": "SYNTHETIC_HOST", "provider_observations": observations,
+            "provenance": provenance_records, "impact": impact,
+            "limitations": ["developer-generated fixture and oracle",
+                            "no independent acceptance or physical correlation",
+                            "provenance statements need trusted external digest and producer review",
+                            "Robot result bytes bound, not independently authenticated"]}
+
+
+def build(h0: Path, evidence: Path, scenario: Path, output: Path) -> str:
+    # Never overwrite an existing destination or copy links.
+    for source in [h0, evidence]:
+        inventory(source)
+    if output.exists() or output.is_symlink():
+        raise ValueError("output must not exist")
+    if scenario.is_symlink() or not scenario.is_file():
+        raise ValueError("invalid scenario file")
+    output.mkdir(parents=True)
+    shutil.copytree(h0, output / "h0")
+    shutil.copyfile(scenario, output / "scenario.json")
+    for variant in VARIANTS:
+        source = evidence / variant
+        target = output / variant
+        target.mkdir()
+        for name in ("provenance.json", "robot.xml"):
+            shutil.copyfile(source / name, target / name)
+        for run in ("a", "b"):
+            shutil.copytree(source / run, target / run)
+    data = evaluate(output)
+    data["artifacts"] = inventory(output)
+    write_json(output / "manifest.json", data)
+    return sha256_file(output / "manifest.json")
+
+
+def verify(root: Path, expected_digest: str) -> dict:
+    if not HEX.fullmatch(expected_digest) or sha256_file(root / "manifest.json") != expected_digest:
+        raise ValueError("trusted manifest digest mismatch")
+    declared = load_json(root / "manifest.json")
+    evaluated = evaluate(root)
+    evaluated["artifacts"] = inventory(root)
+    if declared != evaluated:
+        raise ValueError("manifest or evidence differs from recomputed results")
+    return {"verdict": "PASS", "integrity": "PASS", "acceptance": "NOT RUN",
+            "manifest_sha256": expected_digest}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    b = sub.add_parser("build")
+    for arg in ("h0","evidence","scenario","output"):
+        b.add_argument("--"+arg, required=True, type=Path)
+    v = sub.add_parser("verify")
+    v.add_argument("--bundle", type=Path, required=True)
+    v.add_argument("--expected-digest", required=True)
+    args = parser.parse_args()
+    if args.command == "build":
+        print(build(args.h0,args.evidence,args.scenario,args.output))
+    else:
+        print(json.dumps(verify(args.bundle,args.expected_digest), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
