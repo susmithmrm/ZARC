@@ -39,7 +39,7 @@ def _chapters():
     return chapters
 
 
-def _claim_ledger(site: Site) -> str:
+def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
         ["Requirements 5.0.0", badge(decision["status"], "approved"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, signed approval record", "An internal requirements-only baseline. It is not product acceptance."],
@@ -49,7 +49,7 @@ def _claim_ledger(site: Site) -> str:
         ["Independent acceptance", badge("NOT RUN", "notrun"), "No verdict exists", "No profile, product or claim has been accepted."],
         ["Sponsors and partners", badge("NONE CONFIRMED", "neutral"), "No publication authorisation recorded", "Interest is not a confirmed contribution."],
     ]
-    return table(["Area", "State", "What exists", "What it does not mean"], rows, caption="Claim ledger generated from the controlled registers")
+    return table(["Area", "State", "What exists", "What it does not mean"], rows, caption="Project status generated from the controlled registers")
 
 
 def architecture(site: Site) -> str:
@@ -283,7 +283,7 @@ def demonstration(site: Site) -> str:
     body += section(
         "What a real H0 run would require",
         table(["Case", "Planned acceptance", "State"], [[e(a), e(b), c] for a, b, c in h0_rows], caption="First coverage from the H0 engineering plan; not executed")
-        + f'<p><a href="{REPO}/blob/{site.checkout}/docs/engineering-plan.md">Read the H0 engineering plan</a> · <a href="transparency.html">Check the claim ledger</a></p>',
+        + f'<p><a href="{REPO}/blob/{site.checkout}/docs/engineering-plan.md">Read the H0 engineering plan</a> · <a href="transparency.html">Check the project status</a></p>',
         anchor="h0",
         kicker="Planned, not run",
     )
@@ -337,10 +337,10 @@ python tools/verify_site.py build/requirements-site"""
         title="A ledger of what exists, what is draft and what has not run.",
         lead="ZARC distinguishes an internal document approval from a product acceptance decision. This page records the difference, the current risks and the evidence that does not exist.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="#ledger">Read the claim ledger</a><a class="btn ghost" href="#risks">Risks</a><a class="btn ghost" href="qa.html">Site QA</a>',
+        actions='<a class="btn primary" href="#ledger">Read the project status</a><a class="btn ghost" href="#risks">Risks</a><a class="btn ghost" href="qa.html">Site QA</a>',
         visual="",
     )
-    body += section("Claim ledger", _claim_ledger(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"])}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"])}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
+    body += section("Project status", _project_status(site) + f'<p class="tiny muted">Approval record: <span class="mono">{e(site.approval["decision"]["approved_at"])}</span> · signer <span class="mono">{e(site.approval["decision"]["signer"])}</span> · scope: {e(site.approval["decision"]["approval_scope"])}</p>', anchor="ledger", kicker="What is true today")
     body += section(
         "Approval is not acceptance",
         """
@@ -421,7 +421,7 @@ python tools/verify_site.py build/requirements-site"""
     return page(
         site,
         title="Transparency",
-        description="The ZARC claim ledger: requirements approved, architecture draft, candidate implementation exists; product acceptance not run, with risks and readiness criteria.",
+        description="The ZARC project status: requirements approved, architecture draft, candidate implementation exists; product acceptance not run, with risks and readiness criteria.",
         path="transparency.html",
         body=body,
         nav="transparency",

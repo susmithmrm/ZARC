@@ -45,7 +45,7 @@ Each ICD will be a controlled document at detailed design. The architecture fixe
 | ICD-005 | INT-005 | manifest schema, resolution order, defaults | Platform | Planned |
 | ICD-006 | INT-006 | validation report schema and rule catalogue | Platform | Planned |
 | ICD-007 | INT-007 | timing record schema, sampling, retention | Verification | Planned |
-| ICD-008 | INT-008 | evidence bundle schema, canonicalisation, signatures | Verification | Planned |
+| ICD-008 | INT-008 | evidence package schema, canonical serialization, signatures | Verification | Planned |
 | ICD-009 | INT-009 | verifier CLI/API, verdict semantics | Verification | Planned |
 | ICD-010 | INT-010 | fixture API, scenario format, time control | Verification | Planned |
 | ICD-011 | INT-011 | supervision API, safe-state signalling | Safety | Planned |

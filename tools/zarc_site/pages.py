@@ -121,7 +121,7 @@ def start(site: Site) -> str:
         title="Pick the path that matches your question.",
         lead="Every path begins with what is actually approved, what is still draft, and what has not been run. Nothing on this site asks you to accept a claim without evidence.",
         tags=status_tags(site),
-        actions='<a class="btn primary" href="transparency.html">Read the claim ledger first</a><a class="btn ghost" href="#roles">Browse roles</a>',
+        actions='<a class="btn primary" href="transparency.html">Read the project status first</a><a class="btn ghost" href="#roles">Browse roles</a>',
         visual="",
     )
     body += section(
@@ -626,7 +626,7 @@ def roadmap(site: Site) -> str:
     body += section(
         "Recognition is a separate route",
         "<p>The R scope prepares evidence for an external assessment route. ZARC does not certify, approve or recognise anything. The route’s rules, funding and maintenance conditions are selected by the responsible organisation.</p>"
-        '<p><a href="industry.html#regional-regulation">Regional context</a> · <a href="transparency.html">Claim ledger</a></p>',
+        '<p><a href="industry.html#regional-regulation">Regional context</a> · <a href="transparency.html">Project status</a></p>',
         anchor="recognition",
         kicker="Formal recognition",
     )

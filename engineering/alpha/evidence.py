@@ -17,7 +17,7 @@ def record(root, *, identity, configuration, observations, source_commit, enviro
     for rel in observations:
         p=root/rel
         if p.is_symlink() or not p.is_file() or p.stat().st_size>MAX_ARTIFACT:
-            raise ValueError("invalid evidence artifact")
+            raise ValueError("invalid evidence file")
         artifacts[rel]={"sha256":sha256_file(p),"bytes":p.stat().st_size}
     result={"schema":"zarc.alpha-evidence/1","identity":identity,"configuration_sha256":sha256_object(configuration),
             "source_commit":source_commit,"environment":environment,"source_result":state,"artifacts":artifacts,
