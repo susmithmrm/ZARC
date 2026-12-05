@@ -1,0 +1,22 @@
+# Development measurement plan
+
+Status: candidate; quality and verification owners must approve thresholds for selected scopes. Record exact commit, configuration, tool version, environment, measurement procedure, raw result and limitations. Never mix physical and simulated samples.
+
+| Metric | Definition and source | Proposed owner | Cadence |
+| --- | --- | --- | --- |
+| Python structural coverage | Executed statements and branch opportunities / measured opportunities from pinned coverage.py JSON; missing lines/branches retained | Software verification | Every required verify run |
+| Native host coverage | GCC gcov line and branch report of portable C core host fixture; separate from native target | Platform verification | Every native-core host run |
+| Requirement implementation links | Number of distinct requirement/clauses with candidate links / all 426; distinguish assessed and accepted | Quality | Every implementation-register run |
+| Need linkage | Number of needs with at least one linked requirement / all 54; not semantic coverage | Requirements owner | Each validation-plan generation |
+| Test execution | Passed, failed, skipped, canceled and not-run cases per exact configuration, report counts separately | Verification | Every applicable CI run |
+| Terminology and review | Tracked files scanned, prohibited/direct/context matches, extraction errors, accountable dispositions / tracked files | Documentation and Quality | Every audit |
+| Open defects | Counts by severity and age; verified closure/reopen counts | Quality | Weekly and gate |
+| Review effectiveness | Findings by review stage, repeated defects and verified closure; compare equivalent scope, no invented rates | Quality | Weekly and gate |
+| Requirement volatility | Added, removed, modified controlled requirement/clauses between identified revisions; signed decision separately | Requirements | Each revision |
+| Timing and resources | Per allocated NFR, latency/deadline sample count, max and uncertainty; flash/RAM/stack/queue occupancy using declared denominator | Platform verification | Each approved configuration |
+
+## Development baseline
+
+At PR #387 head `143068845c5c2b653bd4516c45144c144cb2c688`, required verify job 145699148536 ran 90 Python tests successfully and reported combined statement/branch coverage 78% (2301 statements, 420 missed, 990 branch opportunities, 232 partial branches as reported by coverage.py). Implementation register job 145699148304 reported 45 candidate-linked records, 381 unassessed and 0 accepted. PDF normative comparison covered 380 requirements and 46 clauses. These are revision-bound development observations, not assurance thresholds or independent verdicts.
+
+Use the actual subsequent coverage reports for trends; do not aggregate differing scopes without documenting comparability. A development coverage floor may be proposed using the baseline; assurance coverage criteria, justified exclusions and unreachable-code review require owner acceptance under ZARC-VER-012. Physical timing, resource headroom and correlation are not measured by host coverage and remain outstanding. Review trends against corrective decisions and retain failures.
