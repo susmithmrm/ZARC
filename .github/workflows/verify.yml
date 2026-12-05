@@ -17,8 +17,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Require preinstalled PDF text extractor
-        run: command -v pdftotext && pdftotext -v
+      - name: Install version-pinned PDF text extractor
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils=24.02.0-1ubuntu9.11 libpoppler134=24.02.0-1ubuntu9.11 poppler-data=0.4.12-1 && pdftotext -v
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12.8"

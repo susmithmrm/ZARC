@@ -23,4 +23,4 @@ Use the actual subsequent coverage reports for trends; do not aggregate differin
 
 The required verify job uses a provisional 75% combined statement/branch development regression floor, below the measured 78% baseline. This is a conservative developer regression guard chosen for the current host suite, not an approved safety assurance threshold. Raise it as reviewed tests improve; never lower it silently to pass a failure.
 
-The required host coverage job pins the CPython patch version, uses hash-verified coverage installation and retains tool-versions.txt with the coverage JSON. Hosted runner image identity and preinstalled Poppler version are recorded, not claimed immutable. The aggregate development result is a separate revision-bound workflow record.
+The required host coverage job pins the CPython patch version, uses hash-verified coverage installation and retains tool-versions.txt with the coverage JSON. Hosted runner image identity and installed Poppler package versions are recorded, not claimed immutable. The aggregate development result is a separate revision-bound workflow record.
