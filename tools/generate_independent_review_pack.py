@@ -75,7 +75,9 @@ def pack(root):
                 sources[p.relative_to(root).as_posix()]=sha(p)
     return {"schema":"zarc.independent-review-input/1",
             "source_commit":subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip(),
-            "requirements_tag":subprocess.check_output(["git","rev-parse","requirements-v5.0.0^{commit}"],cwd=root,text=True).strip(),
+            "requirements_revision":json.loads((root/REQ/"manifest.json").read_text())["baseline"],
+            "requirements_manifest_sha256":sha(root/REQ/"manifest.json"),
+            "previous_requirements_tag":subprocess.check_output(["git","rev-parse","requirements-v5.0.0^{commit}"],cwd=root,text=True).strip(),
             "architecture":"5.0.0-draft.1","acceptance":"NOT RUN","approval":"NOT RECORDED",
             "reviewer":{"name":"","organization":"","competence":"","independence_declaration":"",
                         "conflicts":"","date":"","decision":"NOT RECORDED"},

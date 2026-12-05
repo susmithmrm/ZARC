@@ -17,6 +17,7 @@ jobs:
         with:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python3 -m unittest tests.test_repository_naming -v
       - run: python3 tools/check_terminology.py --enforce
       - uses: actions/upload-artifact@v4
         if: always()

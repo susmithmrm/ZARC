@@ -66,17 +66,17 @@ def prototype(site: Site) -> str:
         h0_rows.append([req_list(site,r["ID"]), e(r["Requirement"]), e(r["Verification_method"]), e(alloc["Component_ID"]), e(r["Evidence"])])
     base = f"{REPO}/blob/{e(site.checkout)}/docs/"
     body = f"""<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 5.0.0 / IMPLEMENTATION PLAN</p>
-<h1>First prototype</h1><p class="lead">From the frozen requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
+<h1>First prototype</h1><p class="lead">From the active requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
 <div class="status-row">{status_tags(site)}</div>
 <p class="arc-figure-note">Proposed preparation plan · DD-001–010 are planning identifiers, not approved work products. The H0 candidate host workflow and virtual ECU fixtures exist; no physical validation or product acceptance is demonstrated.</p></div></section>
 <div class="wrap"><nav class="arc-subnav" aria-label="Prototype plan sections">
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
         ("Concept and feasibility", "Initial assessment completed; limited repository/tool experiments only."),
-        ("System requirements", "5.0.0 approved and frozen; product acceptance NOT RUN."),
+        ("System requirements", "5.0.0 terminology revision pending approval; product acceptance NOT RUN."),
         ("System architecture", "Draft; independent review pending."),
         ("Software architecture", "Draft; independent review pending."),
-        ("Detailed design", "NEXT · prepare scoped design and review artifacts."),
+        ("Detailed design", "Draft DD-001–010 are available; independent review is pending."),
         ("Prototype", "H0 candidate implemented and tested with synthetic inputs; physical laboratory work has not started."),
         ("Software/hardware integration", "Not started."),
         ("System verification", "H0 synthetic tests pass; requirement acceptance is NOT RUN."),
@@ -102,7 +102,7 @@ def prototype(site: Site) -> str:
         table(["Module","Proposed responsibility"],[[e(a),e(b)] for a,b in MODULES],caption="Initial module decomposition; subject to design review")+
         table(["Case","Focus","Expected outcome"],[[e(x) for x in row] for row in CASES],caption="Four starting acceptance cases; synthetic candidate results do not constitute acceptance")+
         f'<h3>All {len(h0)} H0 requirements</h3><p>Selection and applicability are decided in the configuration, including conditional requirements. Map the applicable clauses and all obligations, not only the four cases. <a href="requirements.html?scope=H0">Open H0 explorer</a>.</p>'+
-        table(["Requirement","Normative statement","Method","Draft component","Evidence"],h0_rows,caption="Generated from the frozen register and draft allocations")+
+        table(["Requirement","Normative statement","Method","Draft component","Evidence"],h0_rows,caption="Generated from the active register and draft allocations")+
         f'<p class="arc-source"><a href="{base}overview/development-plan.md">Controlled first delivery plan</a> · <a href="architecture-components.html">Component explorer</a> · <a href="architecture-interfaces.html">Interface explorer</a></p>',anchor="h0",kicker="02 / first implementation")
     lab = frame("Single-ECU laboratory demonstrator",node("Engineering workstation","Configuration, tests and evidence; candidate USB / UART link")+
         '<div class="arc-three-lanes">'+node("Benign sensor input","Low-voltage fixture")+node("MCU development board","Portable application · typed runtime · lifecycle/timing · native Zephyr")+node("Benign output","LED or equivalent with independent feedback")+'</div>'+
@@ -114,14 +114,14 @@ def prototype(site: Site) -> str:
         ("FE-006","Evidence and verifier","Configuration-bound observations; reproduce offline verification."),
     ]
     metrics = [
-        ("ZARC-RT-010","10 ms","Initial approved G1-C-LAB deadline; independently observe every release and completion for 24 hours, zero observed misses; report uncertainty and separately accept response-time analysis. Not a WCET proof."),
+        ("ZARC-RT-010","10 ms","Initial G1-C-LAB deadline; independently observe every release and completion for 24 hours, zero observed misses; report uncertainty and separately accept response-time analysis. Not a WCET proof."),
         ("ZARC-RT-012","≥20%","Flash and RAM headroom separately, including reserved sections and allocated stacks/pools."),
         ("ZARC-RT-013","<80%","Each nominal queue's observed high-water occupancy / usable capacity; saturation tested separately."),
     ]
     body += section("Phase B — embedded automotive demonstrator",lab+
         '<p>Schedule FE-004–006 only after architecture approval and admission of the selected reference configuration. These are bounded feasibility experiments, not full LAB acceptance.</p>'+
         table(["Experiment","Objective","Required observations"],[[e(x) for x in r] for r in experiments],caption="ARC-022 planned laboratory experiments; NOT RUN")+
-        '<div class="arc-metrics">'+"".join(f'<div><strong>{e(value)}</strong><span>{req_list(site,ident)} · {e(desc)}</span></div>' for ident,value,desc in metrics)+'</div><p class="note">Frozen targets, not measured performance. The final physical workload, measurement method, hardware and approval role must be recorded.</p>'+
+        '<div class="arc-metrics">'+"".join(f'<div><strong>{e(value)}</strong><span>{req_list(site,ident)} · {e(desc)}</span></div>' for ident,value,desc in metrics)+'</div><p class="note">Requirements targets, not measured performance. The final physical workload, measurement method, hardware and approval role must be recorded.</p>'+
         f'<p class="arc-source"><a href="{base}architecture/5.0.0/22-feasibility.md">ARC-022 feasibility</a> · <a href="architecture-software.html#execution">Execution architecture</a> · <a href="architecture-hardware.html">Hardware architecture</a></p>',anchor="lab",kicker="03 / conditional laboratory phase")
     hardware = [
         ("Zephyr-supported MCU development board","STM32 Nucleo H7 class or equivalent; candidate only.","LAB"),
@@ -135,7 +135,7 @@ def prototype(site: Site) -> str:
     body += section("Target repository structure",f'<div class="proto-tree"><strong class="mono">ZARC/</strong><dl>'+"".join(f'<div><dt class="mono">{e(name)}</dt><dd>{e(desc)}</dd></div>' for name,desc in folders)+f'</dl></div><p class="note">Target layout from the <a href="{base}standards/naming-conventions.md" rel="external noopener">naming conventions</a>. Adoption is incremental: create a folder only when actual artifacts exist, and keep the controlled baseline and website separate.</p>',anchor="repository",kicker="05 / implementation layout")
     body += section("Detailed design work packages",'<p>Ten proposed work products for review. Each requires a controlled identity, traceable content and a recorded disposition. No completion is implied by listing it here.</p>'+
         '<div class="arc-record-grid">'+"".join(f'<article class="arc-record" id="{ident}"><p class="arc-index">{ident} / PROPOSED</p><h3>{e(title)}</h3><p>{e(desc)}</p></article>' for ident,title,desc in DELIVERABLES)+'</div>'+
-        '<h3>Readiness checklist</h3>'+bullets(["Assign an independent architecture reviewer and record the independence declaration and findings.","Keep the H0 requirement and clause allocations current; identify blocking CRs and named owners.","Pin the host, schema and fixture/oracle, permission rules, interface details and verification specification.","Keep CI and traceability checks passing; record architecture approval and the authorized implementation start."]),anchor="deliverables",kicker="06 / immediate work")
+        '<h3>Readiness checklist</h3>'+bullets(["Assign an independent architecture reviewer and record the independence declaration and findings.","Keep the H0 requirement and clause allocations current; identify blocking CRs and named owners.","Pin the host, schema and test fixture and expected results, permission rules, interface details and verification specification.","Keep CI and traceability checks passing; record architecture approval and the authorized implementation start."]),anchor="deliverables",kicker="06 / immediate work")
     body += section("Indicative development schedule",timeline()+'<p class="note">An illustrative 12-week engineering scenario from the proposal, not a deadline or commitment. The H0 candidate slice exists for the synthetic scope; further H0 work and the LAB experiments require architecture approval, and H1 needs genuine independent participation and may take substantially longer. Replan whenever gates, availability or evidence dictate.</p>',anchor="schedule",kicker="07 / sequencing")
     body += section("Next action and definition of success",'<div class="card"><h3>Resolve the decisions recorded in DD-001 through DD-010</h3><p>The ten detailed-design documents are draft for review, not approved. The H0 candidate slice is implemented and passes its synthetic tests; this page does not approve the design or change that status.</p><p>Architecture review, schema language, supported host, applicable ICDs and physical lab admission remain outstanding. Record the accountable decisions before further H0 changes or laboratory work.</p></div>'+
         '<h3>What a meaningful prototype should demonstrate</h3>'+bullets(["Exchange authorized engineering artifacts without modifying the original workspace.","Detect incompatible configurations and conflicting engineering inputs.","Trace changes to affected verification evidence while preserving unresolved states.","Execute portable embedded software using native Zephyr at the admitted LAB scope.","Capture actual observations and enable independently reproducible verification.","Keep simulated and physical evidence distinguishable; recipient acceptance remains a separate decision."])+

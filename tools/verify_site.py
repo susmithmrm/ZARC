@@ -272,7 +272,7 @@ def verify(output: Path) -> list[str]:
     if len(detail) != count:
         errors.append(f"requirement pages: {len(detail)} generated for {count} records")
     explorer = pages.get("requirements.html")
-    if explorer and f"{count} approved records" not in explorer.text:
+    if explorer and f"{count} requirements" not in explorer.text:
         errors.append("requirements.html does not state the generated requirement count")
 
     for relative in ("transparency.html", "architecture.html", "partners.html"):

@@ -19,7 +19,7 @@ record and removes that ambiguity.
 2. Candidate technical review, owner disposition and independent review are distinct. AI-assisted records are review inputs, not independent review. The internal role review in
    [review-record.md](review-record.md) is neither independent nor an approval.
 3. A change request is not dispositioned by this package. Disposition belongs to
-   the requirements owner; only an approved normative amendment changes the frozen SRS and
+   the requirements owner; only an approved normative amendment changes the active SRS and
    requires a new baseline revision under ZARC-R3-GV-07. Clarification,
    rejection or deferral can be recorded without changing the SRS.
 4. A merge is not approval. CI success is not approval. A generated but unsigned
@@ -62,7 +62,7 @@ record and removes that ambiguity.
 
 ## 4. Contradictions this register resolves
 
-1. **AF-01 and AF-04 are compatible when no normative amendment is approved.** An approved normative amendment requires the separate SRS change-control process and a renewed audit of the affected scope. Owner disposition of architecture findings alone does not rewrite the frozen SRS.
+1. **AF-01 and AF-04 are compatible when no normative amendment is approved.** An approved normative amendment requires the separate SRS change-control process and a renewed audit of the affected scope. Owner disposition of architecture findings alone does not rewrite the active SRS.
 2. **AF-15 is downstream of F14.** No immutable architecture tag may be created
    until an independent reviewer records a verdict. Until then the identity stays
    `5.0.0-draft.1`.

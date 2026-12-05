@@ -4,7 +4,7 @@ Status: draft. View: VIEW-015.
 
 ## 1. Purpose and naming
 
-The frozen SRS does not use the term "digital twin". This architecture introduces a twin exchange boundary (INT-017) as an architectural construct to serve named obligations: versioned vehicle signal mapping (ZARC-ADOPT-019), telemetry provenance to vehicle visualization (ZARC-ADOPT-046), fleet telemetry (ZARC-HOST-014) and rollout progress (ZARC-HOST-015). No requirement is claimed to be fulfilled merely because a twin exists. If the term is used in a product, it must map onto these obligations and carry their evidence.
+The active SRS does not use the term "digital twin". This architecture introduces a twin exchange boundary (INT-017) as an architectural construct to serve named obligations: versioned vehicle signal mapping (ZARC-ADOPT-019), telemetry provenance to vehicle visualization (ZARC-ADOPT-046), fleet telemetry (ZARC-HOST-014) and rollout progress (ZARC-HOST-015). No requirement is claimed to be fulfilled merely because a twin exists. If the term is used in a product, it must map onto these obligations and carry their evidence.
 
 ## 2. Virtual execution as a first-class provider
 

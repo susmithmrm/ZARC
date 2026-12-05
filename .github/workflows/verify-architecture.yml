@@ -17,8 +17,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify frozen requirements baseline
-        run: python3 docs/verify_requirements_5.py --require-approved
+      - name: Verify active requirements revision
+        run: python3 docs/verify_requirements_5.py
       - name: Verify traceability is current
         run: python3 tools/gen_architecture_traceability.py --check
       - name: Verify architecture package consistency

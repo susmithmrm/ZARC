@@ -60,7 +60,7 @@ verification.
 - No claim about real supplier formats, scale, concurrency or performance.
 - No embedded runtime, Zephyr, codec or timing result.
 - No independent verification, recipient acceptance or H1 handoff.
-- No satisfaction of the frozen requirement acceptance state.
+- No satisfaction of the active requirement acceptance state.
 - No conclusion about commercial benefit relative to existing tools.
 
 ## 5. Open decisions

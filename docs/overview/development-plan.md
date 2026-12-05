@@ -21,4 +21,4 @@ Begin after the H0 scope is reviewed. Select an authorized supplier export, a re
 
 ## Later profiles
 
-The stable specification, embedded lab, deployment, portfolio and formal-recognition scopes have their own acceptance gates. Admit each selected configuration or profile through the scope and evidence decisions in the [SRS](../requirements/5.0.0/SRS-5.0.0.pdf).
+The stable specification, embedded lab, deployment, portfolio and formal-recognition scopes have their own acceptance gates. Admit each selected configuration or profile through the scope and evidence decisions in the [SRS](../requirements/5.0.0/software-requirements.pdf).

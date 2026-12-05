@@ -10,7 +10,7 @@ answer, and what it deliberately leaves out. This document bounds DD-002 to DD-0
 
 ## 2. Sequence context
 
-ZARC's frozen implementation sequence separates a local engineering preflight (H0)
+ZARC's frozen implementation sequence separates a local engineering input check (H0)
 from a supplier-recipient handoff (H1) and later deployment profiles. The programme
 brief adds a two-increment physical path:
 

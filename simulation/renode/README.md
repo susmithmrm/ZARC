@@ -1,4 +1,4 @@
-# Renode virtual prototype — candidate SIL preflight
+# Renode virtual prototype — candidate SIL test
 
 Status: proposed virtual-only feasibility increment; acceptance NOT RUN, C0 unchanged.
 The candidate physical target in DD-009 is STM32H743ZI Nucleo-144. This increment
@@ -6,7 +6,7 @@ uses Zephyr's exact `nucleo_h743zi` target with Renode's upstream STM32H743 SoC
 model, not a different MCU, and builds one ELF for virtual and subsequent physical
 execution. The SoC model is not a complete board/electrical replica. No physical
 procurement, deployment, architecture approval or LAB acceptance is authorized.
-H0 Python engineering preflight (#315/#316) remains independent and unchanged.
+H0 Python engineering input check (#315/#316) remains independent and unchanged.
 
 ## Configuration and run
 

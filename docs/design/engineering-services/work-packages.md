@@ -1,6 +1,6 @@
 # Alpha parallel work-package register
 
-All exit criteria are subject to the applicable frozen requirement, profile and
+All exit criteria are subject to the applicable active requirement, profile and
 gate. Code progress does not change independent approval or acceptance.
 
 | WP | Work package | Dependencies / exit evidence |

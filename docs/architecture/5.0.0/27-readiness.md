@@ -6,7 +6,7 @@ Status: draft. This document does not approve the architecture. Approval require
 
 | Area | State | Notes |
 | --- | --- | --- |
-| Frozen baseline identity and integrity | Ready | `baseline.json`; verifier PASS |
+| Active requirements identity and integrity | Pending approval | `baseline.json`; verify current files |
 | Requirement coverage | Ready (structure) | 380/380 requirements, 46/46 clauses allocated; no unallocated rows |
 | Traceability machine-readable and bidirectional | Ready (structure) | Generator `--check` PASS; report regenerated |
 | Capability, component, interface registers | Ready | 23 capabilities, 30 components, 28 interfaces |
@@ -21,7 +21,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Feasibility | Partially demonstrated | FE-001..FE-003 and subsequent development SIL experiments; physical FE-004..FE-006 not run |
 | Risk register | Ready | RISK-001..RISK-023 |
 | Change-request register | Open by design | CR-001..CR-017 proposed to requirements owner |
-| CI gates | Met at merge commit | verify, verify-architecture, CodeQL all pass on d0545e1 |
+| CI gates | Historical pass | verify, verify-architecture, CodeQL passed on d0545e1; recheck current revision |
 | Independent review | Not performed | No independent human reviewer has reviewed this package |
 | Profile acceptance | NOT RUN | No acceptance verdict exists |
 
@@ -40,7 +40,7 @@ Detailed design may start when:
 
 | # | Criterion | Evidence required | Status |
 | --- | --- | --- | --- |
-| F1 | Frozen SRS untouched and verified | verifier PASS, hashes match | Met (recorded) |
+| F1 | Active SRS approved and verified | valid approval and matching hashes | Not met (revision pending approval) |
 | F2 | Full allocation, no orphans or duplicates | generator check, report | Met (generated) |
 | F3 | Bidirectional traceability present | report sections | Met (structure) |
 | F4 | All deliverables ARC-001..ARC-030 present | README register, file links resolve | Met |
@@ -51,7 +51,7 @@ Detailed design may start when:
 | F9 | Technology evaluation and alternatives with sources | ARC-016, ARC-017 | Met with open licence items |
 | F10 | Risk and CR registers populated | ARC-023, ARC-024 | Met |
 | F11 | Commercial and feasibility honesty | ARC-022, ARC-026 | Met (negative results stated) |
-| F12 | CI green with gates enabled | PR #309 checks | Met |
+| F12 | CI green with gates enabled | checks on current candidate | Pending final candidate checks |
 | F13 | Review record with all 11 perspectives | review-record.md | Met (internal role review only) |
 | F14 | Independent human review | signed verdict by named independent reviewer | **Not met** |
 | F15 | PR submitted with required sections; merge state recorded | PR #309 merged as d0545e1 | Met (merge is not approval) |

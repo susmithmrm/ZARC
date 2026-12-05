@@ -4,7 +4,7 @@ Status: draft.
 
 ## 1. Rules
 
-The frozen SRS (`requirements-v5.0.0`, approved) is not modified by this package. When architecture work exposes an ambiguity, omission, contradiction or infeasibility, it is recorded here with evidence. A CR is a proposal to the requirements owner; it is not a decision. Status values: **Open** (recorded, no disposition), **Proposed** (architecture recommendation attached), **Dispositioned** (requirements board decided, record updated), **Withdrawn**.
+The active SRS terminology revision is pending approval; this architecture register does not independently modify the requirements. When architecture work exposes an ambiguity, omission, contradiction or infeasibility, it is recorded here with evidence. A CR is a proposal to the requirements owner; it is not a decision. Status values: **Open** (recorded, no disposition), **Proposed** (architecture recommendation attached), **Dispositioned** (requirements board decided, record updated), **Withdrawn**.
 
 No requirement text in this repository has been changed to make a CR disappear.
 
@@ -12,7 +12,7 @@ No requirement text in this repository has been changed to make a CR disappear.
 
 | ID | Type | Affected | Issue | Evidence | Impact if unresolved | Proposed disposition | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CR-001 | Ambiguity | ZARC-SAF-001 | "ASIL-ready" has existing acceptance criteria but the architecture lacks the detailed work-product checklist | ARC-012; frozen ZARC-SAF-001 requires independent assessment, shared-resource interference evidence and reviewed traceable assumptions | Safety profile cannot be accepted or rejected objectively | Operationalize the existing acceptance criteria in a readiness checklist; do not rewrite the frozen requirement | Requirements board | Proposed |
+| CR-001 | Ambiguity | ZARC-SAF-001 | "ASIL-ready" has existing acceptance criteria but the architecture lacks the detailed work-product checklist | ARC-012; frozen ZARC-SAF-001 requires independent assessment, shared-resource interference evidence and reviewed traceable assumptions | Safety profile cannot be accepted or rejected objectively | Operationalize the existing acceptance criteria in a readiness checklist; do not rewrite the active requirement | Requirements board | Proposed |
 | CR-002 | Ambiguity | ZARC-RT-010, ZARC-RT-011 | 10 ms workload reapproval and 100 ms companion UART measurement need approved configuration identities and authority; the SRS already specifies the measurement boundaries | ARC-020 NFR-001/002; SRS text | Timing claims cannot be baselined | Pin each workload and named approval role using the existing SRS acceptance procedures | Requirements board | Proposed |
 | CR-003 | Omission | ZARC-CON-001..023 | The contract schema language and encoding are not pinned | ARC-008 open topics; interfaces.csv | Each binding could invent a schema dialect, breaking portability | Select one schema language and one encoding family per binding, with a conformance kit | Architecture board | Proposed |
 | CR-004 | Omission | ZARC-CON-021, ZARC-HOST-006 | SOME/IP binding version/profile and service-ID allocation authority are not pinned | ARC-008, ARC-009 | Interop with independent peers cannot be claimed | Pin SOME/IP revision and ID range policy per deployment | Architecture board | Proposed |
@@ -27,18 +27,18 @@ No requirement text in this repository has been changed to make a CR disappear.
 | CR-013 | Ambiguity | ZARC-R3-GV-04 | "Lawful interface access" has no evidence standard | ARC-027 H1 review | Handoff claims could rest on assumptions | Require a dated legal-access record per interface | Adoption lead | Proposed |
 | CR-014 | Ambiguity | ZARC-CON-017 | "Separate console access" is not defined for targets with a single debug UART | ARC-007 | Lab and manufacturing workflows could conflict | State the allowed multiplexing policy per target class | Hardware lead | Proposed |
 | CR-015 | Omission | ZARC-VER-014 | The FMI version and the tool qualification expectation for safety-related co-simulation are unspecified | ARC-014 open items | Safety-related simulation evidence could be inadmissible | Pin FMI version per profile and state qualification needs | Verification lead | Proposed |
-| CR-016 | Omission | ZARC-ASR-003, ZARC-SEC-001 | Security monitoring and intrusion detection are allocated as controls but no explicit requirement defines scope, telemetry or response obligations | ARC-013, ARC-029; no explicit IDS clause in the frozen SRS | Monitoring implementations could diverge and cannot be compared or accepted consistently | Allocate monitoring scope, retention and response interfaces under CMP-016/INT-012 | Security board | Proposed |
+| CR-016 | Omission | ZARC-ASR-003, ZARC-SEC-001 | Security monitoring and intrusion detection are allocated as controls but no explicit requirement defines scope, telemetry or response obligations | ARC-013, ARC-029; no explicit IDS clause in the active SRS | Monitoring implementations could diverge and cannot be compared or accepted consistently | Allocate monitoring scope, retention and response interfaces under CMP-016/INT-012 | Security board | Proposed |
 | CR-017 | Omission | ZARC-ADOPT-069, ZARC-SAF-001 | ISO 21448/SOTIF is used as an analysis lens but the SRS does not state whether SOTIF work products are required for AI-enabled functions | ARC-012, ARC-015, ARC-029 | Products could omit SOTIF analysis or overclaim it without a common expectation | State SOTIF applicability per safety-relevant AI profile and evidence expectation | Safety board | Proposed |
 
 ## 3. Contradiction check
 
-No direct contradiction between frozen requirements was found during allocation of all 380 requirements and 46 clauses. Cases that looked contradictory were conditional ("selected", "applicable", "allocated") and are recorded as ambiguities above rather than contradictions. If a genuine contradiction is later found, it is added here with the two clause references and is not resolved by architecture fiat.
+No direct contradiction between active requirements was found during allocation of all 380 requirements and 46 clauses. Cases that looked contradictory were conditional ("selected", "applicable", "allocated") and are recorded as ambiguities above rather than contradictions. If a genuine contradiction is later found, it is added here with the two clause references and is not resolved by architecture fiat.
 
 ## 4. Process
 
 1. Architecture work records a CR with evidence and a proposed disposition.
-2. The requirements owner evaluates impact against the frozen baseline and decides.
+2. The requirements owner evaluates impact against the active requirements revision and decides.
 3. If approved, a new baseline revision is produced through the approved change process (ZARC-R3-GV-07) with immutable publication identity.
 4. This register is updated to Dispositioned with the decision reference.
 
-Until step 3 completes, the frozen baseline and every hash in `baseline.json` remain authoritative.
+Until step 3 completes, the active revision and every hash in `baseline.json` identify the controlled draft or approved baseline, as applicable.

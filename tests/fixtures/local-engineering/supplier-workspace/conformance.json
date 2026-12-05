@@ -6,7 +6,7 @@
   "configuration_id": "CFG-H0-001",
   "profiles": ["H0", "P-INTEROP"],
   "requirement_set": "requirements-v5.0.0",
-  "scope": "Synthetic local preflight workspace only.",
+  "scope": "Synthetic local input check workspace only.",
   "disposition": "DECLARED",
   "evidence_ids": [],
   "verdicts": [],

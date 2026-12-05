@@ -12,7 +12,7 @@ _LIMITATIONS = [
     "Synthetic fixture only; it is not a real supplier export or recipient handoff.",
     "The toolchain run is host-based (SYNTHETIC_HOST); no physical, SIL or HIL evidence exists.",
     "No independent reviewer or recipient decision is recorded.",
-    "The frozen requirements acceptance state remains NOT RUN.",
+    "The active requirements acceptance state remains NOT RUN.",
     "Architecture approval is outstanding; this prototype is feasibility preparation.",
 ]
 
@@ -68,7 +68,7 @@ def write_engineering_report(path: Path, record: dict) -> None:
         f"Overall prototype result: **{record['verdict']}**",
         "",
         "> This is a synthetic local input check. It is not system acceptance, an independent",
-        "> handoff, or physical evidence. The frozen requirements acceptance state remains NOT RUN.",
+        "> handoff, or physical evidence. The active requirements acceptance state remains NOT RUN.",
         "",
         "## Environment",
         "",

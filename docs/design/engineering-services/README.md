@@ -18,7 +18,7 @@ actual evidence against each row; a link alone is not a review.
 
 The [work package register](work-packages.md) records dependency order and
 exit criteria. The [core design increment](native-core.md) and
-[engineering control plane design increment](engineering-control.md) are
+[engineering services design](engineering-control.md) are
 candidate design inputs, not approved interface specifications. These relate
 to separate implementation PRs #326/#327; the generator does not treat them
 as merged or verified until actual review and evidence are recorded.

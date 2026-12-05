@@ -4,7 +4,7 @@ Status: draft. No revenue, price or market-share figure in this document is a fo
 
 ## 1. Honest position
 
-ZARC is an MIT-licensed platform in architecture phase. It has no paying customer, no production user and no cost data from a real deployment. Any commercial claim today would be an assumption. The frozen requirements already forbid unsupported claims: benefit requires repeatable improvement against a matched incumbent workflow (ZARC-R3-EC-03), costs must be measured against that workflow (ZARC-R3-EC-01), and leadership claims require an adoption-readiness review (ZARC-ADOPT-082).
+ZARC is an MIT-licensed platform in architecture phase. It has no paying customer, no production user and no cost data from a real deployment. Any commercial claim today would be an assumption. The active requirements already forbid unsupported claims: benefit requires repeatable improvement against a matched incumbent workflow (ZARC-R3-EC-03), costs must be measured against that workflow (ZARC-R3-EC-01), and leadership claims require an adoption-readiness review (ZARC-ADOPT-082).
 
 ## 2. Value hypothesis (to be tested, not asserted)
 

@@ -29,7 +29,7 @@ Entry document: `workspace.json`, schema `zarc.workspace/1.0.0`.
 | --- | --- | --- |
 | `workspace_id` | string | unique workspace identity |
 | `configuration_id` | string | configuration under inspection |
-| `requirement_set` | string | frozen requirement baseline identifier |
+| `requirement_set` | string | active requirement baseline identifier |
 | `profiles` | string[] | declared profiles; H0 uses `H0` and `P-INTEROP` |
 | `source_authority` | string | identifier of the authoritative source set |
 | `revisions` | string[] | ordered revision identifiers |

@@ -38,7 +38,7 @@ The security lifecycle covers SBOM, coordinated vulnerability disclosure, CVE tr
 
 INT-012 exposes security operations (attestation queries, credential operations, policy checks) as contracts with declared authority and failure behaviour. Security-relevant events produce evidence records (INT-008) that the independent verifier (INT-009) can check. Evidence is not accepted merely because it was produced by the platform; the recipient decides (ZARC-EVD-002).
 
-Where a product selects security monitoring, CMP-016 receives monitoring events and exposes response actions through INT-012. Monitoring reports to the security service and evidence recorder; it does not create a direct actuation authority or a second safety path. Scope, retention and response obligations are not explicit in the frozen SRS and are raised as CR-016. UNECE R155/R156 support is an evidence-interface position, not a type-approval claim (ZARC-ADOPT-026, ZARC-ADOPT-027).
+Where a product selects security monitoring, CMP-016 receives monitoring events and exposes response actions through INT-012. Monitoring reports to the security service and evidence recorder; it does not create a direct actuation authority or a second safety path. Scope, retention and response obligations are not explicit in the active SRS and are raised as CR-016. UNECE R155/R156 support is an evidence-interface position, not a type-approval claim (ZARC-ADOPT-026, ZARC-ADOPT-027).
 
 ## 10. Boundary between platform and product
 
