@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and check architecture traceability for the frozen ZARC 5.0.0 register.
+"""Generate and check architecture traceability for the ZARC 5.0.0 register.
 
 The generator never changes requirement content. It applies reviewed allocation
 rules to every requirement and clause and writes deterministic CSV/report files.

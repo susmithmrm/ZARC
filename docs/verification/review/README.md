@@ -1,7 +1,7 @@
 # Independent architecture review preparation
 
 Development merge does not approve the architecture. Issue #318 is the authority
-checklist. Run the existing frozen-baseline and architecture verifiers and then:
+checklist. Run the existing requirements and architecture verifiers and then:
 
 ```sh
 python tools/generate_independent_review_pack.py --out build/independent-review
