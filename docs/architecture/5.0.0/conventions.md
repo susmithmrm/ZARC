@@ -6,7 +6,7 @@ This file fixes the identifier and traceability conventions used by every artefa
 
 | Prefix | Element | Registry |
 | --- | --- | --- |
-| `ZARC-...` | Frozen requirement or clause | `docs/requirements/5.0.0/requirements.csv`, `clauses.csv` - never renumbered here |
+| `ZARC-...` | Controlled requirement or clause | `docs/requirements/5.0.0/requirements.csv`, `clauses.csv` - never renumbered here |
 | `CAP-###` | Capability | `capabilities.csv` |
 | `CMP-###` | Architecture component | `components.csv` |
 | `INT-###` | Interface | `interfaces.csv` |

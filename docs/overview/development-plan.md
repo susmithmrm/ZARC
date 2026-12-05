@@ -1,6 +1,6 @@
 # First delivery plan
 
-The [5.0.0 register](../requirements/5.0.0/requirements.csv) and [signed approval](../requirements/5.0.0/approval.json) control scope and acceptance. The [5.0.0 architecture package](../architecture/5.0.0/README.md) records the design context and traceability. This page outlines the first implementation slice. It does not allocate unresolved product, hardware, or partner decisions.
+The [5.0.0 register](../requirements/5.0.0/requirements.csv) and [pending approval record](../requirements/5.0.0/approval.json) control scope and acceptance. The [5.0.0 architecture package](../architecture/5.0.0/README.md) records the design context and traceability. This page outlines the first implementation slice. It does not allocate unresolved product, hardware, or partner decisions.
 
 ## H0 local input check
 

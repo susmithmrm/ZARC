@@ -28,7 +28,7 @@ The capability model is the stable link between requirements and architecture. A
 | CAP-16 Bounded AI-enabled services | SYS-AI | CMP-022, CMP-023 | P-AI |
 | CAP-17 Deployment-profile adoption and portfolio outcomes | PROGRAMME | - | P, PORT |
 | CAP-18 Supply chain, licensing and provenance | SYS-GOV | CMP-029 | H0, P |
-| CAP-19 Standards alignment and formal recognition | PROGRAMME | - | D, R |
+| CAP-19 Standards alignment and formal recognition | PROGRAMME | CMP-028 | D, R |
 | CAP-20 Tooling and developer experience | SYS-SPEC | CMP-024, CMP-026 | H0, D |
 | CAP-21 Traceability, review and governance records | SYS-GOV | CMP-028 | ALL |
 | CAP-22 Independent verification and conformance kit | SYS-VER | CMP-014, CMP-027 | H1, LAB, R |
@@ -51,11 +51,11 @@ All 46 clauses inherit their parent requirement's allocation (`clause-traceabili
 
 - Each capability has one owner subsystem and one accountable role from the requirement register (Platform, Safety, Security, Verification, Product, Quality, Programme, AI, Tooling, DX owners).
 - Components may realise more than one capability (CMP-024 supports CAP-02 and CAP-20), but the requirement row names the primary capability.
-- Capabilities CAP-17 and CAP-19 have no product component by design: their evidence is programme evidence, and pretending otherwise would overstate the platform.
+- CAP-17 is programme-owned without a component. CAP-19 is programme-owned and supported by CMP-028 controlled records; neither implies an executable product component or formal recognition.
 
 ## 5. What the model deliberately excludes
 
-- No capability is allocated to an unnamed owner; every row has a subsystem and components.
+- No capability is allocated to an unnamed owner; every row has an owner subsystem; programme-only CAP-17 has no component.
 - No capability implies certification, qualification or acceptance. Evidence plans name planned gates only.
 - No capability owns customer-specific application logic; that remains outside ZARC (SRS §2.1).
 

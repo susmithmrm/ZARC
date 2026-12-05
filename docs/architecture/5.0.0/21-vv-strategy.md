@@ -4,7 +4,7 @@ Status: draft.
 
 ## 1. Principle
 
-Verification is planned per requirement, executed at the allocated level, and recorded with exact configuration. An evidence record is a claim about a run; acceptance is a separate decision by a named, independent reviewer (ZARC-VER-022, ZARC-EVD-002). Nothing in this package has been verified: the traceability register carries plans, not results.
+Verification is planned per requirement, executed at the allocated level, and recorded with exact configuration. An evidence record is a claim about a run; acceptance is a separate decision by a named, independent reviewer (ZARC-VER-022, ZARC-EVD-002). The architecture package has passed structural verification and scoped development tests exist separately. The traceability register carries acceptance plans, not acceptance results.
 
 ## 2. Levels and methods
 
@@ -53,7 +53,7 @@ The accountable reviewer and required independence are identified per acceptance
 | --- | --- | --- |
 | Requirements baseline integrity | PASS (recorded) | baseline.json verifier output |
 | Traceability structure | PASS (generated) | traceability-report.md |
-| Architecture package consistency | Planned | tools/verify_architecture.py (to be executed in CI) |
+| Architecture package consistency | Executed in CI | tools/verify_architecture.py; structural verification only |
 | Product software verification | NOT RUN | none |
 | Acceptance of any profile | NOT RUN | none |
 
