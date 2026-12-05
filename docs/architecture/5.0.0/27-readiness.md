@@ -77,6 +77,11 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 
 ## 6. Remaining steps
 
+The AF-01..AF-15 finalization work package is tracked in
+[28-architecture-finalization.md](28-architecture-finalization.md). No activity in
+that register may be recorded as MET before its evidence exists at the named
+candidate commit. AF-14 and AF-15 restate F12 and F14 and inherit the same gate.
+
 1. Assign an independent reviewer with a recorded independence declaration; record the verdict or findings in `review-record.md`.
 2. Address any findings and re-run the CI gates.
 3. Schedule the bounded lab experiments FE-004..FE-006 only after architecture approval.

@@ -281,6 +281,37 @@ for doc in all_docs:
     if re.search(r"\b(TODO|TBD|FIXME|lorem ipsum)\b", text, re.I):
         err(f"{doc.relative_to(ARCH)}: placeholder marker present")
 
+# ---------- H. finalization register ----------
+fin_path = ARCH / "28-architecture-finalization.md"
+if not fin_path.exists():
+    err("28-architecture-finalization.md: missing")
+else:
+    fin_text = read_text(fin_path)
+    allowed_states = {"MET", "PARTIAL", "NOT MET", "BLOCKED"}
+    af_rows = {}
+    for line in fin_text.splitlines():
+        if not re.match(r"\|\s*AF-\d{2}\s*\|", line):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 7:
+            err(f"28-architecture-finalization.md: {cells[0]} row has {len(cells)} columns, expected 7")
+            continue
+        af_rows[cells[0]] = {"state": cells[5], "evidence": cells[3] + " " + cells[4]}
+    expected_af = {f"AF-{i:02d}" for i in range(1, 16)}
+    if set(af_rows) != expected_af:
+        err(f"28-architecture-finalization.md: expected AF-01..AF-15, found {sorted(af_rows)}")
+    for aid in sorted(af_rows):
+        row = af_rows[aid]
+        if row["state"] not in allowed_states:
+            err(f"28-architecture-finalization.md: {aid} has invalid state {row['state']!r}")
+        elif row["state"] == "MET" and not re.search(r"\]\(|`", row["evidence"]):
+            err(f"28-architecture-finalization.md: {aid} is MET without a link or reproduce command")
+    if "acceptance is not run" not in fin_text.lower():
+        err("28-architecture-finalization.md: must state that acceptance is NOT RUN")
+    if str(baseline.get("architecture_baseline", "")).startswith("5.0.0-draft"):
+        if af_rows.get("AF-15", {}).get("state") == "MET":
+            err("28-architecture-finalization.md: AF-15 cannot be MET while the architecture baseline is a draft")
+
 # ---------- summary ----------
 print(f"Checked {len(arc_docs)} chapters, {len(caps)} capabilities, {len(comps)} components, "
       f"{len(ints)} interfaces, {len(trace)} requirement allocations, {len(clause_trace)} clauses, "
