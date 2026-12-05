@@ -16,9 +16,11 @@ def main():
     result = Path("build/vehicle-results/robot_output.xml")
     # Robot output name can vary by runner; require a unique native XML.
     if not result.is_file():
-        candidates = sorted(Path("build/vehicle-results").rglob("*.xml"))
+        # The runner emits both native Robot and JUnit XML; only native Robot
+        # contains the exact test names/status elements used by our verifier.
+        candidates = sorted(Path("build/vehicle-results").rglob("robot_output.xml"))
         if len(candidates) != 1:
-            raise ValueError("expected exactly one Robot XML result")
+            raise ValueError(f"expected exactly one native Robot report, found {candidates}")
         result = candidates[0]
     import shutil
     shutil.copyfile(result, root / "robot.xml")
