@@ -290,7 +290,7 @@ def industry(site: Site) -> str:
         cards.append(
             f'<article class="card challenge" id="{e(item["id"])}">'
             f'<h3>{e(item["title"])}</h3><p>{item["body"]}</p>'
-            f'<p class="tiny muted">Approved needs: {needs} · Requirements: {queries}</p>'
+            f'<p class="tiny muted">Stakeholder needs: {needs} · Requirements: {queries}</p>'
             f'<p class="tiny">Sources: {cites}</p></article>'
         )
     source_rows = [
@@ -311,7 +311,7 @@ def industry(site: Site) -> str:
         callout(
             "info",
             "Sources are context; requirements are authority",
-            "<p>External sources describe the industry environment. They do not endorse ZARC, and no citation establishes compatibility or compliance. The governing scope is the approved 5.0.0 register. Each challenge links to the approved needs and requirement families that address it.</p>",
+            "<p>External sources describe the industry environment. They do not endorse ZARC, and no citation establishes compatibility or compliance. The governing scope is the active 5.0.0 register. Each challenge links to the stakeholder needs and requirement families that address it.</p>",
         ),
         anchor="method",
         kicker="Method",
@@ -519,7 +519,7 @@ def evolution(site: Site) -> str:
   <div><p>An operating system is not the missing piece. Zephyr, Linux, QNX, AUTOSAR platforms and open SDV projects already serve their domains. The persistent gap is the exchange of scoped engineering evidence across organisational and tool boundaries.</p>
   <p>ZARC therefore treats the runtime as a reference implementation with explicit profiles, and concentrates normative force on contracts, evidence identity, configuration and independent verification.</p>
   <p><a href="decisions.html#ADR-0002">ADR-0002</a> records the native Zephyr decision. <a href="decisions.html#ADR-0015">ADR-0015</a> records the read-only adapter and exchange-package decision.</p></div>
-  <div class="callout callout-info"><p class="callout-title">What “approved” means here</p><p>The approval covers an internal requirements-only baseline. It does not approve the architecture, start implementation, accept a profile or authorise a market claim. The approval record states this scope explicitly.</p></div>
+  <div class="callout callout-info"><p class="callout-title">Current requirements status</p><p>The current requirements revision is pending approval. Requirements approval, once recorded, does not approve the architecture, start implementation, accept a profile or authorise a market claim.</p></div>
 </div>""",
         anchor="not-an-os",
         kicker="Boundary",
@@ -696,7 +696,7 @@ def requirements_index(site: Site) -> str:
         "How to read a record",
         f"""
 <div class="grid cols-3">
-  <div class="card"><h3>Approved text</h3><p>Requirement and acceptance text come verbatim from the signed register. The approval covers requirements only.</p></div>
+  <div class="card"><h3>Controlled text</h3><p>Requirement and acceptance text come verbatim from the active register. See the approval record for its current status.</p></div>
   <div class="card"><h3>Verification is planned</h3><p>Each row reserves a stable verification ID and method. Evidence state is <strong>NOT RUN</strong> for all {site.counts['requirements']} records.</p></div>
   <div class="card"><h3>Allocation is draft</h3><p>Capability, component and interface links come from the draft architecture package. They do not change the requirement.</p></div>
 </div>""",
@@ -735,7 +735,7 @@ def requirements_index(site: Site) -> str:
     return page(
         site,
         title="Requirements explorer",
-        description="Search the approved ZARC 5.0.0 requirements by scope, profile, family, need, verification method or architecture allocation. Every evidence row is NOT RUN.",
+        description="Search the active ZARC 5.0.0 requirements by scope, profile, family, need, verification method or architecture allocation. Every evidence row is NOT RUN.",
         path="requirements.html",
         body=body,
         nav="requirements",
@@ -776,7 +776,7 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
     {breadcrumb("../", [("Requirements", "requirements.html")], row["ID"])}
     <p class="eyebrow">Requirement record · {e(family)} family</p>
     <h1 class="detail-title"><span class="mono">{e(row["ID"])}</span> {_scope_badge(row["Scope"])}</h1>
-    <div class="status-row">{badge(row["Status"], "approved")}{badge("Evidence " + row["Evidence"], "notrun")}{badge("Architecture allocation", "draft")}</div>
+    <div class="status-row">{badge(row["Status"], "approved" if row["Status"] == "BASELINED" else "draft")}{badge("Evidence " + row["Evidence"], "notrun")}{badge("Architecture allocation", "draft")}</div>
     <p class="lead">{e(row["Requirement"])}</p>
   </div>
 </section>
@@ -791,9 +791,9 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
       {table(
           ["Verification ID", "Method", "Evidence state"],
           [[f'<span class="mono">{e(trace["Verification_ID"])}</span>', e(row["Verification_method"]), badge(row["Evidence"], "notrun")]],
-          caption="Stable verification identity reserved by the approved register",
+          caption="Stable verification identity reserved by the active register",
       )}
-      <p>The method and acceptance criterion are approved. No run, fixture result or independent verdict exists for this record.</p>
+      <p>The method and acceptance criterion are recorded in the active register. No run, fixture result or independent verdict exists for this record.</p>
       <h2 id="clauses">Scoped clauses</h2>
       {clause_html}
       <h2 id="needs">Stakeholder needs</h2>
@@ -819,12 +819,12 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
       <h2 id="trace">Trace chain</h2>
       <ol class="trace-chain">
         <li><span>Need</span>{e(row["Stakeholder_needs"])}</li>
-        <li><span>Requirement</span>{e(row["ID"])} <em>approved</em></li>
+        <li><span>Requirement</span>{e(row["ID"])} <em>{e(row["Status"])}</em></li>
         <li><span>Allocation</span>{e(allocation["Component_ID"])} <em>draft</em></li>
         <li><span>Evidence</span>{e(trace["Verification_ID"])} <em>NOT RUN</em></li>
         <li><span>Acceptance</span>none <em>NOT RUN</em></li>
       </ol>
-      {callout("warning", "What this record does not mean", "<p>The approved status covers the requirement text. It is not a design verdict, a test result, a compliance statement or an acceptance decision. The architecture allocation is draft, and the evidence state is NOT RUN.</p>")}
+      {callout("warning", "What this record does not mean", "<p>The recorded requirements status applies to the requirement text. It is not a design verdict, a test result, a compliance statement or an acceptance decision. The architecture allocation is draft, and the evidence state is NOT RUN.</p>")}
       <nav class="pager" aria-label="Adjacent records">{pager}</nav>
     </div>
     <aside class="detail-side">
@@ -853,7 +853,7 @@ def requirement_detail(site: Site, row: dict, index: int) -> str:
     return page(
         site,
         title=row["ID"],
-        description=f"{row['ID']} in the approved ZARC 5.0.0 requirements: {row['Requirement'][:150]}",
+        description=f"{row['ID']} in the active ZARC 5.0.0 requirements: {row['Requirement'][:150]}",
         path=f"requirements/{row['ID']}.html",
         body=body,
         nav="requirements",
@@ -874,7 +874,7 @@ def needs_index(site: Site) -> str:
         )
     body = hero(
         eyebrow="Stakeholder needs",
-        title=f"{site.counts['needs']} approved needs, mapped to requirements.",
+        title=f"{site.counts['needs']} stakeholder needs, mapped to requirements.",
         lead="The needs are the reviewed starting point for the register. A need is not a claim that a capability exists; it identifies the problem a requirement must address.",
         tags=status_tags(site),
         actions='<a class="btn primary" href="#needs">Browse needs</a><a class="btn ghost" href="requirements.html">Open the register</a>',
@@ -946,7 +946,7 @@ def glossary(site: Site) -> str:
     body = hero(
         eyebrow="Vocabulary",
         title=f"{site.counts['activation']} activation conditions and {site.counts['qualifiers']} qualifiers.",
-        lead="Applicability is selected by approved vocabulary, not by manual toggles. A condition states when a requirement applies; a qualifier states the assessment scope.",
+        lead="Applicability is selected by controlled vocabulary, not by manual toggles. A condition states when a requirement applies; a qualifier states the assessment scope.",
         tags=status_tags(site),
         actions='<a class="btn primary" href="#glossary">Open the vocabulary</a><a class="btn ghost" href="documentation.html#requirements">Download the CSV</a>',
         visual="",
@@ -958,7 +958,7 @@ def glossary(site: Site) -> str:
   </form>
   <p id="count" class="count" aria-live="polite">{len(site.vocabulary)} terms</p>
   <div data-table-filter-list>
-    {table(["Condition", "Meaning", "Kind"], rows, caption="Vocabulary from the approved register", cls="glossary-table")}
+    {table(["Condition", "Meaning", "Kind"], rows, caption="Vocabulary from the active register", cls="glossary-table")}
   </div>
 </section>"""
     return page(

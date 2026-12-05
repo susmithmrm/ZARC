@@ -37,8 +37,8 @@ No direct contradiction between active requirements was found during allocation 
 ## 4. Process
 
 1. Architecture work records a CR with evidence and a proposed disposition.
-2. The requirements owner evaluates impact against the frozen baseline and decides.
+2. The requirements owner evaluates impact against the active requirements revision and decides.
 3. If approved, a new baseline revision is produced through the approved change process (ZARC-R3-GV-07) with immutable publication identity.
 4. This register is updated to Dispositioned with the decision reference.
 
-Until step 3 completes, the frozen baseline and every hash in `baseline.json` remain authoritative.
+Until step 3 completes, the active revision and every hash in `baseline.json` identify the controlled draft or approved baseline, as applicable.

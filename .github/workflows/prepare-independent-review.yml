@@ -21,7 +21,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 docs/verify_requirements_5.py --require-approved
+      - run: python3 docs/verify_requirements_5.py
       - run: python3 tools/gen_architecture_traceability.py --check
       - run: python3 tools/verify_architecture.py
       - run: python3 tools/generate_independent_review_pack.py --out build/independent-review

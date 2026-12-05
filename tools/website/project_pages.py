@@ -184,7 +184,7 @@ def participate(site: Site) -> str:
         """
 <div class="grid cols-2">
   <div class="card"><h3>Review a requirement</h3><p>Test the wording, acceptance criterion, applicability and verification method against a real workflow. Record the configuration and the unresolved question.</p></div>
-  <div class="card"><h3>Propose a change</h3><p>Discuss the change before editing the signed register. Record impact, the owner decision and a new immutable baseline if approved.</p></div>
+  <div class="card"><h3>Propose a change</h3><p>Discuss the change before editing the active register. Record impact, the owner decision and a new immutable baseline if approved.</p></div>
   <div class="card"><h3>Design verification</h3><p>Contribute fixtures, independently derived expected results and negative cases. Keep simulated, HIL and physical evidence distinct.</p></div>
   <div class="card"><h3>Review the architecture</h3><p>Challenge allocations, interfaces, timing budgets, safety/security boundaries and the rejected alternatives.</p></div>
   <div class="card"><h3>Improve access</h3><p>Accessibility, translation and beginner explanations are engineering work. German is the priority secondary language.</p></div>
@@ -320,9 +320,9 @@ def documentation(site: Site) -> str:
         "How the site is generated",
         f"""
 <ul class="checklist">
-  <li>Counts, lists and record pages are read from the signed register and the draft architecture files.</li>
+  <li>Counts, lists and record pages are read from the active register and the draft architecture files.</li>
   <li>Requirement pages are generated one per record; the explorer remains a single searchable page.</li>
-  <li>The build refuses to run when the signed baseline is missing or the catalog size changes.</li>
+  <li>The build refuses to run if the active register fails integrity or approval-state verification.</li>
   <li>No external fonts, analytics, trackers or third-party scripts are used.</li>
   <li>Content security policy, canonical URLs, sitemap and robots file are generated with the pages.</li>
 </ul>
@@ -445,7 +445,7 @@ def qa(site: Site, page_count: int) -> str:
     <li>Active requirements integrity and approval-state verification</li>
     <li>Exact tag comparison for an approved release; pending revision explicitly labelled</li>
     <li>Register and architecture file parsing with count assertions</li>
-    <li>One requirement page generated per approved record</li>
+    <li>One requirement page generated per requirement record</li>
     <li>All 24 rendered architecture views copied</li>
   </ul></div>
   <div class="card"><h3>Site verifier</h3><ul class="checklist">
