@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import shutil
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from engineering.h0.canonical import load_json, sha256_file, write_json
 from engineering.h0.verify_package import verify_package
@@ -53,6 +54,13 @@ def provenance(path: Path, variant: str) -> dict:
 
 
 def evaluate(root: Path) -> dict:
+    inventory(root)
+    scenario = load_json(root / "scenario.json")
+    if (scenario.get("schema") != "zarc.fixture.vehicle-light/1" or
+        scenario.get("id") != "DEMO-LIGHT-001" or scenario.get("stimuli") != [0,1,0] or
+        scenario.get("roles") != list(ROLES) or scenario.get("acceptance") != "NOT RUN" or
+        {k:v.get("duty") for k,v in scenario.get("variants",{}).items()} != VARIANTS):
+        raise ValueError("unexpected logical scenario contract")
     h0 = verify_package(root / "h0")
     if h0["verdict"] != "PASS" or load_json(root / "h0/manifest.json")["conformance"]["level"] != "C0":
         raise ValueError("H0 package failed verification or is outside C0")
@@ -66,6 +74,18 @@ def evaluate(root: Path) -> dict:
             raise ValueError("scenario digest mismatch")
         if record["robot_sha256"] != sha256_file(folder / "robot.xml"):
             raise ValueError("Robot result digest mismatch")
+        if record["workspace_sha256"] != sha256_file(folder / "west-checkouts.tsv"):
+            raise ValueError("workspace digest mismatch")
+        if any(record["elfs"][r] != sha256_file(folder / "elfs" / f"{r}.elf") for r in ROLES):
+            raise ValueError("ELF digest mismatch")
+        if any(record["models"][r] != sha256_file(folder / "models" / f"{r}.repl")
+               for r in ("board","soc","common")):
+            raise ValueError("model digest mismatch")
+        tests = ET.parse(folder / "robot.xml").getroot().findall(".//test")
+        if (len(tests) != 2 or {t.get("name") for t in tests} !=
+            {"Run A Native Four Node Scenario", "Run B Native Four Node Scenario"} or
+            any(t.find("status") is None or t.find("status").get("status") != "PASS" for t in tests)):
+            raise ValueError("native Robot tests did not both pass")
         provenance_records[variant] = record
         a, b = [provider.observe(folder / run, variant) for run in ("a", "b")]
         observations[variant] = {"first": a, "second": b, "replay": compare_replays(a,b)}
@@ -105,9 +125,9 @@ def build(h0: Path, evidence: Path, scenario: Path, output: Path) -> str:
         source = evidence / variant
         target = output / variant
         target.mkdir()
-        for name in ("provenance.json", "robot.xml"):
+        for name in ("provenance.json", "robot.xml", "west-checkouts.tsv"):
             shutil.copyfile(source / name, target / name)
-        for run in ("a", "b"):
+        for run in ("a", "b", "elfs", "models"):
             shutil.copytree(source / run, target / run)
     data = evaluate(output)
     data["artifacts"] = inventory(output)
@@ -116,6 +136,7 @@ def build(h0: Path, evidence: Path, scenario: Path, output: Path) -> str:
 
 
 def verify(root: Path, expected_digest: str) -> dict:
+    inventory(root)
     if not HEX.fullmatch(expected_digest) or sha256_file(root / "manifest.json") != expected_digest:
         raise ValueError("trusted manifest digest mismatch")
     declared = load_json(root / "manifest.json")

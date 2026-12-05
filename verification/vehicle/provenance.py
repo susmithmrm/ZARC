@@ -22,6 +22,14 @@ def main():
         result = candidates[0]
     import shutil
     shutil.copyfile(result, root / "robot.xml")
+    (root / "elfs").mkdir()
+    (root / "models").mkdir()
+    for role in ROLES:
+        shutil.copyfile(Path("build/vehicle") / role / "zephyr/zephyr.elf",
+                        root / "elfs" / f"{role}.elf")
+    for name, path in {"board":Path("verification/renode/nucleo_h743zi.repl"),
+                       "soc":model/"stm32h743.repl", "common":model/"stm32h7.repl"}.items():
+        shutil.copyfile(path, root / "models" / f"{name}.repl")
     write_json(root / "provenance.json", {
         "source_commit": args.commit, "variant": args.variant,
         "renode_version": "1.17.1", "zephyr_version": "4.2.0", "sdk_version": "0.17.2",

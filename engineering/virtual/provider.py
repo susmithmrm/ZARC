@@ -48,7 +48,7 @@ def parse_event(line: str, role: str) -> dict:
 def parse_capture(raw: bytes, role: str, variant: str) -> dict:
     if role not in ROLES or variant not in VARIANTS or len(raw) > MAX_CAPTURE:
         raise ValueError("unknown fixture or oversized capture")
-    events, markers = [], []
+    events, markers, stream = [], [], []
     for line in raw.decode("utf-8").splitlines():
         if not line.startswith("ZARC-VEH "):
             continue
@@ -56,14 +56,21 @@ def parse_capture(raw: bytes, role: str, variant: str) -> dict:
             raise ValueError(line)
         if line in (f"ZARC-VEH READY {role}", f"ZARC-VEH DONE {role}"):
             markers.append(line)
+            stream.append(line)
         elif line == "ZARC-VEH REJECT gateway malformed" and role == "gateway":
             markers.append(line)
+            stream.append(line)
         else:
-            events.append(parse_event(line, role))
+            event = parse_event(line, role)
+            events.append(event)
+            stream.append(event["sequence"])
     expected_markers = [f"ZARC-VEH READY {role}"]
     if role == "gateway":
         expected_markers += ["ZARC-VEH REJECT gateway malformed"]
     expected_markers += [f"ZARC-VEH DONE {role}"]
+    expected_stream = expected_markers[:-1] + [0,1,2,expected_markers[-1]]
+    if stream != expected_stream:
+        raise ValueError("lifecycle and native event ordering mismatch")
     if markers != expected_markers:
         raise ValueError("missing or duplicate lifecycle/fault markers")
     expected = [(i, bool(v), VARIANTS[variant] if role == "body" and v else 0)

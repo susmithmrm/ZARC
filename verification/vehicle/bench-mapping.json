@@ -1,0 +1,23 @@
+{
+  "schema": "zarc.bench/1",
+  "scope": "private development signals; not a standard VSS catalog mapping",
+  "signals": [
+    {
+      "source": "button",
+      "identifier": "Zarc.Bench.Button",
+      "datatype": "boolean",
+      "unit": null,
+      "quality": "unverified observation"
+    },
+    {
+      "source": "duty",
+      "identifier": "Zarc.Bench.PwmDutyCommand",
+      "datatype": "uint8",
+      "unit": "percent",
+      "quality": "commanded value"
+    }
+  ],
+  "clock": "device_uptime_ms",
+  "environment": "SIL",
+  "reverse_authority": false
+}
