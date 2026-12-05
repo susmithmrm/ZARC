@@ -94,7 +94,7 @@ Each row of DD-006 names at least one automated test or scenario. The dependent 
 
 | Test module | Focus |
 | --- | --- |
-| `test_canonical.py` | canonical bytes, digest stability, atomic write |
+| `test_serialization.py` | canonical bytes, digest stability, atomic write |
 | `test_json_schema.py` | required/additionalProperties, types, patterns, bounds, `$ref`, `oneOf`, unknown keywords |
 | `test_registry.py` | resolution, major compatibility, unknown schema, digest |
 | `test_workspace_validation.py` | digest, schema mismatch, conflict, optional value, change declaration, non-modification |

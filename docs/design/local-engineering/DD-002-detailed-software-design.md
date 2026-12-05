@@ -22,7 +22,7 @@ Status: Draft. Implements DD-001. Code under `src/engineering/local_exchange/`.
 | `report.py` | Execution record and human report | `build_execution_record`, `write_records` |
 | `cli.py` | Command-line surface | `main`, `build_parser` |
 
-Dependency direction is one-way: `cli` → engines → `model`/`registry`/`canonical`.
+Dependency direction is one-way: `cli` → engines → `model`/`registry`/`serialization`.
 Engines do not import `cli`, and no module imports `record`/`site` code.
 
 ## 2. Workspace loading
