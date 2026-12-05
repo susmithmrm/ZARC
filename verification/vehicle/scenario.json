@@ -1,0 +1,47 @@
+{
+  "schema": "zarc.fixture.vehicle-light/1",
+  "id": "DEMO-LIGHT-001",
+  "acceptance": "NOT RUN",
+  "scope": "isolated non-safety laboratory fixture",
+  "requirement": {
+    "id": "DEMO-REQ-LIGHT-001",
+    "text": "A pressed bench button shall enable the body LED and configured PWM command; release shall turn them off."
+  },
+  "stimuli": [
+    0,
+    1,
+    0
+  ],
+  "variants": {
+    "baseline": {
+      "revision": 1,
+      "duty": 50
+    },
+    "revised": {
+      "revision": 2,
+      "duty": 25
+    }
+  },
+  "fault": "malformed first sensor frame must be rejected by gateway",
+  "roles": [
+    "sensor",
+    "gateway",
+    "body",
+    "observer"
+  ],
+  "dependencies": {
+    "DEMO-REQ-LIGHT-001": [
+      "body",
+      "vehicle-test",
+      "evidence",
+      "twin"
+    ]
+  },
+  "requirement_context": [
+    "ZARC-ENG-011",
+    "ZARC-ADOPT-019",
+    "ZARC-ADOPT-046",
+    "ZARC-ADOPT-047"
+  ],
+  "clock": "native uptime milliseconds; no exact-time replay claim"
+}
