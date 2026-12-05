@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+name: Prepare alpha implementation register
+on:
+  pull_request:
+    paths:
+      - 'design/alpha/**'
+      - 'tools/generate_alpha_register.py'
+      - 'docs/architecture/5.0.0/**'
+      - 'docs/requirements/5.0.0/**'
+      - '.github/workflows/prepare-alpha-register.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  register:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 docs/verify_requirements_5.py --require-approved
+      - run: python3 tools/verify_architecture.py
+      - run: python3 tools/generate_alpha_register.py --out build/alpha-register
+      - run: python3 tools/generate_alpha_register.py --out build/alpha-register-repeat && diff -qr build/alpha-register build/alpha-register-repeat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alpha-implementation-register
+          path: build/alpha-register/
+          if-no-files-found: error
