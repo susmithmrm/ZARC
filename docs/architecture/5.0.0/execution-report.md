@@ -9,7 +9,7 @@ Evidence date: 2026-12-04. No item below claims acceptance; acceptance is NOT RU
 Requirements tag `requirements-v5.0.0`, commit `ceec6f6`, APPROVED by `zarc-release-delegate-5.0.0`; acceptance NOT RUN. Original hashes are recorded at the historical release tag. The active revision has a separate pending approval record and current hashes.
 Evidence: `python docs/verify_requirements_5.py --require-approved` → PASS, hashes match.
 
-## 2. Frozen SRS not modified
+## 2. Historical architecture execution: original requirements release not modified
 
 No file under `docs/requirements/5.0.0/` is changed by this branch. Issues that might need requirement changes are raised as CRs, not edits.
 Evidence: branch diff contains no requirements files; verifier hash comparison PASS.

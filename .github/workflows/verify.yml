@@ -19,7 +19,9 @@ jobs:
           persist-credentials: false
       - name: Install PDF text extractor if needed
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
-      - run: python -m unittest tests.test_repository_naming -v
+      - run: python -m unittest discover -s tests -t . -v
+      - name: Verify documented source checkout command
+        run: test "$(python -m engineering.local_exchange --version)" = "0.1.0"
       - run: python tools/check_terminology.py --enforce
       - run: python tools/build_requirements_site.py --output build/requirements-site
       - run: python tools/verify_site.py build/requirements-site

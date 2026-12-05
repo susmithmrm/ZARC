@@ -220,25 +220,15 @@ for r in rules:
     except ValueError:
         err(f"rule {r['Rule_ID']}: non-integer priority")
 
-# Cross-register checks: primary allocation must be a declared component
-# capability; a provider must actually declare the interface it provides.
+# Cross-register checks: all explicitly named component endpoints and
+# capability memberships must be declared in both directions.
 def refs(value):
     return {x.strip() for x in value.split(";") if x.strip() and x.strip() != "-"}
 
 component_by_id = {r["Component_ID"]: r for r in comps}
-for r in caps:
-    for cid in refs(r["Components"]):
-        if cid in component_by_id and r["Capability_ID"] not in refs(component_by_id[cid]["Capability_IDs"]):
-            err(f"capability {r['Capability_ID']}: {cid} missing reciprocal declaration")
-for r in ints:
-    for cid in refs(r["Provider"]):
-        if cid not in component_by_id:
-            err(f"interface {r['Interface_ID']}: unknown provider {cid}")
-        elif r["Interface_ID"] not in refs(component_by_id[cid]["Interface_IDs"]):
-            err(f"interface {r['Interface_ID']}: provider {cid} does not declare interface")
-    for cid in refs(r["Consumer"]):
-        if re.fullmatch(r"CMP-\\d{3}", cid) and cid not in component_by_id:
-            err(f"interface {r['Interface_ID']}: unknown consumer {cid}")
+from architecture_relationships import relationship_errors
+for problem in relationship_errors(caps, comps, ints):
+    err(problem)
 for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
     for r in rows:
         cid = r["Component_ID"].strip()

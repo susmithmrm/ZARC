@@ -26,7 +26,7 @@ system acceptance.
 
 ## What exists and what does not
 
-The dependent prototype PR #316 proposes `src/engineering/local_exchange/`, `interfaces/schemas/local-engineering/`, `tests/fixtures/local-engineering/` and `tests/local_exchange/`; those paths are not part of this design-only branch. The candidate implements the ten H0 functions named in the programme brief:
+The integrated H0 prototype contains `src/engineering/local_exchange/`, `interfaces/schemas/local-engineering/`, `tests/fixtures/local-engineering/` and `tests/local_exchange/`; The candidate implements the ten H0 functions named in the programme brief:
 
 1. read-only input adapter,
 2. versioned schema registry,
@@ -45,7 +45,7 @@ approval (DD-009).
 
 ## Reproduce on the implementation branch
 
-The following commands require the dependent prototype checkout, not this design-only tree.
+The following commands run from the repository root. Set PYTHONPATH as described in DD-008 before running them.
 
 ```sh
 python -m unittest discover -s tests/local_exchange -t . -v
@@ -58,7 +58,7 @@ unchanged and no network attempt occurred.
 
 ## Evidence boundary
 
-- No H0 execution evidence originates from this design-only tree. Dependent PR #316 reports `SYNTHETIC_HOST` evidence only.
+- H0 has integrated synthetic development tests. Historical PR #316 and subsequent CI report `SYNTHETIC_HOST` evidence; no independent H1 result is claimed.
 - Requirement acceptance remains `NOT RUN`.
 - Package conformance is `C0`: no evidence identifier is cited, no verdict is asserted.
 - No independent reviewer or recipient decision is recorded.
@@ -68,7 +68,7 @@ unchanged and no network attempt occurred.
 
 DD-006 covers the 15 H0 parent requirements. The clauses register contains no H0-scoped clause rows, but eight clauses attach to these parents with later scopes. Their acceptance remains NOT RUN and is not waived by H0 feasibility:
 
-| Clause | Frozen scope | Disposition |
+| Clause | Controlled scope | Disposition |
 | --- | --- | --- |
 | ZARC-VER-003.1 | D | Deferred: build provenance and component inventory |
 | ZARC-VER-021.1 | H1 | Deferred: independent controlled-change handoff |

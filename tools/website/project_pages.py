@@ -197,7 +197,7 @@ def participate(site: Site) -> str:
         "Governance and change control",
         f"""
 <ol class="steps-list">
-  <li><strong>Requirements first.</strong> New work starts from the signed 5.0.0 register. The frozen text is not edited silently.</li>
+  <li><strong>Requirements first.</strong> New work starts from the active 5.0.0 requirements revision. Changes require controlled review and a new approval when applicable.</li>
   <li><strong>Recorded decisions.</strong> A proposed change names the requirement and clause IDs, target configuration, design allocation and deciding acceptance criterion.</li>
   <li><strong>Immutable baselines.</strong> An approved amendment is published as a new tagged baseline. Historical tags are never moved.</li>
   <li><strong>Evidence discipline.</strong> Unresolved applicability and unexecuted tests stay visible. A result is never copied across configurations.</li>

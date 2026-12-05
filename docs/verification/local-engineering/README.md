@@ -1,14 +1,14 @@
 # H0 verification record
 
-Status: design-only procedure; execution evidence is on dependent PR #316 at `97b58f50fc0a8017dc0d5674f4fa29441b4fdab1`; **system requirement acceptance NOT RUN**.
+Status: integrated development procedure; historical execution evidence is on PR #316 at `97b58f50fc0a8017dc0d5674f4fa29441b4fdab1`; **system requirement acceptance NOT RUN**.
 
 This directory holds the verification procedure and status for the H0 engineering
 interoperability prototype. Generated evidence is not committed; it is written to
 `build/h0/` and uploaded by CI.
 
-## Recorded dependent-branch feasibility results
+## Recorded historical feasibility results
 
-Source: [H0 CI run 47427465575](https://github.com/zarc-labs/ZARC/actions/runs/47427465575). The following results were not produced by this design-only tree.
+Source: [H0 CI run 47427465575](https://github.com/zarc-labs/ZARC/actions/runs/47427465575). The following results belong to the named historical development revision. See current CI for later revision-bound results.
 
 | Item | Result | Evidence class |
 | --- | --- | --- |

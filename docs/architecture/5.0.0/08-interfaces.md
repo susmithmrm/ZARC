@@ -24,7 +24,7 @@ Every interface record contains: ID, name, provider, consumer, purpose, data con
 
 ## 2. Interface rules
 
-1. A provider may serve many consumers; a consumer may use many interfaces. Providers are named by component ID, consumers by component ID or role.
+1. A provider may serve many consumers; a consumer may use many interfaces. Providers are named by component ID, consumers by component ID or role. Explicit component endpoints are reciprocal in components.csv. A consumer includes a component using the interface for integration or tooling; it does not imply a new runtime authority. CMP-001 uses the published specification catalog; CMP-003 uses timing telemetry; CMP-009 integrates invocation and events; CMP-030 uses configuration, network bindings and time for reference integration; CMP-002 uses the time interface. Generalized roles remain for other participants. These draft allocations are not approved implementation contracts.
 2. The data content field names the semantic payload, not a wire layout. Wire layout belongs to the binding (INT-025/026) or to the ICD.
 3. Error behaviour is mandatory. "Undefined" is not an acceptable error behaviour for a selected interface.
 4. Compatibility states the versioning rule. Major-incompatible behaviour must refuse, not translate implicitly.

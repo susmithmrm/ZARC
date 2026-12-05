@@ -78,7 +78,7 @@ def prototype(site: Site) -> str:
         ("Software architecture", "Draft; independent review pending."),
         ("Detailed design", "Draft DD-001–010 are available; independent review is pending."),
         ("Prototype", "H0 candidate implemented and tested with synthetic inputs; physical laboratory work has not started."),
-        ("Software/hardware integration", "Not started."),
+        ("Software/hardware integration", "Virtual integration tests have run; physical hardware integration has not started."),
         ("System verification", "H0 synthetic tests pass; requirement acceptance is NOT RUN."),
         ("Independent validation", "Not started."),
     ]

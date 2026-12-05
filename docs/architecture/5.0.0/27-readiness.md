@@ -21,7 +21,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Feasibility | Partially demonstrated | FE-001..FE-003 and subsequent development SIL experiments; physical FE-004..FE-006 not run |
 | Risk register | Ready | RISK-001..RISK-023 |
 | Change-request register | Open by design | CR-001..CR-017 proposed to requirements owner |
-| CI gates | Historical pass | verify, verify-architecture, CodeQL passed on d0545e1; recheck current revision |
+| CI gates | Development checks passed | See integration-status.md in docs/verification for revision-bound results; recheck the final candidate |
 | Independent review | Not performed | No independent human reviewer has reviewed this package |
 | Profile acceptance | NOT RUN | No acceptance verdict exists |
 
