@@ -21,7 +21,7 @@ Outside the architecture: native tools and licences, the recipient's right to di
 
 | Scope | Count | Architecture consequence |
 | --- | --- | --- |
-| H0 Local preflight | 15 | Exchange and validation must run read-only on declared engineering hosts with no runtime dependency (ZARC-ENG-001/002, ZARC-VER-001/003). |
+| H0 Local input check | 15 | Exchange and validation must run read-only on declared engineering hosts with no runtime dependency (ZARC-ENG-001/002, ZARC-VER-001/003). |
 | H1 Independent handoff | 17 | Identity, scope binding, change trace, matched comparison and exit must be demonstrable between organisations. |
 | D Stable specification | 29 | Contract syntax/semantics, profile catalog, versioning and governance must be independently implementable. |
 | LAB Embedded reference | 121 | The reference runtime, service model, manifest and budgets are normative for the LAB scope. |

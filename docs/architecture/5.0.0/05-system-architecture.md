@@ -100,7 +100,7 @@ Profile names map to concrete component and interface selections in ARC-030. VIE
 
 ## 5. End-to-end flows
 
-**H0 local preflight:** native export → CMP-024 read-only import → contract/fact mapping → CMP-025 package assembly → CMP-013 verification → CMP-012 evidence. Runs offline; no kernel or board required (ZARC-ENG-017, ZARC-R3-AD-01).
+**H0 local input check:** native export → CMP-024 read-only import → contract/fact mapping → CMP-025 package assembly → CMP-013 verification → CMP-012 evidence. Runs offline; no kernel or board required (ZARC-ENG-017, ZARC-R3-AD-01).
 
 **LAB execution:** manifest → CMP-008 admission → CMP-007 resolution → CMP-003 service start → CMP-004 scheduling; CMP-005 records timing; CMP-012 records configuration/evidence; CMP-013 verifies the bundle.
 

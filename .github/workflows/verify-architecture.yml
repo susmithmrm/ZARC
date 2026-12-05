@@ -3,10 +3,12 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "design/**"]
+    branches: [main, "docs/design/**"]
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   verify-architecture:
     runs-on: ubuntu-24.04

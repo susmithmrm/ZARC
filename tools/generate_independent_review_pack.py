@@ -31,7 +31,7 @@ def read(root, rel, key):
 def pack(root):
     requirements=read(root,REQ/"requirements.csv","ID")
     clauses=read(root,REQ/"clauses.csv","Clause_ID")
-    trace=read(root,ARC/"traceability/traceability.csv","Requirement_ID")
+    trace=read(root,ARC/"traceability/requirements-traceability.csv","Requirement_ID")
     clause_trace=read(root,ARC/"traceability/clause-traceability.csv","Clause_ID")
     if len(requirements)!=380 or len(clauses)!=46 or set(requirements)!=set(trace) or set(clauses)!=set(clause_trace):
         raise ValueError("review coverage is incomplete")

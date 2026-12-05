@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "terms": [
+    {
+      "term": "Execution Fabric",
+      "preferred": "Runtime",
+      "action": "avoid"
+    },
+    {
+      "term": "Capability Orchestration",
+      "preferred": "Service Orchestration",
+      "action": "avoid"
+    },
+    {
+      "term": "Capability Manifest",
+      "preferred": "Deployment Configuration or Service Configuration, according to scope",
+      "action": "review"
+    },
+    {
+      "term": "Capability Node",
+      "preferred": "Software Component",
+      "action": "avoid"
+    },
+    {
+      "term": "Interaction Fabric",
+      "preferred": "Communication Middleware",
+      "action": "avoid"
+    },
+    {
+      "term": "Signal Fabric",
+      "preferred": "Vehicle Signal Network",
+      "action": "avoid"
+    },
+    {
+      "term": "Execution Realm",
+      "preferred": "Runtime Environment",
+      "action": "avoid"
+    },
+    {
+      "term": "Semantic Binding",
+      "preferred": "Signal Mapping",
+      "action": "review"
+    },
+    {
+      "term": "Simulation Fabric",
+      "preferred": "Simulation Framework",
+      "action": "avoid"
+    },
+    {
+      "term": "Virtual Execution Target",
+      "preferred": "Virtual ECU or Virtual Machine",
+      "action": "review"
+    },
+    {
+      "term": "Provider Abstraction Contract",
+      "preferred": "Simulator Interface",
+      "action": "avoid"
+    },
+    {
+      "term": "Vehicle State Projection",
+      "preferred": "Vehicle State",
+      "action": "avoid"
+    },
+    {
+      "term": "Evidence Artifact",
+      "preferred": "Test Evidence or Test Report",
+      "action": "review"
+    },
+    {
+      "term": "Evidence Bundle",
+      "preferred": "Evidence Package",
+      "action": "review"
+    },
+    {
+      "term": "Assurance Gate",
+      "preferred": "Quality Gate",
+      "action": "review"
+    },
+    {
+      "term": "Assurance Pipeline",
+      "preferred": "Verification Pipeline",
+      "action": "avoid"
+    },
+    {
+      "term": "Conformance Harness",
+      "preferred": "Test Framework",
+      "action": "review"
+    },
+    {
+      "term": "Conformance Scenario",
+      "preferred": "Test Scenario",
+      "action": "review"
+    },
+    {
+      "term": "Requirement Realization",
+      "preferred": "Requirement Implementation",
+      "action": "avoid"
+    },
+    {
+      "term": "Runtime Attestation",
+      "preferred": "Runtime Verification, only when technically equivalent",
+      "action": "review"
+    },
+    {
+      "term": "Governance Artifact",
+      "preferred": "Policy Document",
+      "action": "avoid"
+    },
+    {
+      "term": "Canonical Truth Model",
+      "preferred": "Data Model",
+      "action": "avoid"
+    },
+    {
+      "term": "Policy Enforcement Plane",
+      "preferred": "Access Control or Policy Engine",
+      "action": "avoid"
+    },
+    {
+      "term": "Experience Surface",
+      "preferred": "User Interface",
+      "action": "avoid"
+    },
+    {
+      "term": "Operational Observatory",
+      "preferred": "Monitoring Dashboard",
+      "action": "avoid"
+    },
+    {
+      "term": "Knowledge Fabric",
+      "preferred": "Knowledge Base",
+      "action": "avoid"
+    },
+    {
+      "term": "Intelligence Fabric",
+      "preferred": "AI Services",
+      "action": "avoid"
+    },
+    {
+      "term": "Delivery Fabric",
+      "preferred": "Deployment Pipeline",
+      "action": "avoid"
+    },
+    {
+      "term": "Lifecycle Continuum",
+      "preferred": "Software Development Lifecycle",
+      "action": "avoid"
+    },
+    {
+      "term": "Scenario Execution Engine",
+      "preferred": "Test Runner",
+      "action": "review"
+    },
+    {
+      "term": "Capability Execution Fabric",
+      "preferred": "Runtime or Vehicle Controller",
+      "action": "avoid"
+    },
+    {
+      "term": "Semantic Interaction Bridge",
+      "preferred": "Communication Adapter",
+      "action": "avoid"
+    },
+    {
+      "term": "Runtime Evidence Orchestrator",
+      "preferred": "Test Runner, only if it executes tests",
+      "action": "review"
+    },
+    {
+      "term": "Vehicle State Projection Provider",
+      "preferred": "Vehicle State Provider",
+      "action": "avoid"
+    }
+  ],
+  "review_words": [
+    "fabric",
+    "realm",
+    "semantic",
+    "canonical",
+    "assurance",
+    "orchestration",
+    "control plane",
+    "preflight",
+    "handoff",
+    "oracle",
+    "conformance",
+    "admission",
+    "evidence",
+    "claim ledger"
+  ],
+  "acronyms": [
+    "ECU",
+    "SDV",
+    "RTOS",
+    "MCU",
+    "SoC",
+    "CAN",
+    "CAN FD",
+    "LIN",
+    "DDS",
+    "MQTT",
+    "VSS",
+    "SIL",
+    "HIL",
+    "MiL",
+    "ViL",
+    "OTA",
+    "HARA",
+    "FMEA",
+    "TARA",
+    "SBOM",
+    "SRS",
+    "ICD",
+    "ADR",
+    "API",
+    "HPC",
+    "SOTIF",
+    "SDLC",
+    "CI"
+  ]
+}

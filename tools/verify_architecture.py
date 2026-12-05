@@ -128,7 +128,7 @@ if len(adr_ids) != 20:
     err(f"adr/: expected 20 ADRs, found {len(adr_ids)}")
 
 # ---------- D. traceability ----------
-trace = read_csv(ARCH / "traceability" / "traceability.csv")
+trace = read_csv(ARCH / "traceability" / "requirements-traceability.csv")
 if len(trace) != 380:
     err(f"traceability.csv: expected 380 rows, found {len(trace)}")
 trace_ids = [r["Requirement_ID"] for r in trace]

@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: MIT
+name: Verify portable provider preflights
+on:
+  pull_request:
+    paths:
+      - 'simulation/providers/**'
+      - 'simulation/vehicle/firmware/**'
+      - 'src/engineering/simulation/vss.py'
+      - '.github/workflows/verify-simulator-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build gperf ccache device-tree-compiler python3-venv xz-utils file make gcc g++ libsdl2-2.0-0 libglib2.0-0t64 libgtk-3-0t64
+          python3 -m venv "$RUNNER_TEMP/renode-venv"
+          echo "$RUNNER_TEMP/renode-venv/bin" >> "$GITHUB_PATH"
+      - name: Provision pinned Zephyr and Renode
+        run: |
+          set -euxo pipefail
+          pip install west==1.4.0
+          west init -m https://github.com/zephyrproject-rtos/zephyr --mr v4.2.0 "$RUNNER_TEMP/zephyr-workspace"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          west update
+          pip install -r zephyr/scripts/requirements.txt
+          cd zephyr
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
+          echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
+
+      - name: Build and execute shared logical contract on QEMU Cortex-M3
+        run: |
+          set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/qemu-evidence"
+          cd "$RUNNER_TEMP/zephyr-workspace"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/qemu-evidence"
+          west build -p always -b qemu_cortex_m3 "$GITHUB_WORKSPACE/simulation/providers/qemu" -d "$GITHUB_WORKSPACE/build/qemu"
+          cd "$GITHUB_WORKSPACE"
+          qemu="$(find "$ZEPHYR_SDK_INSTALL_DIR" -type f -name qemu-system-arm -print -quit)"
+          if [[ -z "$qemu" ]]; then sudo apt-get install -y qemu-system-arm; qemu="$(command -v qemu-system-arm)"; fi
+          "$qemu" --version > build/qemu-evidence/qemu-version.txt
+          sha256sum build/qemu/zephyr/zephyr.elf > build/qemu-evidence/elf.sha256
+          "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/qemu/zephyr/zephyr.elf > build/qemu-evidence/sections.txt
+          python simulation/providers/qemu/run.py "$qemu" build/qemu/zephyr/zephyr.elf build/qemu-evidence/uart.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qemu-logical-evidence
+          path: build/qemu-evidence/
+  coordinated-time:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run coordinated SIL Kit participants
+        run: |
+          set -euo pipefail
+          mkdir -p build/time-evidence "$RUNNER_TEMP/silkit"
+          curl --fail --location --retry 3 https://github.com/vectorgrp/sil-kit/releases/download/v5.0.8/SilKit-5.0.8-ubuntu-24.04-x86_64-gcc.zip -o "$RUNNER_TEMP/silkit/archive.zip"
+          echo "b1dc751c9a44b9dd4a8822b085162a050f3293ff571fbdc9f132b7807ddebbe8  $RUNNER_TEMP/silkit/archive.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/silkit/archive.zip" -d "$RUNNER_TEMP/silkit/package"
+          registry="$(find "$RUNNER_TEMP/silkit/package" -type f -name sil-kit-registry -print -quit)"
+          test -n "$registry"
+          pkg="$(dirname "$(dirname "$registry")")"
+          cmake -S simulation/providers/silkit -B build/time -DCMAKE_PREFIX_PATH="$pkg" -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/time --parallel 2
+          export LD_LIBRARY_PATH="$pkg/lib:${LD_LIBRARY_PATH:-}"
+          "$registry" --listen-uri silkit://127.0.0.1:8501 > build/time-evidence/registry.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 2
+          kill -0 "$pid"
+          timeout 40s build/time/zarc-time-grants | tee build/time-evidence/grants.txt
+          grep -Fx 'ZARC-TIME COORDINATED GRANTS PASS' build/time-evidence/grants.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: silkit-coordinated-time-evidence
+          path: build/time-evidence/
+  vss:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate candidate mapping against pinned COVESA catalog
+        run: |
+          set -euo pipefail
+          mkdir -p build/vss-evidence
+          git clone --branch v5.0 --depth 1 https://github.com/COVESA/vehicle_signal_specification.git "$RUNNER_TEMP/vss"
+          test "$(git -C "$RUNNER_TEMP/vss" rev-parse HEAD)" = f23ba53be78a8bf2b8df2496bbfccb2860913892
+          python3 -m venv "$RUNNER_TEMP/vss-venv"
+          "$RUNNER_TEMP/vss-venv/bin/pip" install 'vss-tools==5.0'
+          "$RUNNER_TEMP/vss-venv/bin/vspec" export json -u "$RUNNER_TEMP/vss/spec/units.yaml" --strict -s "$RUNNER_TEMP/vss/spec/VehicleSignalSpecification.vspec" -o build/vss-evidence/catalog.json
+          python3 -m simulation.providers.verify_vss build/vss-evidence/catalog.json | tee build/vss-evidence/result.txt
+          sha256sum build/vss-evidence/catalog.json > build/vss-evidence/catalog.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vss-mapping-evidence
+          path: build/vss-evidence/

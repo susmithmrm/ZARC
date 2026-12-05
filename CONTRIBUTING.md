@@ -1,9 +1,10 @@
 # Contributing to ZARC
 
-Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/engineering-plan.md). Design allocation and traceability follow the [5.0.0 architecture package](docs/architecture/5.0.0/README.md).
+Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/overview/development-plan.md). Design allocation and traceability follow the [5.0.0 architecture package](docs/architecture/5.0.0/README.md).
 
+- Follow the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md) for all paths and content. Review new and changed names across definitions, callers, tests and documentation.
 - Record the requirement and scoped clause IDs, the target configuration, the proposed design allocation, and the deciding acceptance criterion.
-- Add an independently derived oracle and exercise the applicable normal and refusal paths. Capture the source revision, configuration, fixture, method, result, and limitations.
+- Add an independently derived expected result and exercise the applicable normal and refusal paths. Capture the source revision, configuration, fixture, method, result, and limitations.
 - Keep source authorization, artifact integrity, and the recipient’s acceptance decision attributable to their respective authorities.
 - Record unresolved applicability and unexecuted tests explicitly. Do not copy a result from a different configuration into the new acceptance record.
 - Discuss a proposed change to the signed requirements before editing them. Follow `ZARC-R3-GV-07`, record impact and the owner decision, and publish an approved amendment as a new immutable baseline.

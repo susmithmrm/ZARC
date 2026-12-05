@@ -7,7 +7,7 @@ Status: draft. View: VIEW-011.
 | Class | Examples | Owner | Persistence | Sensitivity |
 | --- | --- | --- | --- | --- |
 | Engineering facts | requirement IDs, component descriptors, wiring, contracts | supplier / recipient | native tools and exchange packages | contractually scoped |
-| Configuration records | manifest, resolved selection, identities | platform | build artefacts and evidence bundles | low, but integrity-critical |
+| Configuration records | manifest, resolved selection, identities | platform | build artefacts and evidence packages | low, but integrity-critical |
 | Runtime observations | sensor values, timing, health, faults | controller | bounded buffers/retention | may be personal/vehicle-sensitive |
 | Evidence records | verification results, raw observations, digests | verification owner | immutable bundles | disclosure-scoped |
 | Model and AI data | model artefacts, evaluation datasets, proposals | AI owner | registry and bundles | rights and privacy constrained |

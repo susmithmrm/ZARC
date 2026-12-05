@@ -281,7 +281,7 @@ def verify(output: Path) -> list[str]:
             errors.append(f"{relative}: missing an explicit NOT RUN boundary")
 
     # Architecture explorers must expose every registered identity and every topic.
-    from zarc_site.architecture_atlas import TOPICS, url
+    from website.architecture_sections import TOPICS, url
     for key, *_ in TOPICS:
         if url(key) not in pages:
             errors.append(f"architecture atlas: missing {url(key)}")

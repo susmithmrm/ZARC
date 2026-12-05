@@ -88,4 +88,4 @@ No component may convert an error into a success result. Unknown outcomes remain
 
 ## 10. Requirements coverage
 
-This design elaborates: ZARC-RT-001..034, ZARC-SVC-001..029, ZARC-CON-001..033, ZARC-PL-001..025, ZARC-SYS-001..018. Allocation per requirement is in `traceability/traceability.csv`. Verification methods remain planned; none is executed.
+This design elaborates: ZARC-RT-001..034, ZARC-SVC-001..029, ZARC-CON-001..033, ZARC-PL-001..025, ZARC-SYS-001..018. Allocation per requirement is in `traceability/requirements-traceability.csv`. Verification methods remain planned; none is executed.

@@ -11,7 +11,7 @@ CMP-009,Transport Abstraction Layer,SYS-NET,Runtime library,Expose a transport-n
 CMP-010,CAN and CAN FD Binding,SYS-NET,Runtime library,"Map typed contracts to CAN/CAN FD frames with explicit signal layout, ranges and failure signalling.",CAP-09,INT-025,P-INTEROP,ADR-0007
 CMP-011,Ethernet Service Binding,SYS-NET,Runtime library,"Map typed contracts to Ethernet middleware (SOME/IP, DDS or MQTT) with declared compatibility boundaries.",CAP-09,INT-026,P-INTEROP;P-SDV;P-BROKER,ADR-0007
 CMP-012,Evidence Recorder,SYS-EVD,Runtime service,"Capture attributable, timestamped evidence records for execution, timing, configuration and decisions.",CAP-10,INT-007;INT-008,H0;LAB;P,ADR-0008
-CMP-013,Evidence Verifier,SYS-EVD,Tool,"Verify evidence bundles independently: schema, digests, provenance, signatures, configuration binding and replay preconditions.",CAP-10,INT-008;INT-009,H0;H1;LAB;P,ADR-0008
+CMP-013,Evidence Verifier,SYS-EVD,Tool,"Verify evidence packages independently: schema, digests, provenance, signatures, configuration binding and replay preconditions.",CAP-10,INT-008;INT-009,H0;H1;LAB;P,ADR-0008
 CMP-014,Verification Fixture Library,SYS-EVD,Test library,"Provide simulated and HIL fixtures for deadline, fault, restart and transport tests; keep simulated and physical evidence tagged.",CAP-22,INT-010,LAB;P,ADR-0009
 CMP-015,Safety Mechanism Library,SYS-SAF,Runtime library,"Provide watchdog, plausibility, degraded-mode and safe-state interfaces for selected safety profiles.",CAP-11,INT-011,P-SAFETY,ADR-0010
 CMP-016,Security Services,SYS-SEC,Runtime service,"Provide identity, key handling, cryptographic operations and access decisions for selected security profiles.",CAP-12,INT-012,P-SECURITY,ADR-0011

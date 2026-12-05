@@ -78,7 +78,7 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 
 ## 6. Remaining steps
 
-The AF-01..AF-15 finalization register is [ARC-028](28-architecture-finalization.md). Candidate review records are collected in [freeze-closure](freeze-closure/README.md). Historical CI and candidate experiments are not a final approval verdict.
+The AF-01..AF-15 finalization register is [ARC-028](28-architecture-finalization.md). Candidate review records are collected in [architecture review](review/README.md). Historical CI and candidate experiments are not a final approval verdict.
 
 1. Assign an independent reviewer with a recorded independence declaration; record the verdict or findings in `review-record.md`.
 2. Address any findings and re-run the CI gates.

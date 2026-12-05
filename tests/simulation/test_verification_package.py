@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MIT
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from engineering.local_exchange.serialization import sha256_file, write_json
+from engineering.simulation.verification_package import build, verify
+from engineering.simulation.provider import ROLES, VARIANTS
+from tests.simulation.test_provider import synthetic
+from engineering.simulation.telemetry import events
+
+class BundleTests(unittest.TestCase):
+    def test_synthetic_artifact_envelope_and_negative_cases(self):
+        # This is a unit test with synthetic bytes, not a simulator execution.
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            subprocess.run([sys.executable,"-m","engineering.local_exchange","demo",
+                "--out",str(root/"h0"),"--created","2026-01-01T00:00:00Z"],
+                check=True,stdout=subprocess.DEVNULL)
+            scenario=Path("simulation/vehicle/scenario.json")
+            evidence=root/"captures"
+            for variant,duty in VARIANTS.items():
+                target=evidence/variant
+                for run in ("a","b"):
+                    (target/run).mkdir(parents=True)
+                    for role in ROLES: (target/run/f"{role}.uart").write_bytes(synthetic(role,duty))
+                rows=list(events(target/"a/body.uart",True))
+                (target/"live.sse").write_text("".join("data: "+json.dumps(row)+"\n\n" for row in rows)+"event: done\ndata: {}\n\n")
+                (target/"elfs").mkdir()
+                (target/"models").mkdir()
+                for role in ROLES:
+                    (target/"elfs"/f"{role}.elf").write_bytes((role+(str(duty) if role=="body" else "")).encode())
+                for model in ("board","soc","common"):
+                    (target/"models"/f"{model}.repl").write_text(model)
+                (target/"west-checkouts.tsv").write_text("synthetic unit test")
+                (target/"robot.xml").write_text("<robot><suite><test name='Run A Native Four Node Scenario'><status status='PASS'/></test><test name='Run B Native Four Node Scenario'><status status='PASS'/></test></suite></robot>")
+                write_json(target/"provenance.json",{"source_commit":"a"*40,"variant":variant,
+                    "renode_version":"1.17.1","zephyr_version":"4.2.0","sdk_version":"0.17.2",
+                    "models":{m:sha256_file(target/"models"/f"{m}.repl") for m in ("board","soc","common")},
+                    "elfs":{r:sha256_file(target/"elfs"/f"{r}.elf") for r in ROLES},
+                    "scenario_sha256":sha256_file(scenario),
+                    "workspace_sha256":sha256_file(target/"west-checkouts.tsv"),
+                    "robot_sha256":sha256_file(target/"robot.xml")})
+            out=root/"bundle"
+            digest=build(root/"h0/package",evidence,scenario,out)
+            self.assertEqual(verify(out,digest)["verdict"],"PASS")
+            with self.assertRaises(ValueError): verify(out,"0"*64)
+            with self.assertRaises(ValueError): build(root/"h0/package",evidence,scenario,out)
+            (out/"revised/elfs/body.elf").write_bytes(b"altered")
+            with self.assertRaises(ValueError): verify(out,digest)
