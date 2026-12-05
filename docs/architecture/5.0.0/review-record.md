@@ -1,6 +1,6 @@
 # Architecture review record
 
-Status: internal role-based review complete; independent human review NOT performed.
+Status: internal role-based review complete; independent human review NOT performed. The 2026-12-05 external alignment and profile catalogue extension (ARC-029/030) has not been independently reviewed.
 
 ## 1. Nature of this review
 
@@ -62,4 +62,4 @@ The package was merged in draft state as `d0545e1` (PR #309). Merge is not sign-
 
 ## 5. Re-review triggers
 
-Any of the following forces a re-review: a change to the frozen requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, or a failed CI gate.
+Any of the following forces a re-review: a change to the frozen requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, a failed CI gate, or a new external alignment or deployment profile claim.

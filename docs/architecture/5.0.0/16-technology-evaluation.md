@@ -34,6 +34,7 @@ No support claim in this package rests on an unverified assumption.
 | FreeRTOS | Alternative kernel behind admitted execution provider | Active upstream, MIT kernel | MIT | Reference alternative only; admitted per ZARC-TEC-010 | github.com/FreeRTOS/FreeRTOS-Kernel | Verified in phase |
 | QNX | POSIX RTOS for HPC/zonal nodes | Commercial, safety-certified variants offered | Proprietary | Optional host-side provider; never required by core | qnx.com | Cited |
 | Linux | HPC guest, tools host | GPL-2.0 kernel; driver and isolation variability | GPL-2.0 | Guest/host only, not real-time core | kernel.org | Cited |
+| Android Automotive OS (AOSP) | Guest HMI and application lifecycle | AOSP is Apache-2.0; Google Automotive Services are optional and proprietary; VHAL and automotive HAL integration | Mixed | Guest only through broker/VHAL; no real-time or safety authority (ZARC-HOST-012) | source.android.com | Cited |
 | AGL | Linux-based automotive distribution | Apache-2.0 project, reference integration | Apache-2.0 | Optional guest distribution; not core | autosar? no - automotivelinux.org | Cited |
 | AUTOSAR Classic | Peer ECU standard (RTE, BSW) | Specification, membership-based; no single implementation licence | Spec access via AUTOSAR membership | Interop target, not implementation base | autosar.org | Cited |
 | AUTOSAR Adaptive | HPC service platform (ara::com) | Specification; commercial and open implementations vary | Spec access via membership | Interop target for host bindings | autosar.org | Cited |
@@ -72,6 +73,7 @@ Renode licence note: the repository `LICENSE` states MIT, but GitHub's detector 
 | Technology | Role | Evidence | Licence | Verdict | Source | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | Cloud-native (containers, Kubernetes patterns) | Host orchestration and fleet services | CNCF ecosystem; Kubernetes Apache-2.0 | Mixed Apache-2.0 | Optional host/fleet layer; not in core image | cncf.io | Cited |
+| OCI container guest | Non-real-time host workloads | OCI image and runtime specifications; Kubernetes patterns | Open specifications | Guest only; never the MCU core; isolation evidence is host-specific | opencontainers.org | Cited |
 | Uptane | OTA security framework | Open framework, widely referenced in automotive OTA | Open specification | Design reference for update security | uptane.github.io | Cited |
 | A/B and recovery slots | Update recovery mechanism | Implemented by RAUC (LGPL-2.1) and SWUpdate (GPL-2.0) | Mixed copyleft | Mechanism selected per product; recovery paths approved (ZARC-TEC-004) | rauc.io, swebuild.de | Cited |
 | COVESA VSS | Vehicle signal naming and schema | Apache-2.0 repositories; versioned schema | Apache-2.0 | Adopt for twin/visualization mapping (ZARC-ADOPT-019) | covesa.global | Cited |
@@ -99,3 +101,5 @@ No inference runtime is mandated. The AI boundary (ARC-015) is runtime-agnostic 
 - Each adopted technology needs a pinned version, licence review and support statement before a support claim (ZARC-PRF-003, ZARC-ASR-008).
 - The alternatives register required by ZARC-TEC-002 must record version, licence, maintainership and exit path per candidate; this chapter is the seed, not the maintained register.
 - Commercial terms for QNX, AUTOSAR documents, ASAM documents and CARLA's Unreal dependency must be validated for each target market before pricing claims.
+- AAOS guest use requires a licence decision covering AOSP, optional Google services and any bundled third-party application; SOAFEE and OCI container use require the same per-market check. None of these change the core runtime or the authority boundary.
+- Compatibility with an industry stack reference (ARC-029) is not a support statement; support requires a pinned version and a declared evidence set (ARC-030).

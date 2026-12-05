@@ -11,11 +11,11 @@ from .data import REPO, SCOPES, Site
 from .layout import e, page, req_list, section, status_tags, table
 
 TOPICS = [
-    ("system", "01", "System architecture", "Actors, engineering exchange, specification, embedded reference and deployment boundaries.", (1, 2, 3, 4, 5, 8, 18, 20, 21)),
+    ("system", "01", "System architecture", "Actors, engineering exchange, specification, embedded reference and deployment boundaries.", (1, 2, 3, 4, 5, 8, 18, 20, 21, 23)),
     ("software", "02", "Software architecture", "Seven explanatory layers, component dependencies, real-time execution and service lifecycle.", (6, 7, 18, 19, 22)),
-    ("hardware", "03", "Vehicle E/E and hardware", "ECUs, zonal networks, native peripherals, HPC and isolation.", (8, 9, 10)),
+    ("hardware", "03", "Vehicle E/E and hardware", "ECUs, zonal networks, native peripherals, HPC and isolation.", (8, 9, 10, 23)),
     ("simulation", "04", "Simulation and digital twin", "Shared test scenarios, provider admission, SIL/HIL and attributable telemetry.", (15, 19)),
-    ("ai", "05", "AI architecture", "Model lifecycle, input quality, bounded inference and policy-gated proposals.", (16,)),
+    ("ai", "05", "AI architecture", "Model lifecycle, input quality, bounded inference and policy-gated proposals.", (16, 24)),
     ("assurance", "06", "Safety, security and updates", "Allocated supervision, trust boundaries, staged updates and diagnostics.", (12, 13, 14)),
     ("evidence", "07", "Engineering evidence", "Independent handoff, traceability, provenance and separate acceptance.", (11, 17, 20, 21)),
     ("technology", "08", "Technology and deployment", "Provider selection, profile scope, implementation gates and open decisions.", (4, 8, 18, 20)),
@@ -170,7 +170,7 @@ def evidence(site):
 def technology(site):
     rows=[[e(t.group),e(t.name),e(t.role),e(t.verdict),e(t.status)] for t in site.technologies]
     scopes=[[e(k),e(name),str(site.scope_counts[k]),e(desc)] for k,(name,desc) in SCOPES.items()]
-    return section("Deployment classes and requirement scope",table(["Scope","Meaning","Requirements","Boundary"],scopes,caption="Counts from the frozen register")+ '<p class="note">Scope counts do not measure progress. Gates G0–G5 apply to declared configurations; see <a href="roadmap.html">roadmap</a>.</p>',anchor="deployment-scopes")+section("Technology evaluation",table(["Group","Technology","Role","Draft decision","Source status"],rows,caption="From ARC-016; no integration or partnership is implied")+chapter(site,["16-technology-evaluation.md","17-alternatives.md","27-readiness.md"]),anchor="technology-evaluation")
+    return section("Deployment classes and requirement scope",table(["Scope","Meaning","Requirements","Boundary"],scopes,caption="Counts from the frozen register")+ '<p class="note">Scope counts do not measure progress. Gates G0–G5 apply to declared configurations; see <a href="roadmap.html">roadmap</a>.</p>',anchor="deployment-scopes")+section("Technology evaluation",table(["Group","Technology","Role","Draft decision","Source status"],rows,caption="From ARC-016; no integration or partnership is implied")+chapter(site,["16-technology-evaluation.md","17-alternatives.md","27-readiness.md","29-external-alignment.md","30-deployment-profiles.md"]),anchor="technology-evaluation")+'<p class="note">ARC-029 records structural alignment with public SDV and AI-defined vehicle descriptions; it is not a certification or endorsement. ARC-030 names deployment profiles; no profile is a pre-validated product configuration.</p>'
 
 def explorer_filter(label, count):
     return f'<div class="arc-search"><label for="arc-query">Search {e(label)}</label><input id="arc-query" type="search" data-arc-search placeholder="Search ID, name, responsibility or contract"><p data-arc-count aria-live="polite">{count} {e(label)}</p><noscript><p>All records remain available; use browser find.</p></noscript></div>'

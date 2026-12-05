@@ -1,6 +1,6 @@
 # ARC-011 - Deployment and runtime architecture
 
-Status: draft. View: VIEW-008.
+Status: draft. Views: VIEW-008, VIEW-023.
 
 ## 1. Deployment units
 
@@ -28,6 +28,9 @@ A deployment unit is an artifact with supported replacement, activation and reco
 - **Single MCU:** all core services in one image; optional profiles add code and budgets.
 - **Zonal:** several controllers, gateway bindings, end-to-end budgets; loss of an endpoint contained (ZARC-NET-004).
 - **HPC/hypervisor:** broker-mediated host link, guest lifecycle independent of host physical state (ZARC-HOST-007), isolation substantiated (ZARC-HOST-011).
+- **Service-oriented vehicle:** P-SDV/P-BROKER deploy contracted services and the broker over selected Ethernet bindings; binding editions remain open (ZARC-CON-018, CR-004).
+- **AAOS guest:** P-AAOS reaches vehicle functions only through the host adapter and broker; guest restart does not gate the real-time core (ZARC-HOST-012).
+- **Accelerated node:** P-ACCEL places CPU/GPU/NPU/DSP work under budget admission; AI-producing work additionally selects P-AI (ZARC-SYS-009, ZARC-RT-029).
 - **SIL:** host build plus simulated environment; time controlled; simulated evidence tagged.
 - **HIL:** target plus fixtures; physical evidence; fixture control through INT-010.
 - **Offline engineering:** H0/H1 tools on existing hosts; no runtime deployment.
@@ -58,3 +61,7 @@ Every deployment unit declares startup time, RAM, flash, CPU, latency, jitter, e
 ## 8. Operational evidence
 
 Boot and activation progress is reported with policy-defined pause/recovery decisions (ZARC-HOST-015). Health and resource indicators carry sampling, units, validity and ownership (ZARC-SVC-029). Fleet telemetry exports only approved data with identity, provenance and freshness (ZARC-HOST-014).
+
+## 9. Fleet and manufacturing handoff
+
+P-FLEET stops at the product boundary: ZARC provides disclosure-controlled telemetry export and campaign state, not a fleet backend (ZARC-HOST-015). P-MANUFACTURING provides provisioning, manifest binding and end-of-line evidence; it does not integrate MES or line equipment (ZARC-ADOPT-009, ZARC-ADOPT-077). Both handoffs reuse the evidence path and do not create separate verdict mechanisms. The AI data loop uses the same outbound-only boundary (VIEW-024).

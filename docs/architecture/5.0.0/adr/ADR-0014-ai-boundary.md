@@ -15,11 +15,15 @@ ZARC-ADOPT-054 requires AI-enabled services to remain advisory with no direct ph
 - Model registry (CMP-023) versions artefacts with intended use, evaluation results and digests; deployment requires approved change impact; online learning is disabled unless explicitly approved.
 - Failure, expiry or unavailability of inference leaves independent functions running.
 
+- The external data and evaluation loop is outbound-only: vehicle data exits through INT-017, and an approved model returns through CMP-023 and CMP-022. No external system obtains direct command authority (VIEW-024).
+
 ## Consequences
 
 - AI features are additive and degradable; they cannot become a single point of failure.
 - Evaluation and drift evidence are mandatory for production model revisions.
 - Model and firmware compatibility is maintained as separate version axes.
+
+- "AI-defined vehicle" positioning does not change the authority boundary; SOTIF applicability is tracked as CR-017.
 
 ## Alternatives considered
 

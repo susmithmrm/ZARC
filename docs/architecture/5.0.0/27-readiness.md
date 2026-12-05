@@ -11,15 +11,16 @@ Status: draft. This document does not approve the architecture. Approval require
 | Traceability machine-readable and bidirectional | Ready (structure) | Generator `--check` PASS; report regenerated |
 | Capability, component, interface registers | Ready | 23 capabilities, 30 components, 28 interfaces |
 | ADR set | Ready | ADR-0001..ADR-0020 |
-| Narrative architecture chapters | Ready for review | ARC-001..ARC-028 drafted |
-| Views | Ready | 22 sources and SVGs rendered 2026-12-04 |
-| NFR allocation | Ready | Values fixed only where SRS fixes them |
+| Narrative architecture chapters | Ready for review | ARC-001..ARC-030 drafted |
+| Views | Ready | 24 sources and SVGs rendered 2026-12-05 |
+| NFR allocation | Ready | NFR-001..NFR-027; values fixed only where SRS fixes them |
 | Safety/security concepts | Ready as concepts | No certification, assessment or acceptance claimed |
-| Technology evaluation | Ready with open licence items | DEP-003/008/022 open |
+| Technology evaluation | Ready with open licence items | DEP-003/008/022/026 open |
+| External alignment | Recorded, not conformance | ARC-029 and ARC-030; no certification or validated profile claim |
 | Alternatives | Ready | Gate-driven decision recorded |
 | Feasibility | Partially demonstrated | FE-001..FE-003 and subsequent development SIL experiments; physical FE-004..FE-006 not run |
-| Risk register | Ready | RISK-001..RISK-020 |
-| Change-request register | Open by design | CR-001..CR-015 proposed to requirements owner |
+| Risk register | Ready | RISK-001..RISK-023 |
+| Change-request register | Open by design | CR-001..CR-017 proposed to requirements owner |
 | CI gates | Met at merge commit | verify, verify-architecture, CodeQL all pass on d0545e1 |
 | Independent review | Not performed | No independent human reviewer has reviewed this package |
 | Profile acceptance | NOT RUN | No acceptance verdict exists |
@@ -42,8 +43,8 @@ Detailed design may start when:
 | F1 | Frozen SRS untouched and verified | verifier PASS, hashes match | Met (recorded) |
 | F2 | Full allocation, no orphans or duplicates | generator check, report | Met (generated) |
 | F3 | Bidirectional traceability present | report sections | Met (structure) |
-| F4 | All deliverables ARC-001..ARC-028 present | README register, file links resolve | Met |
-| F5 | 22 views authored and rendered | views/ artifacts | Met |
+| F4 | All deliverables ARC-001..ARC-030 present | README register, file links resolve | Met |
+| F5 | 24 views authored and rendered | views/ artifacts | Met |
 | F6 | Interface inventory and ICD plan complete | interfaces.csv, ARC-008 | Met |
 | F7 | NFR allocation with no invented thresholds | ARC-020 | Met |
 | F8 | Safety/security/sim/AI boundaries documented without over-claiming | ARC-012..ARC-015 | Met |
@@ -71,7 +72,7 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 
 - Development SIL runtime and host feasibility evidence exists (ARC-022 addendum); approved physical workload timing and full-system footprint remain unmeasured (RISK-001/002).
 - ICD content is planned, not authored (INT-001..028 are contracts-in-principle).
-- Diagnostic, attestation, policy-gate and schema-language choices remain open (CR-003/005/007/008).
+- Diagnostic, attestation, policy-gate and schema-language choices remain open (CR-003/005/007/008/016/017).
 - Commercial case is untested (RISK-007).
 - The package was prepared with AI assistance under ZARC-ENG-023/024 and ZARC-VER-019 controls; human review is mandatory before any use.
 

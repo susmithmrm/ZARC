@@ -50,7 +50,7 @@ def pack(root):
                       "review":{"state":"NOT REVIEWED","reviewer":"","rationale":"","finding_id":"","evidence_reference":""}})
     readme=(root/ARC/"README.md").read_text()
     deliverables=re.findall(r"^\| (ARC-\d{3}) \| ([^|]+) \| (.+?) \| Draft \|$",readme,re.M)
-    if len(deliverables)!=28 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,29)}:
+    if len(deliverables)!=30 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,31)}:
         raise ValueError("deliverable register incomplete")
     docs=[{"id":i,"title":t.strip(),"artifact_links":links,"state":"NOT REVIEWED",
            "reviewer":"","finding_id":"","rationale":""} for i,t,links in deliverables]

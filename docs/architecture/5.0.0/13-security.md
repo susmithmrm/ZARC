@@ -1,6 +1,6 @@
 # ARC-013 - Security architecture
 
-Status: draft. View: VIEW-014.
+Status: draft. View: VIEW-012.
 
 ## 1. Security posture
 
@@ -38,6 +38,8 @@ The security lifecycle covers SBOM, coordinated vulnerability disclosure, CVE tr
 
 INT-012 exposes security operations (attestation queries, credential operations, policy checks) as contracts with declared authority and failure behaviour. Security-relevant events produce evidence records (INT-008) that the independent verifier (INT-009) can check. Evidence is not accepted merely because it was produced by the platform; the recipient decides (ZARC-EVD-002).
 
+Where a product selects security monitoring, CMP-016 receives monitoring events and exposes response actions through INT-012. Monitoring reports to the security service and evidence recorder; it does not create a direct actuation authority or a second safety path. Scope, retention and response obligations are not explicit in the frozen SRS and are raised as CR-016. UNECE R155/R156 support is an evidence-interface position, not a type-approval claim (ZARC-ADOPT-026, ZARC-ADOPT-027).
+
 ## 10. Boundary between platform and product
 
 The platform enforces allocated security, privacy and assurance boundaries for supported configurations without transferring vehicle-level approval responsibilities to the platform (ZARC-OUT-011). Regional compliance obligations (privacy, export control, homologation, localization) are provided as compliance kits (ZARC-GOV-003) and applied by the product.
@@ -46,5 +48,6 @@ The platform enforces allocated security, privacy and assurance boundaries for s
 
 - Key management provider for each supported configuration: product decision, not fixed here.
 - Attestation scheme and its evidence format: open, tracked as CR-007.
+- Security monitoring scope, retention and response: open, tracked as CR-016.
 - Secure debug policy: product-allocated, with review record required.
 - Threat analysis ownership: product safety/security team; ZARC supplies allocation structure only.

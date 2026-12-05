@@ -51,6 +51,10 @@ For selected safety-related communication paths, end-to-end protection (counter,
 
 Where AI contributes to a safety-related function, the system-level assurance argument must cover output insufficiency, operating domain, integration assumptions and the boundary of permitted influence (ZARC-ADOPT-069). ARC-015 defines the AI boundary: AI output is a proposal subject to a policy gate and never direct physical authority. The safety case must treat the AI as one element whose failure and insufficiency modes are allocated and checked.
 
+### 7.1 SOTIF analysis lens
+
+ISO 21448 (SOTIF) is used as an analysis lens for performance limitations and reasonably foreseeable misuse; it is not a ZARC requirement and does not create a compliance claim. For each safety-relevant AI or perception function, the product should record the intended operating domain, triggering conditions, known performance limits and the validation strategy. The architecture supplies the separation, policy gate and evidence path needed to support that analysis (ZARC-SAF-001, ZARC-ADOPT-069). Whether SOTIF work products are mandatory is not stated in the frozen SRS and is raised as CR-017.
+
 ## 8. Tool and process confidence
 
 Tool confidence and qualification needs are assessed for every safety-relevant toolchain (ZARC-ADOPT-033). Generators (traceability, manifests, evidence verifiers) declare their role: a generated artifact used in a safety argument must have a qualified or independently reviewed generation path. Independent human review is one possible tool-confidence measure, not a universal substitute for qualification. The approved tool assessment determines the necessary measures and records them.

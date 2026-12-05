@@ -52,6 +52,7 @@ Recipient acceptance is a separate record, never merged into the source evidence
 - Stable requirement, configuration, test and evidence identifiers survive version changes (ZARC-SUP-014).
 - Redacted/derived packages retain auditable supersession, expiry and attribution (ZARC-STD-031).
 - VSS-mapped vehicle signals use stable identifiers and schema-evolution rules (ZARC-ADOPT-019); twin exchange reuses those mappings (INT-017).
+- The AI data and evaluation loop is outbound-only: training or evaluation data leaves under the same disclosure controls as telemetry, external MLOps is outside ZARC, and an approved model returns through the model registry and policy gate (VIEW-024). No inbound data path bypasses the gate.
 
 ## 6. Data quality and source attribution
 

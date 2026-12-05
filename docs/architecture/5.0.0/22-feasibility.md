@@ -68,3 +68,5 @@ The following CI results were checked directly. Each is scoped to the executed r
 | Detached signature and update admission | [47457278376](https://github.com/zarc-labs/ZARC/actions/runs/47457278376): signature job successful; PR 332 | Ephemeral keys, candidate state model, no production PKI or flash recovery |
 
 The original physical FE-004..006 gate is not closed by these experiments. Physical G1 workload, 24-hour observations, exact UART ingress/response instrumentation, system-wide headroom, second-silicon portability, safety/security qualification and H1 recipient acceptance remain outstanding.
+
+Historical external-alignment checkpoint: earlier native variant artifact collection failures are not successful exchange evidence. The later scoped runs listed above must be evaluated on their own recorded revisions. No physical timing, synchronized cross-provider data exchange or independent H1 acceptance is established by these development experiments.

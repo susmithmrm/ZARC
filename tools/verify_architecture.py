@@ -73,7 +73,7 @@ clause_ids = [r["Clause_ID"].strip() for r in clause_rows]
 
 # ---------- B. deliverable register and links ----------
 readme = read_text(ARCH / "README.md")
-for i in range(1, 28):
+for i in range(1, 31):
     if f"ARC-{i:03d}" not in readme:
         err(f"README.md: ARC-{i:03d} not registered")
 link_pat = re.compile(r"\]\(([^)#\s]+)\)")
@@ -251,10 +251,10 @@ for rows, key in ((trace, "Requirement_ID"), (clause_trace, "Clause_ID")):
 # ---------- E. views ----------
 views = sorted((ARCH / "views").glob("VIEW-*.mmd"))
 svgs = sorted((ARCH / "views").glob("VIEW-*.svg"))
-if len(views) != 22:
-    err(f"views/: expected 22 .mmd files, found {len(views)}")
-if len(svgs) != 22:
-    err(f"views/: expected 22 .svg files, found {len(svgs)}")
+if len(views) != 24:
+    err(f"views/: expected 24 .mmd files, found {len(views)}")
+if len(svgs) != 24:
+    err(f"views/: expected 24 .svg files, found {len(svgs)}")
 view_readme = read_text(ARCH / "views" / "README.md")
 for v in views:
     if v.name not in view_readme:

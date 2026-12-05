@@ -58,3 +58,7 @@ The accountable reviewer and required independence are identified per acceptance
 | Acceptance of any profile | NOT RUN | none |
 
 No row above may be promoted to "accepted" without an independent human verdict.
+
+## 10. Profile claim verification
+
+A profile claim is verified only for the exact configuration, binding edition and evidence set it names (NFR-027). ARC-030 defines the selections; the conformance kit reports results but does not grant acceptance. A simulated profile result stays simulated, and a pass in one profile does not transfer to another (ZARC-VER-005, ZARC-VER-021). Security monitoring and SOTIF evidence remain open until CR-016 and CR-017 are dispositioned.

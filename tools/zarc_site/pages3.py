@@ -280,7 +280,7 @@ def documentation(site: Site) -> str:
         ["Needs", "needs.html", "54 needs mapped to requirements"],
         ["Clauses", "clauses.html", "46 scoped clauses"],
         ["Glossary", "glossary.html", "Applicability vocabulary"],
-        ["Architecture", "architecture.html", "22 views and registers"],
+        ["Architecture", "architecture.html", "24 views and registers"],
         ["Decisions", "decisions.html", "20 ADRs"],
         ["Demonstration", "demonstration.html", "Labelled conceptual walkthrough"],
         ["Transparency", "transparency.html", "Claim ledger, risks, AI policy"],
@@ -446,7 +446,7 @@ def qa(site: Site, page_count: int) -> str:
     <li>Frozen-baseline diff against the signed tag</li>
     <li>Register and architecture file parsing with count assertions</li>
     <li>One requirement page generated per approved record</li>
-    <li>All 22 rendered architecture views copied</li>
+    <li>All 24 rendered architecture views copied</li>
   </ul></div>
   <div class="card"><h3>Site verifier</h3><ul class="checklist">
     <li>Internal links and fragment anchors resolve</li>
@@ -619,7 +619,7 @@ def german(site: Site) -> str:
         """
 <div class="grid cols-3">
   <a class="card card-link" href="../requirements.html"><h3>Anforderungen</h3><p>380 Datensätze, 46 Klauseln, 54 Bedarfe.</p></a>
-  <a class="card card-link" href="../architecture.html"><h3>Architektur</h3><p>22 Ansichten, 23 Fähigkeiten, 30 Komponenten.</p></a>
+  <a class="card card-link" href="../architecture.html"><h3>Architektur</h3><p>24 Ansichten, 23 Fähigkeiten, 30 Komponenten.</p></a>
   <a class="card card-link" href="../transparency.html"><h3>Transparenz</h3><p>Was existiert, was Entwurf ist und was fehlt.</p></a>
   <a class="card card-link" href="../industry.html"><h3>Umfeld</h3><p>Quellen zu Software, Sicherheit und Updates.</p></a>
   <a class="card card-link" href="../participate.html"><h3>Mitwirken</h3><p>Review, Änderungsvorschlag und Prüfdesign.</p></a>

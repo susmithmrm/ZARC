@@ -15,6 +15,8 @@ Status: draft. The architecture specifies platform classes and constraints, not 
 
 The reference kit (CMP-030) covers electrical constraints, transceiver selection, power integrity, environmental limits and board revisions for the selected class (ZARC-ADOPT-004, ZARC-ADOPT-010). It does not select a production ECU.
 
+Heterogeneous compute is a deployment class, not a performance claim. P-ACCEL admits CPU, GPU, NPU and DSP work under declared memory, time and energy budgets; a non-AI job remains an ordinary contracted workload, while an AI-producing job additionally selects P-AI. Silicon runtimes and drivers remain external dependencies (ZARC-SYS-009, ZARC-RT-029, ZARC-PL-018).
+
 ## 2. Hardware architecture constraints
 
 - Voltage/current domains: 12 V and 48 V classes, smart switches and current-sense feedback are declared per board; measurements carry quality and validity (ZARC-ADOPT-004/007).
@@ -52,6 +54,8 @@ A target is admitted only if it has a maintained or explicitly owned Zephyr port
 
 Factory provisioning and end-of-line records bind unit identity, configuration and verification results (ZARC-ADOPT-009). Service tooling provides authorised read-only inventory, diagnostic history and approved maintenance transitions with provenance (ZARC-ADOPT-077). Repair and bodybuilder access follows product-allocated rights and safety boundaries (ZARC-TEC-007/008).
 
+The P-MANUFACTURING profile in ARC-030 covers identity and key provisioning, manifest binding, configuration-lock verification and the end-of-line evidence record. It does not integrate MES, line controllers or plant IT; those systems consume the exposed interface under product ownership. Secret material is never written to the provisioning record.
+
 ## 7. Explicit non-claims
 
 - No specific board is qualified by this document.
@@ -60,4 +64,4 @@ Factory provisioning and end-of-line records bind unit identity, configuration a
 
 ## 8. Views
 
-`views/VIEW-009-hardware.mmd` shows the platform classes, isolation mechanisms and interfaces. `views/VIEW-008-deployment.mmd` shows deployment topologies.
+`views/VIEW-009-hardware.mmd` shows the platform classes, isolation mechanisms and interfaces. `views/VIEW-008-deployment.mmd` shows deployment topologies. `views/VIEW-023-zonal-hpc-topology.mmd` shows central, zonal and HPC placement together with the external fleet handoff boundary.

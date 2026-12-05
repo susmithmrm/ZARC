@@ -61,3 +61,7 @@ Accessibility, contributor cost and geographic participation barriers are identi
 ## 9. Status
 
 Commercial feasibility: **not demonstrated**. The architecture is designed so that the claims can be tested cheaply and honestly. Until pilots publish measured outcomes, this chapter is a test plan with a value hypothesis, not a business case.
+
+## 10. External comparison boundary
+
+ARC-029 records structural alignment with public SDV descriptions, including an industrialized features/OS/suite framing. Alignment is not a commercial result. ZARC has no production volumes, cost model, line-cycle data or supplier agreements, and nothing in this package supports a claim that a ZARC-based programme will achieve another supplier's cost, scale or industrialization outcomes (ZARC-ADP-001, ZARC-R3-EC-01).

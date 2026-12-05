@@ -41,6 +41,7 @@ Two statuses are used:
 | NFR-024 | Interoperability conformance coverage | ZARC-PRF-001, ZARC-INT-001 | All admitted bindings exercised by the conformance kit | Kit result matrix | Parameter (scope) |
 | NFR-025 | Data freshness validity | ZARC-CON-014, ZARC-CON-030 | Product-allocated receive deadline per cyclic exchange | Deadline monitoring records | Parameter |
 | NFR-026 | Time uncertainty | ZARC-CON-014, ZARC-CON-032 | Product-allocated per path; correlation never implies synchronisation | Uncertainty fields in records | Parameter |
+| NFR-027 | Profile evidence coverage | ZARC-VER-021, ZARC-PRF-003 | Every published profile claim names configuration, binding edition and evidence set | Claim audit against ARC-030 and the conformance kit result | Fixed |
 
 ## 3. Where each budget lives
 

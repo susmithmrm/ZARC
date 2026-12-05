@@ -38,6 +38,8 @@ This package is the architecture for the frozen ZARC 5.0.0 requirements. It does
 | ARC-026 | Commercial feasibility and differentiation | [26-commercial.md](26-commercial.md) | Draft |
 | ARC-027 | Detailed-design readiness and review record | [27-readiness.md](27-readiness.md), [review-record.md](review-record.md) | Draft |
 | ARC-028 | Architecture finalization work package and status register | [28-architecture-finalization.md](28-architecture-finalization.md) | Draft |
+| ARC-029 | External SDV and AI-defined vehicle alignment annex | [29-external-alignment.md](29-external-alignment.md) | Draft |
+| ARC-030 | Deployment profile catalogue | [30-deployment-profiles.md](30-deployment-profiles.md) | Draft |
 
 ## Reproduce the checks
 
