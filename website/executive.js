@@ -47,10 +47,24 @@
     $("net-cost").closest(".result").dataset.negative = String(net < 0);
     $("baseline-label").textContent = currency.format(base);
     $("assisted-label").textContent = currency.format(assisted);
-    const max = Math.max(1, base, assisted);
-    [["baseline-bar",base],["assisted-bar",assisted]].forEach(([id,value]) => {
-      $(id).max = max; $(id).value = value;
-    });
+    const gross = base * rate / 100, subtotal = base - gross;
+    $("gross-label").textContent = currency.format(gross);
+    $("adopt-label").textContent = currency.format(adoption);
+    const scale = 150 / Math.max(1, base, assisted);
+    const y = value => 176 - value * scale;
+    const rect = (id, low, high) => {
+      $(id).setAttribute("y", y(high));
+      $(id).setAttribute("height", Math.max(0, (high - low) * scale));
+    };
+    rect("wf-base", 0, base);
+    rect("wf-gross", subtotal, base);
+    rect("wf-adopt", subtotal, assisted);
+    rect("wf-net", 0, assisted);
+    [[1,78,116,base],[2,178,216,subtotal],[3,278,316,assisted]].forEach(([i,x1,x2,v]) =>
+      $("wf-link-"+i).setAttribute("d", "M"+x1+" "+y(v)+"H"+x2));
+    $("waterfall-title").textContent = "Illustrative waterfall: baseline " + currency.format(base) +
+      ", gross benefit " + currency.format(gross) + ", adoption " + currency.format(adoption) +
+      ", assisted " + currency.format(assisted);
   }
   ["baseline-cost", "adoption-cost", "reduction"].forEach(id => $(id).addEventListener("input", update));
   update();

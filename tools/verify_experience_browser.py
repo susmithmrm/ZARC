@@ -1,0 +1,101 @@
+"""Headless browser smoke test for the public experience; no runtime dependency."""
+from __future__ import annotations
+
+import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import shutil
+import subprocess
+from threading import Thread
+
+HARNESS = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Experience smoke test</title></head><body><pre id="result">PENDING</pre><iframe id="site" src="index.html" width="1150" height="850" title="Site under test"></iframe><script src="experience-smoke-test.js"></script></body></html>"""
+SCRIPT = """
+"use strict";
+const frame = document.getElementById("site");
+const result = document.getElementById("result");
+frame.addEventListener("load", () => {
+  try {
+    const d = frame.contentDocument, w = frame.contentWindow;
+    const $ = id => d.getElementById(id);
+    const check = (condition, label) => {if (!condition) throw new Error(label);};
+    const click = selector => {const node=d.querySelector(selector);check(node,selector);node.click();};
+    const pressed = selector => d.querySelector(selector).getAttribute("aria-pressed")==="true";
+    const set = (id,value) => {$(id).value=value;$(id).dispatchEvent(new w.Event("input",{bubbles:true}));};
+    check(!$("vehicle-canvas").hidden,"Canvas enhancement");
+    check($("vehicle-canvas").width>0,"Canvas rendered");
+    check(!$("model-controls").hidden,"Model controls");
+    click('[data-view="left"]');click('[data-view="zoom-in"]');
+    click('[data-view="cutaway"]');check(!pressed('[data-view="cutaway"]'),"Cutaway toggles");
+    click('[data-view="reset"]');check(pressed('[data-view="cutaway"]'),"Reset");
+    click('[data-topology-button="central"]');check($("vehicle-scene").dataset.topology==="central","Central topology");
+    click("#zarc-toggle");check($("vehicle-scene").dataset.zarc==="off","Optional overlay");
+    click('[data-profile-filter="2"]');check(d.querySelectorAll("[data-profile-group]:not([hidden])").length===1,"Profile filter");
+    click('[data-profile-filter="all"]');check(d.querySelectorAll(".profile").length===21,"All profiles");
+    const profile=d.querySelector(".profile");profile.querySelector("summary").click();check(profile.open,"Profile details");
+    click('[data-adoption="exchange"]');check($("adoption-label").textContent==="Offline exchange","Adoption selection");
+    set("baseline-cost",1000000);set("reduction",30);set("adoption-cost",100000);
+    check($("net-percent").textContent==="20.0% of baseline","Positive scenario");
+    check(Math.abs(Number($("wf-gross").getAttribute("height"))-45)<1e-6,"Waterfall gross height");
+    set("reduction",0);check($("net-percent").textContent==="-10.0% of baseline","Negative scenario");
+    check(Number($("wf-gross").getAttribute("height"))===0,"Zero gross");
+    set("baseline-cost",0);check($("net-percent").textContent==="No positive baseline","Zero baseline");
+    check(Math.abs(Number($("wf-net").getAttribute("height"))-150)<1e-6,"Zero baseline adoption cost");
+    // Mutations update the component controls asynchronously; allow layout and observer delivery.
+    w.setTimeout(()=>{
+      try{
+        const hpc=Array.from($("component-controls").children).find(b=>b.textContent==="HPC");
+        check(hpc,"Central component buttons");hpc.click();
+        check($("component-info").textContent.includes("advisory"),"Component boundary");
+        frame.width=390;
+        w.setTimeout(()=>{
+          try{
+            check(d.documentElement.scrollWidth<=d.documentElement.clientWidth+2,"Mobile width");
+            result.textContent="PASS: vehicle, profiles, adoption, waterfall and mobile layout";
+          }catch(error){result.textContent="FAIL: "+error.message;}
+        },100);
+      }catch(error){result.textContent="FAIL: "+error.message;}
+    },100);
+  }catch(error){result.textContent="FAIL: "+error.message;}
+});
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path)
+    root = parser.parse_args().site.resolve()
+    chrome = next((path for name in ("google-chrome", "chromium", "chromium-browser")
+                   if (path := shutil.which(name))), None)
+    if not chrome:
+        raise SystemExit("Browser smoke test requires Chrome or Chromium")
+    harness = root / "experience-smoke-test.html"
+    script = root / "experience-smoke-test.js"
+    if harness.exists() or script.exists():
+        raise SystemExit("Browser smoke test harness path already exists")
+    harness.write_text(HARNESS, encoding="utf-8")
+    script.write_text(SCRIPT, encoding="utf-8")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        completed = subprocess.run(
+            [chrome, "--headless", "--no-sandbox", "--disable-gpu",
+             "--disable-dev-shm-usage", "--virtual-time-budget=7000",
+             "--window-size=1280,950", "--dump-dom",
+             f"http://127.0.0.1:{server.server_port}/{harness.name}"],
+            text=True, capture_output=True, timeout=45, check=True,
+        )
+        expected = '<pre id="result">PASS: vehicle, profiles, adoption, waterfall and mobile layout</pre>'
+        if expected not in completed.stdout:
+            raise SystemExit("Browser smoke test failed:\n" + completed.stdout[-2500:] + "\n" + completed.stderr[-1500:])
+        print("PASS: vehicle, profiles, adoption, waterfall and mobile layout")
+    finally:
+        server.shutdown()
+        server.server_close()
+        harness.unlink(missing_ok=True)
+        script.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()
