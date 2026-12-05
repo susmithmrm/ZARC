@@ -60,6 +60,40 @@ def profile_cards() -> str:
     return "".join(groups)
 
 
+# Static schematic retained for the architecture atlas.
+VEHICLE = """
+<svg class="auto-vehicle" viewBox="0 0 640 346" role="img" aria-labelledby="car-title car-desc">
+  <title id="car-title">Illustrative zonal automotive reference topology</title>
+  <desc id="car-desc">Top view of a conceptual vehicle. Two zone controllers connect through a gateway. A selected high-performance host connects through a trusted broker; the vehicle remains responsible for product safety and security. This is a draft deployment example, not a real vehicle or live telemetry.</desc>
+  <defs>
+    <pattern id="car-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#24384b" stroke-width=".7"/></pattern>
+    <linearGradient id="car-shell" x1="0" x2="1"><stop stop-color="#153a4c"/><stop offset=".52" stop-color="#112736"/><stop offset="1" stop-color="#173d4a"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="638" height="344" rx="18" fill="#091522" stroke="#314458"/>
+  <rect x="14" y="14" width="612" height="318" rx="12" fill="url(#car-grid)" opacity=".75"/>
+  <g fill="#25394b" stroke="#53677a" stroke-width="1.5">
+    <rect x="116" y="68" width="80" height="30" rx="9"/><rect x="116" y="248" width="80" height="30" rx="9"/>
+    <rect x="444" y="68" width="80" height="30" rx="9"/><rect x="444" y="248" width="80" height="30" rx="9"/>
+  </g>
+  <path d="M88 173 Q87 110 126 95 L216 80 Q245 64 294 64 H353 Q401 64 431 80 L523 95 Q554 111 555 173 Q554 235 523 251 L431 266 Q401 282 353 282 H294 Q245 282 216 266 L126 251 Q87 236 88 173Z" fill="url(#car-shell)" stroke="#77b5c8" stroke-width="2.3"/>
+  <path d="M216 91 199 126V220L216 255M431 91 448 126V220L431 255M253 86H394L415 118H233ZM253 260H394L415 228H233Z" fill="none" stroke="#45667a" stroke-width="1.5"/>
+  <path d="M105 126 127 111 161 108M105 220 127 235 161 238M540 126 519 111 485 108M540 220 519 235 485 238" fill="none" stroke="#bceff2" stroke-width="4" stroke-linecap="round"/>
+  <g fill="none" stroke="#5fe4df" stroke-width="2.5" stroke-linejoin="round"><path d="M182 173H265M375 173H458"/><path d="M320 148V119" stroke-dasharray="5 5"/></g>
+  <g fill="#5fe4df"><circle cx="182" cy="173" r="4"/><circle cx="265" cy="173" r="4"/><circle cx="375" cy="173" r="4"/><circle cx="458" cy="173" r="4"/></g>
+  <g fill="#0c1b2b" stroke="#5fe4df" stroke-width="1.5">
+    <rect x="120" y="144" width="100" height="58" rx="9"/><rect x="420" y="144" width="100" height="58" rx="9"/>
+    <rect x="265" y="148" width="110" height="50" rx="9"/>
+  </g>
+  <g fill="#e9f9ff" font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+    <text x="170" y="167">ZONE A</text><text x="470" y="167">ZONE B</text><text x="320" y="179">GATEWAY</text>
+  </g>
+  <g fill="#a2c6d9" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle"><text x="170" y="185">RT core</text><text x="470" y="185">RT core</text></g>
+  <rect x="250" y="84" width="140" height="35" rx="7" fill="#1e2939" stroke="#ffbf69"/>
+  <text x="320" y="106" fill="#ffda9d" font-family="system-ui,sans-serif" font-size="12" font-weight="650" text-anchor="middle">Optional host / broker</text>
+  <g fill="#a2c6d9" font-family="system-ui,sans-serif" font-size="11.5" text-anchor="middle"><text x="320" y="225">SELECTED VEHICLE NETWORK BINDINGS</text><text x="320" y="242">CAN / Ethernet · illustrative topology</text></g>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#c1d9e7"><text x="26" y="39">P-ZONAL / P-HPC · CONCEPT</text><text x="614" y="39" text-anchor="end">NOT LIVE</text><text x="320" y="316" text-anchor="middle">Product owns vehicle-level safety and security decisions</text></g>
+</svg>"""
+
 # Original vector illustration: illustrative, no real vehicle control or telemetry.
 CAR = """
 <svg class="vehicle" viewBox="0 0 760 420" role="img" aria-labelledby="vehicle-title vehicle-desc">
