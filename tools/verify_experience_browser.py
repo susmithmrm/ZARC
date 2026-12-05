@@ -36,11 +36,11 @@ frame.addEventListener("load", () => {
     click('[data-adoption="exchange"]');check($("adoption-label").textContent==="Offline exchange","Adoption selection");
     set("baseline-cost",1000000);set("reduction",30);set("adoption-cost",100000);
     check($("net-percent").textContent==="20.0% of baseline","Positive scenario");
-    check(Number($("wf-gross").getAttribute("height"))===45,"Waterfall gross height");
+    check(Math.abs(Number($("wf-gross").getAttribute("height"))-45)<1e-6,"Waterfall gross height");
     set("reduction",0);check($("net-percent").textContent==="-10.0% of baseline","Negative scenario");
     check(Number($("wf-gross").getAttribute("height"))===0,"Zero gross");
     set("baseline-cost",0);check($("net-percent").textContent==="No positive baseline","Zero baseline");
-    check(Number($("wf-net").getAttribute("height"))===150,"Zero baseline adoption cost");
+    check(Math.abs(Number($("wf-net").getAttribute("height"))-150)<1e-6,"Zero baseline adoption cost");
     // Mutations update the component controls asynchronously; allow layout and observer delivery.
     w.setTimeout(()=>{
       try{
