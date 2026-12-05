@@ -12,7 +12,7 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630cae70d73e1152770236b
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
       - run: sudo apt-get update && sudo apt-get install -y libreoffice-writer poppler-utils python3-lxml fonts-liberation
