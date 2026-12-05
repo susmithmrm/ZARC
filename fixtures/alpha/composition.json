@@ -1,0 +1,58 @@
+{
+  "schema": "zarc.alpha-composition/1",
+  "target": "candidate-h743zi",
+  "environment": "SIL",
+  "execution_mode": "native-sil",
+  "capabilities": {
+    "gpio": true,
+    "canfd": true,
+    "physical": false
+  },
+  "budgets": {
+    "ram_bytes": 1024,
+    "flash_bytes": 4096,
+    "cpu_permille": 500
+  },
+  "services": [
+    {
+      "id": "sensor",
+      "version": "1",
+      "selected": true,
+      "mandatory": true,
+      "requires": [
+        "gpio",
+        "canfd"
+      ],
+      "dependencies": [],
+      "resources": [
+        "bench-input"
+      ],
+      "allocation": {
+        "ram_bytes": 256,
+        "flash_bytes": 1024,
+        "cpu_permille": 100
+      }
+    },
+    {
+      "id": "body",
+      "version": "1",
+      "selected": true,
+      "mandatory": true,
+      "requires": [
+        "gpio",
+        "canfd"
+      ],
+      "dependencies": [
+        "sensor"
+      ],
+      "resources": [
+        "bench-output"
+      ],
+      "allocation": {
+        "ram_bytes": 256,
+        "flash_bytes": 1024,
+        "cpu_permille": 100
+      }
+    }
+  ]
+}
