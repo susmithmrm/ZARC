@@ -53,3 +53,13 @@ class MultiTests(unittest.TestCase):
             (p / "gateway.uart").write_bytes(b"partial")
             with self.assertRaisesRegex(ValueError, "gateway: incomplete UART line"):
                 list(stream(p, "baseline", True, idle_timeout=.1))
+
+    def test_verifier_reports_producer_error(self):
+        from simulation.vehicle.verify_multi_stream import verify
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / "multi-live.sse").write_text(
+                'event: invalid\ndata: {"reason":"gateway: incomplete UART line"}\n\n',
+                encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "capture producer failed: gateway: incomplete UART line"):
+                verify(p, "baseline")

@@ -40,6 +40,10 @@ jobs:
       - name: Verify documented source checkout commands
         run: python tools/verify_development_commands.py
       - run: python tools/check_terminology.py --enforce
+      - run: python -m tools.verify_review_inventory build/terminology-audit.json
+      - run: python docs/verify_requirements_5.py
+      - run: python tools/gen_architecture_traceability.py --check
+      - run: python tools/verify_architecture.py
       - run: python tools/verify_publications.py
       - run: python tools/build_requirements_site.py --output build/requirements-site
       - run: python tools/verify_site.py build/requirements-site
