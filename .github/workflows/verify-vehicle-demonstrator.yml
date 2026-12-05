@@ -77,17 +77,28 @@ jobs:
           python -m engineering.virtual.telemetry build/vehicle-evidence/a/body.uart --live > build/vehicle-evidence/telemetry.log 2>&1 &
           server_pid=$!
           stream_pid=""
+          multi_pid=""
+          multi_stream_pid=""
           cleanup() {
             if [[ -n "$stream_pid" ]]; then kill "$stream_pid" 2>/dev/null || true; fi
+            if [[ -n "$multi_stream_pid" ]]; then kill "$multi_stream_pid" 2>/dev/null || true; fi
+            if [[ -n "$multi_pid" ]]; then kill "$multi_pid" 2>/dev/null || true; fi
             kill "$server_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8766/ -o build/vehicle-evidence/twin.html
           curl --fail --max-time 180 --no-buffer http://127.0.0.1:8766/events > build/vehicle-evidence/live.sse &
           stream_pid=$!
+          python -m engineering.virtual.multi_telemetry build/vehicle-evidence/a "$VARIANT" --live > build/vehicle-evidence/multi-telemetry.log 2>&1 &
+          multi_pid=$!
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8767/ -o build/vehicle-evidence/multi-twin.html
+          curl --fail --max-time 180 --no-buffer http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
+          multi_stream_pid=$!
           test ! -e robot_output.xml
           renode-test --results-dir build/vehicle-results --variable "VARIANT:$VARIANT" --variable "DUTY:$duty" verification/vehicle/vehicle.robot 2>&1 | tee build/vehicle-evidence/console.log
           wait "$stream_pid"
+          wait "$multi_stream_pid"
+          python -m verification.vehicle.verify_multi_stream "$VARIANT" build/vehicle-evidence
           python -m verification.vehicle.provenance "$VARIANT" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode"
           python -m verification.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
       - name: Retain native artifacts
