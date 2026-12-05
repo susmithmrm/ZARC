@@ -25,7 +25,7 @@ Severity: **Blocker** - must be fixed before freeze; **Major** - must be fixed o
 | RF-011 | S7 Programme | Minor | Pilot gate lacks timing and acceptance criteria | ARC-026 | CR-010 raised | Open (CR) |
 | RF-012 | S8 Application developer | Minor | "Supported host" for the 30-minute experience undefined | ARC-020 NFR-023 | CR-011 raised | Open (CR) |
 | RF-013 | S6 Verification | Minor | Clause-level traceability could be lost if clauses were not inherited | clause-traceability.csv | Inheritance enforced by generator; 46/46 | Fixed |
-| RF-014 | S4/S9 | Major | "Digital twin" is not a term in the frozen SRS; using it could imply a requirement that does not exist | SRS full-text search | ARC-014 opens with an explicit naming and derivation note | Fixed |
+| RF-014 | S4/S9 | Major | "Digital twin" is not a term in the active SRS; using it could imply a requirement that does not exist | SRS full-text search | ARC-014 opens with an explicit naming and derivation note | Fixed |
 | RF-015 | S11 Legal | Major | Several dependency licences cited but not re-verified this phase | DEP-003/008/022 | Marked as assumption/open; verified subset named | Open |
 | RF-016 | S1 OEM recipient | Minor | Component requirement counts in ARC-005 could drift from the traceability register | manual counts vs CSV | Counts are derived from traceability.csv; validator to check | Fixed (needs CI check) |
 | RF-017 | S10 Operations | Minor | Update recovery described generically; per-target recovery paths must be product-allocated | ARC-011 | Explicitly stated as product allocation; RISK-016 | Accepted limitation |
@@ -62,4 +62,4 @@ The package was merged in draft state as `d0545e1` (PR #309). Merge is not sign-
 
 ## 5. Re-review triggers
 
-Any of the following forces a re-review: a change to the frozen requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, a failed CI gate, or a new external alignment or deployment profile claim.
+Any of the following forces a re-review: a change to the active requirements, a change to an ADR decision, a new dependency with copyleft or commercial terms, a CR disposition that alters allocation, a failed CI gate, or a new external alignment or deployment profile claim.

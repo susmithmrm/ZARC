@@ -44,14 +44,22 @@ rb = baseline.get("requirements_baseline", {})
 for key in ("version", "tag", "tag_commit", "approval_decision", "acceptance_evidence", "counts"):
     if key not in rb:
         err(f"baseline.json: requirements_baseline missing {key}")
-if rb.get("approval_decision") != "APPROVED":
-    err("baseline.json: approval_decision is not APPROVED")
+approval = json.loads(read_text(REQ_DIR / "approval.json"))["decision"]
+if rb.get("approval_decision") != approval.get("status") or rb.get("approval_decision") not in {"APPROVED", "PENDING"}:
+    err("baseline.json: approval state differs from the active requirements")
+if rb.get("version") != approval.get("baseline", "").removeprefix("requirements-v"):
+    err("baseline.json: active requirements revision mismatch")
+if rb.get("approval_decision") == "PENDING" and (rb.get("tag") is not None or rb.get("tag_commit") is not None):
+    err("baseline.json: pending revision cannot claim a published tag")
 if rb.get("acceptance_evidence") != "NOT RUN":
     err("baseline.json: acceptance_evidence is not NOT RUN")
 if rb.get("counts", {}).get("requirements") != 380 or rb.get("counts", {}).get("clauses") != 46:
     err("baseline.json: recorded counts are not 380/46")
 if not re.fullmatch(r"[0-9a-f]{40}", baseline.get("recorded_commit", "")):
     err("baseline.json: recorded_commit is not a full commit hash")
+expected_artifacts = {p.relative_to(ROOT).as_posix() for p in REQ_DIR.iterdir() if p.is_file()}
+if set(baseline.get("artifact_sha256", {})) != expected_artifacts:
+    err("baseline.json: active requirements artifact inventory mismatch")
 for rel, digest in baseline.get("artifact_sha256", {}).items():
     artifact = ROOT / rel
     if not artifact.exists():

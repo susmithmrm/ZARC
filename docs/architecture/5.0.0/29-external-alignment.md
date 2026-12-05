@@ -17,7 +17,7 @@ non-normative descriptions of software-defined and AI-defined vehicles:
 The sources describe industry direction, not requirements on ZARC. They were read
 at the 2026-12-05 evidence cut-off. The assessment paraphrases them; it does not
 reproduce their text, adopt their claims or treat them as authorities. ZARC
-requirements remain the frozen SRS and the architecture remains
+requirements remain the active SRS and the architecture remains
 `5.0.0-draft.1`.
 
 Verdicts used below:
@@ -64,7 +64,7 @@ compute. ZARC covers four directly and bounds the fifth.
 
 The AI authority boundary is deliberate. ZARC-ADOPT-054 prohibits direct AI
 physical-resource authority. Any proposal to let a model command an actuator
-changes the product strategy and the frozen SRS through a change request; it is
+changes the product strategy and the active SRS through a change request; it is
 not an architecture option. The AI data loop is therefore split: outbound data
 and evaluation are external, inbound artefacts pass the model registry and policy
 gate, and proposals reach deterministic consumers only.
@@ -101,7 +101,7 @@ decisions that ZARC does not control.
 
 | Gap | Action | Owner artefact | Status |
 | --- | --- | --- | --- |
-| No explicit intrusion-detection requirement in the frozen SRS | Allocate monitoring under the existing security control framework; raise requirement clarity | CR-016, CMP-016, INT-012 | Proposed |
+| No explicit intrusion-detection requirement in the active SRS | Allocate monitoring under the existing security control framework; raise requirement clarity | CR-016, CMP-016, INT-012 | Proposed |
 | No explicit ISO 21448/SOTIF requirement | Treat SOTIF as an analysis lens over existing safety and AI requirements; raise normative applicability | CR-017, 12-safety, 15-ai | Proposed |
 | Fleet backend, data residency and campaign service | Keep outside the platform; define handoff and disclosure controls only | ZARC-HOST-014, ZARC-HOST-015 | Boundary recorded |
 | Manufacturing line integration | Provide provisioning and EOL interfaces; do not integrate line equipment | ZARC-ADOPT-009, ZARC-ADOPT-077 | Boundary recorded |
@@ -122,7 +122,7 @@ decisions that ZARC does not control.
 Re-read the sources and update this annex when a source materially changes, when
 a CR affecting security monitoring, SOTIF or AI authority is disposed, or when a
 profile in ARC-030 changes. Requirement changes continue to follow
-ZARC-R3-GV-07; this annex cannot amend the frozen SRS.
+ZARC-R3-GV-07; this annex cannot amend the active SRS.
 
 ## Requirements addressed
 

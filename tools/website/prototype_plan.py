@@ -66,14 +66,14 @@ def prototype(site: Site) -> str:
         h0_rows.append([req_list(site,r["ID"]), e(r["Requirement"]), e(r["Verification_method"]), e(alloc["Component_ID"]), e(r["Evidence"])])
     base = f"{REPO}/blob/{e(site.checkout)}/docs/"
     body = f"""<section class="arc-head"><div class="wrap"><p class="arc-index">ZARC 5.0.0 / IMPLEMENTATION PLAN</p>
-<h1>First prototype</h1><p class="lead">From the frozen requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
+<h1>First prototype</h1><p class="lead">From the active requirements to one executable engineering workflow, then a bounded embedded laboratory reference. Start small, measure the result and retain independent authority.</p>
 <div class="status-row">{status_tags(site)}</div>
 <p class="arc-figure-note">Proposed preparation plan · DD-001–010 are planning identifiers, not approved work products. The H0 candidate host workflow and virtual ECU fixtures exist; no physical validation or product acceptance is demonstrated.</p></div></section>
 <div class="wrap"><nav class="arc-subnav" aria-label="Prototype plan sections">
 <a href="#position">SDLC position</a><a href="#h0">H0 workflow</a><a href="#lab">Embedded lab</a><a href="#hardware">Hardware candidates</a><a href="#repository">Repository layout</a><a href="#deliverables">Detailed design</a><a href="#schedule">Schedule</a><a href="#next">Next decision</a></nav></div>"""
     steps = [
         ("Concept and feasibility", "Initial assessment completed; limited repository/tool experiments only."),
-        ("System requirements", "5.0.0 approved and frozen; product acceptance NOT RUN."),
+        ("System requirements", "5.0.0 terminology revision pending approval; product acceptance NOT RUN."),
         ("System architecture", "Draft; independent review pending."),
         ("Software architecture", "Draft; independent review pending."),
         ("Detailed design", "NEXT · prepare scoped design and review artifacts."),
@@ -102,7 +102,7 @@ def prototype(site: Site) -> str:
         table(["Module","Proposed responsibility"],[[e(a),e(b)] for a,b in MODULES],caption="Initial module decomposition; subject to design review")+
         table(["Case","Focus","Expected outcome"],[[e(x) for x in row] for row in CASES],caption="Four starting acceptance cases; synthetic candidate results do not constitute acceptance")+
         f'<h3>All {len(h0)} H0 requirements</h3><p>Selection and applicability are decided in the configuration, including conditional requirements. Map the applicable clauses and all obligations, not only the four cases. <a href="requirements.html?scope=H0">Open H0 explorer</a>.</p>'+
-        table(["Requirement","Normative statement","Method","Draft component","Evidence"],h0_rows,caption="Generated from the frozen register and draft allocations")+
+        table(["Requirement","Normative statement","Method","Draft component","Evidence"],h0_rows,caption="Generated from the active register and draft allocations")+
         f'<p class="arc-source"><a href="{base}overview/development-plan.md">Controlled first delivery plan</a> · <a href="architecture-components.html">Component explorer</a> · <a href="architecture-interfaces.html">Interface explorer</a></p>',anchor="h0",kicker="02 / first implementation")
     lab = frame("Single-ECU laboratory demonstrator",node("Engineering workstation","Configuration, tests and evidence; candidate USB / UART link")+
         '<div class="arc-three-lanes">'+node("Benign sensor input","Low-voltage fixture")+node("MCU development board","Portable application · typed runtime · lifecycle/timing · native Zephyr")+node("Benign output","LED or equivalent with independent feedback")+'</div>'+

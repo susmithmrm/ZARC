@@ -5,7 +5,7 @@ Decision owners: Quality Owner, Programme Owner.
 
 ## Context
 
-ZARC-R3-GV-04..07, ZARC-GOV-001..003, ZARC-VER-001/008/021/022 and ZARC-STD-002/003/039 require controlled baselines, change reconciliation, review independence, public governance and conformance-mark control. The current repository already binds the approved requirements with hashes and signatures.
+ZARC-R3-GV-04..07, ZARC-GOV-001..003, ZARC-VER-001/008/021/022 and ZARC-STD-002/003/039 require controlled baselines, change reconciliation, review independence, public governance and conformance-mark control. The current repository already binds the active requirements with hashes and signatures.
 
 ## Decision
 

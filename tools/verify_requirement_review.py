@@ -21,7 +21,7 @@ def main():
     if len(requirements) != 380 or len(ids) != 380 or len(rows) != 380 or len(set(actual)) != 380 or set(actual) != ids:
         errors.append(f"Coverage mismatch: requirements={len(ids)}, records={len(rows)}, unique={len(set(actual))}, missing={sorted(ids-set(actual))}, extra={sorted(set(actual)-ids)}")
     if set(trace) != ids:
-        errors.append("Traceability ID coverage differs from frozen requirements")
+        errors.append("Traceability ID coverage differs from active requirements")
     for row in rows:
         rid = row["Requirement_ID"]
         if row["Existing_Primary"] != trace.get(rid):

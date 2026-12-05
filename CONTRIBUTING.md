@@ -7,6 +7,6 @@ Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the so
 - Add an independently derived expected result and exercise the applicable normal and refusal paths. Capture the source revision, configuration, fixture, method, result, and limitations.
 - Keep source authorization, artifact integrity, and the recipient’s acceptance decision attributable to their respective authorities.
 - Record unresolved applicability and unexecuted tests explicitly. Do not copy a result from a different configuration into the new acceptance record.
-- Discuss a proposed change to the signed requirements before editing them. Follow `ZARC-R3-GV-07`, record impact and the owner decision, and publish an approved amendment as a new immutable baseline.
+- Discuss a proposed change to the active requirements before editing them. Follow `ZARC-R3-GV-07`, record impact and the owner decision, and publish an approved amendment as a new immutable baseline.
 
 Run the [workspace checks](README.md#verify-the-workspace) before submitting changes. Use [private reporting](SECURITY.md) for suspected vulnerabilities.

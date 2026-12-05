@@ -1,7 +1,7 @@
 # Architecture closure campaign — proposed candidate inputs
 
 This campaign is an AI-assisted engineering review, not independent review.
-Source main: cb7caf89cccff5c67e3c459f3a856fedb718d71a; requirements tag requirements-v5.0.0 unchanged.
+Source main: cb7caf89cccff5c67e3c459f3a856fedb718d71a; previous requirements tag requirements-v5.0.0 retained as history; re-review ZARC-VER-023 against the active terminology revision.
 The architecture identity remains 5.0.0-draft.1. No approval or acceptance is granted.
 
 ## Candidate decisions for owner review
@@ -19,7 +19,7 @@ authority records a disposition. These recommendations avoid changing the SRS.
 | CR-006 | Retention and deletion are scoped data-policy parameters, default deny export; retain evidence identity and disposition when lawful. No invented universal duration. | Data/legal owner approves class matrix, locations, retention, access and disposition. |
 | CR-007 | Provider-neutral identity/credential contract; pin attestation capabilities, evidence format, trust anchors, rotation and revocation per admitted target; hardware-backed storage when allocated. | Security owner approves profile and provider evidence. |
 | CR-008 | Deterministic deny-by-default typed policy predicates for identity, authenticity, compatibility, scope, validity, confidence/uncertainty, budgets and permitted influence. No executable expressions from model output; proposals never self-approve. | Architecture and AI/safety owners approve semantics and negative fixtures. |
-| CR-009 | Separate selectable safety and security packs, retain every allocated work product and separately reviewable conclusions. No automatic certification or transfer of product ownership. | Owners approve applicability/ownership checklist against frozen requirement and clause. |
+| CR-009 | Separate selectable safety and security packs, retain every allocated work product and separately reviewable conclusions. No automatic certification or transfer of product ownership. | Owners approve applicability/ownership checklist against active requirement and clause. |
 | CR-010 | Preserve three paid pilot obligations; require signed scope, budget, accountable owner, matched baseline, measured outcomes, independent verdict and published negative results. | Commercial lead approves segment-specific plan; actual pilots remain external. |
 | CR-011 | Candidate supported host matrix pins OS/toolchain/resources, offline dependencies, clean machine and no private credentials; retain 30-minute requirement. | Developer experience owner approves host matrix and timed onboarding. |
 | CR-012 | Declare independence level, actor, organization, stack, authorship, conflicts and permitted scope; no self-produced peer fixture may satisfy independent acceptance. | Verification owner approves definitions and named independent peer. |

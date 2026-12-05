@@ -35,7 +35,7 @@ ALT-C and ALT-D are eliminated by G1/G4/G7. ALT-B is eliminated as the mandatory
 
 ## 3. Requirement-derived criteria and weights
 
-Weights express how directly a criterion is anchored in frozen requirements. Weight 3 = scope-defining requirement family; 2 = strong cross-cutting requirement; 1 = quality preference. Scores 0-3 with written rationale; totals are indicative, not a substitute for the gates.
+Weights express how directly a criterion is anchored in active requirements. Weight 3 = scope-defining requirement family; 2 = strong cross-cutting requirement; 1 = quality preference. Scores 0-3 with written rationale; totals are indicative, not a substitute for the gates.
 
 | # | Criterion | Anchor | Weight | ALT-A | ALT-B | ALT-C | ALT-D |
 | --- | --- | --- | --- | --- | --- | --- | --- |

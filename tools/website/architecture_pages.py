@@ -42,7 +42,7 @@ def _chapters():
 def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
-        ["Requirements 5.0.0", badge(decision["status"], "approved"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, signed approval record", "An internal requirements-only baseline. It is not product acceptance."],
+        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", "An internal requirements-only baseline. It is not product acceptance."],
         ["Architecture 5.0.0", badge("DRAFT", "draft"), "23 capabilities, 30 components, 28 interfaces, 24 views, 20 ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("CANDIDATE", "draft"), "Host prototype, native runtime and virtual ECU tests", "No production release, physical validation or product acceptance."],
         ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "Every register row is NOT RUN", "Plans are not results. No test evidence has been accepted."],
@@ -131,7 +131,7 @@ def architecture(site: Site) -> str:
     body += section("Interfaces", '<p><a class="btn primary" href="architecture-interfaces.html">Open the full interface explorer</a></p>' + table(["ID", "Interface", "Provider", "Consumer", "Purpose"], interface_rows, caption="Interface inventory; the ICD plan is in ARC-008"), anchor="interfaces", kicker="Contracts and interfaces")
     body += section(
         "Timing and resource budgets",
-        table(["NFR", "Attribute", "Requirement", "Fixed allocation", "Measurement"], nfr_rows, caption="Only values fixed by the approved requirements appear here; all other budgets are product-allocated")
+        table(["NFR", "Attribute", "Requirement", "Fixed allocation", "Measurement"], nfr_rows, caption="Only values fixed by the active requirements appear here; all other budgets are product-allocated")
         + f'<p class="tiny muted">{len(nfr) - len(fixed)} further NFRs are allocated by the product or profile and carry no invented threshold. <a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/20-nfr-allocation.md">Read ARC-020</a>.</p>',
         anchor="nfr",
         kicker="NFR allocation",
@@ -190,11 +190,11 @@ def decisions(site: Site) -> str:
         actions='<a class="btn primary" href="#decisions">Open the register</a><a class="btn ghost" href="architecture.html">Back to architecture</a>',
         visual="",
     )
-    body += section("Status", callout("warning", "Accepted in draft is still draft", "<p>The ADRs were recorded against the approved requirements and merged with the draft architecture. An independent reviewer has not signed the package, and the merge is not an approval decision.</p>"), anchor="status", kicker="Claim boundary")
+    body += section("Status", callout("warning", "Accepted in draft is still draft", "<p>The ADRs were recorded against the active requirements and merged with the draft architecture. An independent reviewer has not signed the package, and the merge is not an approval decision.</p>"), anchor="status", kicker="Claim boundary")
     body += section("ADRs", table(["ID", "Decision", "Summary", "Primary requirements", "Alternatives rejected"], rows, caption="Architecture decision records, draft architecture", cls="adr-table"), anchor="decisions", kicker="ADR-0001..0020")
     body += section(
         "How a decision can change",
-        "<p>A decision is revisited through the architecture review process. A change that requires different requirement text is raised as a change request; the frozen requirements are not edited silently. The draft records 17 change requests proposed to the requirements owner.</p>"
+        "<p>A decision is revisited through the architecture review process. A change that requires different requirement text is raised as a change request; the active requirements are not edited silently. The draft records 17 change requests proposed to the requirements owner.</p>"
         f'<p><a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/24-change-requests.md">Read the change-request register</a> · <a href="transparency.html#risks">Risks</a></p>',
         anchor="change",
         kicker="Change control",
@@ -327,7 +327,7 @@ def transparency(site: Site) -> str:
         status = row["status"].replace("**", "")
         kind = "notrun" if "Not met" in status else "approved" if status.startswith("Met") else "draft"
         freeze_rows.append([e(row["id"]), e(row["criterion"]), badge(status, kind)])
-    ci_commands = """python docs/verify_requirements_5.py --require-approved
+    ci_commands = """python docs/verify_requirements_5.py
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 python tools/check_terminology.py --enforce
@@ -335,7 +335,7 @@ python tools/build_requirements_site.py --output build/requirements-site
 python tools/verify_site.py build/requirements-site"""
     body = hero(
         eyebrow="Engineering transparency",
-        title="A ledger of what exists, what is draft and what has not run.",
+        title="A record of what exists, what is draft and what has not run.",
         lead="ZARC distinguishes an internal document approval from a product acceptance decision. This page records the difference, the current risks and the evidence that does not exist.",
         tags=status_tags(site),
         actions='<a class="btn primary" href="#ledger">Read the project status</a><a class="btn ghost" href="#risks">Risks</a><a class="btn ghost" href="qa.html">Site QA</a>',
@@ -346,8 +346,8 @@ python tools/verify_site.py build/requirements-site"""
         "Approval is not acceptance",
         """
 <div class="grid cols-2">
-  <div class="card"><h3>What the requirements approval means</h3><ul class="checklist">
-    <li>The 380 requirements and 46 clauses are frozen at a signed tag</li>
+  <div class="card"><h3>Current requirements status</h3><ul class="checklist">
+    <li>The active 380 requirements and 46 clauses are pending approval; the previous signed tag is historical</li>
     <li>The controlled files and publications are bound by digest</li>
     <li>A change requires a recorded change request and a new baseline</li>
     <li>The scope is explicitly requirements-only</li>
@@ -422,7 +422,7 @@ python tools/verify_site.py build/requirements-site"""
     return page(
         site,
         title="Transparency",
-        description="The ZARC project status: requirements approved, architecture draft, candidate implementation exists; product acceptance not run, with risks and readiness criteria.",
+        description="The ZARC project status: requirements pending approval, architecture draft, candidate implementation exists; product acceptance not run, with risks and readiness criteria.",
         path="transparency.html",
         body=body,
         nav="transparency",

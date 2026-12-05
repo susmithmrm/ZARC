@@ -171,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     c = site.counts
     print(f"Portal built at {result['output']}")
     print(f"  pages: {result['pages']} ({result['detail_pages']} requirement records)")
-    print(f"  requirements: {c['requirements']} approved; clauses: {c['clauses']}; needs: {c['needs']}")
+    print(f"  requirements: {c['requirements']} records; clauses: {c['clauses']}; needs: {c['needs']}")
     print(f"  architecture: {c['capabilities']} capabilities, {c['components']} components, {c['views']} views (draft)")
     print(f"  evidence: {c['evidence_run']} of {c['requirements']} RUN; acceptance: NOT RUN")
     return 0

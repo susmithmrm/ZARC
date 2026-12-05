@@ -34,7 +34,7 @@ def commercial(site: Site) -> str:
     )
     body += section(
         "Honest position",
-        callout("warning", "No revenue, price or market-share figure", "<p>This page contains no forecast, saving, return-on-investment figure, market share or customer testimonial. The approved requirements forbid unsupported benefit claims and require measured cost against a matched incumbent workflow.</p>"),
+        callout("warning", "No revenue, price or market-share figure", "<p>This page contains no forecast, saving, return-on-investment figure, market share or customer testimonial. The active requirements forbid unsupported benefit claims and require measured cost against a matched incumbent workflow.</p>"),
         anchor="position",
         kicker="Claim boundary",
     )
@@ -233,7 +233,7 @@ def participate(site: Site) -> str:
     )
     body += section(
         "Run the checks",
-        """<pre><code>python docs/verify_requirements_5.py --require-approved
+        """<pre><code>python docs/verify_requirements_5.py
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 python tools/build_requirements_site.py --output build/requirements-site
@@ -261,10 +261,10 @@ def documentation(site: Site) -> str:
         ["vocabulary.csv", "111 activation conditions, 20 qualifiers", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/vocabulary.csv', "downloads/vocabulary.csv"],
         ["trace.csv", "One stable verification identity per requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/trace.csv', "downloads/trace.csv"],
         ["mapping-1.0.0-to-5.0.0.csv", "Historical mapping of every v1.0.0 requirement", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/mapping-1.0.0-to-5.0.0.csv', "downloads/mapping-1.0.0-to-5.0.0.csv"],
-        ["approval.json", "Signed approval decision and scope", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json', "downloads/approval.json"],
+        ["approval.json", "Approval decision and scope", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json', "downloads/approval.json"],
         ["manifest.json", "Controlled file blobs and publication digests", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/manifest.json', "downloads/manifest.json"],
-        ["SRS-5.0.0.pdf", "Reviewed prose and figures", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.pdf', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.pdf'],
-        ["SRS-5.0.0.docx", "Word publication", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.docx', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.docx'],
+        ["software-requirements.pdf", "Reviewed prose and figures", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf'],
+        ["software-requirements.docx", "Word publication", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx'],
     ]
     req_table = table(["Document", "Purpose", "Source", "Portal copy"], [[e(a), e(b), f'<a href="{c}" rel="external noopener">Open</a>', f'<a href="{d}">Open</a>'] for a, b, c, d in requirement_rows], caption="Controlled requirements documents")
     architecture_rows = [[f'<span class="mono">{e(name)}</span>', e(title), f'<a href="{REPO}/blob/{site.checkout}/docs/architecture/5.0.0/{e(name)}" rel="external noopener">Open</a>'] for name, title in _chapters()]
@@ -290,7 +290,7 @@ def documentation(site: Site) -> str:
         ["Documentation", "documentation.html", "This page"],
         ["Design system", "design.html", "Tokens and components"],
         ["Site QA", "qa.html", "Build checks and limits"],
-        ["Release", "releases.html", "Signed requirements release"],
+        ["Release", "releases.html", "Historical requirements release"],
         ["Deutsch", "de/index.html", "German summary"],
     ]
     body = hero(
@@ -442,8 +442,8 @@ def qa(site: Site, page_count: int) -> str:
         """
 <div class="grid cols-2">
   <div class="card"><h3>Build gates</h3><ul class="checklist">
-    <li>Frozen requirements verifier with approved-signature requirement</li>
-    <li>Frozen-baseline diff against the signed tag</li>
+    <li>Active requirements integrity and approval-state verification</li>
+    <li>Exact tag comparison for an approved release; pending revision explicitly labelled</li>
     <li>Register and architecture file parsing with count assertions</li>
     <li>One requirement page generated per approved record</li>
     <li>All 24 rendered architecture views copied</li>
@@ -477,7 +477,7 @@ def qa(site: Site, page_count: int) -> str:
     )
     body += section(
         "Reproduce",
-        f"""<pre><code>python docs/verify_requirements_5.py --require-approved
+        f"""<pre><code>python docs/verify_requirements_5.py
 python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 python tools/build_requirements_site.py --output build/requirements-site
@@ -501,37 +501,37 @@ python -m http.server 8760 --bind 127.0.0.1 --directory build/requirements-site<
 def releases(site: Site) -> str:
     decision = site.approval["decision"]
     artifacts = [
-        ["SRS-5.0.0.pdf", decision["artifact_sha256"]["SRS-5.0.0.pdf"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.pdf'],
-        ["SRS-5.0.0.docx", decision["artifact_sha256"]["SRS-5.0.0.docx"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/SRS-5.0.0.docx'],
-        ["approval.json", "signed decision record", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json'],
+        ["software-requirements.pdf", decision["artifact_sha256"]["software-requirements.pdf"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.pdf'],
+        ["software-requirements.docx", decision["artifact_sha256"]["software-requirements.docx"], f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/software-requirements.docx'],
+        ["approval.json", "approval decision record", f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/approval.json'],
         ["manifest.json", f'sha256 {decision["manifest_sha256"][:16]}…', f'{REPO}/blob/{site.checkout}/docs/requirements/5.0.0/manifest.json'],
     ]
     history = [
         ["requirements-v1.0.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.0.0"][:12])}</span>', "Historical requirements baseline", f'{REPO}/releases/tag/requirements-v1.0.0'],
         ["requirements-v1.1.0", f'<span class="mono">{e(site.manifest["historical_baselines"]["requirements-v1.1.0"][:12])}</span>', "Historical maintenance baseline", f'{REPO}/releases/tag/requirements-v1.1.0'],
-        [TAG, f'<span class="mono">{e(site.tag_commit[:12])}</span>', "Approved internal requirements-only baseline", f'{REPO}/releases/tag/{TAG}'],
+        [TAG, f'<span class="mono">{e(site.tag_commit[:12])}</span>', "Previous signed requirements-only baseline", f'{REPO}/releases/tag/{TAG}'],
     ]
     body = hero(
         eyebrow="Release",
-        title="A signed requirements baseline—not a product release.",
-        lead="The requirements release binds the controlled register and publications to an approved decision. Candidate implementation and development tests remain separate from product acceptance.",
+        title="A active requirements revision—not a product release.",
+        lead="The active requirements revision binds its register and publications to a pending decision. The previous signed release is historical. Candidate implementation and development tests remain separate from product acceptance.",
         tags=status_tags(site),
-        actions=f'<a class="btn primary" href="{REPO}/releases/tag/{TAG}" rel="external noopener">Open the signed release</a><a class="btn ghost" href="#approval">Approval record</a>',
+        actions=f'<a class="btn primary" href="{REPO}/releases/tag/{TAG}" rel="external noopener">Open the previous signed release</a><a class="btn ghost" href="#approval">Approval record</a>',
         visual="",
     )
     body += section(
         "Approval record",
         f"""
 <div class="grid cols-3">
-  {stat(decision["status"], "decision", decision["signer"])}
-  {stat(decision["approved_at"][:10], "approved on", "UTC record")}
+  {stat(decision["status"], "decision", (decision["signer"] or "Not recorded"))}
+  {stat((decision["approved_at"] or "Not recorded")[:10], "approved on", "UTC record")}
   {stat(decision["acceptance_evidence"], "acceptance evidence", "no product verdict")}
 </div>
 <p><strong>Scope.</strong> {e(decision["approval_scope"])}</p>
-<p><strong>Selected scope.</strong> {e(decision["selected_scope"])}</p>
-<p class="tiny muted">The signature covers the exact decision object. The public verification key is recorded separately in the repository; the private key is never published.</p>""",
+<p><strong>Selected scope.</strong> {e(decision["selected_scope"] or "Not recorded")}</p>
+<p class="tiny muted">A future valid signature must cover the exact decision object. The public verification key is recorded separately in the repository; the private key is never published.</p>""",
         anchor="approval",
-        kicker="Signed decision",
+        kicker="Approval decision",
     )
     body += section("Artifacts", table(["Artifact", "Identity", "Source"], [[e(a), f'<span class="mono">{e(b)}</span>', f'<a href="{c}" rel="external noopener">Open</a>'] for a, b, c in artifacts], caption="Controlled publications and records"), anchor="artifacts", kicker="Bindings")
     body += section("Version history", table(["Tag", "Commit", "Meaning", "Release"], [[f'<span class="mono">{e(a)}</span>', b, e(c), f'<a href="{d}" rel="external noopener">Open</a>'] for a, b, c, d in history], caption="Requirements tags; historical tags are never moved or rewritten"), anchor="history", kicker="Tags")
@@ -544,7 +544,7 @@ def releases(site: Site) -> str:
     return page(
         site,
         title="Release",
-        description="The signed ZARC requirements-v5.0.0 release, approval scope, bound publications and historical tags. No product release exists.",
+        description="The active ZARC requirements revision, pending approval, bound publications and historical tags. No product release exists.",
         path="releases.html",
         body=body,
         nav="library",
@@ -553,7 +553,7 @@ def releases(site: Site) -> str:
 
 def german(site: Site) -> str:
     tags = (
-        '<span class="status-chip status-approved">Anforderungen genehmigt</span>'
+        '<span class="status-chip status-draft">Anforderungen: Genehmigung ausstehend</span>'
         '<span class="status-chip status-draft">Architektur Entwurf</span>'
         '<span class="status-chip status-draft">Kandidatenumsetzung</span>'
         '<span class="status-chip status-notrun">Abnahme nicht durchgeführt</span>'
@@ -580,7 +580,7 @@ def german(site: Site) -> str:
   {stat(site.counts['clauses'], 'Klauseln', 'eigene Abnahmekriterien')}
   {stat(site.counts['needs'], 'Stakeholder-Bedarfe', 'geprüfte Grundlage')}
 </div>
-<p>Die Anforderungen sind als interne, ausschließlich auf Anforderungen bezogene Baseline genehmigt. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
+<p>Die aktuelle Anforderungsrevision wartet auf Genehmigung. Die Architektur ist ein Entwurf. Eine Kandidatenumsetzung und Entwicklungsverifikation liegen vor; die unabhängige Produktabnahme ist <strong>nicht durchgeführt</strong>. Es gibt keine Zertifizierung, Konformitätsaussage, Produktfreigabe oder bestätigten Sponsor.</p>""",
         anchor="status",
         kicker="Heute",
     )
@@ -631,7 +631,7 @@ def german(site: Site) -> str:
     return page(
         site,
         title="Überblick auf Deutsch",
-        description="Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen genehmigt, Architektur Entwurf, Abnahme nicht durchgeführt.",
+        description="Deutschsprachige Zusammenfassung von ZARC 5.0.0: herstellerneutraler Austausch von Engineering-Nachweisen. Anforderungen: Genehmigung ausstehend, Architektur Entwurf, Abnahme nicht durchgeführt.",
         path="de/index.html",
         body=body,
         nav="home",

@@ -159,7 +159,7 @@ def assurance(site):
 def evidence(site):
     c=site.counts
     diagram=frame("Bidirectional engineering trace",chain([
-        ("Stakeholder needs",f"{c['needs']} reviewed needs"),("Frozen requirements",f"{c['requirements']} requirements / {c['clauses']} clauses"),
+        ("Stakeholder needs",f"{c['needs']} reviewed needs"),("Active requirements",f"{c['requirements']} requirements / {c['clauses']} clauses"),
         ("Draft architecture",f"{c['capabilities']} capabilities / {c['components']} components / {c['interfaces']} interfaces"),
         ("Detailed design and implementation","Source, configuration and hardware identities"),
         ("Verification","Method, environment, raw observations and result"),
@@ -170,7 +170,7 @@ def evidence(site):
 def technology(site):
     rows=[[e(t.group),e(t.name),e(t.role),e(t.verdict),e(t.status)] for t in site.technologies]
     scopes=[[e(k),e(name),str(site.scope_counts[k]),e(desc)] for k,(name,desc) in SCOPES.items()]
-    return section("Deployment classes and requirement scope",table(["Scope","Meaning","Requirements","Boundary"],scopes,caption="Counts from the frozen register")+ '<p class="note">Scope counts do not measure progress. Gates G0–G5 apply to declared configurations; see <a href="roadmap.html">roadmap</a>.</p>',anchor="deployment-scopes")+section("Technology evaluation",table(["Group","Technology","Role","Draft decision","Source status"],rows,caption="From ARC-016; no integration or partnership is implied")+chapter(site,["16-technology-evaluation.md","17-alternatives.md","27-readiness.md","29-external-alignment.md","30-deployment-profiles.md"]),anchor="technology-evaluation")+'<p class="note">ARC-029 records structural alignment with public SDV and AI-defined vehicle descriptions; it is not a certification or endorsement. ARC-030 names deployment profiles; no profile is a pre-validated product configuration.</p>'
+    return section("Deployment classes and requirement scope",table(["Scope","Meaning","Requirements","Boundary"],scopes,caption="Counts from the active register")+ '<p class="note">Scope counts do not measure progress. Gates G0–G5 apply to declared configurations; see <a href="roadmap.html">roadmap</a>.</p>',anchor="deployment-scopes")+section("Technology evaluation",table(["Group","Technology","Role","Draft decision","Source status"],rows,caption="From ARC-016; no integration or partnership is implied")+chapter(site,["16-technology-evaluation.md","17-alternatives.md","27-readiness.md","29-external-alignment.md","30-deployment-profiles.md"]),anchor="technology-evaluation")+'<p class="note">ARC-029 records structural alignment with public SDV and AI-defined vehicle descriptions; it is not a certification or endorsement. ARC-030 names deployment profiles; no profile is a pre-validated product configuration.</p>'
 
 def explorer_filter(label, count):
     return f'<div class="arc-search"><label for="arc-query">Search {e(label)}</label><input id="arc-query" type="search" data-arc-search placeholder="Search ID, name, responsibility or contract"><p data-arc-count aria-live="polite">{count} {e(label)}</p><noscript><p>All records remain available; use browser find.</p></noscript></div>'

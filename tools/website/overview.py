@@ -1,4 +1,4 @@
-"""Visual landing page for the frozen requirements and draft architecture."""
+"""Visual landing page for the active requirements and draft architecture."""
 
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def automotive_home(site: Site) -> str:
       <p class="auto-lead">Vendor-neutral engineering interoperability and verifiable evidence for software-defined vehicles. Keep native tools, exchange scoped evidence and evaluate selected embedded platforms through explicit contracts.</p>
       <div class="status-row">{status_tags(site)}</div>
       <div class="actions"><a class="auto-primary" href="architecture.html">Explore the architecture</a><a class="auto-secondary" href="requirements.html">Read the requirements</a></div>
-      <p class="auto-caption">First increment: local, read-only H0 preflight. No vehicle control or hosted account is needed.</p>
+      <p class="auto-caption">First increment: local, read-only H0 input check. No vehicle control or hosted account is needed.</p>
     </div>
     <figure class="auto-figure">
       {VEHICLE}
@@ -69,7 +69,7 @@ def automotive_home(site: Site) -> str:
   </div>
 </section>
 <section class="wrap auto-metrics" aria-label="Baseline and draft architecture counts">
-  <div><strong>{counts['requirements']}</strong><span>approved requirements</span></div>
+  <div><strong>{counts['requirements']}</strong><span>active requirements</span></div>
   <div><strong>{counts['clauses']}</strong><span>scoped clauses</span></div>
   <div><strong>{counts['components']}</strong><span>draft components</span></div>
   <div><strong>{counts['views']}</strong><span>draft views</span></div>
@@ -118,7 +118,7 @@ def automotive_home(site: Site) -> str:
 <section class="wrap auto-section" id="journey">
   <div class="auto-section-heading"><p class="kicker">03 / Scope progression</p><h2>From local input check to independently assessed scope.</h2><p>Every requirement belongs to a declared scope; deployment and portfolio claims need their own evidence.</p></div>
   <ol class="auto-stages">{stages}</ol>
-  <p class="auto-note">Requirements are internally approved. Architecture remains draft; candidate implementation exists. Verification: {counts['evidence_run']} of {counts['requirements']} RUN. Independent acceptance: NOT RUN. <a href="prototype.html">Prototype plan</a> · <a href="roadmap.html">Read the gates</a> · <a href="transparency.html">Check the project status</a></p>
+  <p class="auto-note">Requirements approval is pending. Architecture remains draft; candidate implementation exists. Verification: {counts['evidence_run']} of {counts['requirements']} RUN. Independent acceptance: NOT RUN. <a href="prototype.html">Prototype plan</a> · <a href="roadmap.html">Read the gates</a> · <a href="transparency.html">Check the project status</a></p>
 </section>
 <section class="wrap auto-section auto-library" id="inspect">
   <div class="auto-section-heading"><p class="kicker">04 / Engineering library</p><h2>Inspect the source of truth.</h2></div>
@@ -126,7 +126,7 @@ def automotive_home(site: Site) -> str:
     <a href="requirements.html"><b>Requirements ↗</b><span>{counts['requirements']} searchable records with acceptance criteria</span></a>
     <a href="architecture.html"><b>Architecture ↗</b><span>{counts['capabilities']} capabilities · {counts['interfaces']} interfaces · {counts['views']} views</span></a>
     <a href="decisions.html"><b>Decisions ↗</b><span>{counts['adrs']} draft architecture decision records</span></a>
-    <a href="{REPO}/releases/tag/{TAG}"><b>Signed release ↗</b><span>Frozen requirements publications and checksums</span></a>
+    <a href="{REPO}/releases/tag/{TAG}"><b>Historical release ↗</b><span>Previous signed publications and checksums</span></a>
     <a href="documentation.html"><b>Technical library ↗</b><span>Registers, source documents and verification tools</span></a>
     <a href="participate.html" id="participate"><b>Contribute ↗</b><span>Review, challenge and propose controlled changes</span></a>
   </div>
@@ -135,7 +135,7 @@ def automotive_home(site: Site) -> str:
     return page(
         site,
         title="Automotive engineering interoperability",
-        description="ZARC 5.0.0: automotive engineering exchange, typed contracts and the draft embedded reference architecture. Internal requirements approved; acceptance NOT RUN.",
+        description="ZARC 5.0.0: automotive engineering exchange, typed contracts and the draft embedded reference architecture. Requirements approval pending; acceptance NOT RUN.",
         path="",
         body=body,
         nav="home",

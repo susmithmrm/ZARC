@@ -84,5 +84,5 @@ Each ICD will be a controlled document at detailed design. The architecture fixe
 | Diagnostic binding selection per profile | Product decision | ICD-014, `24-change-requests.md` |
 | Twin protocol binding | Profile selection depends on consumer | ICD-017 |
 | Signature/key management format | Depends on product trust chain | ICD-008/013, security concept |
-| Security monitoring event and response interface | Scope not explicit in frozen SRS | INT-012, CR-016 |
+| Security monitoring event and response interface | Scope not explicit in active SRS | INT-012, CR-016 |
 | Device attestation evidence format | Scheme not pinned | INT-012, CR-007 |

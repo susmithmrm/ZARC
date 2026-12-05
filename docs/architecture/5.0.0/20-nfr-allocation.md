@@ -4,11 +4,11 @@ Status: draft.
 
 ## 1. Rule for values
 
-A quantitative value appears in this document only when a frozen requirement states it or a derivation is exact. Everything else is a **product-allocated parameter**: the architecture defines where the budget lives, who owns it and how it is verified, and fixes no number. No threshold has been invented to make a table look complete.
+A quantitative value appears in this document only when a active requirement states it or a derivation is exact. Everything else is a **product-allocated parameter**: the architecture defines where the budget lives, who owns it and how it is verified, and fixes no number. No threshold has been invented to make a table look complete.
 
 Two statuses are used:
 
-- **Fixed:** the value comes from the frozen requirements (cited).
+- **Fixed:** the value comes from the active requirements (cited).
 - **Parameter:** the value is allocated by the product/profile; SRS requires the budget to exist and be verifiable.
 
 ## 2. Allocated NFRs

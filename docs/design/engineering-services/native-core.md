@@ -2,7 +2,7 @@
 
 Scope CMP-002, CMP-003, CMP-005, CMP-006, CMP-012 and a limited CMP-015/018
 logical fault/health precursor. Interface candidates INT-003/004/007/027.
-No replacement of the frozen requirement or approved protocol.
+No replacement of the active requirement or approved protocol.
 
 ## Contract admission and observations
 

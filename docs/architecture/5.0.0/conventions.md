@@ -14,20 +14,20 @@ This file fixes the identifier and traceability conventions used by every artefa
 | `VIEW-###` | Architecture view | `03-stakeholders-views.md`, `views/*.mmd` |
 | `NFR-###` | Non-functional allocation | `20-nfr-allocation.md` |
 | `RISK-###` | Risk | `23-risks.md` |
-| `CR-###` | Change request against the frozen SRS | `24-change-requests.md` |
+| `CR-###` | Change request against the active SRS | `24-change-requests.md` |
 | `DEP-###` | External dependency | `25-dependencies-licensing.md` |
 | `RF-###` | Review finding | `review-record.md` |
 
 ## Trace columns
 
-`traceability.csv` contains exactly one row per frozen requirement:
+`traceability.csv` contains exactly one row per active requirement:
 
 `Requirement_ID, Scope, Gate, Profile, Capability_ID, Subsystem, Component_ID, Interface_IDs, ADR_IDs, Disposition, Verification_Strategy, Evidence_Plan, Review_Note`
 
 - `Capability_ID` and `Component_ID` use semicolon-separated values when a requirement genuinely spans several elements.
 - `Disposition` is one of `COMPONENT`, `PROCESS`, `DOCUMENT`, `OUTCOME`.
 - `Interface_IDs`/`ADR_IDs` use `;` separators or `-` when not applicable.
-- `Verification_Strategy` is carried over from the frozen register; it is not a result.
+- `Verification_Strategy` is carried over from the active register; it is not a result.
 - `Evidence_Plan` names the gate evidence that will eventually satisfy the requirement; it is never an acceptance claim.
 
 ## Rules for editing
