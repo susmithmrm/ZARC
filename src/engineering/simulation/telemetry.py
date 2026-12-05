@@ -8,7 +8,7 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from .provider import parse_event, MAX_CAPTURE
+from .provider import MAX_CAPTURE, VARIANTS, parse_capture, parse_event, read_capture
 from .vss import project
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
@@ -40,14 +40,22 @@ stream.onmessage=e=>{const d=JSON.parse(e.data);status.textContent=d.mode+' | '+
 document.querySelectorAll('.lamp').forEach(l=>l.classList.toggle('on',d.button));
 document.getElementById('fill').style.width=d.duty+'%';
 document.getElementById('details').textContent=JSON.stringify(d,null,2);};
-stream.addEventListener('done',()=>{status.textContent='Capture complete';stream.close();});
-stream.addEventListener('invalid',()=>{status.textContent='Capture invalid or unavailable';stream.close();});
-stream.onerror=()=>{status.textContent='Telemetry disconnected; last values are stale';stream.close();};
+function finish(message){
+ stream.close();status.textContent=message;
+ document.querySelectorAll('.lamp').forEach(l=>l.classList.remove('on'));
+ document.getElementById('fill').style.width='0%';
+ document.getElementById('details').textContent='Live state unavailable; no physical state inferred.';
+}
+stream.addEventListener('done',()=>finish('Capture complete; live state unavailable'));
+stream.addEventListener('invalid',()=>finish('Capture invalid or unavailable'));
+stream.onerror=()=>finish('Telemetry disconnected; live state unavailable');
 </script></html>"""
 
 
-def events(path: Path, follow: bool, idle_timeout: float = 30):
+def events(path: Path, follow: bool, idle_timeout: float = 30, *, variant: str = "baseline"):
     """Emit complete lines only, in sequence; no commands or unbounded buffering."""
+    if variant not in VARIANTS:
+        raise ValueError("unknown scenario variant")
     deadline = time.monotonic() + idle_timeout
     while not path.exists():
         if not follow or time.monotonic() >= deadline:
@@ -57,6 +65,7 @@ def events(path: Path, follow: bool, idle_timeout: float = 30):
         raise ValueError("invalid capture path")
     seq, tick, count = 0, -1, 0
     ready = False
+    observed = []
     with path.open("rb") as handle:
         while True:
             pos = handle.tell()
@@ -80,12 +89,19 @@ def events(path: Path, follow: bool, idle_timeout: float = 30):
             if value == "ZARC-VEH DONE body":
                 if seq != 3 or not ready:
                     raise ValueError("capture incomplete")
+                if parse_capture(read_capture(path), "body", variant)["events"] != observed:
+                    raise ValueError("capture changed during streaming")
                 return
             if not value.startswith("ZARC-VEH "):
                 continue
             e = parse_event(value,"body")
             if not ready or e["sequence"] != seq or e["device_uptime_ms"] <= tick:
                 raise ValueError("event order mismatch")
+            expected_button = seq == 1
+            expected_duty = VARIANTS[variant] if expected_button else 0
+            if e["button"] != expected_button or e["duty"] != expected_duty:
+                raise ValueError("native observation differs from expected result")
+            observed.append(e)
             seq, tick = seq + 1, e["device_uptime_ms"]
             yield {**e, "environment":"SIL", "quality":"UNVERIFIED_OBSERVATION",
                    "mode":"LIVE_CAPTURE" if follow else "RECORDED_REPLAY",
@@ -93,7 +109,7 @@ def events(path: Path, follow: bool, idle_timeout: float = 30):
                    "acceptance":"NOT RUN", "mapping":"zarc.bench/1", "vss_projection":project(e)}
 
 
-def handler(path: Path, follow: bool):
+def handler(path: Path, follow: bool, variant: str = "baseline"):
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path == "/":
@@ -110,7 +126,7 @@ def handler(path: Path, follow: bool):
                 self.send_header("Cache-Control","no-store")
                 self.end_headers()
                 try:
-                    for e in events(path, follow):
+                    for e in events(path, follow, variant=variant):
                         self.wfile.write(("data: "+json.dumps(e,separators=(",",":"))+"\n\n").encode())
                         self.wfile.flush()
                     self.wfile.write(b"event: done\ndata: {}\n\n")
@@ -126,10 +142,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture",type=Path)
     parser.add_argument("--live",action="store_true",help="tail an active native UART file")
+    parser.add_argument("--variant",choices=VARIANTS,default="baseline")
     parser.add_argument("--port",type=int,default=8766)
     args=parser.parse_args()
     # Deliberately never expose the service on an external interface.
-    with HTTPServer(("127.0.0.1",args.port),handler(args.capture,args.live)) as server:
+    with HTTPServer(("127.0.0.1",args.port),handler(args.capture,args.live,args.variant)) as server:
         server.serve_forever()
 
 if __name__ == "__main__":

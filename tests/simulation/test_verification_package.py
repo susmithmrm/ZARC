@@ -27,7 +27,7 @@ class BundleTests(unittest.TestCase):
                 for run in ("a","b"):
                     (target/run).mkdir(parents=True)
                     for role in ROLES: (target/run/f"{role}.uart").write_bytes(synthetic(role,duty))
-                rows=list(events(target/"a/body.uart",True))
+                rows=list(events(target/"a/body.uart",True,variant=variant))
                 (target/"live.sse").write_text("".join("data: "+json.dumps(row)+"\n\n" for row in rows)+"event: done\ndata: {}\n\n")
                 (target/"elfs").mkdir()
                 (target/"models").mkdir()

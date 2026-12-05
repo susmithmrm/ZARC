@@ -33,6 +33,23 @@ Applies to every tracked path and every line of repository content, including re
 
 Use deployment configuration for selected services, capabilities and applicability rules; use service configuration for a particular service. Use evidence package for a collection of records, and verification report for the report alone. These distinctions apply to requirements, schemas, implementation and documentation alike. An existing approval is not a reason to retain confusing terminology. Revise the active baseline and regenerate its publications and approval metadata whenever the text changes.
 
+## Context-sensitive vocabulary
+
+Use the glossary definitions for precise engineering concepts. A broad word match does not establish that the word is incorrect. In particular:
+
+| Context | Rule |
+| --- | --- |
+| Evidence and conformance | Retain these terms for verification records and specified conformance decisions. Use test results or test report only where the meaning is the same. |
+| Admission control | Retain for request authorization and bounded resource or workload decisions. Use configuration validation or selection for a simple configuration check. Do not equate admission with product acceptance. |
+| Assurance | Retain for safety/security assurance arguments and assurance levels. Prefer verification or quality checks for ordinary development checks. |
+| Canonical serialization | Retain for deterministic byte representations and cryptographic digests; use authoritative source or main register for ordinary document references. |
+| Semantic compatibility | Retain for meaning and behavior compatibility, including semantic versioning. Use clear descriptions in introductory pages. |
+| Engineering handoff | Retain where transfer of responsibility is material; otherwise use engineering exchange or transfer. |
+| Test oracle | Retain when an independent expected-result mechanism matters; use expected results in general explanations. |
+| Orchestration | Retain for dependency-aware service or simulation coordination, not as a generic project label. |
+
+The audit continues to report every occurrence of these words for contextual review; these definitions are not automatic exemptions. Do not reduce the finding count by suppressing matches, and do not claim independent review based on these rules alone.
+
 ## Requirements and contracts
 
 Revise all applicable terminology, including the requirements and their Word and PDF publications. A cryptographic approval authenticates exact bytes, not future edits. Regenerate affected publications, mappings, hashes and approval records together. Until a new valid approval exists, label the revised requirements pending approval. Do not copy an old signature or silently weaken the verifier. Versioned external APIs and schemas may be migrated with explicit compatibility and test coverage; do not silently change their meanings.
