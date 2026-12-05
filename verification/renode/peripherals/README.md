@@ -149,3 +149,15 @@ boot marker. No manual reset or synthetic success is introduced. This is a
 candidate correction; the revised jobs must pass before closure.
 
 Sources: [SPI driver](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/spi/spi_ll_stm32.c), [board clock](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/boards/st/nucleo_h743zi/nucleo_h743zi.dts), [watchdog model](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Timers/STM32_IndependentWatchdog.cs).
+
+## Ethernet oracle correction
+
+PR #321's run 47450467935/job/145450627886 reached 59,000 compared TCP
+responses on each of IPv4 and IPv6, but failed because the oracle waited for
+"Received and compared", a debug message gated by PRINT_PROGRESS. In pinned
+Zephyr v4.2.0 echo_client/src/tcp.c, compare_tcp_data rejects incorrect length
+or bytes before incrementing the counter; the info-level "Exchanged ... packets"
+marker is printed every 1,000 successful complete responses. The revised Robot
+oracle separately requires a nonzero thousand-count marker for IPv4 and IPv6.
+No success is claimed for the previous failed Robot execution. The fresh test
+must pass. [Pinned source](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/samples/net/sockets/echo_client/src/tcp.c).

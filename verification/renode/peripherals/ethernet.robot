@@ -18,5 +18,8 @@ Two Native Network Stacks Exchange Echo Payload
     Wait For Line On Uart    Waiting for TCP connection    testerId=${server}    timeout=90
     Create Connected Node    client    ethernet-client
     ${client}=    Create Terminal Tester    sysbus.usart3    machine=client    defaultPauseEmulation=true
-    Wait For Line On Uart    Received and compared    testerId=${client}    timeout=90
-    Wait For Line On Uart    Received and compared    testerId=${client}    timeout=30
+    # Zephyr v4.2.0 increments this counter only after comparing the complete
+    # returned payload. The per-response debug marker is conditional on
+    # PRINT_PROGRESS and was absent in the otherwise successful exchange.
+    Wait For Line On Uart    IPv4 TCP: Exchanged [1-9][0-9]*000 packets    testerId=${client}    treatAsRegex=true    timeout=30
+    Wait For Line On Uart    IPv6 TCP: Exchanged [1-9][0-9]*000 packets    testerId=${client}    treatAsRegex=true    timeout=30
