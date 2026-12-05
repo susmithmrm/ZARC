@@ -6,7 +6,9 @@ from pathlib import Path
 from engineering.simulation.provider import VARIANTS, parse_capture, read_capture
 
 def verify_stream(folder: Path, variant: str):
-    raw = read_capture(folder / "live.sse").decode("utf-8")
+    raw = read_capture(folder / "live.sse").decode("utf-8").replace("\r\n", "\n")
+    if not raw.endswith("\n\n"):
+        raise ValueError("incomplete SSE record")
     events, done = [], 0
     for record in raw.split("\n\n"):
         if not record: continue
@@ -16,6 +18,8 @@ def verify_stream(folder: Path, variant: str):
         if not record.startswith("data: ") or done:
             raise ValueError("unexpected SSE record")
         value = json.loads(record[6:])
+        if type(value) is not dict:
+            raise ValueError("SSE payload must be an object")
         if (value.get("mode") != "LIVE_CAPTURE" or
             value.get("environment") != "SIL" or
             value.get("quality") != "UNVERIFIED_OBSERVATION" or

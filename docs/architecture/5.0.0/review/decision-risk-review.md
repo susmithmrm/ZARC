@@ -1,7 +1,7 @@
 # Candidate decision and risk review
 
 AI-assisted review of the declared decision/context of all 20 ADRs and
-all 20 risk records at cb7caf89cccff5c67e3c459f3a856fedb718d71a. No owner disposition, approval or risk
+the 20 original risk records at cb7caf89cccff5c67e3c459f3a856fedb718d71a, extended to all 23 risks at e324f3d6534ba5f63bdec465281462cce9a107a8. No owner disposition, approval or risk
 acceptance is asserted. Preserve ADR identifiers and controlling SRS.
 
 ## Architecture decisions
@@ -45,7 +45,7 @@ acceptance is asserted. Preserve ADR identifiers and controlling SRS.
 | RISK-010 | Partially mitigated: safety/security pack scope clarified; vehicle item allocation open. | Product-owned case and all allocated platform work products independently assessed. |
 | RISK-011 | Open: virtual reference configuration cannot exclude silicon errata. | Physical revision and errata register, approved replacement/port evidence. |
 | RISK-012 | Open: human review is not universal tool qualification. | Safety tool-confidence assessment and approved confidence measures. |
-| RISK-013 | Open: 15 candidate CR dispositions prepared, not owner-approved. | Record authorized decisions and impact; preserve frozen source. |
+| RISK-013 | Open: 17 candidate change-request recommendations prepared, not owner-approved. | Record authorized decisions and impact; preserve frozen source. |
 | RISK-014 | External: governance charter and independent maintainer decision needed. | Worked vote, conflicts, funding/succession and decision authority. |
 | RISK-015 | Open: no hypervisor isolation proof from SIL. | Actual admitted partition and reset/device assignment with measured isolation. |
 | RISK-016 | Partially mitigated: signed candidate update state model passes; real persistent recovery open. | Target-approved rollback and interruption/power-loss observations. |
@@ -53,6 +53,9 @@ acceptance is asserted. Preserve ADR identifiers and controlling SRS.
 | RISK-018 | External: offline envelope works in developer fixture, no real supplier handoff. | Lawful independent stakeholder and recipient matched workflow. |
 | RISK-019 | Partially mitigated: no approval/acceptance labels, corrected safety wording and freeze rules. | Owner-approved claim vocabulary and independent decision. |
 | RISK-020 | Open: QEMU logical portability does not prove second-silicon reference port. | Second admitted silicon family and scoped independent verification. |
+| RISK-021 | Open: ARC-029 and its external references are labelled non-normative; public use can still imply endorsement or certification. | Architecture lead reviews public claims against actual referenced scope and records the allowed wording, source versions and prohibited claims. |
+| RISK-022 | Open: ARC-030 defines profile candidates, not verified or accepted product configurations; C0 alone cannot support a verified claim. | Programme lead checks selected profile, exact configuration, limitations and separately attributable verification records before any proposal; unsupported claims are refused. |
+| RISK-023 | Open: security monitoring and SOTIF are analysis inputs; CR-016 and CR-017 are not authorized normative changes. | Requirements, security and safety owners decide applicability and required work products, record rationale and update the controlled requirements and traceability if accepted. |
 
 No risk is marked closed by elapsed time or passing a different class of test.
 The designated owners must accept residual risk, record rationale and identify

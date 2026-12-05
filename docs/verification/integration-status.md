@@ -2,7 +2,7 @@
 
 The repository owner requested integration into main before further development on 2026-12-05. This combines PRs #315 (H0 detailed design), #316 (H0 host prototype) and #320 (Renode feasibility), following the merge of #317 (clause evidence-planning correction). This is source integration only, superseding the earlier draft-branch merge hold for development purposes; it is not an independent review, baseline approval, or a release authorization.
 
-- Active SRS 5.0.0 remains unchanged.
+- The active SRS 5.0.0 revision is pending approval after the terminology revision (PR #347), which changed the ZARC-VER-023 wording and regenerated the Word and PDF publications. The historical signed release at tag `requirements-v5.0.0` remains unchanged.
 - Architecture 5.0.0-draft.1 remains a draft. Independent review issue #318 and H1 handoff issue #319 remain open.
 - H0 evidence is synthetic host only. Requirements acceptance NOT RUN; C0 remains unchanged.
 - Renode head 8e49ff5: GitHub reported successful native smoke, host tooling, GPIO, PWM, ADC, ADC voltage, classic CAN, peer CAN, CAN FD, peer CAN FD, flash, I2C, PWM duty, integrated telemetry and SIL Kit jobs. SPI and watchdog failed; Ethernet was in progress at the integration check. These are development results on the named head, not evidence for the combined commit or physical hardware.
@@ -26,3 +26,10 @@ branch retains the exact payload and native reboot criteria.
 - PR #324 merged reproducible preparation of 426 unsigned requirement/clause review entries and the candidate physical correlation plan. Independent architecture approval remains outstanding.
 - The owner requested development integration of PRs #322 and #325. Both original native variants passed their Robot scenarios, but their artifact collection failed after execution: the aggregate report is generated at the repository root rather than in the requested results directory (runs 47453508635 and 47453519613). The collector is corrected; the complete evidence exchange is not verified until a fresh successful run. No product acceptance is inferred from this merge.
 - QEMU shared logical fixture, SIL Kit coordinated time grants, VSS catalog mapping and host tests passed on cf998e5 (run 47453519572). Cross-provider Renode/SIL Kit lockstep, system-wide resource measurements, physical correlation and independent H1 acceptance remain open. Architecture is draft; C0 and NOT RUN are unchanged.
+
+## Current integrated development checkpoint
+
+- PR #340 reconciled the native runtime, engineering services, implementation assessment and four-ECU telemetry with the architecture. PR #341 added external SDV alignment and deployment profiles; both are merged.
+- PRs #342–#344 reorganized the active repository and corrected migration regressions. PR #347 revised the active requirements and publications, including the terminology of ZARC-VER-023; the previous signed release is historical, and the active revision is pending approval. All 380 requirements and 46 clauses remain allocated. No product acceptance is inferred.
+- All 36 checks on the final PR #347 head `a905d705922db98e164b89985acc764c3d49b0bd` passed, including the Renode peripheral matrix and CodeQL. Main `7a36ea1d758d4d4bc97c563199016c3dfad64fb7` passed all ten reported checks and [deployed the portal](https://github.com/zarc-labs/ZARC/actions/runs/47517556162). PR #346 then corrected the prototype plan and merged at `e324f3d6534ba5f63bdec465281462cce9a107a8` with eight passing checks on its final head. These are revision-bound development results.
+- Independent architecture approval, legal and risk-owner decisions, physical correlation, competitive benchmarking and independent recipient acceptance remain outstanding. H0 synthetic development results do not satisfy H1 or product acceptance.

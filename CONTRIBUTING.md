@@ -1,6 +1,6 @@
 # Contributing to ZARC
 
-Use the [signed 5.0.0 requirements](docs/requirements/5.0.0/README.md) as the source for new work. Start with the [H0 engineering plan](docs/overview/development-plan.md). Design allocation and traceability follow the [5.0.0 architecture package](docs/architecture/5.0.0/README.md).
+Use the [active 5.0.0 requirements revision](docs/requirements/5.0.0/README.md) as the source for new work; it is pending approval. Start with the [H0 engineering plan](docs/overview/development-plan.md). Design allocation and traceability follow the [5.0.0 architecture package](docs/architecture/5.0.0/README.md).
 
 - Follow the [terminology standard](docs/standards/terminology.md), [naming conventions](docs/standards/naming-conventions.md) and [glossary](docs/glossary.md) for all paths and content. Review new and changed names across definitions, callers, tests and documentation.
 - Record the requirement and scoped clause IDs, the target configuration, the proposed design allocation, and the deciding acceptance criterion.

@@ -51,5 +51,14 @@
 | ViL | Vehicle-in-the-loop testing. |
 | VSS | Vehicle Signal Specification maintained by COVESA. |
 | Zonal controller | ECU responsible for a physical zone in a vehicle. |
+| Admission control | A check that permits a request, component, configuration or workload to enter a defined execution scope. It is not product acceptance. |
+| Assurance | Justified confidence supported by an argument and relevant evidence; it does not mean certification. |
+| Canonical serialization | A deterministic representation of data used for stable comparison, hashing or signatures. |
+| Conformance | Satisfaction of a specified interface, profile or specification; distinct from certification and product acceptance. |
+| Engineering handoff | Transfer of engineering records, responsibilities or decisions between parties. Prefer engineering exchange when no transfer of responsibility is implied. |
+| Evidence | Recorded information used to support or challenge a claim. A verification record is not an independent acceptance verdict. |
+| Orchestration | Coordination of the order and dependencies of services, workflows or simulation participants. |
+| Semantic compatibility | Compatibility of the meaning and behavior of exchanged data, interfaces or messages, not just their format. |
+| Test oracle | An independent source of expected test results or criteria used to compare observed behavior. Prefer expected results in introductory prose. |
 
 The requirements applicability tokens and stable identifiers are defined in the [requirements register](requirements/5.0.0/README.md). Their meanings must be reviewed together with the next requirements publication. This glossary is extended as the full repository review proceeds.
