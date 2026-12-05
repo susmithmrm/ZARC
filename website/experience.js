@@ -14,20 +14,29 @@
   document.querySelectorAll(".profile").forEach(card => card.addEventListener("toggle", () => {
     if (card.open) document.querySelectorAll(".profile[open]").forEach(other => { if (other !== card) other.open = false; });
   }));
+  const adoption = $("adoption-explorer");
+  const modes = {
+    reference:["Reference stack","Evaluate the applicable reference configuration; no automatic qualification."],
+    selective:["ZARC components","Compose selected ZARC components alongside the existing stack; admission is configuration-specific."],
+    exchange:["Offline exchange","Keep the product stack and exchange scoped engineering evidence; no vehicle runtime required."]
+  };
+  document.querySelectorAll("[data-adoption]").forEach(button => button.addEventListener("click", () => {
+    const mode = button.dataset.adoption;
+    adoption.dataset.mode = mode;
+    $("adoption-label").textContent = modes[mode][0];
+    $("adoption-caption").textContent = modes[mode][1];
+    document.querySelectorAll("[data-adoption]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  }));
   if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const fallback = viewport.querySelector("svg");
   let yaw = -.48, zoom = 1, cutaway = true, drag = null, frame = 0, lastPhase = 0;
-  let width = 0, height = 0;
+  let width = 0, height = 0, selected = null, activeTopology = null;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const faces = [], wheelFaces = [];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   // X: longitudinal, Y: lateral, Z: height. Concept proportions, not CAD dimensions.
-  function box(target,x,y,z,l,w,h,colors) {
-    const p = [[x-l/2,y-w/2,z],[x+l/2,y-w/2,z],[x+l/2,y+w/2,z],[x-l/2,y+w/2,z],[x-l/2,y-w/2,z+h],[x+l/2,y-w/2,z+h],[x+l/2,y+w/2,z+h],[x-l/2,y+w/2,z+h]];
-    [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]].forEach((ids,i)=>target.push({p:ids.map(k=>p[k]),color:colors[i%colors.length]}));
-  }
   function shell(rings, colors, target) {
     for(let i=0;i<rings.length-1;i++) {
       const [x,w,z,t]=rings[i], [nx,nw,nz,nt]=rings[i+1];
@@ -52,6 +61,34 @@
     zonal:{nodes:[[-1.58,-.55,.82,"ZONE"],[1.58,.55,.82,"ZONE"],[0,0,.92,"GATEWAY"],[.58,-.22,1.10,"HOST"]],edges:[[0,2],[1,2],[2,3]]},
     central:{nodes:[[-1.65,-.63,.8,"I/O"],[1.65,.63,.8,"I/O"],[0,0,.99,"HPC"],[.63,-.43,.93,"RT"],[0,0,2.0,"CLOUD"]],edges:[[0,2],[1,2],[2,3],[2,4]]}
   };
+  const componentDescriptions = {
+    ECU:"Existing local controller. Optional adapter or evidence exchange.",
+    ZONE:"Zone controller terminates local I/O. Product-specific local authority remains.",
+    GATEWAY:"Declared network mapping and boundary; no automatic interoperability claim.",
+    HOST:"Optional host or broker integration. Host isolation needs evidence.",
+    "I/O":"Local sensors and actuators; physical authority remains product-owned.",
+    HPC:"Central heterogeneous compute. AI proposals remain advisory.",
+    RT:"Independent real-time domain with explicit timing and resource allocation.",
+    CLOUD:"External backend; not a mandatory ZARC-hosted service."
+  };
+  function componentButtons(){
+    const key=scene.dataset.topology;
+    if(activeTopology===key)return;
+    activeTopology=key;selected=null;
+    const group=$("component-controls"), info=$("component-info");
+    group.replaceChildren();
+    [...new Set((topologies[key]||topologies.zonal).nodes.map(n=>n[3]))].forEach(name=>{
+      const button=document.createElement("button");button.type="button";button.textContent=name;button.setAttribute("aria-pressed","false");
+      button.addEventListener("click",()=>{
+        selected=selected===name?null:name;
+        Array.from(group.children).forEach(b=>b.setAttribute("aria-pressed",String(b.textContent===selected)));
+        info.textContent=selected?componentDescriptions[selected]:"Select a component to inspect its boundary.";
+        refresh();
+      });
+      group.append(button);
+    });
+    group.hidden=false;info.hidden=false;info.textContent="Select a component to inspect its boundary.";
+  }
   function project(p){
     const c=Math.cos(yaw),s=Math.sin(yaw), x=p[0]*c-p[1]*s, y=p[0]*s+p[1]*c;
     const unit=Math.min(width/6.1,height/3.5)*zoom;
@@ -86,6 +123,7 @@
     });
     topology.nodes.forEach((n,i)=>{
       const p=nodes[i];ctx.fillStyle="#0a1e2b";ctx.strokeStyle=zarc?"#51f2df":"#b3c5d3";
+      if(selected===n[3]){ctx.strokeStyle="#f3b66b";ctx.lineWidth=3;}else ctx.lineWidth=1.5;
       ctx.fillRect(p.x-21,p.y-10,42,20);ctx.strokeRect(p.x-21,p.y-10,42,20);
       ctx.fillStyle="#eaf7fa";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n[3],p.x,p.y);
     });
@@ -102,7 +140,7 @@
     draw(lastPhase);
     frame=visible&&!reduced.matches&&scene.dataset.paused!=="true"?requestAnimationFrame(tick):0;
   }
-  function refresh(){draw(lastPhase);if(!frame&&visible&&!reduced.matches&&scene.dataset.paused!=="true")frame=requestAnimationFrame(tick);}
+  function refresh(){componentButtons();draw(lastPhase);if(!frame&&visible&&!reduced.matches&&scene.dataset.paused!=="true")frame=requestAnimationFrame(tick);}
   canvas.hidden=false;controls.hidden=false;fallback.hidden=true;
   resize();
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener("resize",resize);
