@@ -1,14 +1,66 @@
-"""Visual landing page for the active requirements and draft architecture."""
-
+"""Executive-facing automotive experience; controlled engineering routes stay intact."""
 from __future__ import annotations
 
-from collections import Counter
+import re
+from .data import ARCH, REPO, Site
+from .layout import e, status_tags, CSP, public_url
 
-from .data import REPO, SCOPES, TAG, Site
-from .layout import e, page, status_tags
+# Labels and summaries are editorial, not new profile definitions.
+PROFILES = (
+    ("Vehicle & compute", (
+        ("P-PLATFORM", "Platform", "Contracts, lifecycle and evidence core", "Selected embedded reference core", "Existing MCU stack with declared interfaces"),
+        ("P-SDV", "SDV", "Service-oriented vehicle functions", "Typed contracts and selected transport binding", "Existing service middleware via adapter"),
+        ("P-BROKER", "Broker", "Service mediation", "Host adapter and transport abstraction", "External broker with pinned binding"),
+        ("P-ZONAL", "Zonal", "Local I/O and zone control", "Native reference core and selected network bindings", "Existing zone controller behind declared gateway"),
+        ("P-HPC", "HPC", "Central compute and guests", "Selected host integration and partitioned services", "Existing host or hypervisor with isolation evidence"),
+        ("P-AAOS", "Android Automotive", "HMI and application lifecycle", "Host adapter and broker mapping; no real-time authority", "Existing AAOS guest through declared broker"),
+        ("P-COMPANION", "Companion", "Contract-linked companion device", "Semantic contract and timeout rules", "Existing companion with declared link capability"),
+        ("P-ACCEL", "Accelerators", "CPU, GPU, NPU and DSP workloads", "Resource admission and bounded job contracts", "External silicon runtime and drivers"),
+    )),
+    ("Lifecycle", (
+        ("P-FLEET", "Fleet", "Telemetry and campaign handoff", "Evidence export and disclosure controls", "External fleet backend and data policy"),
+        ("P-MANUFACTURING", "Manufacturing", "Provisioning and end-of-line evidence", "Identity and configuration binding", "Existing line equipment and MES"),
+        ("P-UPDATE", "Update", "Verify, activate and roll back", "Selected update and health services", "Existing product boot and recovery chain"),
+        ("P-DIAG", "Diagnostics", "Fault records and health", "Selected diagnostic services and evidence", "Existing service-tool integration"),
+    )),
+    ("Engineering", (
+        ("P-MIGRATION", "Migration", "Read-only engineering description import", "Offline adapters and unsupported-construct reporting", "Existing DBC, LDF, ARXML and diagnostic tools"),
+        ("P-LEGACY", "Legacy", "Coexistence with existing ECUs", "Declared adapter or gateway mapping", "Existing ECU behaviour remains unchanged"),
+        ("P-INTEROP", "Interoperability", "Independent-peer evidence", "Conformance kit and pinned binding", "Independent peer and configuration-specific test"),
+        ("P-VIRTUAL", "Virtual", "SIL/HIL and digital-twin exchange", "Virtual backend and twin mapping", "External simulator or fixture; evidence classified by source"),
+        ("P-TOOLING", "Tooling", "Offline engineering exchange", "Adapters, packages and verification tools; no vehicle runtime", "Existing native authoring and verification tools"),
+    )),
+    ("Cross-cutting & industrial", (
+        ("P-AI", "Advisory AI", "Policy-gated inference", "Model registry and typed proposals; no direct physical authority", "External inference or local model provider"),
+        ("P-SAFETY", "Safety", "Supervision and safe-state reactions", "Selected mechanisms and reaction evidence", "Product-owned safety analysis and authority"),
+        ("P-SECURITY", "Security", "Identity, access and update integrity", "Selected provider-backed controls", "Product-owned security provider and audit"),
+        ("P-INDUSTRIAL", "Industrial", "Off-highway and industrial systems", "Selected core, diagnostics and network services", "Existing industrial stack and product-specific standards"),
+    )),
+)
 
 
-# This is an explanatory schematic, not a normative deployment or wiring diagram.
+def profile_cards() -> str:
+    catalogue = (ARCH / "30-deployment-profiles.md").read_text(encoding="utf-8")
+    expected = set(re.findall(r"^\| (P-[A-Z]+) \|", catalogue, re.M))
+    actual = {row[0] for _, rows in PROFILES for row in rows}
+    if expected != actual:
+        raise ValueError(f"Executive profile catalogue drift: {expected ^ actual}")
+    groups = []
+    for group, rows in PROFILES:
+        cards = []
+        for code, name, summary, native, coexist in rows:
+            cards.append(
+                f'<details class="profile"><summary><span class="profile-code">{e(code)}</span>'
+                f'<strong>{e(name)}</strong><span>{e(summary)}</span><span class="optional">ZARC optional +</span></summary>'
+                f'<div class="profile-detail"><p><b>Reference option</b>{e(native)}</p>'
+                f'<p><b>Coexistence option</b>{e(coexist)}</p>'
+                '<p><b>Exchange-only option</b>Retain native tools; exchange scoped engineering evidence where applicable.</p></div></details>'
+            )
+        groups.append(f'<section class="profile-group"><h3>{e(group)} <span>{len(rows):02}</span></h3><div class="profile-grid">{"".join(cards)}</div></section>')
+    return "".join(groups)
+
+
+# Static schematic retained for the architecture atlas.
 VEHICLE = """
 <svg class="auto-vehicle" viewBox="0 0 640 346" role="img" aria-labelledby="car-title car-desc">
   <title id="car-title">Illustrative zonal automotive reference topology</title>
@@ -42,103 +94,90 @@ VEHICLE = """
   <g font-family="system-ui,sans-serif" font-size="11" fill="#c1d9e7"><text x="26" y="39">P-ZONAL / P-HPC · CONCEPT</text><text x="614" y="39" text-anchor="end">NOT LIVE</text><text x="320" y="316" text-anchor="middle">Product owns vehicle-level safety and security decisions</text></g>
 </svg>"""
 
+# Original vector illustration: illustrative, no real vehicle control or telemetry.
+CAR = """
+<svg class="vehicle" viewBox="0 0 760 420" role="img" aria-labelledby="vehicle-title vehicle-desc">
+<title id="vehicle-title">Concept vehicle with selectable distributed, zonal and central compute architecture</title>
+<desc id="vehicle-desc">A side-view concept car with illustrative controllers and animated signal paths. Not a real vehicle or live telemetry.</desc>
+<defs>
+ <linearGradient id="bodypaint" x1="0" y1="0" x2="0.2" y2="1"><stop stop-color="#b0d7e8"/><stop offset=".35" stop-color="#284e66"/><stop offset=".65" stop-color="#0d2032"/><stop offset="1" stop-color="#08101d"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#345e77"/><stop offset=".5" stop-color="#101c30"/><stop offset="1" stop-color="#0a1220"/></linearGradient>
+ <radialGradient id="rim"><stop stop-color="#b7d6e5"/><stop offset=".28" stop-color="#425e74"/><stop offset=".7" stop-color="#172b3b"/><stop offset="1" stop-color="#617f92"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#2ce8dc" stop-opacity=".24"/><stop offset="1" stop-color="#2ce8dc" stop-opacity="0"/></radialGradient>
+ <pattern id="gridfloor" width="32" height="22" patternUnits="userSpaceOnUse"><path d="M32 0H0V22" fill="none" stroke="#1b4255" stroke-width=".6"/></pattern>
+</defs>
+<ellipse cx="382" cy="298" rx="340" ry="118" fill="url(#halo)"/>
+<path d="M0 315H760V416H0Z" fill="url(#gridfloor)" opacity=".55"/>
+<ellipse cx="385" cy="335" rx="310" ry="22" fill="#030912" opacity=".8"/>
+<g class="road-lines" stroke="#31eee0" fill="none" opacity=".55"><path d="M18 367H160M206 367H350M397 367H540M587 367H736"/><path d="M44 390H210M256 390H422M468 390H634"/></g>
+<g fill="#07101b" stroke="#50677d" stroke-width="2"><circle cx="180" cy="284" r="67"/><circle cx="592" cy="284" r="67"/></g>
+<path d="M53 264 64 216Q73 192 127 180L215 162 290 95Q316 77 363 77H451Q502 79 537 114L588 159 671 181Q706 192 718 218L725 267 692 291H659Q655 223 593 218 530 218 526 294H247Q243 219 180 218 118 218 113 292H77Z" fill="url(#bodypaint)" stroke="#82b4cd" stroke-width="2"/>
+<path d="M226 161 300 103Q324 89 366 89H399L394 163ZM410 89H451Q490 90 524 121L565 163H407Z" fill="url(#glass)" stroke="#73a5bd" stroke-width="1.6"/>
+<path d="M399 90V286M567 167 551 219M217 172 230 215M252 277H523" fill="none" stroke="#7793a9" stroke-opacity=".55"/>
+<path d="M75 219Q115 187 215 174L581 173Q660 180 709 215" fill="none" stroke="#c3e3ed" stroke-opacity=".8" stroke-width="2"/>
+<path d="M72 225 127 211 137 224 80 239" fill="#a5fffa" stroke="#e1fffc" stroke-width="2"/><path d="M665 206 708 221 713 234 672 225" fill="#ff647f"/>
+<path d="M262 287H505" stroke="#31eee0" stroke-width="2" opacity=".8"/>
+<g class="wheel" transform="translate(180 284)"><circle r="53" fill="url(#rim)" stroke="#8eb2c7"/><circle r="42" fill="#10212e"/><g stroke="#91b0c1" stroke-width="7"><path d="M0 -39V39M-39 0H39M-27 -27 27 27M27 -27 -27 27"/></g><circle r="11" fill="#bfd6df"/></g>
+<g class="wheel" transform="translate(592 284)"><circle r="53" fill="url(#rim)" stroke="#8eb2c7"/><circle r="42" fill="#10212e"/><g stroke="#91b0c1" stroke-width="7"><path d="M0 -39V39M-39 0H39M-27 -27 27 27M27 -27 -27 27"/></g><circle r="11" fill="#bfd6df"/></g>
+<g class="topo topo-distributed" fill="#102e42" stroke="#69c8d8" stroke-width="2">
+ <path class="signal" d="M121 205 245 190 350 211 482 190 637 204" fill="none"/><g><rect x="101" y="188" width="40" height="30" rx="5"/><rect x="225" y="174" width="40" height="30" rx="5"/><rect x="330" y="196" width="40" height="30" rx="5"/><rect x="462" y="174" width="40" height="30" rx="5"/><rect x="617" y="188" width="40" height="30" rx="5"/></g>
+</g>
+<g class="topo topo-zonal" stroke="#33efde" stroke-width="2.5" fill="#103b4a">
+ <path class="signal" d="M132 202H289L350 233 485 202H636" fill="none"/><path class="signal" d="M350 233V145" fill="none"/><rect x="108" y="181" width="56" height="42" rx="8"/><rect x="608" y="181" width="56" height="42" rx="8"/><rect x="306" y="211" width="88" height="44" rx="8"/><rect x="309" y="125" width="82" height="34" rx="7"/><g fill="#d9fffa" stroke="none" font-size="12" font-weight="700" text-anchor="middle"><text x="136" y="207">ZONE</text><text x="636" y="207">ZONE</text><text x="350" y="238">GATEWAY</text><text x="350" y="146">HOST</text></g>
+</g>
+<g class="topo topo-central" fill="#103b4a" stroke="#33efde" stroke-width="2.5">
+ <path class="signal" d="M131 201 365 191 634 201M365 191V75" fill="none"/><rect x="110" y="185" width="42" height="32" rx="5"/><rect x="613" y="185" width="42" height="32" rx="5"/><rect x="306" y="162" width="118" height="59" rx="9"/><rect x="303" y="41" width="124" height="34" rx="6"/><g fill="#d9fffa" stroke="none" text-anchor="middle" font-weight="700" font-size="12"><text x="365" y="187">CENTRAL HPC</text><text x="365" y="205">CPU / GPU / NPU</text><text x="365" y="62">EXTERNAL CLOUD</text></g>
+</g>
+<g class="zarc-overlay"><path d="M350 255V307H491" fill="none" stroke="#32efde" stroke-width="1.5" stroke-dasharray="4 5"/><rect x="491" y="293" width="156" height="30" rx="7" fill="#092832" stroke="#32efde"/><text x="569" y="312" text-anchor="middle" fill="#a3fff7" font-size="12" font-weight="700">OPTIONAL ZARC</text></g>
+</svg>"""
+
 
 def automotive_home(site: Site) -> str:
-    counts = site.counts
-    scopes = Counter(row["Scope"] for row in site.requirements)
-    stages = "".join(
-        f'<li><span class="auto-code">{e(code)}</span><strong>{e(SCOPES[code][0])}</strong>'
-        f'<span>{scopes[code]} requirements</span></li>'
-        for code in SCOPES
-    )
-    body = f"""
-<section class="auto-hero" id="position">
-  <div class="wrap auto-hero-grid">
-    <div>
-      <p class="auto-eyebrow"><span aria-hidden="true"></span> ZARC / 5.0.0 / MIT OPEN SOURCE</p>
-      <h1>One engineering language.<br><em>Across the vehicle.</em></h1>
-      <p class="auto-lead">Vendor-neutral engineering interoperability and verifiable evidence for software-defined vehicles. Keep native tools, exchange scoped evidence and evaluate selected embedded platforms through explicit contracts.</p>
-      <div class="status-row">{status_tags(site)}</div>
-      <div class="actions"><a class="auto-primary" href="architecture.html">Explore the architecture</a><a class="auto-secondary" href="requirements.html">Read the requirements</a></div>
-      <p class="auto-caption">First increment: local, read-only H0 input check. No vehicle control or hosted account is needed.</p>
-    </div>
-    <figure class="auto-figure">
-      {VEHICLE}
-      <figcaption>Illustrative selected deployment, not an implemented vehicle. <a href="architecture.html#views">Controlled architecture views</a></figcaption>
-    </figure>
-  </div>
-</section>
-<section class="wrap auto-metrics" aria-label="Baseline and draft architecture counts">
-  <div><strong>{counts['requirements']}</strong><span>active requirements</span></div>
-  <div><strong>{counts['clauses']}</strong><span>scoped clauses</span></div>
-  <div><strong>{counts['components']}</strong><span>draft components</span></div>
-  <div><strong>{counts['views']}</strong><span>draft views</span></div>
-</section>
-<section class="wrap auto-section" id="why">
-  <div class="auto-section-heading"><p class="kicker">01 / Engineering exchange · H0 + H1</p><h2>Keep the tools. Connect the evidence.</h2><p>Authority stays with the original owner. The recipient checks the package independently and owns its acceptance decision.</p></div>
-  <ol class="auto-flow" aria-label="Conceptual engineering exchange">
-    <li><span class="auto-code">01 / INPUT</span><strong>Supplier tools</strong><small>Authorized native export</small></li>
-    <li><span class="auto-code">02 / H0</span><strong>Read-only adapter</strong><small>Mapping, validation, provenance</small></li>
-    <li><span class="auto-code">03 / H0</span><strong>Scoped package</strong><small>Identity, digests, configuration, limits</small></li>
-    <li><span class="auto-code">04 / H1</span><strong>Recipient verification</strong><small>Independent check and decision</small></li>
-  </ol>
-  <div class="auto-note"><strong>Offline by design for H0.</strong> The local synthetic fixture neither needs an embedded runtime nor satisfies independent H1 acceptance. <a href="start.html">Start with the workflow</a></div>
-</section>
-<section class="auto-architecture" id="architecture-overview">
-  <div class="wrap auto-section">
-    <div class="auto-section-heading"><p class="kicker">02 / System architecture · DRAFT</p><h2>From the engineering desk to the ECU.</h2><p>Two distinct parts of the specification and reference architecture, with a shared contract and evidence model. The embedded path is separately gated.</p></div>
-    <div class="auto-system">
-      <article class="auto-panel">
-        <p class="auto-code">H0 / H1 / D · OFFLINE ENGINEERING</p><h3>Specification &amp; exchange</h3>
-        <div class="auto-layer"><b>Native tool adapters</b><span>Read-only import / explicit semantic loss</span></div>
-        <div class="auto-layer"><b>Schema &amp; profile catalog</b><span>Versioned typed contracts / conformance fixtures</span></div>
-        <div class="auto-layer"><b>Evidence exchange &amp; verification</b><span>Scoped packages / provenance / independent check</span></div>
-      </article>
-      <article class="auto-panel">
-        <p class="auto-code">LAB / P · EMBEDDED REFERENCE</p><h3>Contract-centric runtime</h3>
-        <div class="auto-layer"><b>Portable application &amp; lifecycle services</b><span>Typed intent / manifest admission / resource ownership</span></div>
-        <div class="auto-layer"><b>Contract runtime &amp; transport abstraction</b><span>Versioning / timing / evidence recorder / selected bindings</span></div>
-        <div class="auto-layer"><b>Native Zephyr kernel &amp; drivers</b><span>Scheduling / partitions / clock / board support</span></div>
-        <div class="auto-layer"><b>MCU / SoC / reference platform kit</b><span>Single MCU baseline; other configurations require admission</span></div>
-      </article>
-    </div>
-    <div class="auto-bridge"><span class="auto-code">SHARED VERIFICATION MODEL</span><strong>Versioned contracts · traceability · reproducible evidence · explicit configuration identity</strong><span>No runtime dependency for H0; no automatic transfer of acceptance.</span></div>
-    <div class="auto-profile-heading" id="ecosystem"><h3>Selected deployment profiles</h3><span>Optional · separately admitted and verified</span></div>
-    <div class="auto-profile-grid">
-      <div><b>Network &amp; zones</b><span>CAN/CAN FD, Ethernet, zonal gateways and selected peer bindings</span></div>
-      <div><b>Host &amp; HPC</b><span>Trusted broker, hypervisor isolation and selected host integrations</span></div>
-      <div><b>Simulation &amp; digital twin</b><span>SIL/HIL, virtual providers and separately labelled physical results</span></div>
-      <div><b>Safety &amp; security</b><span>Allocated mechanisms, identity, authorization and evidence boundaries</span></div>
-      <div><b>Update &amp; diagnostics</b><span>Verified admission, health, fault records and bounded recovery</span></div>
-      <div><b>Bounded AI</b><span>Model registry and policy-gated proposals; no direct physical authority</span></div>
-    </div>
-    <p class="auto-note">Product authority, native tool licences and independent acceptance remain outside ZARC. No new operating system or vehicle certification claim. <a href="architecture.html#architecture-explorer">Explore detailed architecture</a> · <a href="architecture-software.html">Software architecture</a> · <a href="architecture-hardware.html">Vehicle and hardware</a></p>
-  </div>
-</section>
-<section class="wrap auto-section" id="journey">
-  <div class="auto-section-heading"><p class="kicker">03 / Scope progression</p><h2>From local input check to independently assessed scope.</h2><p>Every requirement belongs to a declared scope; deployment and portfolio claims need their own evidence.</p></div>
-  <ol class="auto-stages">{stages}</ol>
-  <p class="auto-note">Requirements approval is pending. Architecture remains draft; candidate implementation exists. Verification: {counts['evidence_run']} of {counts['requirements']} RUN. Independent acceptance: NOT RUN. <a href="prototype.html">Prototype plan</a> · <a href="roadmap.html">Read the gates</a> · <a href="transparency.html">Check the project status</a></p>
-</section>
-<section class="wrap auto-section auto-library" id="inspect">
-  <div class="auto-section-heading"><p class="kicker">04 / Engineering library</p><h2>Inspect the source of truth.</h2></div>
-  <div class="auto-profile-grid">
-    <a href="requirements.html"><b>Requirements ↗</b><span>{counts['requirements']} searchable records with acceptance criteria</span></a>
-    <a href="architecture.html"><b>Architecture ↗</b><span>{counts['capabilities']} capabilities · {counts['interfaces']} interfaces · {counts['views']} views</span></a>
-    <a href="decisions.html"><b>Decisions ↗</b><span>{counts['adrs']} draft architecture decision records</span></a>
-    <a href="{REPO}/releases/tag/{TAG}"><b>Historical release ↗</b><span>Previous signed publications and checksums</span></a>
-    <a href="documentation.html"><b>Technical library ↗</b><span>Registers, source documents and verification tools</span></a>
-    <a href="participate.html" id="participate"><b>Contribute ↗</b><span>Review, challenge and propose controlled changes</span></a>
-  </div>
-</section>
-"""
-    return page(
-        site,
-        title="Automotive engineering interoperability",
-        description="ZARC 5.0.0: automotive engineering exchange, typed contracts and the draft embedded reference architecture. Requirements approval pending; acceptance NOT RUN.",
-        path="",
-        body=body,
-        nav="home",
-        alt_path="de/index.html",
-        body_class="automotive-home",
-    )
+    count = site.counts
+    profile_count = sum(len(rows) for _, rows in PROFILES)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<title>ZARC | Open automotive engineering architecture</title>
+<meta name="description" content="Different platforms. Shared contracts. Verifiable evidence. Explore the optional ZARC architecture for automotive engineering.">
+<link rel="canonical" href="{public_url('')}"><link rel="alternate" hreflang="de" href="{public_url('de/index.html')}"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#080f1b"><link rel="stylesheet" href="executive.css"><script defer src="executive.js"></script></head>
+<body class="executive"><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="frame nav"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a>
+<nav aria-label="Primary"><a href="#position">Welcome</a><a href="#architecture-overview">Architecture</a><a href="#ecosystem">Profiles</a><a href="#future">Future mobility</a><a href="#value">Business value</a><a href="#journey">Roadmap</a></nav>
+<a class="button small outline" href="{REPO}">GitHub ↗</a></div></header>
+<main id="main">
+<section class="hero frame" id="position"><div class="hero-copy"><p class="eyebrow"><span class="dot"></span> OPEN ENGINEERING / AUTOMOTIVE</p>
+<h1>Different platforms.<br>Shared contracts.<br><em>Verifiable evidence.</em></h1>
+<p class="lead">An open, vendor-neutral specification and optional reference architecture for automotive software. Keep your tools. Integrate selectively. Exchange evidence with confidence in its provenance.</p>
+<div class="actions"><a class="button" href="#architecture-overview">Explore ZARC ↓</a><a class="button outline" href="#value">Explore business value</a></div>
+<div class="status">{status_tags(site)}</div></div>
+<figure class="hero-art" id="vehicle-scene" data-topology="zonal" data-zarc="on"><div class="art-label"><span>01 / VEHICLE CONCEPT</span><span>ILLUSTRATIVE</span></div>{CAR}
+<div class="scene-controls" role="group" aria-label="Illustrative vehicle topology"><button type="button" data-topology-button="distributed" aria-pressed="false">Distributed</button><button type="button" data-topology-button="zonal" aria-pressed="true">Zonal</button><button type="button" data-topology-button="central" aria-pressed="false">Central + AI</button></div>
+<div class="scene-meta"><button type="button" id="zarc-toggle" aria-pressed="true">ZARC option: on</button><button type="button" id="motion-toggle" aria-pressed="false">Pause animation</button></div><figcaption id="topology-caption">Zone controllers and optional host. ZARC adoption is conceptual; no live telemetry.</figcaption></figure></section>
+<div class="frame metrics"><div><strong>{profile_count}</strong><span>Draft deployment profiles</span></div><div><strong>{count['requirements']}</strong><span>Controlled requirements</span></div><div><strong>{count['components']}</strong><span>Draft architecture components</span></div><div><strong>MIT</strong><span>Open source licence</span></div></div>
+<section class="frame section" id="architecture-overview"><div class="section-head"><p class="eyebrow">01 / THE ARCHITECTURE</p><h2>One specification.<br>Two complementary paths.</h2><p>Adopt the reference stack, selected components, or only the engineering exchange. No mandatory replacement of your existing platform.</p></div>
+<div class="ecosystem"><div class="ecosystem-top"><span>OEMs</span><span>Tier 1 / Tier 2</span><span>Tool &amp; silicon providers</span><span>Independent assessors</span></div><div class="spec"><strong>ZARC open specification</strong><span>Versioned contracts · profiles · governance · evidence</span></div>
+<div class="stack-grid"><article class="panel"><div class="overline">H0 / H1 / D · OFFLINE</div><h3>Engineering exchange</h3><ol class="layers"><li>Existing engineering tools</li><li>Read-only adapters &amp; semantic mapping</li><li>Scoped exchange packages &amp; provenance</li><li>Independent verification &amp; decision</li><li>Specification and conformance tooling</li></ol></article>
+<article class="panel"><div class="overline">LAB / P · EMBEDDED REFERENCE</div><h3>Complete ZARC stack</h3><ol class="layers"><li>Portable application logic</li><li>Lifecycle &amp; optional profile services</li><li>Contract runtime · transport · evidence</li><li>Native Zephyr kernel &amp; drivers</li><li>MCU / SoC · board support</li></ol></article>
+<article class="panel external"><div class="overline">EXTERNAL / PRODUCT OWNED</div><h3>Existing ecosystems</h3><ol class="layers"><li>OEM &amp; proprietary platforms</li><li>AUTOSAR-based stacks</li><li>Linux / Android Automotive</li><li>External cloud, broker &amp; silicon runtime</li><li>Declared adapters and contracts</li></ol></article></div>
+<div class="spec bottom"><strong>Shared evidence model</strong><span>Identity · applicability · traceability · independent recipient decision</span></div></div>
+<div class="adopt"><article><span>01</span><h3>Reference stack</h3><p>Evaluate the profile-appropriate reference configuration.</p></article><article><span>02</span><h3>Selective adoption</h3><p>Compose admitted components alongside your current stack.</p></article><article><span>03</span><h3>Exchange only</h3><p>Keep existing tools and use scoped evidence exchange offline.</p></article></div>
+<p class="fine">Candidate integration paths, not validated compatibility. Runtime authority remains product-owned. <a href="{REPO}/tree/main/docs/architecture/5.0.0">Architecture on GitHub ↗</a></p>
+<div id="why" class="exchange"><h3>Keep the tools. Connect the evidence.</h3><ol><li>Native export</li><li>Read-only mapping</li><li>Scoped package</li><li>Recipient verification</li><li>Independent decision</li></ol><p class="fine">Local H0 checks do not substitute for independent H1 acceptance.</p></div></section>
+<section class="section band" id="ecosystem"><div class="frame"><div class="section-head"><p class="eyebrow">02 / ADOPTION PROFILES</p><h2>Fit the vehicle.<br>Not the other way around.</h2><p>Explore all {profile_count} draft deployment profiles. Expand any card to see the optional ZARC path and the existing-stack path.</p></div>{profile_cards()}<p class="fine">Profiles select applicable components; they are not validated configurations. AI is advisory and Android Automotive has no real-time or safety authority. <a href="{REPO}/blob/main/docs/architecture/5.0.0/30-deployment-profiles.md">Controlled profile catalogue ↗</a></p></div></section>
+<section class="frame section" id="future"><div class="section-head"><p class="eyebrow">03 / FUTURE MOBILITY</p><h2>Designed for coexistence<br>and evolution.</h2><p>Different generations of vehicle architecture can coexist. Each selected configuration needs its own evidence.</p></div>
+<div class="era-grid"><article class="panel"><div class="overline">EXISTING</div><div class="topology distributed"><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Distributed ECUs</h3><p>Existing controllers and networks.</p><span class="optional">Optional adapters &amp; evidence</span></article>
+<article class="panel"><div class="overline">TRANSITION</div><div class="topology zonal"><i></i><i></i><b>HPC</b><i></i><i></i></div><h3>Zonal &amp; domain</h3><p>Local control and central services.</p><span class="optional">Optional runtime &amp; contracts</span></article>
+<article class="panel"><div class="overline">EMERGING</div><div class="topology central"><b>HPC</b><i>CPU</i><i>GPU</i><i>NPU</i><i>DSP</i></div><h3>AI-enabled SDV</h3><p>Heterogeneous compute and advisory AI.</p><span class="optional">Optional policy &amp; interoperability</span></article></div>
+<div class="feature-grid"><article><span class="symbol">◎</span><h3>Virtual engineering</h3><p>Digital twins and SIL/HIL exchange; simulated results remain distinct.</p></article><article><span class="symbol">↻</span><h3>Connected lifecycle</h3><p>External cloud, fleet, update and diagnostic integration.</p></article><article><span class="symbol">◇</span><h3>Assurance</h3><p>Safety and security mechanisms with product-owned decisions.</p></article><article><span class="symbol">⊞</span><h3>Beyond passenger cars</h3><p>Off-highway, manufacturing and industrial profiles.</p></article></div><p class="fine"><a href="{REPO}/blob/main/docs/architecture/5.0.0/29-external-alignment.md">Industry alignment and open gaps ↗</a></p></section>
+<section class="section band" id="value"><div class="frame"><div class="section-head"><p class="eyebrow">04 / BUSINESS VALUE</p><h2>Less repeated effort.<br>More reusable evidence.</h2><p>Cost reduction is a hypothesis to test, not a measured ZARC result.</p></div>
+<div class="cost-grid"><div class="panel calculator"><h3>Explore your own scenario</h3><p class="fine">Illustrative inputs over the same lifecycle horizon. No forecast.</p><label for="baseline-cost">Existing workflow cost (€)</label><input id="baseline-cost" type="number" min="0" max="1000000000000" step="10000" value="1000000"><label for="reduction">Assumed gross reduction (%) <output id="reduction-label" for="reduction">20%</output></label><input id="reduction" type="range" min="0" max="60" step="1" value="20"><label for="adoption-cost">Additional adoption and migration cost (€)</label><input id="adoption-cost" type="number" min="0" max="1000000000000" step="10000" value="100000"></div>
+<div class="panel result" aria-live="polite"><div class="overline">HYPOTHETICAL NET DIFFERENCE</div><strong class="cost-number" id="net-cost">€100,000</strong><span id="net-percent">10.0% of baseline</span><div class="bar-label">Existing workflow <b id="baseline-label">€1,000,000</b></div><progress id="baseline-bar" aria-label="Existing cost" max="1000000" value="1000000">100%</progress><div class="bar-label">Assisted workflow <b id="assisted-label">€900,000</b></div><progress id="assisted-bar" aria-label="Hypothetical assisted cost" max="1000000" value="900000">90%</progress><p class="fine">Assisted cost = baseline × (1 − assumed reduction) + adoption cost. Negative difference means extra cost.</p><noscript><p>Enable JavaScript to change this example.</p></noscript></div></div>
+<div class="drivers"><span>Integration</span><span>Porting</span><span>Verification</span><span>Maintenance</span><span>Migration &amp; exit</span></div><p class="fine">Real benefits require matched trials, equivalent assurance obligations and separate costs for each participant. <a href="{REPO}/blob/main/docs/architecture/5.0.0/26-commercial.md">Measurement plan ↗</a></p></div></section>
+<section class="frame section" id="journey"><div class="section-head"><p class="eyebrow">05 / ROADMAP &amp; EVIDENCE</p><h2>Evidence before claims.</h2><p>Scope-specific gates from engineering exchange to reference deployments and industry pilots. No calendar promises.</p></div>
+<ol class="timeline"><li><span>01</span><strong>Requirements</strong><small>{e(site.approval['decision']['status'])}</small></li><li><span>02</span><strong>Architecture</strong><small>Draft</small></li><li><span>03</span><strong>Local H0</strong><small>Candidate prototype</small></li><li><span>04</span><strong>Independent H1</strong><small>Acceptance NOT RUN</small></li><li><span>05</span><strong>LAB / profiles</strong><small>Configuration-specific evidence required</small></li><li><span>06</span><strong>Pilots / recognition</strong><small>Not demonstrated</small></li></ol>
+<div class="evidence panel"><div><div class="overline">CONTROLLED REQUIREMENT VERIFICATION</div><strong>{count['evidence_run']} / {count['requirements']}</strong><progress aria-label="Requirements with run evidence" value="{count['evidence_run']}" max="{count['requirements']}"></progress></div><div><div class="overline">PRODUCT ACCEPTANCE</div><strong>NOT RUN</strong><p>No product qualification or certification claim.</p></div></div><p class="fine">Current register and architecture at the build commit. <a href="{REPO}/tree/main/docs/requirements/5.0.0">Inspect requirements and evidence ↗</a></p></section>
+<section class="frame contact" id="inspect"><div id="participate"><p class="eyebrow">OPEN COLLABORATION</p><h2>Build the next chapter with evidence.</h2><p>For OEMs, suppliers, researchers and engineering teams.</p></div><a class="button" href="{REPO}">Explore GitHub ↗</a></section></main>
+<footer class="frame footer"><a class="brand" href="#position"><span class="mark">Z</span>ZARC</a><span>Open architecture · MIT · Draft · Acceptance NOT RUN</span><a href="{REPO}/issues">Discuss ↗</a><a href="{REPO}/blob/main/LICENSE">Licence ↗</a><a href="{REPO}/releases">Releases ↗</a><a href="de/index.html" lang="de">Deutsch</a></footer>
+</body></html>"""

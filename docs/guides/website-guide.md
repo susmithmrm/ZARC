@@ -79,9 +79,9 @@ Every public page must remain consistent with `transparency.html`. In particular
 - Commercial figures are hypotheses with tests and falsifiers.
 - No organisation is listed as a sponsor or partner without recorded publication authorisation.
 
-## Automotive overview
+## Executive automotive experience
 
-The public English landing page is rendered by `tools/website/overview.py`. Its vehicle drawing is a conceptual selected topology, not a deployment claim or live telemetry. The overview keeps offline H0/H1 separate from LAB/P runtime and uses the active register for scope and requirement counts. The complete engineering portal, German summary and controlled architecture views remain available. Styles for the overview are scoped to `automotive-home` in `website/style.css`.
+The English landing page is rebuilt in `tools/website/overview.py` with independent local `website/executive.css` and `website/executive.js` assets. The six public navigation sections summarize the proposition, complete stack, all 21 draft deployment profiles, future mobility, hypothetical economics and evidence gates. Profile identifiers are checked against ARC-030 on each build. Existing engineering deep links and the German summary remain generated for compatibility; the executive navigation links directly to the repository for detailed engineering. The original vector vehicle and its selectable topology and optional ZARC overlay are conceptual, not live telemetry. Motion can be paused and respects reduced-motion preferences. The scenario calculator uses user-supplied assumptions, not pilot results. Offline H0/H1 and embedded LAB/P remain separate. No approved requirements or architecture artefacts are modified.
 
 ## Architecture atlas
 

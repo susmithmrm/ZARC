@@ -65,6 +65,8 @@ DOWNLOADS = [
     (ARCH / "baseline.json", "downloads/architecture/baseline.json"),
     (ROOT / "website/style.css", "style.css"),
     (ROOT / "website/app.js", "app.js"),
+    (ROOT / "website/executive.css", "executive.css"),
+    (ROOT / "website/executive.js", "executive.js"),
 ]
 
 
