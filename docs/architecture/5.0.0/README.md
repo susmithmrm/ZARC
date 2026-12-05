@@ -4,7 +4,7 @@ Status: **DRAFT `5.0.0-draft.1`** - architecture under review; not approved.
 Requirements revision: **`requirements-v5.0.0-terminology-draft.1`, PENDING, acceptance NOT RUN** (see [baseline.json](baseline.json)).
 Architecture recorded against commit `7b8192f8cf4b7cf7b023b6556aa6d3b1ad155d1c`; merged in draft state as `d0545e1` (PR #309). Merge is not approval.
 
-This package is the architecture for the frozen ZARC 5.0.0 requirements. It does not modify the requirements, does not implement the product, and does not claim any acceptance evidence. Statements in this package are architecture decisions, analyses, or assumptions; they are labelled where the distinction matters.
+This package is the architecture for the active ZARC 5.0.0 requirements. It does not modify the requirements, does not implement the product, and does not claim any acceptance evidence. Statements in this package are architecture decisions, analyses, or assumptions; they are labelled where the distinction matters.
 
 ## Deliverable register
 
@@ -49,7 +49,7 @@ python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 ```
 
-`gen_architecture_traceability.py` regenerates [traceability/requirements-traceability.csv](traceability/requirements-traceability.csv) from the active requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and frozen-SRS hashes. Neither script changes requirement content.
+`gen_architecture_traceability.py` regenerates [traceability/requirements-traceability.csv](traceability/requirements-traceability.csv) from the active requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and requirement-artifact hashes. Neither script changes requirement content.
 
 ## Scope boundary
 

@@ -23,7 +23,7 @@ Deliverable: ARC-002. Status: draft for review.
 - Requirement identifiers are copied verbatim from `requirements.csv`; clause identifiers from `clauses.csv`. No local aliases are invented for requirements.
 - Architecture element identifiers: `CAP-###` capability, `CMP-###` component, `INT-###` interface, `ADR-####` decision, `VIEW-###` view, `NFR-###` non-functional allocation, `RISK-###`, `CR-###`.
 - Traceability vocabulary for the `Disposition` column: `COMPONENT` (allocated to an architecture component), `PROCESS` (allocated to an engineering or governance process), `DOCUMENT` (allocated to a controlled specification/record), `OUTCOME` (portfolio outcome owned by the programme, not by the product).
-- Evidence vocabulary: `PLANNED` means a verification approach and gate are identified; `NOT RUN` is never converted to `PASS` anywhere in this package. The frozen `trace.csv` remains the record of verification state.
+- Evidence vocabulary: `PLANNED` means a verification approach and gate are identified; `NOT RUN` is never converted to `PASS` anywhere in this package. The `trace.csv` remains the record of verification state.
 - Every cross-reference uses a repository-relative link or an identifier that the validator resolves. Unresolvable references fail CI.
 - Diagrams: Mermaid source in `views/`, one `.mmd` per view, rendered `.svg` retained. A view is normative unless its caption says "illustrative, non-normative".
 - The word "verified" is reserved for evidence produced and checked in this repository; external documentation claims are labelled `CLAIM`, assumptions `ASSUMPTION`.

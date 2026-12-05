@@ -1,6 +1,6 @@
 # Engineering Platform Alpha — controlled implementation worklists
 
-Architecture 5.0.0-draft.1 remains a draft. The 5.0.0 SRS is frozen.
+Architecture 5.0.0-draft.1 remains a draft. The active 5.0.0 requirements revision is pending approval.
 Run the independent review generator first, then:
 
 ```sh

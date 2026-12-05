@@ -1,7 +1,7 @@
 # H0 detailed design register
 
 Status: **draft for review, not approved**.
-Baseline: ZARC requirements 5.0.0 (frozen); architecture 5.0.0-draft.1 (independent review outstanding).
+Baseline: ZARC requirements 5.0.0 (pending approval); architecture 5.0.0-draft.1 (independent review outstanding).
 Scope: Phase A, H0 local engineering interoperability prototype only.
 
 This directory contains the detailed-design work products DD-001 to DD-010 requested
@@ -66,7 +66,7 @@ unchanged and no network attempt occurred.
 
 ## Scoped clauses and later obligations
 
-DD-006 covers the 15 H0 parent requirements. The frozen clauses register contains no H0-scoped clause rows, but eight clauses attach to these parents with later scopes. Their acceptance remains NOT RUN and is not waived by H0 feasibility:
+DD-006 covers the 15 H0 parent requirements. The clauses register contains no H0-scoped clause rows, but eight clauses attach to these parents with later scopes. Their acceptance remains NOT RUN and is not waived by H0 feasibility:
 
 | Clause | Frozen scope | Disposition |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ DD-006 covers the 15 H0 parent requirements. The frozen clauses register contain
 | ZARC-PRF-003.1 | H1 | Deferred: separation of declaration and executed/independent evidence |
 | ZARC-INT-002.1 | H1 | Deferred: independent importer semantics and explicit unknown handling |
 
-These are scope-based dispositions, not a new gate assignment. The frozen clause text and acceptance criteria remain authoritative; see #317 and #319.
+These are scope-based dispositions, not a new gate assignment. The clause text and acceptance criteria remain authoritative; see #317 and #319.
 
 ## Document control
 

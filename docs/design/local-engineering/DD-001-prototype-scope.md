@@ -1,6 +1,6 @@
 # DD-001 — Prototype scope and architecture
 
-Status: Draft. Baseline: requirements 5.0.0 (frozen); architecture 5.0.0-draft.1.
+Status: Draft. Baseline: requirements 5.0.0 (pending approval); architecture 5.0.0-draft.1.
 Document owner: prototype engineering. Approval: none.
 
 ## 1. Purpose
@@ -102,7 +102,7 @@ telemetry or background process.
 - Zephyr, embedded runtime, typed binary codecs, timing measurement.
 - Performance claims, HIL/SIL, physical evidence, independent assessment.
 - A stable product API, UI, hosted service or long-term data migration.
-- Changes to frozen requirements or the architecture package.
+- Changes to requirements or the architecture package.
 
 ## 7. Known limitations
 
