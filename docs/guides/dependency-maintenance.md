@@ -1,0 +1,9 @@
+# Dependency and supplier maintenance
+
+Status: candidate process. The [dependency and licensing register](../architecture/5.0.0/25-dependencies-licensing.md) is the architecture inventory, not the resolved bill of materials of a product release.
+
+The Tooling owner inventories actual direct and transitive components for each selected configuration and toolchain, exact version/commit, source, digest, purpose, distribution model, license/notice obligations, supplier/support status and replacement route. The Security owner checks upstream advisories and vulnerability applicability; Legal and Programme owners confirm use and redistribution rights. Review monthly, before a tool or dependency change, before a release, and when security or end-of-support notices arrive. Record date, source, affected configuration, impact, owner, decision and follow-up.
+
+An update must have issue/change request, version/digest and provenance, license review, affected interfaces/configurations, regression and compatibility tests, migration/rollback and exact-revision evidence. Do not import an unapproved provider or advertise unsupported native ports. If upstream terms or support prevent use, record alternative or explicit refusal.
+
+Open obligations: DEP-003 SDK component mix, DEP-008 CARLA/Unreal, DEP-022 vendor NPU runtimes, DEP-026 OpenSSL distribution, DEP-027 AAOS/Google services and optional SOAFEE/OCI components. No legal acceptance or production dependency selection is assumed. Issue #372 tracks the authorized disposition. For a release, generate NOTICE/attribution and SBOM from the exact resolved component inventory with license review; do not fabricate notices for unused or unidentified components.

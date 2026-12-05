@@ -57,7 +57,8 @@ def normalized(text):
 # These are format conventions, not exemptions from content scanning.
 ROOT_FILE_NAMES = {".gitattributes", ".gitignore", "AUTHORS.md", "CONTRIBUTING.md",
                    "LICENSE", "REUSE.toml", "README.md", "SECURITY.md"}
-TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt"}
+TOOLCHAIN_NAMES = {"simulation/renode/nucleo_h743zi.repl", "LICENSES/MIT.txt",
+                   ".github/PULL_REQUEST_TEMPLATE.md", ".github/ISSUE_TEMPLATE.md"}
 
 
 def valid_directory(root, rel):

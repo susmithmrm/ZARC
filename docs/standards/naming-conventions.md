@@ -40,3 +40,5 @@ Use domain-specific stable identifiers. For new catalogs, use a namespace that i
 Prefer clear website navigation such as Getting Started, Architecture, Documentation, Vehicle Simulation, Virtual ECUs, Vehicle Signals, Test Results, Developer Guide, API Reference and Roadmap. Labels must reflect available features and must not invent pages or implemented APIs.
 
 Review every changed name together with the definition, usage, tests, documentation and any generated output. Do not rename external standard tokens or use a global text replacement where a name has multiple meanings.
+
+GitHub's recognized `.github/PULL_REQUEST_TEMPLATE.md` and `.github/ISSUE_TEMPLATE.md` filenames follow the platform convention; their contents remain subject to every terminology and review rule.

@@ -21,3 +21,7 @@ automatically marks the architecture approved.
 The [candidate correlation plan](physical-correlation.md) is a review input,
 not authorization for LAB procurement or execution. Issue #319 remains open
 for the independently authorized recipient H1 exercise.
+
+## Stakeholder linkage and qualification planning
+
+Run `python tools/generate_validation_plan.py --out build/validation-plan`. The generated need-validation.csv reports structural linkage for every stakeholder need; qualification-plan.csv retains the separate acceptance criteria and scope of every requirement and clause. These are worklists, not stakeholder confirmation or test results. See the [candidate qualification and validation plan](../qualification-plan.md).

@@ -1,0 +1,91 @@
+"""Generate revision-bound stakeholder linkage and qualification planning records."""
+# SPDX-License-Identifier: MIT
+import argparse
+import csv
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+REQ = Path("docs/requirements/5.0.0")
+TRACE = Path("docs/architecture/5.0.0/traceability")
+
+
+def read(root, rel, key):
+    with (root / rel).open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    data = {row[key]: row for row in rows}
+    if len(data) != len(rows):
+        raise ValueError(f"{rel}: duplicate {key}")
+    return data
+
+
+def build(root):
+    needs = read(root, REQ / "needs.csv", "ID")
+    requirements = read(root, REQ / "requirements.csv", "ID")
+    clauses = read(root, REQ / "clauses.csv", "Clause_ID")
+    allocations = read(root, TRACE / "requirements-traceability.csv", "Requirement_ID")
+    clause_allocations = read(root, TRACE / "clause-traceability.csv", "Clause_ID")
+    if set(requirements) != set(allocations) or set(clauses) != set(clause_allocations):
+        raise ValueError("incomplete verification allocation")
+    need_links = {nid: [] for nid in needs}
+    verification = []
+    for rid, row in requirements.items():
+        ids = row["Stakeholder_needs"].split(";")
+        if not ids or len(ids) != len(set(ids)) or not set(ids) <= set(needs):
+            raise ValueError(f"{rid}: missing, duplicate or unknown need")
+        for nid in ids:
+            need_links[nid].append(rid)
+        alloc = allocations[rid]
+        if alloc["Scope"] != row["Scope"] or alloc["Gate"] != row["Gate"]:
+            raise ValueError(f"{rid}: inconsistent scope")
+        verification.append({"id": rid, "parent_id": "", "scope": row["Scope"],
+                             "gate": row["Gate"], "profile": row["Profile"],
+                             "component": alloc["Component_ID"], "interfaces": alloc["Interface_IDs"],
+                             "method": row["Verification_method"], "acceptance_criterion": row["Acceptance"],
+                             "execution": "NOT RUN", "approval": "NOT RECORDED"})
+    for cid, row in clauses.items():
+        parent = row["Parent_ID"]
+        alloc = clause_allocations[cid]
+        if parent not in requirements or alloc["Scope"] != row["Scope"] or alloc["Parent_ID"] != parent:
+            raise ValueError(f"{cid}: invalid clause allocation")
+        verification.append({"id": cid, "parent_id": parent, "scope": row["Scope"],
+                             "gate": "", "profile": requirements[parent]["Profile"],
+                             "component": alloc["Component_ID"], "interfaces": alloc["Interface_IDs"],
+                             "method": alloc["Verification_Strategy"], "acceptance_criterion": row["Acceptance"],
+                             "execution": "NOT RUN", "approval": "NOT RECORDED"})
+    validation = [{"need_id": nid, "need": row["Need"],
+                   "linked_requirement_ids": ";".join(need_links[nid]),
+                   "linked_count": len(need_links[nid]),
+                   "linkage": "LINKED" if need_links[nid] else "UNADDRESSED",
+                   "semantic_coverage": "NOT ASSESSED", "stakeholder_confirmation": "NOT RECORDED",
+                   "validation": "NOT RUN"} for nid, row in needs.items()]
+    return validation, verification
+
+
+def write_csv(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    validation, verification = build(ROOT)
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_csv(args.out / "need-validation.csv", validation)
+    write_csv(args.out / "qualification-plan.csv", verification)
+    summary = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+               "needs": len(validation), "linked_needs": sum(r["linked_count"] > 0 for r in validation),
+               "qualification_records": len(verification), "independently_accepted": 0,
+               "limitations": "Structural links and planned criteria only; no stakeholder confirmation or qualification execution."}
+    (args.out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
