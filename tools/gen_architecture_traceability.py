@@ -19,7 +19,7 @@ BASE = ROOT / "docs" / "architecture" / "5.0.0"
 REQ = ROOT / "docs" / "requirements" / "5.0.0" / "requirements.csv"
 CLAUSES = ROOT / "docs" / "requirements" / "5.0.0" / "clauses.csv"
 RULES = BASE / "traceability" / "allocation-rules.csv"
-OUT = BASE / "traceability" / "traceability.csv"
+OUT = BASE / "traceability" / "requirements-traceability.csv"
 CL_OUT = BASE / "traceability" / "clause-traceability.csv"
 REPORT = BASE / "traceability" / "traceability-report.md"
 

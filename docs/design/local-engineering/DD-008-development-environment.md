@@ -1,0 +1,120 @@
+# DD-008 — Development environment and build specification
+
+Status: Draft.
+
+## 1. Host and runtime
+
+| Item | Requirement |
+| --- | --- |
+| Python | 3.10 or newer (CI uses 3.12); CPython |
+| Runtime dependencies | none beyond the standard library |
+| Development dependencies | none; `unittest` is the test framework |
+| Operating systems | Candidate Windows, Linux or macOS; Ubuntu CI feasibility evidence on PR #316; supported-host qualification remains open |
+| Network | not required; external network isolation required for qualification |
+
+No package manager, virtual environment or lock file is required. `pip install` is not
+part of the workflow.
+
+## 2. Repository layout used by H0
+
+| Path | Content |
+| --- | --- |
+| `src/engineering/local_exchange/` | prototype engines and CLI |
+| `interfaces/schemas/local-engineering/` | versioned JSON schemas and `registry.json` |
+| `tests/fixtures/local-engineering/` | synthetic workspace, cases, independent oracle |
+| `tests/local_exchange/` | unit and integration tests |
+| `docs/design/local-engineering/` | DD-001..DD-010 |
+| `docs/verification/local-engineering/` | verification procedure and status |
+| `build/h0/` | generated evidence (git-ignored) |
+
+Directories are created only when they hold work. No empty placeholder directories are
+committed. The prototype does not import or modify `site/`, `docs/` or `tools/`.
+
+## 3. Commands
+
+```sh
+# full test suite
+python -m unittest discover -s tests/local_exchange -t . -v
+
+# single module
+python -m unittest tests.local_exchange.test_package -v
+
+# end-to-end demonstration (writes build/h0)
+python -m engineering.local_exchange demo
+
+# individual stages
+python -m engineering.local_exchange validate
+python -m engineering.local_exchange inspect
+python -m engineering.local_exchange trace --strict
+python -m engineering.local_exchange impact --case tests/fixtures/local-engineering/cases/H0-03.json
+python -m engineering.local_exchange view --role internal-review --role supplier-export
+python -m engineering.local_exchange mutate
+python -m engineering.local_exchange package --out build/h0/package
+python -m engineering.local_exchange verify-package --package build/h0/package
+```
+
+`python -m engineering.local_exchange --version` prints `0.1.0`.
+
+## 4. Continuous integration
+
+The proposed workflow `.github/workflows/verify-local-engineering.yml` (implemented on PR #316, not this design-only tree) runs on pull requests that touch
+`src/engineering/**`, `interfaces/schemas/**`, `tests/fixtures/**`, `tests/**`, `docs/design/**`,
+`verification/**` or the workflow itself, and on manual dispatch.
+
+Steps:
+
+1. check out the repository;
+2. set up Python 3.12;
+3. run the H0 test suite;
+4. run the demo with a fixed `--created` timestamp;
+5. run `verify-package` on the generated package;
+6. run `validate` on the fixture workspace;
+7. upload `build/h0/report.md`, `build/h0/execution-record.json` and the package
+   manifest as workflow artifacts.
+
+The workflow uses `permissions: contents: read`, a pinned action commit, and no
+credentials persist on checkout.
+
+## 5. Quality gates
+
+| Gate | Rule |
+| --- | --- |
+| Tests | all tests pass |
+| Demo | `Overall: PASS` |
+| Package | `verify-package` returns `PASS` |
+| Validation | `validate` returns `PASS` |
+| Trace | `trace` returns `PASS`; `--strict` is expected to fail while closure is `BLOCKED` and must not be used as a release gate |
+| Scope | no change outside H0 paths, except the workflow and REUSE annotation |
+| Licensing | every new path covered by `REUSE.toml` |
+
+## 6. Licensing and provenance
+
+Repository code and documentation are MIT. H0 adds no third-party code. `REUSE.toml`
+is extended with aggregate annotations for `docs/design/**`, `src/engineering/**`, `interfaces/schemas/**`,
+`tests/fixtures/**`, `tests/**` and `verification/**` so every file has an SPDX expression.
+
+The exchange package records `dependencies: "Python standard library only; no hosted
+account or network service."` in its exit record.
+
+## 7. Determinism and reproducibility
+
+- Canonical JSON with sorted keys; no locale-dependent formatting.
+- Package README contains no absolute paths.
+- `--created` pins the timestamp for reproducible package identity in CI.
+- Tests create temporary directories and remove them in teardown.
+- The demo never modifies `tests/fixtures/local-engineering/`; negative stimuli run on copies.
+
+## 8. Failure handling in CI
+
+- A failing test fails the job.
+- A demo failure uploads the partial report before failing so the cause is visible.
+- A package verification failure fails the job even if the demo printed PASS, because
+  verification runs again as a separate step.
+
+## 9. What this environment does not provide
+
+- A target toolchain, Zephyr SDK, hardware debugger or timing instrumentation.
+- A signed release process or artifact attestation.
+- A recipient environment for H1.
+
+Those belong to the LAB increment and require architecture approval (DD-009).

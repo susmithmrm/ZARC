@@ -3,13 +3,15 @@ name: Prepare independent architecture review inputs
 on:
   pull_request:
     paths:
-      - 'verification/review/**'
+      - 'docs/verification/review/**'
       - 'tools/generate_independent_review_pack.py'
       - 'docs/architecture/5.0.0/**'
       - '.github/workflows/prepare-independent-review.yml'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   prepare:
     runs-on: ubuntu-24.04

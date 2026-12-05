@@ -10,6 +10,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   clause-review:
     runs-on: ubuntu-24.04

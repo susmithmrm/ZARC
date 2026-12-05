@@ -49,7 +49,7 @@ python tools/gen_architecture_traceability.py --check
 python tools/verify_architecture.py
 ```
 
-`gen_architecture_traceability.py` regenerates [traceability/traceability.csv](traceability/traceability.csv) from the frozen requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and frozen-SRS hashes. Neither script changes requirement content.
+`gen_architecture_traceability.py` regenerates [traceability/requirements-traceability.csv](traceability/requirements-traceability.csv) from the frozen requirement register and the allocation rules in [traceability/allocation-rules.csv](traceability/allocation-rules.csv). `verify_architecture.py` checks structure, schema, identifier uniqueness, allocation completeness, bidirectional trace, interface consistency, document links, ADR references, version consistency and frozen-SRS hashes. Neither script changes requirement content.
 
 ## Scope boundary
 

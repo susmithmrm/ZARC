@@ -3,11 +3,13 @@ name: Verify isolated Renode SIL Kit clock bridge
 on:
   pull_request:
     paths:
-      - 'verification/providers/lockstep/**'
+      - 'simulation/providers/lockstep/**'
       - '.github/workflows/verify-synchronized-simulation.yml'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   clock:
     runs-on: ubuntu-24.04
@@ -31,7 +33,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -45,8 +47,8 @@ jobs:
           set -euxo pipefail
           mkdir -p build/lockstep-evidence build/lockstep-results
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/lockstep-evidence"
-          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/verification/renode/firmware" -d "$GITHUB_WORKSPACE/build/lockstep-firmware"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/lockstep-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/simulation/renode/firmware" -d "$GITHUB_WORKSPACE/build/lockstep-firmware"
           cd "$GITHUB_WORKSPACE"
           sha256sum build/lockstep-firmware/zephyr/zephyr.elf > build/lockstep-evidence/elf.sha256
           git clone --depth 1 --branch v1.17.1 https://github.com/renode/renode.git "$RUNNER_TEMP/renode-src"
@@ -58,7 +60,7 @@ jobs:
           registry="$(find "$RUNNER_TEMP/lockstep-silkit/package" -type f -name sil-kit-registry -print -quit)"
           test -n "$registry"
           pkg="$(dirname "$(dirname "$registry")")"
-          cmake -S verification/providers/lockstep -B build/lockstep -DCMAKE_PREFIX_PATH="$pkg" -DRENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" -DCMAKE_BUILD_TYPE=Debug
+          cmake -S simulation/providers/lockstep -B build/lockstep -DCMAKE_PREFIX_PATH="$pkg" -DRENODE_CLIENT="$RUNNER_TEMP/renode-src/tools/external_control_client" -DCMAKE_BUILD_TYPE=Debug
           cmake --build build/lockstep --parallel 2
           echo "REGISTRY=$registry" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$pkg/lib" >> "$GITHUB_ENV"
@@ -67,7 +69,7 @@ jobs:
           set -euo pipefail
           sudo unshare --net bash -euo pipefail -c '
             ip link set lo up
-            runuser -u "$1" -- env "PATH=$2" "REGISTRY=$3" "LD_LIBRARY_PATH=$4" bash verification/providers/lockstep/run-isolated.sh
+            runuser -u "$1" -- env "PATH=$2" "REGISTRY=$3" "LD_LIBRARY_PATH=$4" bash simulation/providers/lockstep/run-isolated.sh
           ' _ "$(id -un)" "$PATH" "$REGISTRY" "$LD_LIBRARY_PATH"
       - uses: actions/upload-artifact@v4
         if: always()

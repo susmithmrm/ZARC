@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 A=ROOT/"docs/architecture/5.0.0"
 def rows(path):
     with path.open(encoding="utf-8",newline="") as f:return list(csv.DictReader(f))
-review=rows(A/"freeze-closure/clause-review.csv")
+review=rows(A/"review/clause-review.csv")
 frozen=rows(ROOT/"docs/requirements/5.0.0/clauses.csv")
 trace={r["Clause_ID"]:r for r in rows(A/"traceability/clause-traceability.csv")}
 components={r["Component_ID"] for r in rows(A/"components.csv")}

@@ -3,7 +3,7 @@ name: Verify parallel Renode peripherals
 on:
   pull_request:
     paths:
-      - 'verification/renode/**'
+      - 'simulation/renode/**'
       - '.github/workflows/verify-renode-peripherals.yml'
   workflow_dispatch:
 concurrency:
@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   peripheral:
     runs-on: ubuntu-24.04
@@ -39,7 +41,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -56,18 +58,18 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build/matrix-evidence"
           cd "$RUNNER_TEMP/zephyr-workspace"
           export ZEPHYR_BASE="$PWD/zephyr"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/matrix-evidence/west-manifest.yml")"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/matrix-evidence/west-manifest.yml")"
           if [[ "$SCENARIO" == ethernet ]]; then
-            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-server
-            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" ethernet-client
+            bash "$GITHUB_WORKSPACE/simulation/renode/peripherals/build.sh" ethernet-server
+            bash "$GITHUB_WORKSPACE/simulation/renode/peripherals/build.sh" ethernet-client
           else
-            bash "$GITHUB_WORKSPACE/verification/renode/peripherals/build.sh" "$SCENARIO"
+            bash "$GITHUB_WORKSPACE/simulation/renode/peripherals/build.sh" "$SCENARIO"
           fi
           cd "$GITHUB_WORKSPACE"
           git rev-parse HEAD > build/matrix-evidence/source-commit.txt
           renode --version > build/matrix-evidence/renode-version.txt
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc" --version > build/matrix-evidence/compiler-version.txt
-          sha256sum verification/renode/nucleo_h743zi.repl "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/matrix-evidence/model.sha256
+          sha256sum simulation/renode/nucleo_h743zi.repl "$RUNNER_TEMP/renode/platforms/cpus/stm32h743.repl" "$RUNNER_TEMP/renode/platforms/cpus/stm32h7.repl" > build/matrix-evidence/model.sha256
           printf 'SIL\nAcceptance: NOT RUN\nConformance: C0 unchanged\n' > build/matrix-evidence/scope.txt
       - name: Execute isolated scenario
         env:
@@ -75,20 +77,20 @@ jobs:
         run: |
           set -o pipefail
           if [[ "$SCENARIO" == silkit ]]; then
-            bash verification/renode/peripherals/silkit.sh
+            bash simulation/renode/peripherals/silkit.sh
           else
-            renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "verification/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
+            renode-test --results-dir "$GITHUB_WORKSPACE/build/matrix-results" "simulation/renode/peripherals/$SCENARIO.robot" 2>&1 | tee build/matrix-evidence/console.log
           fi
       - name: Validate and render GPIO observations
         if: matrix.scenario == 'gpio'
         run: |
-          python -m unittest discover -s verification/renode -p test_replay.py
-          python verification/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
+          python -m unittest discover -s simulation/renode -p test_replay.py
+          python simulation/renode/replay.py build/matrix-evidence/gpio-observed.tsv build/matrix-evidence
       - name: Validate raw UART and render integrated replay
         if: matrix.scenario == 'integrated'
         run: |
-          python -m unittest discover -s verification/renode -p test_twin.py
-          python verification/renode/twin.py build/matrix-evidence/integrated-a.uart build/matrix-evidence/integrated-b.uart build/matrix-evidence
+          python -m unittest discover -s simulation/renode -p test_twin.py
+          python simulation/renode/twin.py build/matrix-evidence/integrated-a.uart build/matrix-evidence/integrated-b.uart build/matrix-evidence
       - name: Report ELF section sizes
         run: |
           set -euo pipefail

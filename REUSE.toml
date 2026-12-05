@@ -10,16 +10,15 @@ path = [
   "CONTRIBUTING.md",
   "README.md",
   "REUSE.toml",
+  "pyproject.toml",
   "SECURITY.md",
   "docs/**",
-  "design/**",
-  "engineering/**",
-  "fixtures/**",
-  "schemas/**",
-  "site/**",
+  "src/**",
+  "interfaces/schemas/**",
+  "website/**",
   "tests/**",
   "tools/**",
-  "verification/**",
+  "simulation/**",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Susmith Manalil Radhakrishnan and ZARC contributors"

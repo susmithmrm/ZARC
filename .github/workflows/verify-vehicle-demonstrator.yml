@@ -3,17 +3,19 @@ name: Verify integrated virtual vehicle demonstrator
 on:
   pull_request:
     paths:
-      - 'verification/vehicle/**'
-      - 'engineering/virtual/**'
-      - 'tests/virtual/**'
+      - 'simulation/vehicle/**'
+      - 'src/engineering/simulation/**'
+      - 'tests/simulation/**'
       - '.github/workflows/verify-vehicle-demonstrator.yml'
-      - 'verification/renode/nucleo_h743zi.repl'
+      - 'simulation/renode/nucleo_h743zi.repl'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: vehicle-demonstrator-${{ github.ref }}
   cancel-in-progress: true
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
     runs-on: ubuntu-24.04
@@ -22,8 +24,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests/virtual -t . -v
-      - run: bash -n verification/vehicle/build.sh
+      - run: python3 -m unittest discover -s tests/simulation -t . -v
+      - run: bash -n simulation/vehicle/build.sh
   native:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -52,7 +54,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -67,14 +69,14 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/build/vehicle-evidence"
           cd "$RUNNER_TEMP/zephyr-workspace"
           export ZEPHYR_BASE="$PWD/zephyr"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/vehicle-evidence"
-          bash "$GITHUB_WORKSPACE/verification/vehicle/build.sh" "$VARIANT"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/vehicle-evidence"
+          bash "$GITHUB_WORKSPACE/simulation/vehicle/build.sh" "$VARIANT"
       - name: Execute twice with real native UART capture and local live telemetry
         run: |
           set -euo pipefail
           case "$VARIANT" in baseline) duty=50;; revised) duty=25;; *) exit 2;; esac
           mkdir -p build/vehicle-evidence build/vehicle-results
-          python -m engineering.virtual.telemetry build/vehicle-evidence/a/body.uart --live > build/vehicle-evidence/telemetry.log 2>&1 &
+          python -m engineering.simulation.telemetry build/vehicle-evidence/a/body.uart --live > build/vehicle-evidence/telemetry.log 2>&1 &
           server_pid=$!
           stream_pid=""
           multi_pid=""
@@ -89,18 +91,18 @@ jobs:
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8766/ -o build/vehicle-evidence/twin.html
           curl --fail --max-time 180 --no-buffer http://127.0.0.1:8766/events > build/vehicle-evidence/live.sse &
           stream_pid=$!
-          python -m engineering.virtual.multi_telemetry build/vehicle-evidence/a "$VARIANT" --live > build/vehicle-evidence/multi-telemetry.log 2>&1 &
+          python -m engineering.simulation.multi_telemetry build/vehicle-evidence/a "$VARIANT" --live > build/vehicle-evidence/multi-telemetry.log 2>&1 &
           multi_pid=$!
           curl --fail --retry 10 --retry-connrefused --retry-delay 1 --max-time 10 http://127.0.0.1:8767/ -o build/vehicle-evidence/multi-twin.html
           curl --fail --max-time 180 --no-buffer http://127.0.0.1:8767/events > build/vehicle-evidence/multi-live.sse &
           multi_stream_pid=$!
           test ! -e robot_output.xml
-          renode-test --results-dir build/vehicle-results --variable "VARIANT:$VARIANT" --variable "DUTY:$duty" verification/vehicle/vehicle.robot 2>&1 | tee build/vehicle-evidence/console.log
+          renode-test --results-dir build/vehicle-results --variable "VARIANT:$VARIANT" --variable "DUTY:$duty" simulation/vehicle/vehicle.robot 2>&1 | tee build/vehicle-evidence/console.log
           wait "$stream_pid"
           wait "$multi_stream_pid"
-          python -m verification.vehicle.verify_multi_stream "$VARIANT" build/vehicle-evidence
-          python -m verification.vehicle.provenance "$VARIANT" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode"
-          python -m verification.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
+          python -m simulation.vehicle.verify_multi_stream "$VARIANT" build/vehicle-evidence
+          python -m simulation.vehicle.provenance "$VARIANT" "$(git rev-parse HEAD)" "$RUNNER_TEMP/renode"
+          python -m simulation.vehicle.verify_stream "$VARIANT" build/vehicle-evidence
       - name: Retain native artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -137,15 +139,15 @@ jobs:
       - name: Execute H0 and bind actual SIL observations in a distinct envelope
         run: |
           set -euo pipefail
-          python -m engineering.h0 demo --created 2026-01-01T00:00:00Z
-          python -m engineering.virtual.bundle build --h0 build/h0/package --evidence build/captures --scenario verification/vehicle/scenario.json --output build/vehicle-exchange > build/vehicle-exchange.sha256
-          python -m engineering.virtual.bundle build --h0 build/h0/package --evidence build/captures --scenario verification/vehicle/scenario.json --output build/vehicle-exchange-repeat > build/vehicle-exchange-repeat.sha256
+          python -m engineering.local_exchange demo --created 2026-01-01T00:00:00Z
+          python -m engineering.simulation.verification_package build --h0 build/h0/package --evidence build/captures --scenario simulation/vehicle/scenario.json --output build/vehicle-exchange > build/vehicle-exchange.sha256
+          python -m engineering.simulation.verification_package build --h0 build/h0/package --evidence build/captures --scenario simulation/vehicle/scenario.json --output build/vehicle-exchange-repeat > build/vehicle-exchange-repeat.sha256
           diff -qr build/vehicle-exchange build/vehicle-exchange-repeat
           cmp build/vehicle-exchange.sha256 build/vehicle-exchange-repeat.sha256
       - name: Verify recipient envelope in isolated network namespace
         run: |
           set -euo pipefail
-          sudo unshare --net runuser -u "$(id -un)" -- "$(command -v python3)" -B -m engineering.virtual.bundle verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
+          sudo unshare --net runuser -u "$(id -un)" -- "$(command -v python3)" -B -m engineering.simulation.verification_package verify --bundle build/vehicle-exchange --expected-digest "$(cat build/vehicle-exchange.sha256)" | tee build/vehicle-verify.json
       - uses: actions/upload-artifact@v4
         with:
           name: vehicle-engineering-exchange

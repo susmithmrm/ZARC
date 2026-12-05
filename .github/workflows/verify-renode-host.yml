@@ -3,20 +3,22 @@ name: Verify Renode host evidence tooling
 on:
   pull_request:
     paths:
-      - 'verification/renode/**'
+      - 'simulation/renode/**'
       - '.github/workflows/verify-renode-host.yml'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m unittest discover -s verification/renode -p 'test_*.py' -v
+      - run: python3 -m unittest discover -s simulation/renode -p 'test_*.py' -v
       - run: |
-          bash -n verification/renode/install-sdk.sh
-          bash -n verification/renode/record-workspace.sh
-          bash -n verification/renode/peripherals/build.sh
-          bash -n verification/renode/peripherals/silkit.sh
+          bash -n simulation/renode/install-sdk.sh
+          bash -n simulation/renode/record-workspace.sh
+          bash -n simulation/renode/peripherals/build.sh
+          bash -n simulation/renode/peripherals/silkit.sh

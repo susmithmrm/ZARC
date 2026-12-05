@@ -3,11 +3,13 @@ name: Verify native alpha CAN FD binding
 on:
   pull_request:
     paths:
-      - 'runtime/core/**'
+      - 'src/runtime/core/**'
       - '.github/workflows/verify-native-binding.yml'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   binding:
     runs-on: ubuntu-24.04
@@ -31,7 +33,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -45,16 +47,16 @@ jobs:
           set -euxo pipefail
           mkdir -p build/binding-evidence build/binding-results
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/binding-evidence"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/binding-evidence"
           for role in client receiver; do
             n=0; if [[ "$role" == receiver ]]; then n=1; fi
-            west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/runtime/core/bindings/canfd" -d "$GITHUB_WORKSPACE/build/core-binding/$role" -- -DZARC_ROLE="$n"
+            west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/bindings/canfd" -d "$GITHUB_WORKSPACE/build/core-binding/$role" -- -DZARC_ROLE="$n"
             "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A "$GITHUB_WORKSPACE/build/core-binding/$role/zephyr/zephyr.elf" > "$GITHUB_WORKSPACE/build/binding-evidence/$role.sections.txt"
           done
           cd "$GITHUB_WORKSPACE"
           sha256sum build/core-binding/*/zephyr/zephyr.elf > build/binding-evidence/elf.sha256
-          renode-test --results-dir build/binding-results runtime/core/bindings/canfd/binding.robot | tee build/binding-evidence/console.log
-          python runtime/core/bindings/canfd/verify_metrics.py build/binding-evidence
+          renode-test --results-dir build/binding-results src/runtime/core/bindings/canfd/binding.robot | tee build/binding-evidence/console.log
+          python src/runtime/core/bindings/canfd/verify_metrics.py build/binding-evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:

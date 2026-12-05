@@ -11,7 +11,7 @@ TAG = "requirements-v5.0.0"
 
 sys.path.insert(0, str(ROOT / "tools"))
 
-from zarc_site.build import build as build_site  # noqa: E402
+from website.build import build as build_site  # noqa: E402
 
 
 def _git(*args: str) -> str:

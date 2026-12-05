@@ -22,7 +22,7 @@ Evidence: validator resolves every register link.
 ## 4. All 380 requirements analysed and allocated
 
 Scope counts: H0 15, H1 17, D 29, LAB 121, P 153, PORT 40, R 5. Families include ADOPT 72, ENG 35, CON 30, RT 29, SVC 25, ASR 21, VER 19, PL 19, STD 18, R3 17, OUT 16, SYS 16, HOST 15, TEC 12, SUP 10, NET 9, plus PRF/INT/EVD/GOV/DX/SAF/SEC/ADP.
-Evidence: `traceability/traceability.csv` has 380 rows; generator check PASS.
+Evidence: `traceability/requirements-traceability.csv` has 380 rows; generator check PASS.
 
 ## 5. Capability, component and interface model
 

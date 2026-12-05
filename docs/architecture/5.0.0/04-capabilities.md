@@ -36,7 +36,7 @@ The capability model is the stable link between requirements and architecture. A
 
 ## 3. Allocation result
 
-`traceability/traceability.csv` allocates all 380 requirements:
+`traceability/requirements-traceability.csv` allocates all 380 requirements:
 
 | Disposition | Count | Meaning |
 | --- | --- | --- |
@@ -63,4 +63,4 @@ All 46 clauses inherit their parent requirement's allocation (`clause-traceabili
 
 - Capability map: `views/VIEW-003-capabilities.mmd`.
 - Allocation rationale: ADR-0001, ADR-0020.
-- Detailed allocation: `traceability/traceability.csv`.
+- Detailed allocation: `traceability/requirements-traceability.csv`.

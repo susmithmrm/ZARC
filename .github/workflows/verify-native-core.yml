@@ -3,12 +3,14 @@ name: Verify candidate native core
 on:
   pull_request:
     paths:
-      - 'runtime/core/**'
-      - 'verification/renode/core.robot'
+      - 'src/runtime/core/**'
+      - 'simulation/renode/core.robot'
       - '.github/workflows/verify-native-core.yml'
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   host:
     runs-on: ubuntu-24.04
@@ -19,7 +21,7 @@ jobs:
           persist-credentials: false
       - run: |
           mkdir -p build/core-evidence
-          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I runtime/core/include runtime/core/src/core.c runtime/core/tests/test_core.c -o build/core-test
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
           set -o pipefail
           build/core-test | tee build/core-evidence/host.txt
       - uses: actions/upload-artifact@v4
@@ -49,7 +51,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -63,12 +65,12 @@ jobs:
           set -euxo pipefail
           mkdir -p build/core-evidence build/core-results
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/core-evidence"
-          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/runtime/core/zephyr" -d "$GITHUB_WORKSPACE/build/native-core"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$GITHUB_WORKSPACE/build/core-evidence"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/src/runtime/core/zephyr" -d "$GITHUB_WORKSPACE/build/native-core"
           cd "$GITHUB_WORKSPACE"
           sha256sum build/native-core/zephyr/zephyr.elf > build/core-evidence/elf.sha256
           "$ZEPHYR_SDK_INSTALL_DIR/arm-zephyr-eabi/bin/arm-zephyr-eabi-size" -A build/native-core/zephyr/zephyr.elf > build/core-evidence/sections.txt
-          renode-test --results-dir build/core-results verification/renode/core.robot | tee build/core-evidence/native.txt
+          renode-test --results-dir build/core-results simulation/renode/core.robot | tee build/core-evidence/native.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

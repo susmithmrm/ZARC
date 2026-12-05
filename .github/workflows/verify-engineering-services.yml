@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+name: Verify engineering services
+on:
+  pull_request:
+    paths:
+      - 'src/engineering/services/**'
+      - 'tests/fixtures/engineering-services/**'
+      - 'tests/engineering_services/**'
+      - '.github/workflows/verify-engineering-services.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+jobs:
+  composition:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [CompositionTests, PolicyTests, DeploymentTests, EvidenceTests]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v "tests.engineering_services.test_services.$SUITE"
+        env:
+          SUITE: ${{ matrix.suite }}

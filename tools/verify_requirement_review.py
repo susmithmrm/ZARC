@@ -12,9 +12,9 @@ def read(path):
 def main():
     requirements = read(ROOT / "docs/requirements/5.0.0/requirements.csv")
     ids = {row["ID"] for row in requirements}
-    trace = {row["Requirement_ID"]: row["Component_ID"] for row in read(ARCH / "traceability/traceability.csv")}
+    trace = {row["Requirement_ID"]: row["Component_ID"] for row in read(ARCH / "traceability/requirements-traceability.csv")}
     components = {row["Component_ID"] for row in read(ARCH / "components.csv")}
-    paths = sorted((ARCH / "freeze-closure").glob("requirements-*.csv"))
+    paths = sorted((ARCH / "review").glob("requirements-*.csv"))
     rows = [row for path in paths for row in read(path)]
     errors = []
     actual = [row["Requirement_ID"] for row in rows]

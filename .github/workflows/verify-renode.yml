@@ -3,7 +3,7 @@ name: Verify Renode virtual prototype
 on:
   pull_request:
     paths:
-      - 'verification/renode/**'
+      - 'simulation/renode/**'
       - '.github/workflows/verify-renode.yml'
   workflow_dispatch:
 concurrency:
@@ -11,6 +11,8 @@ concurrency:
   cancel-in-progress: true
 permissions:
   contents: read
+env:
+  PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
 jobs:
   sil:
     runs-on: ubuntu-24.04
@@ -35,7 +37,7 @@ jobs:
           west update
           pip install -r zephyr/scripts/requirements.txt
           cd zephyr
-          bash "$GITHUB_WORKSPACE/verification/renode/install-sdk.sh"
+          bash "$GITHUB_WORKSPACE/simulation/renode/install-sdk.sh"
           echo "ZEPHYR_SDK_INSTALL_DIR=$RUNNER_TEMP/zephyr-sdk" >> "$GITHUB_ENV"
           cd "$RUNNER_TEMP"
           curl --fail --location --retry 3 https://github.com/renode/renode/releases/download/v1.17.1/renode-1.17.1.linux-portable.tar.gz -o renode.tar.gz
@@ -49,8 +51,8 @@ jobs:
           set -euxo pipefail
           mkdir -p "$GITHUB_WORKSPACE/build/renode-evidence"
           cd "$RUNNER_TEMP/zephyr-workspace"
-          bash "$GITHUB_WORKSPACE/verification/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/renode-evidence/west-manifest.yml")"
-          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/verification/renode/firmware" -d "$GITHUB_WORKSPACE/build/renode"
+          bash "$GITHUB_WORKSPACE/simulation/renode/record-workspace.sh" "$(dirname "$GITHUB_WORKSPACE/build/renode-evidence/west-manifest.yml")"
+          west build -p always -b nucleo_h743zi "$GITHUB_WORKSPACE/simulation/renode/firmware" -d "$GITHUB_WORKSPACE/build/renode"
           cd "$GITHUB_WORKSPACE"
           sha256sum build/renode/zephyr/zephyr.elf > build/renode-evidence/elf.sha256
           git rev-parse HEAD > build/renode-evidence/source-commit.txt
@@ -64,7 +66,7 @@ jobs:
       - name: Execute Renode Robot smoke test
         run: |
           set -o pipefail
-          renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" verification/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
+          renode-test --results-dir "$GITHUB_WORKSPACE/build/renode-results" simulation/renode/smoke.robot 2>&1 | tee build/renode-evidence/console.log
       - name: Preserve virtual evidence including failures
         if: always()
         uses: actions/upload-artifact@v4
