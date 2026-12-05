@@ -1,6 +1,6 @@
-# Portable provider preflights — candidate only
+# Portable simulator checks — candidate only
 
-This stacked increment depends on #322. QEMU executes the identical C logical
+The virtual vehicle test uses the same candidate logical functions across providers. QEMU executes the identical C logical
 payload-validation and lighting command functions on Zephyr's Cortex-M3
 evaluation model, not the H743ZI board. It compares all six logical outputs
 and rejects malformed bytes. It records QEMU version, ELF hash, static section
@@ -20,5 +20,4 @@ the bench fixture, never an assertion of a real vehicle lamp or an authority
 to actuate anything. Bench PWM command stays private. Full catalog/profile
 admission and licensing review remain open.
 
-All jobs must actually pass before development claims are made. Frozen
-requirements, architecture approval and acceptance state remain unchanged.
+All jobs must actually pass before development claims are made. The active requirements revision is pending approval; architecture approval and product acceptance remain outstanding.

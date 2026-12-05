@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import ast
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -83,6 +85,49 @@ def valid_filename(rel):
     return re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", name) is not None
 
 
+def python_identifier_issues(source):
+    """Check declared function and class names; allow actual framework overrides."""
+    tree = ast.parse(source)
+    overrides = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        bases = {base.id if isinstance(base, ast.Name) else base.attr
+                 for base in node.bases if isinstance(base, (ast.Name, ast.Attribute))}
+        for member in node.body:
+            if not isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if ("TestCase" in bases or "IsolatedAsyncioTestCase" in bases) and member.name in {
+                "setUp", "tearDown", "setUpClass", "tearDownClass",
+                "asyncSetUp", "asyncTearDown", "runTest"
+            }:
+                overrides.add(member)
+            if "BaseHTTPRequestHandler" in bases and re.fullmatch(r"do_[A-Z]+", member.name):
+                overrides.add(member)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node not in overrides and not re.fullmatch(r"[a-z_][a-z0-9_]*", node.name):
+                yield node.lineno, node.name, "snake_case function"
+        elif isinstance(node, ast.ClassDef):
+            if not re.fullmatch(r"_*[A-Z][a-zA-Z0-9]*", node.name):
+                yield node.lineno, node.name, "PascalCase class"
+
+
+def schema_property_issues(document, location="$"):
+    """Inspect property declarations in project-owned JSON Schemas."""
+    if isinstance(document, dict):
+        properties = document.get("properties")
+        if isinstance(properties, dict):
+            for name in properties:
+                if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+                    yield location + ".properties." + name, name
+        for key, value in document.items():
+            yield from schema_property_issues(value, location + "." + key)
+    elif isinstance(document, list):
+        for index, value in enumerate(document):
+            yield from schema_property_issues(value, f"{location}[{index}]")
+
+
 def scan(root):
     policy = json.loads((root / POLICY).read_text(encoding="utf-8"))
 
@@ -106,6 +151,15 @@ def scan(root):
                       "content_kind": kind, "lines_scanned": len(lines),
                       "semantic_review": "PENDING"}
             files.append(record)
+            if path.suffix == ".py":
+                for number, name, preferred in python_identifier_issues("\n".join(lines)):
+                    findings.append({"path": rel, "line": number, "term": name,
+                                     "preferred": preferred, "action": "avoid"})
+            if rel.startswith("interfaces/schemas/") and path.suffix == ".json":
+                for location, name in schema_property_issues(json.loads("\n".join(lines))):
+                    findings.append({"path": rel, "line": 0, "location": location,
+                                     "term": name, "preferred": "snake_case schema property",
+                                     "action": "avoid"})
             for number, line in enumerate([rel, *lines]):
                 # The dictionary itself is scanned, but definitions of discouraged
                 # terms are not instances of their use as project names.
@@ -119,8 +173,9 @@ def scan(root):
                 for word, pattern in review:
                     if pattern.search(value):
                         findings.append({"path": rel, "line": number, "term": word,
-                                         "action": "context-review"})
-        except (OSError, ValueError, UnicodeError, ET.ParseError,
+                                         "action": "context-review", "text": line,
+                                         "text_sha256": hashlib.sha256(line.encode("utf-8")).hexdigest()})
+        except (OSError, ValueError, UnicodeError, SyntaxError, ET.ParseError,
                 subprocess.SubprocessError) as error:
             errors.append({"path": rel, "error": str(error)})
     for rel in paths:
@@ -142,10 +197,13 @@ def scan(root):
         "tracked_files": len(paths), "tracked_directories": directories,
         "scanned_files": len(files), "scanned_lines": sum(f["lines_scanned"] for f in files),
         "files": files, "findings": findings, "counts": counts, "errors": errors,
+        "context_counts": dict(sorted(Counter(f["term"] for f in findings
+                                            if f["action"] == "context-review").items())),
         "semantic_review_complete": False,
         "limitations": ["Automated line matching is not semantic or visual review.",
                         "PDF text extraction does not establish image-text coverage.",
-                        "Line 0 refers to a path rather than file content."]}
+                        "Line 0 refers to a path or a structured record identified by location.",
+                        "Identifier checks cover Python declarations and project JSON Schema properties; other source identifiers require review."]}
 
 
 def main():

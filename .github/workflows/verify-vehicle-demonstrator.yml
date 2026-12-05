@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           case "$VARIANT" in baseline) duty=50;; revised) duty=25;; *) exit 2;; esac
           mkdir -p build/vehicle-evidence build/vehicle-results
-          python -m engineering.simulation.telemetry build/vehicle-evidence/a/body.uart --live > build/vehicle-evidence/telemetry.log 2>&1 &
+          python -m engineering.simulation.telemetry build/vehicle-evidence/a/body.uart --live --variant "$VARIANT" > build/vehicle-evidence/telemetry.log 2>&1 &
           server_pid=$!
           stream_pid=""
           multi_pid=""

@@ -6,16 +6,19 @@ from pathlib import Path
 from engineering.simulation.provider import ROLES,VARIANTS,parse_capture,read_capture
 
 def verify(folder,variant):
-    raw=read_capture(folder/"multi-live.sse").decode()
+    raw=read_capture(folder/"multi-live.sse").decode("utf-8").replace("\r\n","\n")
+    if not raw.endswith("\n\n"):raise ValueError("incomplete SSE record")
     grouped={r:[] for r in ROLES};markers={r:[] for r in ROLES};done=0
     for block in raw.split("\n\n"):
         if not block:continue
         if block=="event: done\ndata: {}":done+=1;continue
         if done or not block.startswith("data: "):raise ValueError("invalid SSE sequence")
-        row=json.loads(block[6:]);r=row.get("role")
+        row=json.loads(block[6:])
+        if type(row) is not dict:raise ValueError("SSE payload must be an object")
+        r=row.get("role")
         if (r not in ROLES or row.get("variant")!=variant or row.get("environment")!="SIL" or
             row.get("mode")!="LIVE_CAPTURE" or row.get("clock_domain")!=r+".device-uptime" or
-            row.get("quality")!="UNVERIFIED_OBSERVATION" or row.get("reverse_authority") is not False):
+            row.get("quality")!="UNVERIFIED_OBSERVATION" or row.get("acceptance")!="NOT RUN" or row.get("reverse_authority") is not False):
             raise ValueError("invalid stream semantics")
         if row["observation"] is not None:grouped[r].append(row["observation"])
         else:markers[r].append(row["lifecycle"])

@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.check_terminology import valid_directory, valid_filename
+from tools.check_terminology import (
+    python_identifier_issues, schema_property_issues, valid_directory, valid_filename,
+)
 
 
 class RepositoryNamingTests(unittest.TestCase):
@@ -34,3 +36,29 @@ class RepositoryNamingTests(unittest.TestCase):
         self.assertTrue(valid_filename("LICENSES/MIT.txt"))
         self.assertTrue(valid_filename("simulation/renode/nucleo_h743zi.repl"))
         self.assertFalse(valid_filename("docs/nucleo_h743zi.repl"))
+
+    def test_python_declarations_and_framework_overrides(self):
+        source = """class VehicleController:
+    def read_speed(self): pass
+    def readSpeed(self): pass
+class _PrivateHelper: pass
+class bad_class: pass
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self): pass
+class Cases(unittest.TestCase):
+    def setUp(self): pass
+    def tearDown(self): pass
+class Other:
+    def setUp(self): pass
+"""
+        self.assertEqual(
+            [name for _, name, _ in python_identifier_issues(source)],
+            ["bad_class", "readSpeed", "setUp"],
+        )
+
+    def test_schema_property_names(self):
+        document = {"properties": {"vehicle_speed": {"type": "number"},
+                                  "vehicleState": {"properties": {"is_ready": {},
+                                                                 "bad-key": {}}}}}
+        self.assertEqual([name for _, name in schema_property_issues(document)],
+                         ["vehicleState", "bad-key"])

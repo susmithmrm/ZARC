@@ -42,7 +42,7 @@ def _chapters():
 def _project_status(site: Site) -> str:
     decision = site.approval["decision"]
     rows = [
-        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", "Requirements-only revision; approval is pending. It is not product acceptance."],
+        ["Requirements 5.0.0", badge(decision["status"], "approved" if decision["status"] == "APPROVED" else "draft"), f"{site.counts['requirements']} records, {site.counts['clauses']} clauses, approval record", ("Requirements-only revision; approved." if decision["status"] == "APPROVED" else "Requirements-only revision; approval is pending.") + " It is not product acceptance."],
         ["Architecture 5.0.0", badge("DRAFT", "draft"), "23 capabilities, 30 components, 28 interfaces, 24 views, 20 ADRs", "Under review. Merge is not approval."],
         ["Application implementation", badge("CANDIDATE", "draft"), "Host prototype, native runtime and virtual ECU tests", "No production release, physical validation or product acceptance."],
         ["Verification evidence", badge(f"{site.counts['evidence_run']} of {site.counts['requirements']} RUN", "notrun"), "Every register row is NOT RUN", "Plans are not results. No test evidence has been accepted."],

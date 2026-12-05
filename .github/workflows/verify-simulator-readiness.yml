@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-name: Verify portable provider preflights
+name: Verify portable simulator checks
 on:
   pull_request:
     paths:
