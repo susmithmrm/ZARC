@@ -67,6 +67,7 @@ DOWNLOADS = [
     (ROOT / "website/app.js", "app.js"),
     (ROOT / "website/executive.css", "executive.css"),
     (ROOT / "website/executive.js", "executive.js"),
+    (ROOT / "website/experience.js", "experience.js"),
 ]
 
 
