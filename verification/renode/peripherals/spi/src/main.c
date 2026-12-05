@@ -7,7 +7,7 @@ int main(void)
 {
     const struct device *dev = DEVICE_DT_GET(DT_NODELABEL(spi1));
     struct spi_config cfg = {
-        .frequency = 1000000, .operation = SPI_OP_MODE_MASTER | SPI_WORD_SET(8),
+        .frequency = 4000000, /* PLL1_Q=480 MHz; within native prescaler range. */ .operation = SPI_OP_MODE_MASTER | SPI_WORD_SET(8),
         .slave = 0,
         .cs = {.gpio = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(spi1), cs_gpios, 0)},
     };

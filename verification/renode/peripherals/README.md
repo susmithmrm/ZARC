@@ -132,3 +132,20 @@ creating the client. This addresses the readiness race hypothesis without
 relaxing the payload criterion; the fix still requires a passing run. The
 separate host evidence workflow executes parser tests without installing the
 embedded SDK. Failed simulator log files are preserved alongside Robot results.
+
+## Post-integration corrections
+
+The integrated source was merged into main as 9e6e723 after required CodeQL and
+requirements verification passed. Combined CI 47449360810 confirmed 13 of 16
+peripheral jobs passed, with SPI and watchdog failed and Ethernet still running
+at the review checkpoint. SPI returned -EINVAL before moving bytes. The Zephyr
+board PLL1_Q is 480 MHz and the SPI divider range cannot produce the original
+1 MHz request. Request 4 MHz (driver selects a supported divider); retain exact
+response comparison and enable driver diagnostics. For watchdog, the native
+firmware already installs, feeds and starves successfully, but the second boot
+was not observed. Set Cortex-M initial vector table explicitly to the physical
+flash base, require the model's watchdog expiry log AND the subsequent native
+boot marker. No manual reset or synthetic success is introduced. This is a
+candidate correction; the revised jobs must pass before closure.
+
+Sources: [SPI driver](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/spi/spi_ll_stm32.c), [board clock](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/boards/st/nucleo_h743zi/nucleo_h743zi.dts), [watchdog model](https://github.com/renode/renode-infrastructure/blob/137582ff0564c25f0bf3ea24870018c87a66f88c/src/Emulator/Peripherals/Peripherals/Timers/STM32_IndependentWatchdog.cs).
