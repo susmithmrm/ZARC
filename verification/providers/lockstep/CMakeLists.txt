@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT
+cmake_minimum_required(VERSION 3.20)
+project(zarc_renode_silkit_lockstep LANGUAGES C CXX)
+if(NOT EXISTS "${RENODE_CLIENT}/lib/CMakeLists.txt")
+  message(FATAL_ERROR "RENODE_CLIENT must identify pinned upstream external_control_client")
+endif()
+set(RENODE_API_TRANSPORT socket)
+set(RENODE_API_SANITIZERS OFF)
+include("${RENODE_CLIENT}/lib/CMakeLists.txt")
+find_package(SilKit CONFIG REQUIRED)
+add_executable(zarc-lockstep main.cpp)
+target_compile_features(zarc-lockstep PRIVATE cxx_std_17)
+target_link_libraries(zarc-lockstep PRIVATE renode_api SilKit::SilKit)

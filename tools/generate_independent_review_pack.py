@@ -50,7 +50,7 @@ def pack(root):
                       "review":{"state":"NOT REVIEWED","reviewer":"","rationale":"","finding_id":"","evidence_reference":""}})
     readme=(root/ARC/"README.md").read_text()
     deliverables=re.findall(r"^\| (ARC-\d{3}) \| ([^|]+) \| (.+?) \| Draft \|$",readme,re.M)
-    if {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,28)}:
+    if len(deliverables)!=28 or {r[0] for r in deliverables}!={f"ARC-{i:03d}" for i in range(1,29)}:
         raise ValueError("deliverable register incomplete")
     docs=[{"id":i,"title":t.strip(),"artifact_links":links,"state":"NOT REVIEWED",
            "reviewer":"","finding_id":"","rationale":""} for i,t,links in deliverables]
@@ -99,7 +99,7 @@ def main():
             writer.writerow(dict(id=i["id"],kind=i["kind"],requirement=s["Requirement"],acceptance_criteria=s["Acceptance"],
                 scope=s["Scope"],gate=s.get("Gate",""),component=a["Component_ID"],interfaces=a["Interface_IDs"],adrs=a["ADR_IDs"],
                 allocation_rationale=a["Review_Note"],evidence_plan=a["Evidence_Plan"],review_state="NOT REVIEWED"))
-    print("426 requirement/clause inputs; 27 architecture deliverables; all decisions NOT RECORDED")
+    print(f"426 requirement/clause inputs; {len(record['deliverables'])} architecture deliverables; all decisions NOT RECORDED")
 
 if __name__=="__main__":
     main()

@@ -15,8 +15,8 @@ Deliverable: ARC-002. Status: draft for review.
 | P-07 | Safety and security are cross-cutting allocations with explicit mechanisms and explicit non-claims; no certification is implied. | ZARC-SAF-001, ZARC-SEC-001, ZARC-ASR-*, ISO 26262 / ISO/SAE 21434 obligations in SRS §7.4. |
 | P-08 | AI features have no direct physical authority; they produce proposals consumed through the same typed contracts and safety/security filters as any other client. | ZARC-ADOPT-054, ZARC-ADOPT-059, ZARC-ENG-024, ZARC-ASR-005. |
 | P-09 | Optionality is configuration, not forks: profiles select components, budgets and evidence, and the selected configuration is recorded in the platform manifest. | ZARC-PRF-001, ZARC-PL-001..019, ZARC-ADOPT-001..072. |
-| P-11 | Virtual-first engineering is preferred wherever the acceptance scope permits; use the same applicable firmware and logical scenario across admitted providers, with explicit model fidelity, virtual wiring, time authority and separate physical evidence. | ZARC-ENG-010, ZARC-ENG-011, ZARC-ENG-012, ZARC-ENG-013, ZARC-ADOPT-052. |
 | P-10 | Complexity is admitted only when a requirement demands it; alternatives are evaluated before ownership. | ZARC-TEC-002, ZARC-TEC-0xx. |
+| P-11 | Virtual-first engineering is preferred wherever the acceptance scope permits; use the same applicable firmware and logical scenario across admitted providers, with explicit model fidelity, virtual wiring, time authority and separate physical evidence. | ZARC-ENG-010, ZARC-ENG-011, ZARC-ENG-012, ZARC-ENG-013, ZARC-ADOPT-052. |
 
 ## 2. Modelling conventions
 

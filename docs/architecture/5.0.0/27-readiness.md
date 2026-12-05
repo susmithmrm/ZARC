@@ -11,7 +11,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Traceability machine-readable and bidirectional | Ready (structure) | Generator `--check` PASS; report regenerated |
 | Capability, component, interface registers | Ready | 23 capabilities, 30 components, 28 interfaces |
 | ADR set | Ready | ADR-0001..ADR-0020 |
-| Narrative architecture chapters | Ready for review | ARC-001..ARC-027 drafted |
+| Narrative architecture chapters | Ready for review | ARC-001..ARC-028 drafted |
 | Views | Ready | 22 sources and SVGs rendered 2026-12-04 |
 | NFR allocation | Ready | Values fixed only where SRS fixes them |
 | Safety/security concepts | Ready as concepts | No certification, assessment or acceptance claimed |
@@ -42,7 +42,7 @@ Detailed design may start when:
 | F1 | Frozen SRS untouched and verified | verifier PASS, hashes match | Met (recorded) |
 | F2 | Full allocation, no orphans or duplicates | generator check, report | Met (generated) |
 | F3 | Bidirectional traceability present | report sections | Met (structure) |
-| F4 | All deliverables ARC-001..ARC-027 present | README register, file links resolve | Met |
+| F4 | All deliverables ARC-001..ARC-028 present | README register, file links resolve | Met |
 | F5 | 22 views authored and rendered | views/ artifacts | Met |
 | F6 | Interface inventory and ICD plan complete | interfaces.csv, ARC-008 | Met |
 | F7 | NFR allocation with no invented thresholds | ARC-020 | Met |
@@ -76,6 +76,8 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 - The package was prepared with AI assistance under ZARC-ENG-023/024 and ZARC-VER-019 controls; human review is mandatory before any use.
 
 ## 6. Remaining steps
+
+The AF-01..AF-15 finalization register is [ARC-028](28-architecture-finalization.md). Candidate review records are collected in [freeze-closure](freeze-closure/README.md). Historical CI and candidate experiments are not a final approval verdict.
 
 1. Assign an independent reviewer with a recorded independence declaration; record the verdict or findings in `review-record.md`.
 2. Address any findings and re-run the CI gates.

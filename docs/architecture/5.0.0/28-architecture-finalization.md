@@ -1,0 +1,101 @@
+# ARC-028 - Architecture finalization work package and status register
+
+Status: draft. This register records the state of the AF-01..AF-15 finalization
+activities against the evidence held in this repository. It does not approve the
+architecture, does not disposition change requests, and does not assert acceptance.
+Acceptance is NOT RUN.
+
+## 1. Purpose and rules
+
+The AF-01..AF-15 work package closes the draft architecture package into a
+candidate baseline. Earlier summaries of this package used completed-tense
+wording ("all reviewed", "all dispositioned", "finalized", "approval recorded")
+that the evidence does not support. This register is the authoritative status
+record and removes that ambiguity.
+
+1. An activity is **MET** only when its evidence exists in this repository and is
+   reproducible at a named commit. A green check on an unrelated branch is not
+   evidence for a candidate commit.
+2. Candidate technical review, owner disposition and independent review are distinct. AI-assisted records are review inputs, not independent review. The internal role review in
+   [review-record.md](review-record.md) is neither independent nor an approval.
+3. A change request is not dispositioned by this package. Disposition belongs to
+   the requirements owner; only an approved normative amendment changes the frozen SRS and
+   requires a new baseline revision under ZARC-R3-GV-07. Clarification,
+   rejection or deferral can be recorded without changing the SRS.
+4. A merge is not approval. CI success is not approval. A generated but unsigned
+   review pack is not a review.
+5. Closing AF-04, AF-06, AF-09 or AF-11 changes architecture content. AF-14 must
+   therefore be evaluated on the commit that includes those changes, not on an
+   earlier commit.
+6. AF-01..AF-14 are architecture-team activities. AF-15 is the independent gate
+   that validates their result. Team-level completion is never recorded as
+   independent approval.
+
+## 2. State definitions
+
+| State | Meaning |
+| --- | --- |
+| MET | Evidence exists in this repository, is reproducible, and covers the stated outcome at a named commit. |
+| PARTIAL | A mechanical or structural check exists, but independent judgement or content required by the activity is outstanding. |
+| NOT MET | The evidence is absent, unmerged, or contradicts the claimed outcome. |
+| BLOCKED | The activity depends on a decision or owner outside this package and cannot be closed here. |
+
+## 3. Finalization register
+
+| AF | Activity | Required outcome | Evidence in repository | Reproduce | State | Blocking dependency |
+| --- | --- | --- | --- | --- | --- | --- |
+| AF-01 | Complete semantic requirement audit | 380 requirements and 46 clauses individually reviewed; independent disposition before approval | freeze-closure/requirements-*.csv and clause-review.csv: 426 AI-assisted candidate records | `python tools/verify_requirement_review.py` and `python tools/verify_clause_review.py` | PARTIAL | Authorized disposition of findings and independent review |
+| AF-02 | Review component responsibilities | 30 reviewed component responsibilities and capability consistency | freeze-closure/boundary-review.md; corrected CAP-19 and CAP-23 declarations | `python tools/verify_architecture.py` | PARTIAL | Owner confirmation of candidate responsibilities |
+| AF-03 | Review interface boundaries | 28 reviewed interface boundaries and sufficient architecture-level contract choices | freeze-closure/boundary-review.md; corrected interface authority and anchors | `python tools/verify_architecture.py` | PARTIAL | Resolve architecture-blocking schema/protocol/authority choices; detailed ICD work remains planned |
+| AF-04 | Resolve existing change requests | 15 authorized dispositions, with normative changes rebaselined if required | 24-change-requests.md; freeze-closure/README.md contains 15 proposed dispositions | `python tools/verify_architecture.py` | BLOCKED | Requirements and architecture owners decide; only normative amendment requires SRS revision |
+| AF-05 | Review architectural decisions | 20 ADRs reviewed and decisions confirmed | freeze-closure/decision-risk-review.md; ADR-0014 anchor corrected | `python tools/verify_architecture.py` | PARTIAL | Owner disposition and independent review |
+| AF-06 | Finalize virtual-first architecture | Provider, wiring, time, fidelity and authority contracts established | 14-simulation-twin.md and ARC-022; synchronized clock PR #329 merged; remaining alpha work tracked | `python tools/verify_architecture.py` | PARTIAL | Reconcile candidate contracts and remaining alpha increments; approve boundaries |
+| AF-07 | Review non-functional architecture | Budget allocations, credible feasibility and physical verification plan with residual risks accepted | 20-nfr-allocation.md; ARC-022 development feasibility; RISK-001/002 physical measurement open | `python tools/verify_architecture.py` | PARTIAL | Owner disposition of pre-freeze feasibility; FE-004..006 are later physical gates, not silently waived |
+| AF-08 | Review safety and cybersecurity | Authority, isolation and failure boundaries reviewed as concepts without certification claim | 12-safety.md, 13-security.md; corrected scope/qualification language; candidate risk review | `python tools/verify_architecture.py` | PARTIAL | Confirm allocation, safety/security evidence boundary and authorized risk/CR disposition |
+| AF-09 | Review implementation alignment | Reconcile implementation and architecture changes without conflating acceptance | ARC-022 addendum; merged #320–#325 and #329; #330/#332 merged into their parent branches; remaining alpha PRs tracked | `python tools/verify_architecture.py` | PARTIAL | Finalize implementation alignment on exact candidate; future feature work need not all be complete before architecture approval |
+| AF-10 | Review technology and licensing | Pinned technology selection and scoped dependency obligations reviewed | 25-dependencies-licensing.md; corrected MPL-2.0 VSS and OpenSSL dependency; remaining DEP-003/008/022 | `python tools/verify_architecture.py` | PARTIAL | Qualified distribution/licence review and disposition of open mandatory dependencies |
+| AF-11 | Update architecture feasibility | Actual development evidence recorded with precise revision, configuration and limitations | 22-feasibility.md addendum links native, simulation, exchange and candidate alpha CI runs | `python tools/verify_architecture.py` | PARTIAL | Reconcile exact candidate after integration; later physical acceptance remains separate |
+| AF-12 | Review architecture risks | 20 risk records assessed and residual architecture blockers dispositioned | freeze-closure/decision-risk-review.md contains 20 candidate risk assessments | `python tools/verify_architecture.py` | PARTIAL | Risk owners accept or mitigate with evidence; independent review |
+| AF-13 | Regenerate architecture views | Machine registers and views consistent with final candidate | 22 existing Mermaid/SVG pairs; corrected capability and interface registers | `python tools/verify_architecture.py` | PARTIAL | Regenerate and inspect affected views after owner decisions and final contract changes |
+| AF-14 | Run final architecture verification | Passing applicable CI on the exact final candidate | Parallel review PR checks; consolidated candidate is not yet a final approved revision | `python tools/verify_architecture.py` | NOT MET | Complete architecture blockers and verify exact final commit |
+| AF-15 | Independent architecture approval | Named independent reviewer verdict and immutable approved baseline | review-record.md and unsigned independent-review inputs; 5.0.0-draft.1 remains | `python tools/verify_architecture.py` | BLOCKED | Authorized human approval and signature under ZARC-VER-022 |
+
+## 4. Contradictions this register resolves
+
+1. **AF-01 and AF-04 are compatible when no normative amendment is approved.** An approved normative amendment requires the separate SRS change-control process and a renewed audit of the affected scope. Owner disposition of architecture findings alone does not rewrite the frozen SRS.
+2. **AF-15 is downstream of F14.** No immutable architecture tag may be created
+   until an independent reviewer records a verdict. Until then the identity stays
+   `5.0.0-draft.1`.
+3. **AF-14 follows AF-11, not the other way round.** A candidate commit that does
+   not yet contain the measured results cannot be the final verification target.
+4. **AF-13 before content freeze is stale by construction.** Views regenerated
+   before AF-06 and AF-09 close do not represent the final package.
+
+## 5. Unreconciled increments
+
+The following alpha increments are assessed in ARC-022. Individual branch results are not final candidate evidence. PR #329 is merged to main; #330 and #332 are integrated into their respective parent branches. Other alpha PRs require final reconciliation.
+
+- #326 alpha native core: typed contract, lifecycle, resources and bounded observations.
+- #327 alpha engineering control plane: composition, change plan, advisory policy and recovery.
+- #328 alpha implementation assessment and detailed-design worklists.
+- #329 SIL Kit coordinated time driving a native Renode H743ZI clock.
+- #330 native CAN FD contract binding and diagnostic/resource observations.
+- #331 four-ECU live automotive telemetry and stream evidence.
+- #332 detached signed evidence and verified candidate update admission.
+
+These are the source material for AF-06, AF-09 and AF-11. They are development evidence only; final alignment is evaluated on the exact candidate.
+
+## 6. Exit rule
+
+1. Resolve architecture-blocking AF-01..AF-13 findings and record authorized residual-risk dispositions at one commit. Later profile acceptance, physical experiments and commercial pilots remain separate; do not make post-approval physical experiments a circular prerequisite.
+2. That commit is named as the candidate commit and CI is run on it; AF-14 is
+   evaluated there and nowhere else.
+3. An independent reviewer with a recorded independence declaration reviews the
+   candidate and records a verdict in [review-record.md](review-record.md); AF-15
+   is evaluated on that verdict.
+4. Only then is an immutable architecture tag created and the freeze checklist
+   signed.
+
+Until steps 1-4 complete, the architecture baseline is `5.0.0-draft.1`, the
+requirements acceptance state is NOT RUN, and no item in this register may be
+quoted as approval, certification or acceptance.
