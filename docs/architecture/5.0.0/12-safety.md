@@ -4,7 +4,7 @@ Status: draft. View: VIEW-013.
 
 ## 1. Scope and honesty statement
 
-ZARC provides an **ASIL-ready safety profile** (ZARC-SAF-001): the architecture offers the decomposition, timing, interference and documentation mechanisms a product safety programme needs. ZARC does not perform a vehicle-level safety assessment, does not claim an ASIL, and does not claim certification. Every safety claim depends on agreed item assumptions (ZARC-ASR-001) and product-allocated analysis. This document describes the mechanisms, not the outcome of any safety case.
+ZARC is designed to support an **ASIL-ready safety profile** (ZARC-SAF-001), whose readiness is not yet demonstrated or accepted: the architecture proposes the decomposition, timing, interference and documentation mechanisms a product safety programme needs. ZARC does not perform a vehicle-level safety assessment, does not claim an ASIL, and does not claim certification. Every safety claim depends on agreed item assumptions (ZARC-ASR-001) and product-allocated analysis. This document describes the mechanisms, not the outcome of any safety case.
 
 ## 2. Assumptions of use
 
@@ -35,7 +35,7 @@ Reset, startup, update and shutdown are in scope of safety analysis (ZARC-ASR-00
 
 ## 5. Fault reaction and supervision
 
-INT-011 (Safety supervision) carries the contract by which a supervisory function observes health, timing and state, and requests a reaction. Reaction mechanisms allocated by the product include safe-state entry, degraded mode, restart and containment. The architecture guarantees:
+INT-011 (Safety supervision) carries the contract by which a supervisory function observes health, timing and state, and requests a reaction. Reaction mechanisms allocated by the product include safe-state entry, degraded mode, restart and containment. The architecture requires the implementation and allocated verification to demonstrate:
 
 - A reaction can be requested with bounded latency against the product FTTI.
 - Supervision sees observed state, not only intended state.
@@ -53,11 +53,11 @@ Where AI contributes to a safety-related function, the system-level assurance ar
 
 ## 8. Tool and process confidence
 
-Tool confidence and qualification needs are assessed for every safety-relevant toolchain (ZARC-ADOPT-033). Generators (traceability, manifests, evidence verifiers) declare their role: a generated artifact used in a safety argument must have a qualified or independently reviewed generation path. Where a tool is not qualified, its output is reviewed by an independent human, and that review is recorded.
+Tool confidence and qualification needs are assessed for every safety-relevant toolchain (ZARC-ADOPT-033). Generators (traceability, manifests, evidence verifiers) declare their role: a generated artifact used in a safety argument must have a qualified or independently reviewed generation path. Independent human review is one possible tool-confidence measure, not a universal substitute for qualification. The approved tool assessment determines the necessary measures and records them.
 
 ## 9. Work products and independence
 
-The safety profile defines required work products, responsibilities and independence, plus change-impact review for safety-related configuration changes (ZARC-ADOPT-025). The certification evidence pack contains only evidence allocated to the selected profile (ZARC-EVD-003). Independent review is a role, not a claim: this architecture package states which reviews have occurred and never asserts an approval that has not happened.
+The safety profile defines required work products, responsibilities and independence, plus change-impact review for safety-related configuration changes (ZARC-ADOPT-025). The certification evidence pack contains all evidence allocated to the selected profile, including its plan, hazard analysis and safety case; a selected security profile separately includes TARA, controls and residual risk. Shared records retain separately reviewable conclusions (ZARC-EVD-003 and its clause). Product ownership of the vehicle-level case does not remove allocated platform work products. Independent review is a role, not a claim: this architecture package states which reviews have occurred and never asserts an approval that has not happened.
 
 ## 10. Verification linkage
 

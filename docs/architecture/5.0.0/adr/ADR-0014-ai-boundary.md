@@ -5,7 +5,7 @@ Decision owners: AI Owner, Safety Owner.
 
 ## Context
 
-ZARC-ADP-001 requires AI-enabled services to remain advisory with no direct physical authority. ZARC-ASR-005 addresses identity and credentials; ZARC-ADOPT-054 prohibits AI physical-resource authority and requires independence of non-AI function; 056-070 require model identity, resource limits, input provenance, output confidence, authenticity, rollback, evaluation, equivalence and drift summaries. ZARC-ENG-024 prohibits AI from granting acceptance verdicts. ZARC-TEC-005 disables unapproved online learning.
+ZARC-ADOPT-054 requires AI-enabled services to remain advisory with no direct physical-resource authority. ZARC-ASR-005 addresses identity and credentials; ZARC-ADOPT-054 prohibits AI physical-resource authority and requires independence of non-AI function; 056-070 require model identity, resource limits, input provenance, output confidence, authenticity, rollback, evaluation, equivalence and drift summaries. ZARC-ENG-024 prohibits AI from granting acceptance verdicts. ZARC-TEC-005 disables unapproved online learning.
 
 ## Decision
 
@@ -23,10 +23,10 @@ ZARC-ADP-001 requires AI-enabled services to remain advisory with no direct phys
 
 ## Alternatives considered
 
-- Direct AI control with safety supervision: rejected because ZARC-ADP-001 forbids direct physical authority.
+- Direct AI control with safety supervision: rejected because ZARC-ADOPT-054 forbids direct physical-resource authority.
 - Unbounded online learning: rejected by ZARC-TEC-005 and change-impact requirements.
 - AI-only verification or acceptance: rejected by ZARC-ENG-024 and evidence independence.
 
 ## Requirements addressed
 
-ZARC-ADP-001, ZARC-ASR-005, ZARC-ADOPT-054, ZARC-ADOPT-056, ZARC-ADOPT-059, ZARC-ADOPT-061, ZARC-ADOPT-068, ZARC-ADOPT-070, ZARC-ENG-024, ZARC-TEC-005.
+ZARC-ASR-005, ZARC-ADOPT-054, ZARC-ADOPT-056, ZARC-ADOPT-059, ZARC-ADOPT-061, ZARC-ADOPT-068, ZARC-ADOPT-070, ZARC-ENG-024, ZARC-TEC-005.

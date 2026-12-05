@@ -17,7 +17,7 @@ Status: draft. This document does not approve the architecture. Approval require
 | Safety/security concepts | Ready as concepts | No certification, assessment or acceptance claimed |
 | Technology evaluation | Ready with open licence items | DEP-003/008/022 open |
 | Alternatives | Ready | Gate-driven decision recorded |
-| Feasibility | Partially demonstrated | FE-001..FE-003 run; no product runtime evidence |
+| Feasibility | Partially demonstrated | FE-001..FE-003 and subsequent development SIL experiments; physical FE-004..FE-006 not run |
 | Risk register | Ready | RISK-001..RISK-020 |
 | Change-request register | Open by design | CR-001..CR-015 proposed to requirements owner |
 | CI gates | Met at merge commit | verify, verify-architecture, CodeQL all pass on d0545e1 |
@@ -55,7 +55,7 @@ Detailed design may start when:
 | F14 | Independent human review | signed verdict by named independent reviewer | **Not met** |
 | F15 | PR submitted with required sections; merge state recorded | PR #309 merged as d0545e1 | Met (merge is not approval) |
 
-Freeze means F1-F13 and F15 are met and F14 has a scheduled reviewer. Acceptance (profile claims) remains separate and is NOT RUN.
+A release candidate may be prepared for review once the technical inputs are available. Formal architecture freeze requires F1-F15 on the exact candidate revision, including a completed and recorded independent human review and signed decision under F14, disposition of all architecture-blocking findings and authorized CR decisions, and passing applicable CI. A scheduled reviewer is not approval. Only then may the approved immutable architecture identity be published. Profile acceptance remains separate and is NOT RUN.
 
 ## 4. Approval process (steps 1-2 complete; steps 3-5 not executed)
 
@@ -69,7 +69,7 @@ The draft merge is not approval and must not be cited as evidence of approval. T
 
 ## 5. Known limitations carried into detailed design
 
-- No product runtime evidence; timing and footprint are unmeasured (RISK-001/002).
+- Development SIL runtime and host feasibility evidence exists (ARC-022 addendum); approved physical workload timing and full-system footprint remain unmeasured (RISK-001/002).
 - ICD content is planned, not authored (INT-001..028 are contracts-in-principle).
 - Diagnostic, attestation, policy-gate and schema-language choices remain open (CR-003/005/007/008).
 - Commercial case is untested (RISK-007).
