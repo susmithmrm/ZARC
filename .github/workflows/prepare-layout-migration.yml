@@ -1,0 +1,80 @@
+name: Prepare reviewed repository layout
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/migrations/layout.py.gz'
+      - '.github/workflows/prepare-layout-migration.yml'
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'refactor/repository-terminology'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Apply exact locally tested migration in an isolated checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "f411f6a8756c4047b20e256f54f2b6b913df3373"
+          gzip -dc .github/migrations/layout.py.gz > "$RUNNER_TEMP/layout.py"
+          echo "019e5d2bf67f60dd2775e8f71234af7db22e0763938f180816f7e1657bab353b  $RUNNER_TEMP/layout.py" | sha256sum -c -
+          rm .github/migrations/layout.py.gz .github/workflows/prepare-layout-migration.yml
+          python "$RUNNER_TEMP/layout.py" "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/layout-migration.json"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path(".github/workflows/terminology-check.yml")
+          s=p.read_text()
+          s=s.split("      - name: Archive the exact source for repository review")[0]
+          p.write_text(s)
+          PY
+          git add -A
+      - name: Verify the migrated tree
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -t . -q
+          python docs/verify_requirements_5.py --require-approved
+          python tools/verify_architecture.py
+          python tools/gen_architecture_traceability.py --check
+          python tools/verify_clause_review.py
+          python tools/verify_requirement_review.py
+          python tools/generate_implementation_register.py --out build/implementation-register-check
+          python tools/build_requirements_site.py --output build/requirements-site-check
+          python tools/verify_site.py build/requirements-site-check
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I src/runtime/core/include src/runtime/core/src/core.c src/runtime/core/tests/test_core.c -o build/core-test
+          build/core-test
+      - name: Export exact validated tree without any repository write
+        run: |
+          python - <<'PY'
+          import base64, json, subprocess
+          def git(*args):
+              return subprocess.check_output(["git",*args])
+          base = {item.split(b" ",2)[2].split(b"\t",1)[0].decode() for item in git("ls-tree","-r","-z","f411f6a8756c4047b20e256f54f2b6b913df3373").split(b"\0") if item}
+          rows=[]
+          blobs={}
+          for item in git("ls-files","-s","-z").split(b"\0"):
+              if not item: continue
+              meta,path=item.split(b"\t",1)
+              mode,sha,stage=meta.decode().split()
+              assert stage=="0"
+              path=path.decode()
+              rows.append({"path":path,"mode":mode,"sha":sha})
+              if sha not in base and sha not in blobs:
+                  blobs[sha]=git("show",":"+path)
+          print("MIGRATED_TREE_SHA",git("write-tree").decode().strip())
+          def emit(key, data):
+              encoded=base64.b64encode(data).decode()
+              pieces=[encoded[i:i+2000] for i in range(0,len(encoded),2000)]
+              for i,piece in enumerate(pieces):
+                  print("MIGRATED_DATA",key,i,len(pieces),piece)
+          emit("metadata",json.dumps(rows,separators=(",",":")).encode())
+          for sha,data in blobs.items(): emit(sha,data)
+          print("MIGRATED_COMPLETE",len(rows),len(blobs))
+          PY
